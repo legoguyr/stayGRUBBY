@@ -24,9 +24,10 @@ struct ProfileCookingContent: View {
             HStack(alignment: .top, spacing: SGTheme.Space.small) {
                 statistic(snapshot.dishCount, title: "Dishes Ranked", identifier: "profile-dish-count", hint: "Opens Grub Rank") { openGrubRank(.allVersions) }
                     .frame(maxWidth: .infinity)
-                statistic(snapshot.rankedEntryCount, title: "Total Makes", identifier: "profile-entry-count", hint: "Opens Grub Rank") { openGrubRank(.allVersions) }
+                statistic(snapshot.rankedEntryCount, title: "Cooks Ranked", identifier: "profile-entry-count", hint: "Opens Grub Rank") { openGrubRank(.allVersions) }
                     .frame(maxWidth: .infinity)
             }
+            SousRemakesLabel(scope: .mine)
             if let last = snapshot.lastCookedAt {
                 Text("Last cooked \(last.formatted(date: .abbreviated, time: .omitted))")
                     .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).accessibilityIdentifier("profile-last-cooked")

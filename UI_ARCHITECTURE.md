@@ -6,6 +6,16 @@ Status words: **Implemented** (in Build 4 source), **Decided** (owner decision n
 
 ## 1. Principles
 
+**Simple on the surface, powerful underneath** (owner, November 28, 2026; the governing UX principle). StayGrubby should feel effortless to a new user without instructions while keeping every capability:
+
+- **Obvious primary action** on every screen; one clear path for the common case.
+- **Fewer taps and screens.** Remove redundant steps and duplicate controls (one Share per object, not an icon plus a button).
+- **One vocabulary.** The same idea uses the same words everywhere (e.g. "Cooked 2 times" on Grub Rank and the Cook page; singular/plural counts read naturally).
+- **Progressive disclosure.** Essential actions visible; advanced ones in ⋯ menus, Details sheets or secondary sections.
+- **Connected features.** Grub Rank, My Kitchen, Food Bible and The Pass are one experience: a Cook links to its Dish's other Cooks, its Recipe and its post; nothing important is reachable only by a detour.
+- **Never hide user content.** Every ranked Cook is visible in Grub Rank in its own row (the November 18 one-row-per-Dish view hid repeat Cooks and was reversed November 28).
+- **Simplify discovery, not capability.** Do not remove functionality to simplify; larger UX changes with launch risk are proposed with tradeoffs before implementation.
+
 **Content first. Actions second. Explanation only when necessary.**
 
 - Editorial food photography, contemporary restaurant identity, strong type, intentional whitespace, restrained motion and polished native interaction.

@@ -46,15 +46,18 @@ struct CookingRankingView: View {
     var body: some View {
         let eligible = ScoreUnlockPolicy.entries(in: context, list: list).filter(inScope)
         let matching = CookingDiscovery.entries(in: list, attempts: attempts, query: searchText, filters: filters).filter(inScope)
-        // All Dishes: one row per Dish, placed by its best-ranked cook (owner decision, Nov 18, 2026).
+        // Every ranked cook is its own row with its own global rank (owner, November 28, 2026; replaces the
+        // November 18 one-row-per-Dish view, which hid repeat cooks ranked below their Dish's best cook).
         let entries = CookingBrowseOrder.entries(RankingsPresentation.entries(eligible, matching: matching,
-            mode: .topVersion), order: sort, scores: scores)
+            mode: .allVersions), order: sort, scores: scores)
         // Dish positions (1, 2, 3…) from the unfiltered All Dishes order, so a Dish keeps its number while
         // filtering and a hidden second cook never leaves a gap. Ranking evidence is untouched.
         let dishRank = RankingsPresentation.dishPositions(eligible)
         ScrollView {
             if variation != nil {
-                variationPage(entries: entries, eligible: eligible, dishRank: dishRank)
+                // Dish Variation pages group Dishes, so they stay one row per Dish with Dish numbering.
+                variationPage(entries: CookingBrowseOrder.entries(RankingsPresentation.entries(eligible, matching: matching,
+                    mode: .topVersion), order: sort, scores: scores), eligible: eligible, dishRank: dishRank)
             } else if showsFolders {
                 FolderGrid(summaries: DishCollectionSummary.all(dishes: dishes, entries: eligible, scores: scores))
                     .padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.small)
@@ -63,7 +66,7 @@ struct CookingRankingView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if !scores.isUnlocked { ScoreUnlockProgressBanner(state: scores) }
                 if !list.items.isEmpty && (hasSearch || filters.isActive) {
-                    Text("\(entries.count) of \(Set(eligible.compactMap { $0.attempt.dish?.id }).count) Dishes · Global ranks")
+                    Text("\(entries.count) of \(eligible.count) cooks · Global ranks")
                         .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, SGTheme.Space.xSmall)
@@ -74,14 +77,14 @@ struct CookingRankingView: View {
                 } else if entries.isEmpty { noResults }
                 ForEach(entries) { entry in
                     NavigationLink(value: entry.attempt.id) {
-                        if dishRank[entry.attempt.id] == 1 && sort == .grubRank && !hasSearch && !filters.isActive {
+                        if entry.globalRank == 1 && sort == .grubRank && !hasSearch && !filters.isActive {
                             SignatureRankHero(attempt: entry.attempt)
-                        } else { RankedDishRow(attempt: entry.attempt, rank: dishRank[entry.attempt.id] ?? entry.globalRank) }
+                        } else { RankedDishRow(attempt: entry.attempt, rank: entry.globalRank) }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("cook-row-\(entry.attempt.rankedItemID)")
-                    .accessibilityLabel(rowLabel(entry, rank: dishRank[entry.attempt.id] ?? entry.globalRank))
-                    .accessibilityHint("Course \(entry.attempt.category.label). Ranked by its best cook. Opens dish details.")
+                    .accessibilityLabel(rowLabel(entry, rank: entry.globalRank))
+                    .accessibilityHint("Course \(entry.attempt.category.label). Opens this cook.")
                     Divider().overlay(SGTheme.ColorToken.border).accessibilityHidden(true)
                 }
             }
@@ -95,7 +98,7 @@ struct CookingRankingView: View {
         .background(SGTheme.ColorToken.background)
         .onChange(of: scores.isUnlocked) { _, unlocked in if !unlocked && sort.needsScores { sort = .grubRank } }
         // My Kitchen statistics: show exactly what was counted (Dishes Ranked → one row per Dish,
-        // Total Makes → All Cooks). Applied once per request; the All Cooks toggle shows the result.
+        // Cooks Ranked → every cook). Applied once per request.
         .task(id: grubRankRequest?.id) {
             guard let request = grubRankRequest, appliedRequest != request.id else { return }
             appliedRequest = request.id
@@ -201,7 +204,7 @@ struct CookingRankingView: View {
 
     private var showsFolders: Bool { section == .folders && flags.isOn(.dishCollections) }
     /// Grub Rank browse controls: the shared filter rail (Course · Cuisine scroll horizontally, clear X at
-    /// their end) with the circular Sort beside it. All Dishes always shows one row per Dish (Nov 18, 2026).
+    /// their end) with the circular Sort beside it. Every ranked cook has its own row (Nov 28, 2026).
     private var browseControls: some View {
         SGFilterRail(clearActive: clearActive, clearTitle: hasSearch && !filters.isActive ? "Clear Search" : "Clear Search and Filters",
                      clear: { filters = CookingFilters(); searchText = "" }) {

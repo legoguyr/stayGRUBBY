@@ -154,7 +154,11 @@ private struct DishDetailsSectionView: View {
         case .engagement:
             if !post.published { Text("Unpublished photo draft").foregroundStyle(.secondary) }
             else if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
-            else { SocialEngagementView(post: post) }
+            else {
+                SocialEngagementView(post: post) {
+                    if !post.isAuthor && active { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+                }
+            }
         case .otherCooks:
             if active { DishSharedCooks(post: post, navigate: navigate) }
         }

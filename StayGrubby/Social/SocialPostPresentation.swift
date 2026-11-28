@@ -29,7 +29,7 @@ nonisolated enum SocialPostPresentation {
     /// "Cooked with …" or "Inspired by …" for a post's Shared Cooking provenance.
     static func provenance(_ value: SocialProvenance?) -> String? {
         guard let value else { return nil }
-        if value.kind == "recreated", let creator = value.creator { return "Inspired by \(creator.displayName)" }
+        if value.kind == "recreated", let creator = value.creator { return "Inspired by \(creator.handle)" }
         if let people = value.people, !people.isEmpty { return "Cooked with " + ListFormatter.localizedString(byJoining: people.map(\.displayName)) }
         return nil
     }

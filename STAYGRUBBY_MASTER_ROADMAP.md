@@ -290,7 +290,7 @@ Metadata, screenshots, reviewer instructions, switch `Website/distribution.json`
 - **Early personalization** — interpretable, cost-efficient
 - **Push notifications** (APNs) after reliable in-app Tickets
 - **Referrals** — counts only a genuinely new attributed signup; rewards undecided; core functionality never requires recruiting
-- **Run It Back redesign** (entry points hidden, provenance preserved)
+- ~~Run It Back redesign~~ → **Make My Version** shipped in the 1.0 (10) candidate (November 28, 2026): visible on others' posts, reusing the recreate flow and provenance. Future on the same foundations (not V1): Discover popularity, most-remade creations, creator recognition, challenges and competitions; personal Grub Rank scores stay independent of popularity.
 - **Moderation/administration growth** — roles separate from entitlements; broader dashboards only when scale requires
 - **Source taxonomy** — My Own, Online, Cookbook, Restaurant, Friend / Family, Sous Chef, Other; optional metadata later
 - Dedicated Recipe-only posts, feed filters, automatic Recipe-update posts (deferred)
@@ -317,7 +317,7 @@ Do not resurrect without an explicit owner decision:
 - Making general photo buckets public for link previews
 - Algorithmic ordering of the current The Pass
 
-Hidden but retained (not rejected): Custom Tags, Run It Back entry points, unit-conversion controls, dormant Want to Cook storage.
+Hidden but retained (not rejected): Custom Tags, unit-conversion controls, dormant Want to Cook storage. (Run It Back's entry returned as Make My Version, November 28, 2026.)
 
 ## Evidence and document ownership
 

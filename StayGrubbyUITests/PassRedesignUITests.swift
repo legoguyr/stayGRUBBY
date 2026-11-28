@@ -44,7 +44,7 @@ final class PassRedesignUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.staticTexts["Harissa Chicken with Roasted Peppers"].exists, "The sheet names the Dish")
         let hands = app.buttons["comments-hands"]; XCTAssertTrue(hands.waitForExistence(timeout: 5))
         hands.tap()
-        XCTAssertTrue(NSPredicate(format: "value == '1 Hands'").evaluate(with: hands) || hands.waitForValue("1 Hands"), "Hands work in the sheet")
+        XCTAssertTrue(NSPredicate(format: "value == '1 Hand'").evaluate(with: hands) || hands.waitForValue("1 Hand"), "Hands work in the sheet")
         XCTAssertTrue(app.buttons["social-report-comment"].exists, "Reporting stays available on others' comments")
         let input = app.textFields["comment-body"]; XCTAssertTrue(input.waitForExistence(timeout: 5))
         input.tap(); input.typeText("Mint is a great call")

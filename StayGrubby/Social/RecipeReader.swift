@@ -154,7 +154,7 @@ struct RecipeReaderContent: View {
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
                 if let source = recipe.content.source, !source.isEmpty { Text("Source · \(source)") }
                 if let url = recipe.content.externalURL.flatMap(URL.init(string:)) { Link("Original source", destination: url) }
-                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id) }
+                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id); SousRemakesLabel(scope: .recipe(recipe.id)) }
                 Text("Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             }.font(SGTheme.TypeRole.body)
         }

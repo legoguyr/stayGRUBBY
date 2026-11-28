@@ -103,7 +103,8 @@ struct RankedDishRow: View {
                 .font(SGTheme.TypeRole.dish).lineLimit(textSize.isAccessibilitySize ? nil : 2)
             if let version = attempt.meaningfulVersionLabel { Text(version).font(SGTheme.TypeRole.body)
                 .foregroundStyle(.secondary).lineLimit(textSize.isAccessibilitySize ? nil : 2) }
-            Text(attempt.category.label).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            Text([attempt.category.label, attempt.otherCookCountLabel].compactMap { $0 }.joined(separator: " · "))
+                .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
     private var photo: some View {
@@ -231,6 +232,7 @@ struct SignatureRankHero: View {
                     SGEyebrow(text: "01 · Signature Dish")
                     Text(attempt.dish?.name ?? attempt.displayName).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
                     if let version = attempt.meaningfulVersionLabel { Text(version).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
+                    if let count = attempt.otherCookCountLabel { Text(count).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: SGTheme.Space.small)
                 if let item = attempt.rankedItem { ScoreBadge(score: item.score) }

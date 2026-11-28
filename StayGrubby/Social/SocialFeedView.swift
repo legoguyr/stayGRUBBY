@@ -180,7 +180,12 @@ struct SocialFeedCard: View {
             if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
             if active {
                 SocialEngagementView(post: post) {
-                    if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
+                    HStack(spacing: SGTheme.Space.xSmall) {
+                        if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
+                        // Make My Version (November 28, 2026): cook someone else's Dish yourself, ranked in your own
+                        // Grub Rank with credit to them. Reuses the existing recreate flow (`social_cooking recreate`).
+                        if !post.isAuthor { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+                    }
                 }
             }
         }
@@ -235,7 +240,7 @@ struct SocialRecipeChip: View {
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
         Button { navigate(.currentRecipe(recipeID)) } label: {
-            Label("Recipe", systemImage: "book.closed").font(SGTheme.TypeRole.secondary.weight(.semibold))
+            Label("View Recipe", systemImage: "book.closed").font(SGTheme.TypeRole.secondary.weight(.semibold))
                 .padding(.horizontal, SGTheme.Space.small).frame(minHeight: 32)
                 .background(SGTheme.ColorToken.surface, in: Capsule())
                 .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
@@ -243,6 +248,22 @@ struct SocialRecipeChip: View {
         .buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent)
         .accessibilityLabel("View Recipe").accessibilityHint("Opens the latest version of the linked Recipe")
         .accessibilityIdentifier("post-recipe")
+    }
+}
+
+struct SocialMakeMyVersionChip: View {
+    let postID: UUID
+    var navigate: (SocialPostRoute) -> Void
+    var body: some View {
+        Button { navigate(.recreate(postID)) } label: {
+            Label("Make My Version", systemImage: "frying.pan").font(SGTheme.TypeRole.secondary.weight(.semibold))
+                .padding(.horizontal, SGTheme.Space.small).frame(minHeight: 32)
+                .background(SGTheme.ColorToken.surface, in: Capsule())
+                .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent)
+        .accessibilityHint("Cook and rank your own version, with credit to the original cook")
+        .accessibilityIdentifier("recreate-\(postID)")
     }
 }
 

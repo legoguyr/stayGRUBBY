@@ -70,6 +70,8 @@ struct DishCooksSection: View {
     var current: CookingAttempt? = nil
     /// Destination-based rows for hosts outside the Grub Rank stack (the Recipe reader).
     var linksByDestination = false
+    /// A cook's own page lists only the Dish's other cooks (the current one is the page itself).
+    var othersOnly = false
     var title = "Cooks"
     var cookAgain: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var textSize
@@ -83,7 +85,12 @@ struct DishCooksSection: View {
                 SGSectionHeader(title: title) { cookAgainButton(cookAgain) }
             }
             let marks = CookMarks(entries: entries)
-            ForEach(entries, id: \.attempt.id) { entry in
+            let shown = othersOnly ? entries.filter { $0.attempt.id != current?.id } : entries
+            if othersOnly && shown.isEmpty {
+                Text("This is your only cook of this Dish so far.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("dish-no-other-cooks")
+            }
+            ForEach(shown, id: \.attempt.id) { entry in
                 let tags = marks.tags(for: entry.attempt)
                 if entry.attempt.id == current?.id {
                     row(entry.attempt, rank: entry.rank, current: true, tags: tags)

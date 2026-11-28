@@ -33,6 +33,12 @@ final class CookingAttempt {
     var meaningfulVersionLabel: String? {
         CookName.label(custom: versionTitle, sequence: sequenceNumber, siblingCount: dish?.attempts.count ?? 1)
     }
+    /// "Cooked 2 times" on Grub Rank rows (same words as the Cook page header), so repeat cooks are
+    /// discoverable from any of them.
+    var otherCookCountLabel: String? {
+        let count = dish?.attempts.filter { $0.rankedItem != nil }.count ?? 0
+        return count > 1 ? "Cooked \(count) times" : nil
+    }
     var displayName: String { [dish?.name ?? rankedItem?.name ?? "Dish", meaningfulVersionLabel].compactMap { $0 }.joined(separator: " — ") }
     var dietaryTags: Set<DietaryTag> { Set(tags.filter { $0.kindCode == CookingTagKind.dietary.rawValue }.compactMap { DietaryTag(rawValue: $0.value) }) }
     var allergyTags: Set<AllergyTag> { Set(tags.filter { $0.kindCode == CookingTagKind.allergy.rawValue }.compactMap { AllergyTag(rawValue: $0.value) }) }

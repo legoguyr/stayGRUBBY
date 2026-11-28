@@ -56,11 +56,13 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["cook-existing-dish"].exists)
     }
-    @MainActor func testRunItBackEntryIsHiddenWithoutRemovingSharedCooking() throws {
+    /// Make My Version (owner, November 28, 2026) replaces the hidden Run It Back entry on others' posts.
+    @MainActor func testMakeMyVersionEntryOnOthersPostsWithSharedCookingKept() throws {
         let app = launch(["--test-light"]); app.tabBars.buttons["The Pass"].tap()
         XCTAssertTrue(app.buttons["post-open-20000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.buttons["recreate-20000000-0000-0000-0000-000000000001"].exists)
-        XCTAssertFalse(app.buttons["Run It Back"].exists)
+        let entry = app.buttons["recreate-20000000-0000-0000-0000-000000000001"]
+        for _ in 0..<4 where !entry.exists { app.swipeUp() }
+        XCTAssertTrue(entry.exists && entry.label.contains("Make My Version"))
         notifications(app)
         XCTAssertTrue(app.buttons["notification-50000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
     }

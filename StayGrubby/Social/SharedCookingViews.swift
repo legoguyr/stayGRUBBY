@@ -143,21 +143,21 @@ struct SharedCookingEntryView: View {
                     }
                 }
                 if let post {
-                    Text(post.title).font(.title2.bold()); Text("Run It Back from \(post.author.displayName)’s cooking")
-                    if post.recipeID != nil { NavigationLink("View recipe") { SharedRecipeView(postID: post.id) } }
+                    Text(post.title).font(.title2.bold()); Text("Your own version of \(post.author.displayName)’s cook")
+                    if post.recipeID != nil { NavigationLink("View Recipe") { SharedRecipeView(postID: post.id) } }
                 }
                 if let existing {
                     NavigationLink("View my saved cook") { AttemptDetailView(attempt: existing) }
                 } else if completed { Text("Already added to your cooking. Let your account finish restoring to see it here.") }
                 else if event?.isOwner != true && (event != nil || post != nil) {
-                    Text("Review the details and rank this cook in your own library. Scores, comparisons, private notes and photos are never copied.")
+                    Text("Cook it your way and rank it in your own Grub Rank. \(post?.author.displayName ?? "The original cook") gets the credit; their score, notes and photos are never copied.")
                     if event != nil { Text("Joining confirms you cooked together. Participation may appear to mutual Sous Chefs when either cook is shared.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
-                    Button(event != nil ? "Add to My Cooking" : "Run It Back") { Task { await begin() } }
+                    Button(event != nil ? "Add to My Cooking" : "Make My Version") { Task { await begin() } }
                         .accessibilityIdentifier("shared-begin").disabled(busy)
                     if event != nil { Button("Decline invitation", role: .destructive) { Task { await decline() } }.accessibilityIdentifier("shared-decline").disabled(busy) }
                 }
             }
-        }.navigationTitle(eventID == nil ? "Run It Back" : "Cooked Together").navigationBarTitleDisplayMode(.inline)
+        }.navigationTitle(eventID == nil ? "Make My Version" : "Cooked Together").navigationBarTitleDisplayMode(.inline)
             .task { await load() }.refreshable { await load() }
             .onSocialRefresh { if !busy { await load() } }
             .onChange(of: phase) { _, next in generation = UUID(); event = nil; post = nil; if next == .active { Task { await load() } } }
@@ -222,13 +222,22 @@ struct CookingProvenanceView: View {
     @State private var page: CookingProvenancePage?
     @State private var failed = false
     @State private var generation = UUID()
+    @State private var creditPerson: SocialPerson?
     var body: some View {
         if request != nil {
             VStack(alignment: .leading, spacing: 8) {
                 if let page {
                     ForEach(page.origins) { origin in
-                        Text(origin.kind == "recreated" ? origin.creator.map { "Inspired by \($0.displayName)" } ?? "Original cooking activity unavailable" : origin.creator.map { "Cooked with \($0.displayName)" } ?? "Cooked Together · original activity unavailable")
-                            .font(SGTheme.TypeRole.body)
+                        // Tappable credit to the original cook (Make My Version, November 28, 2026).
+                        if origin.kind == "recreated", let creator = origin.creator {
+                            Button { creditPerson = creator } label: {
+                                Label("Inspired by \(creator.handle)", systemImage: "person.crop.circle").font(SGTheme.TypeRole.body)
+                                    .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+                            }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("cook-inspired-by")
+                        } else {
+                            Text(origin.kind == "recreated" ? "Original cooking activity unavailable" : origin.creator.map { "Cooked with \($0.displayName)" } ?? "Cooked Together · original activity unavailable")
+                                .font(SGTheme.TypeRole.body)
+                        }
                     }
                     ForEach(page.events) { event in
                         NavigationLink(SharedCookingEvent.collaboratorLine(event)) { SharedCookingEntryView(eventID: event.id) }
@@ -242,6 +251,12 @@ struct CookingProvenanceView: View {
                 .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
                 .onChange(of: phase) { _, next in generation = UUID(); page = nil; if next == .active { Task { await load() } } }
                 .onDisappear { generation = UUID() }
+                .sheet(item: $creditPerson) { person in
+                    NavigationStack {
+                        FriendProfileView(person: person) {}
+                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { creditPerson = nil } } }
+                    }
+                }
         }
     }
     private func load() async {

@@ -192,8 +192,13 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
             publishing = intent.id; failed.remove(intent.id)
             do {
                 let bytes = intent.includePhoto ? attempt.primaryImage.flatMap { LocalPhotoStore.data(for: $0, thumbnail: false, rootURL: root) } : nil
+                // Same Recipe the composer attaches by default: the cook's or Dish's own Recipe, only when it is
+                // already shared with Sous Chefs (a private Recipe is never attached here, so nothing is re-shared).
+                let attachment = RecipeAttachmentModel()
+                await attachment.resolve(attemptID: attempt.id, postID: nil, dish: attempt.dish, request: request, cache: nil)
                 _ = try await SocialPostPublisher.publish(attemptID: attempt.id, postID: intent.postID, revision: revision,
-                    includePhoto: intent.includePhoto, photo: bytes, request: request, media: media, scoreLocked: intent.scoreWasLocked != false, prepared: { post in
+                    includePhoto: intent.includePhoto, photo: bytes, request: request, media: media, sharedRecipe: attachment.selection,
+                    scoreLocked: intent.scoreWasLocked != false, prepared: { post in
                         guard token == self.generation else { throw CancellationError() }
                         if let index = self.intents.firstIndex(where: { $0.id == intent.id }) {
                             self.intents[index].postID = post.id; try self.persist()

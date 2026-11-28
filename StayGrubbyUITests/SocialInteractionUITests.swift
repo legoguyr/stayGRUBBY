@@ -9,7 +9,7 @@ final class SocialInteractionUITests: StayGrubbyUITestCase {
         let like = app.buttons["social-like-20000000-0000-0000-0000-000000000001"]
         for _ in 0..<3 { if like.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(like.waitForExistence(timeout: 8)); like.tap()
-        let liked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Remove Hands, unlike post' AND value == '1 Hands'"), object: like)
+        let liked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Remove Hands, unlike post' AND value == '1 Hand'"), object: like)
         XCTAssertEqual(XCTWaiter.wait(for: [liked], timeout: 5), .completed)
         like.tap()
         let unliked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Give Hands, like this cook' AND value == '0 Hands'"), object: like)

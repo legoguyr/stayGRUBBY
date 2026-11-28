@@ -60,7 +60,7 @@ struct RecipeCookingProvenance: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             ForEach(cooks) { cook in
                 Text("Recipe · \(cook.snapshot.title)").font(SGTheme.TypeRole.headline)
-                if let creator = cook.creatorName { Text("Created by \(creator)").font(SGTheme.TypeRole.body) }
+                if let creator = cook.creatorName { Text("Made from \(creator)’s Recipe").font(SGTheme.TypeRole.body) }
                 if let source = cook.snapshot.source { Text("Source · \(source)").font(SGTheme.TypeRole.body) }
                 Text("Recipe revision \(cook.revision) when this cook began").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                 NavigationLink("View recipe used for this cook") { RecipeSnapshotView(cook: cook) }
@@ -81,7 +81,7 @@ struct RecipeSnapshotView: View {
     var body: some View {
         List {
             Text(cook.snapshot.title).font(.title2.bold())
-            if let creator = cook.creatorName { Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-snapshot-creator") }
+            if let creator = cook.creatorName { Text("Made from \(creator)’s Recipe").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-snapshot-creator") }
             if let description = cook.snapshot.description { Text(description) }
             if let source = cook.snapshot.source { Text("Source · \(source)") }
             RecipeReadingBody(content: cook.snapshot)

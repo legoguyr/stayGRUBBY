@@ -158,8 +158,9 @@ import Supabase
         defer { try? FileManager.default.removeItem(at: root) }
         let worker = SocialPublicationCoordinator()
         var attempts = 0
-        let request: SocialRequest = { _, _, _ in
-            attempts += 1
+        // Counts publication attempts only (the Recipe-attachment lookup is a separate read).
+        let request: SocialRequest = { endpoint, action, _ in
+            if endpoint == "social_content" && action == "prepare" { attempts += 1 }
             throw PostgrestError(code: "PT422", message: "Text needs review")
         }
         worker.connect(context: context, root: root, accountID: owner, request: request, media: nil, sync: nil)

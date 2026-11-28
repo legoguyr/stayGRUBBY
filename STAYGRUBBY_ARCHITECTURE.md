@@ -8,7 +8,7 @@ Status vocabulary used across canonical docs: **Implemented and verified** · **
 
 StayGrubby (`#stayGRUBBY`) is a personal cooking journal built around comparison ranking. Users record what they actually cook, rank it against what they have cooked before, build a meaningful history, keep the Recipes worth making again, and optionally share that experience with people they know.
 
-**Cook → Rank → Remember → Share → Interact → Run It Back** (core loop) · **DISCOVER → SAVE → COOK → RANK → REMEMBER → SHARE → INSPIRE** (broader loop).
+**Cook → Rank → Remember → Share → Interact → Make My Version** (core loop; Sous Remakes count how often others remake your cooking, computed server-side by `api.sous_remakes` from `cooking_origins`, `recipe_cooks` and `recipe_forks`, never stored) · **DISCOVER → SAVE → COOK → RANK → REMEMBER → SHARE → INSPIRE** (broader loop).
 
 Cooking, saving a Recipe and publishing a post are separate actions. Saving or discovering never means something was cooked or ranked. Popularity, engagement and social activity never change personal ranking. StayGrubby is not a generic social network, a short-video food feed, a generic Recipe manager, an AI chatbot around Recipes, or gamification disconnected from cooking. Long-term it grows into a private, personalized cooking intelligence built from normal use ([PERSONAL_COOKING_INTELLIGENCE.md](PERSONAL_COOKING_INTELLIGENCE.md); approved future, not implemented).
 

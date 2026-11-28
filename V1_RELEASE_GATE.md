@@ -4,6 +4,19 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## 1.0 (10) features and UX pass — November 28, 2026
+
+**Missing repeat Cook root cause:** presentation filter, not sync/eligibility/data. Grub Rank was hard-coded to one row per Dish (its best-ranked cook, owner decision November 18), so a repeat Cook ranked below an earlier Cook of the same Dish was hidden. Now every ranked Cook has its own row and global rank; Dish Variation pages stay one row per Dish.
+
+- [x] Grub Rank lists every Cook; rows and the #1 hero show "Cooked N times"; the Cook page lists "Other Cooks of This Dish" (others only) with Cook Again.
+- [x] View Recipe on The Pass: automatic "Share with Sous Chefs" posts never attached a Recipe (only the manual composer did; 1 of 22 live posts had one). They now attach the cook's/Dish's own Recipe only when it is already shared with Sous Chefs (no privacy change); the chip reads "View Recipe". Older posts: author can add it from the post ⋯ › Recipe Sharing.
+- [x] Persistent sharing: a labelled Share button on every Cook page (same renderer/share sheet: image + caption, Save Image); the duplicate toolbar icon was removed.
+- [x] UX: "Total Makes" → "Cooks Ranked"; "1 Hands" → "1 Hand"; principle "Simple on the surface, powerful underneath" recorded in UI_ARCHITECTURE §1.
+- [x] Make My Version on others' posts (feed and post detail), reusing the existing recreate flow and provenance; credit "Inspired by @username" (tappable to their profile) on the Cook page and posts; Recipe-based cooks read "Made from [name]’s Recipe".
+- [x] Sous Remakes: `api.sous_remakes` (migration `20261128230000_sous_remakes`, **not deployed**) counts other people's saved, non-deleted cooks linked to your post, Recipe or a private copy of it, including Cook Again of a remake; one cook counts once; own/blocked/inactive excluded; unique-people figure returned but not shown. Shown as "28 Sous Remakes" in My Kitchen, on the Cook page (Dish) and your Recipes, only when above zero; shows nothing until deployed.
+- [ ] Deploy `20261128230000_sous_remakes` (owner approval; Codex review recommended). Build 1.0 (10) owner physical review, then TestFlight approval.
+- Deferred (post-launch, need a server change or larger redesign): unnamed repeat cooks still read "Version N" (the server writes that fallback into posts); one Make My Version origin per person per post (repeat cooks count via the remaker's Dish instead); two identical share icons in My Kitchen (profile vs Signature Dishes); the Cook page offers both a View Recipe row and a Recipe tab; first-launch splash duration.
+
 ## Pre-launch UX refinements — November 24, 2026 (friend test)
 
 - [x] **Cook date:** new cooks already default to today and save without touching the date; the label no longer says "(required)" ("Date cooked"; fallback button "Add date cooked"). No data or validation change.

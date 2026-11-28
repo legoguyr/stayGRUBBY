@@ -30,10 +30,10 @@ struct SocialEngagementView<Accessory: View>: View {
                 Button { Task { await update(current.liked == true ? "unlike" : "like") } } label: {
                     HStack(spacing: 6) {
                         Text("🙌").scaleEffect(current.liked == true && !reduceMotion ? 1.12 : 1)
-                        Text(current.liked == true || (current.likeCount ?? 0) > 0 ? "\(current.likeCount ?? 0) Hands" : "Give Hands")
+                        Text(current.liked == true || (current.likeCount ?? 0) > 0 ? SocialHands.count(current.likeCount ?? 0) : "Give Hands")
                     }.font(SGTheme.TypeRole.body.weight(.semibold)).frame(minHeight: 44)
                 }.accessibilityLabel(current.liked == true ? "Remove Hands, unlike post" : "Give Hands, like this cook")
-                    .accessibilityValue("\(current.likeCount ?? 0) Hands").accessibilityIdentifier("social-like-\(post.id)")
+                    .accessibilityValue(SocialHands.count(current.likeCount ?? 0)).accessibilityIdentifier("social-like-\(post.id)")
                 Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
                     .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
                 Spacer(minLength: 0)
@@ -166,7 +166,7 @@ struct SocialCommentsView: View {
                     .frame(minHeight: SGTheme.Size.minimumTap)
                     .background(post.liked == true ? SGTheme.ColorToken.selected : SGTheme.ColorToken.surface, in: Capsule())
             }.buttonStyle(.plain).disabled(busy)
-                .accessibilityLabel(post.liked == true ? "Remove Hands" : "Give Hands").accessibilityValue("\(post.likeCount ?? 0) Hands")
+                .accessibilityLabel(post.liked == true ? "Remove Hands" : "Give Hands").accessibilityValue(SocialHands.count(post.likeCount ?? 0))
                 .accessibilityIdentifier("comments-hands")
         }.padding(.vertical, SGTheme.Space.xSmall)
     }
@@ -261,4 +261,9 @@ struct SocialCommentsView: View {
         do { _ = try await request("social_interactions", "deleteComment", .init(postID: postID, commentID: comment.id)); await load(); NotificationCenter.default.post(name: .socialEngagementChanged, object: nil) }
         catch is CancellationError { } catch { failed = true }
     }
+}
+
+/// "1 Hand" / "3 Hands": the count reads naturally (November 28, 2026). The action stays "Give Hands".
+nonisolated enum SocialHands {
+    static func count(_ value: Int) -> String { value == 1 ? "1 Hand" : "\(value) Hands" }
 }

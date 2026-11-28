@@ -83,7 +83,6 @@ struct DishView: View {
             if tab == .recipe { RecipeReaderToolbar(model: recipe) }
             else if let shownCook {
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    DishShareAction(model: .make(for: shownCook), toolbar: true, currentModel: { .make(for: shownCook) })
                     DishActions(editCook: { editing = true }, rerank: { reranking = true },
                                 shareWithSousChefs: request == nil ? nil : { sharingSocial = true },
                                 editDishText: { editingDishText = true },
@@ -155,7 +154,14 @@ struct DishView: View {
         } else {
             SGHeroMedia(media: nil, name: dishName)
         }
-        if let shownCook { DishIdentityHeader(attempt: shownCook, showsCookCount: true) }
+        if let shownCook {
+            DishIdentityHeader(attempt: shownCook, showsCookCount: true)
+            if let dish { SousRemakesLabel(scope: .dish(dish.id)) }
+            // A visible Share for this cook's ranking image (the toolbar icon alone was easy to miss). Same
+            // renderer and share sheet as the ranking result; reads current score/rank, writes nothing.
+            DishShareAction(model: .make(for: shownCook), compact: true,
+                            currentModel: { .make(for: shownCook) })
+        }
         else {
             VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
                 SGEyebrow(text: "Not cooked yet").accessibilityIdentifier("dish-not-cooked")
@@ -260,7 +266,8 @@ private struct DishRankingTab: View {
             }
         }
         if let dish, let cook {
-            DishCooksSection(dish: dish, current: cook, cookAgain: cook.rankedItem?.list == nil ? nil : cookAgain)
+            DishCooksSection(dish: dish, current: cook, othersOnly: true, title: "Other Cooks of This Dish",
+                             cookAgain: cook.rankedItem?.list == nil ? nil : cookAgain)
             if let separateCooks {
                 // Several cooks that are really different Dishes (e.g. three risottos) are separated here.
                 Button(action: separateCooks) {

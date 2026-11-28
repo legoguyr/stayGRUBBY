@@ -644,6 +644,11 @@ import Supabase
             }
             return try JSONEncoder().encode(SocialPostsPage(posts: payload.postID == nil ? posts.filter(\.isAuthor) : posts.filter { $0.id == payload.postID }))
         }
+        if endpoint == "sous_remakes" {
+            // Fixture counts for isolated review stores only.
+            let remakes = action == "mine" ? 28 : action == "dish" ? 3 : 2
+            return try JSONEncoder().encode(SousRemakeCount(remakes: remakes, cooks: max(1, remakes / 2)))
+        }
         if endpoint == "staff_status" {
             return Data((ProcessInfo.processInfo.arguments.contains("--moderation-review") ? #"{"role":"admin"}"# : #"{"role":null}"#).utf8)
         }

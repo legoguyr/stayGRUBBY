@@ -44,7 +44,7 @@ final class DesignReviewUITests: StayGrubbyUITestCase {
             tab("The Pass", app); XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "primary-brand-title", "The Pass")).firstMatch.waitForExistence(timeout: 8)); shot("08 The Pass \(appearance)", app)
             let hands = app.buttons["social-like-20000000-0000-0000-0000-000000000001"]
             reach(hands, app); hands.tap()
-            let liked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1 Hands'"), object: hands)
+            let liked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1 Hand'"), object: hands)
             XCTAssertEqual(XCTWaiter.wait(for: [liked], timeout: 8), .completed); shot("09 Hands \(appearance)", app)
             reach(app.buttons["notifications-open"], app); app.buttons["notifications-open"].tap()
             XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8)); shot("10 Order Up \(appearance)", app)

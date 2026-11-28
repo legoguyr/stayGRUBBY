@@ -35,7 +35,7 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
             XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 20))
             transition(firstRow(app), to: app.navigationBars["Dish Details"], app)
             let share = app.buttons["detail-share-dish"], menu = app.buttons["cook-more-actions"]
-            XCTAssertEqual(share.frame.midY, menu.frame.midY, accuracy: 2)
+            XCTAssertGreaterThan(share.frame.minY, menu.frame.maxY) // Labelled Share in the page body (Nov 28, 2026), not a second toolbar icon.
             XCTAssertGreaterThanOrEqual(share.frame.height, 44 - 0.01)
             capture("Native Dish toolbar \(appearance)", app)
             transition(app.cookAction("detail-edit-cook"), to: app.textFields["version-title"], app)
@@ -52,14 +52,18 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
             app.terminate()
         }
     }
-    /// All Dishes: one row per Dish, numbered 1, 2, 3… by its best cook; no view toggle (Nov 18, 2026).
-    @MainActor func testAllDishesShowsOneRowPerDishWithoutChangingUnlockProgress() {
+    /// Grub Rank lists every ranked cook in its own row with its global rank; no view toggle (Nov 28, 2026,
+    /// replacing the November 18 one-row-per-Dish view).
+    @MainActor func testGrubRankShowsEveryCookWithoutChangingUnlockProgress() {
         let app = launch(9)
         app.showAllVersions() // asserts there is no view toggle
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))
         XCTAssertTrue(rows.matching(NSPredicate(format: "label BEGINSWITH 'Rank 1,'")).firstMatch.waitForExistence(timeout: 15))
-        XCTAssertTrue(rows.matching(NSPredicate(format: "label BEGINSWITH 'Rank 2,'")).firstMatch.exists, "Dish numbers have no gaps")
-        XCTAssertFalse(rows.matching(NSPredicate(format: "label CONTAINS 'Version 1'")).firstMatch.exists, "A Dish's lower cook doesn't get its own row")
+        XCTAssertTrue(rows.matching(NSPredicate(format: "label BEGINSWITH 'Rank 2,'")).firstMatch.exists, "Ranks have no gaps")
+        let lower = rows.matching(NSPredicate(format: "label CONTAINS 'Version 1'")).firstMatch
+        for _ in 0..<6 where !lower.exists { app.swipeUp() }
+        XCTAssertTrue(lower.exists, "A Dish's lower-ranked cook has its own row")
+        app.swipeDown(); app.swipeDown(); app.swipeDown()
         let banner = app.descendants(matching: .any)["score-unlock-banner"]
         XCTAssertTrue(banner.label.contains("9 / 10")); capture("All Dishes", app)
     }
@@ -68,7 +72,7 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
         transition(firstRow(app), to: app.navigationBars["Dish Details"], app)
         let share = app.buttons["detail-share-dish"], menu = app.buttons["cook-more-actions"]
         XCTAssertTrue(share.exists && menu.exists)
-        XCTAssertEqual(share.frame.midY, menu.frame.midY, accuracy: 2)
+        XCTAssertGreaterThan(share.frame.minY, menu.frame.maxY) // Labelled Share in the page body (Nov 28, 2026), not a second toolbar icon.
         capture("Native Detail toolbar red", app)
         transition(app.cookAction("detail-rerank"), to: app.buttons["Liked it"], app)
         XCTAssertTrue(app.buttons["It was fine"].exists && app.buttons["Didn't like it"].exists)
@@ -98,7 +102,7 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
         for _ in 0..<12 { if entries.exists { break }; app.swipeUp() }
         XCTAssertTrue(entries.exists)
         XCTAssertEqual(entries.label,
-                       "12 total makes", "Re-rank must not count as another entry in Profile")
+                       "12 cooks ranked", "Re-rank must not count as another entry in Profile")
         for _ in 0..<8 { if top.isHittable { break }; app.swipeDown() }
         tap(top, app)
         XCTAssertTrue(app.cells.matching(identifier: "actionGroupCell").matching(NSPredicate(format: "label == 'Copy'")).firstMatch.waitForExistence(timeout: 15))
@@ -149,7 +153,7 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
         let entries = app.descendants(matching: .any).matching(identifier: "profile-entry-count").firstMatch
         for _ in 0..<12 { if entries.exists { break }; app.swipeUp() }
         XCTAssertTrue(entries.waitForExistence(timeout: 15))
-        XCTAssertEqual(entries.label, "10 total makes")
+        XCTAssertEqual(entries.label, "10 cooks ranked")
         XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "profile-dish-count").firstMatch.label,
                        dishCountBefore, "The tenth independently ranked version is not a new Dish")
         XCTAssertTrue(app.buttons["profile-share-top-three"].isEnabled)
@@ -167,7 +171,7 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
         app.launchWithReviewOptions()
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 20))
         let golden = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Golden sear'")).firstMatch
-        XCTAssertFalse(golden.exists)
+        // Every cook has its own row now (Nov 28, 2026), so the lower cook is listed before searching too.
         // Grub Rank has no Dietary filter (Food Bible owns that depth); search finds the lower cook.
         XCTAssertFalse(app.buttons["ranking-filter-dietary"].exists)
         app.revealSearch()

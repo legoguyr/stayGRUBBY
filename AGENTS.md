@@ -33,7 +33,8 @@ Use established vocabulary where appropriate:
 | Friends / friend requests | Sous Chefs / Requests |
 | Cooked Together tagging | Tag a Sous Chef 🧑‍🍳 |
 | Likes / Like action | Hands 🙌 / Give Hands 🙌 |
-| Notifications / new notification / Recreate | Tickets 🎟️ / New Ticket / Run It Back (entry points hidden) |
+| Notifications / new notification | Tickets 🎟️ / New Ticket |
+| Cook someone else's shared Dish / credit / impact count | Make My Version (owner decision, November 28, 2026; replaces the hidden Run It Back entry) / Inspired by @username, Made from [name]’s Recipe / Sous Remakes ("28 Sous Remakes") |
 | Internal publish / external share | Post to The Pass / Posted to The Pass / Share |
 | Cook from a Recipe | Rank My Version |
 | Cooking Attempt / its name / unnamed fallback | cook ("3 cooks") / Cook Name / Version N |
