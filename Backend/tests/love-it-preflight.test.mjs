@@ -1,5 +1,5 @@
 import{fixture}from'./social-harness.mjs';import{readFile}from'node:fs/promises';import{randomUUID}from'node:crypto';
-const name='20261124230000_love_it_reaction.sql';const{db,users,actor,rpc,cooking,check,finish}=await fixture({before:name});
+const name='20261128213512_love_it_reaction.sql';const{db,users,actor,rpc,cooking,check,finish}=await fixture({before:name});
 async function fingerprint(){await db.exec('reset role');const out={};for(const{tablename:t}of(await db.query("select tablename from pg_tables where schemaname='staygrubby' order by tablename")).rows)out[t]=(await db.query(`select coalesce(jsonb_agg(x order by x::text),'[]') value from(select to_jsonb(t) x from staygrubby."${t}" t)y`)).rows[0].value;out.storage=(await db.query("select coalesce(jsonb_agg(x order by x::text),'[]') value from(select to_jsonb(t) x from storage.objects t)y")).rows[0].value;return JSON.stringify(out);}
 try{
  const graph=await cooking(0,10);await actor(0);await rpc('social_identity','save',{displayName:'Fixture',username:'love_preflight',discoverable:true});await db.exec('reset role');

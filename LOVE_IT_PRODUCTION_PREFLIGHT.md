@@ -1,5 +1,7 @@
 # Love It production preflight — November 24, 2026
 
+> **Deployed November 28, 2026** as `20261128213512_love_it_reaction` (renamed byte-identically from `20261124230000`); deployment record in [supabase/README.md](supabase/README.md#love-it-scoring-helper--november-28-2026).
+
 ## Decision
 
 **GO for the function-only production migration, after explicit deployment approval.** No corruption or historical rewrite blocker found. This is not client-release or owner physical acceptance. **Not a claim of exact Love It display on older builds:** builds through 1.0 (9) intentionally display the Liked fallback. If identical four-reaction scores across every supported client is mandatory, that mixed-version rollout is **NO-GO until older builds are retired/updated**; the current migration does not enforce a Love It minimum build.
