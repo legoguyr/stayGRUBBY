@@ -16,7 +16,22 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 - [x] Sous Remakes: `api.sous_remakes` (migration `20261129191910_sous_remakes`, **deployed November 29, 2026**) counts other people's saved, non-deleted cooks linked to your post, Recipe or a private copy of it, including Cook Again of a remake; one cook counts once; own/blocked/inactive excluded; unique-people figure returned but not shown. Shown as "28 Sous Remakes" in My Kitchen, on the Cook page (Dish) and your Recipes, only when above zero; no live remakes yet (production count 0).
 - [x] Deploy `20261129191910_sous_remakes` (owner-approved November 29, 2026; see supabase/README.md).
 - [ ] Build 1.0 (10) owner physical review, then TestFlight approval.
-- Deferred (post-launch, need a server change or larger redesign): unnamed repeat cooks still read "Version N" (the server writes that fallback into posts); one Make My Version origin per person per post (repeat cooks count via the remaker's Dish instead); two identical share icons in My Kitchen (profile vs Signature Dishes); the Cook page offers both a View Recipe row and a Recipe tab; first-launch splash duration.
+- Deferred (post-launch): one Make My Version origin per person per post (repeat cooks count via the remaker's Dish instead); first-launch splash duration.
+
+### Final UX audit — November 29, 2026 (1.0 (10))
+
+Reviewed Food Bible, Add Recipe, Recipe reader, Settings and its sub-pages, Profile, Sharing Preferences, Sous Chefs, a Sous Chef's Kitchen, the Post to The Pass composer, My Kitchen, The Pass and the Cook page.
+
+- [x] Unnamed repeat cooks read **Cook N** (was "Version N"), including older posts and the server's post snapshot (display-only mapping of an exact "Version N"; no data rewritten, no migration).
+- [x] My Kitchen: the Signature Dishes share is labelled "Share", distinct from the header's Share My Kitchen icon.
+- [x] Cook page: the Recipe tab appears only when the Dish has a Recipe; otherwise one Add Recipe row (no empty tab, no second Add action). With a Recipe, the View Recipe preview row (time, yield, ingredients) stays as the in-page entry to the tab.
+- [x] Locked Share on the Cook page says why: "Share unlocks at 10 cooks ranked".
+- [x] Grub Rank rows 2–3 read "Signature Dish" (each one is), matching the #1 hero.
+- [x] Settings: the published Community Guidelines link is always shown (it was hidden behind the off `legal_terms` flag); Social and Privacy & Safety merged into one "Sharing & Privacy" section.
+- [x] Add Recipe chooser: "Cancel" instead of "Done" until a Recipe is saved.
+- [x] The Pass: View Recipe and Make My Version chips stay on one line (they stack when they don't fit beside Hands).
+- [x] Post to The Pass and Sharing Preferences copy shortened; the repeated section title and the share-sheet footnote were removed.
+- Deferred, documented: Tickets is reachable from both The Pass and My Kitchen headers (intentional quick access; revisit with usage); Sharing Preferences keeps its explicit Save; Settings shows the project build number (currently 4), which the TestFlight archive sets; the server-side "Version N" post snapshot text (display already reads "Cook N"; a server change is optional post-launch).
 
 ## Pre-launch UX refinements — November 24, 2026 (friend test)
 

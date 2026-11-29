@@ -7,7 +7,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
     /// Opens a Grub Rank row's Dish page; the first tap after a sheet closes is sometimes swallowed.
     @MainActor private func openDish(_ row: XCUIElement, _ app: XCUIApplication) {
         XCTAssertTrue(row.waitForExistence(timeout: 8))
-        for _ in 0..<3 { row.tap(); if app.segmentedControls["dish-tabs"].waitForExistence(timeout: 4) { return } }
+        for _ in 0..<3 { row.tap(); if app.staticTexts["dish-title"].waitForExistence(timeout: 4) { return } }
         XCTFail("Dish page did not open")
     }
     /// The Cook Name field sits below the Dish fields (and collections); bring it on screen first.
@@ -166,8 +166,9 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         if !app.rankingHeader.exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         let saffron = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Saffron Risotto'")).firstMatch
         openDish(saffron, app)
-        app.segmentedControls["dish-tabs"].buttons["Recipe"].tap()
-        XCTAssertTrue(app.buttons["dish-link-recipe"].waitForExistence(timeout: 10), "No inherited Recipe")
+        // A Dish without a Recipe offers one Add Recipe row and no empty Recipe tab (November 29, 2026).
+        XCTAssertTrue(app.buttons["dish-add-recipe"].waitForExistence(timeout: 10), "No inherited Recipe")
+        XCTAssertFalse(app.segmentedControls["dish-tabs"].exists)
     }
 
     /// Recipe safety (November 20, 2026): Unlink keeps the Recipe in Food Bible; Delete moves it to Recently

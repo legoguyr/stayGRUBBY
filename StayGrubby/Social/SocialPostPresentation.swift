@@ -20,7 +20,7 @@ nonisolated enum SocialPostPresentation {
     /// One secondary line under the Dish name: Cook Name, then course • cuisine. A Cook Name that only
     /// repeats the Dish name is left out (no repeated metadata).
     static func cookLine(_ post: SocialPost) -> String? {
-        let cook = post.versionTitle?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cook = post.cookName
         let fold: (String) -> String = { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).trimmingCharacters(in: .whitespacesAndNewlines) }
         let distinct = cook.flatMap { $0.isEmpty || fold($0) == fold(post.title) ? nil : $0 }
         let parts = [distinct, metadata(post.metadata)].compactMap { $0 }

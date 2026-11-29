@@ -80,7 +80,7 @@ final class PublicDescriptionUITests: StayGrubbyUITestCase {
         app.tabBars.buttons["Grub Rank"].tap()
         if !app.rankingHeader.exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         XCTAssertTrue(row.waitForExistence(timeout: 8)); row.tap()
-        let firstCook = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Version 1' OR label CONTAINS 'First'")).firstMatch
+        let firstCook = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Cook 1' OR label CONTAINS 'First'")).firstMatch
         if firstCook.waitForExistence(timeout: 5) { for _ in 0..<6 where !firstCook.isHittable { app.swipeUp() }; firstCook.tap() }
         let text = app.staticTexts["dish-public-description"]
         XCTAssertTrue(text.waitForExistence(timeout: 8))

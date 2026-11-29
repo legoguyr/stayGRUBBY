@@ -233,6 +233,8 @@ A true consolidation across screens, not per-screen polish. Candidate shared sys
 
 ## 10. Known defects queued for the overhaul
 
+- **Final UX audit, November 29, 2026:** fixed items and the remaining deferred list are recorded in [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md) (“Final UX audit”). Shared rule from it: a compact icon-only action never sits next to an identical icon that does something else; label one of them.
+
 Observed during the November 7 Simulator immersion and source audit (Build 4). Not yet fixed; do not fix outside the overhaul unless a release blocker.
 
 | Defect | Likely stage |

@@ -37,7 +37,7 @@ Use established vocabulary where appropriate:
 | Cook someone else's shared Dish / credit / impact count | Make My Version (owner decision, November 28, 2026; replaces the hidden Run It Back entry) / Inspired by @username, Made from [name]’s Recipe / Sous Remakes ("28 Sous Remakes") |
 | Internal publish / external share | Post to The Pass / Posted to The Pass / Share |
 | Cook from a Recipe | Rank My Version |
-| Cooking Attempt / its name / unnamed fallback | cook ("3 cooks") / Cook Name / Version N |
+| Cooking Attempt / its name / unnamed fallback | cook ("3 cooks") / Cook Name / Cook N (owner-requested UX pass, November 29, 2026; was "Version N") |
 | Make the Dish again / every cook of a Dish / Recipe revisions | Cook Again / All Cooks (Dish page; Grub Rank always lists every cook) / Recipe History |
 | Delete | **Delete** for every basic action — Delete Cook/Recipe/Comment/Post, "Delete this Cook?" (owner decision, November 18, 2026; replaces "86"). A Recipe's Dish association is removed with **Unlink from Dish**, never Delete; deleted Recipes go to **Recently Deleted** (30 days; Restore / Delete Permanently) |
 | Future achievements / intention list | Stars ⭐ / Want to Cook (approved post-V1) |

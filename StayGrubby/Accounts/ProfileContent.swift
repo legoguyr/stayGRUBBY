@@ -84,7 +84,7 @@ struct ProfileCookingContent: View {
     private var topFoods: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
             SGSectionHeader(title: "Signature Dishes") {
-                TopThreeShareAction(list: ranking, title: "Share Signature Dishes", compact: true)
+                TopThreeShareAction(list: ranking, title: "Share Signature Dishes", compact: true, compactLabel: "Share")
             }
             if !snapshot.topFoods.isEmpty {
                 if textSize.isAccessibilitySize {

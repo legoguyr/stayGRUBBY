@@ -98,7 +98,7 @@ struct RankedDishRow: View {
     private var identity: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
             if rank == 1 { SGEyebrow(text: "Signature Dish") }
-            else if rank <= 3 { Text("Signature Dishes").font(SGTheme.TypeRole.secondary).foregroundStyle(SGTheme.ColorToken.accent) }
+            else if rank <= 3 { Text("Signature Dish").font(SGTheme.TypeRole.secondary).foregroundStyle(SGTheme.ColorToken.accent) }
             Text(attempt.dish?.name ?? attempt.displayName)
                 .font(SGTheme.TypeRole.dish).lineLimit(textSize.isAccessibilitySize ? nil : 2)
             if let version = attempt.meaningfulVersionLabel { Text(version).font(SGTheme.TypeRole.body)

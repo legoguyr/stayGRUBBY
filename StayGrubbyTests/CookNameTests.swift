@@ -19,11 +19,20 @@ import Testing
 
     @Test func fallbackFollowsStableSequenceAndHidesForLoneUnnamedCook() {
         #expect(CookName.label(custom: nil, sequence: 1, siblingCount: 1) == nil)
-        #expect(CookName.label(custom: nil, sequence: 1, siblingCount: 2) == "Version 1")
+        #expect(CookName.label(custom: nil, sequence: 1, siblingCount: 2) == "Cook 1")
         // Gaps after deletion stay honest; numbers never renumber.
-        #expect(CookName.label(custom: nil, sequence: 3, siblingCount: 1) == "Version 3")
+        #expect(CookName.label(custom: nil, sequence: 3, siblingCount: 1) == "Cook 3")
         #expect(CookName.label(custom: " Thanksgiving 2026 ", sequence: 1, siblingCount: 1) == "Thanksgiving 2026")
-        #expect(CookName.name(custom: nil, sequence: 2) == "Version 2")
+        #expect(CookName.name(custom: nil, sequence: 2) == "Cook 2")
+    }
+
+    @Test func legacyVersionFallbackReadsAsCook() {
+        #expect(CookName.displayed("Version 4") == "Cook 4")
+        #expect(CookName.displayed(" Version  2 ") == "Cook 2")
+        #expect(CookName.displayed("Version two") == "Version two")
+        #expect(CookName.displayed("Sunday version") == "Sunday version")
+        #expect(CookName.displayed("Version 0") == "Version 0")
+        #expect(CookName.displayed("  ") == nil)
     }
 
     @Test func editingCookNameChangesOnlyNameAndDisplayCacheNeverEvidence() throws {
@@ -35,8 +44,8 @@ import Testing
         while session.nextOpponent != nil { session.answer(.newItem) }
         let second = try CookingStore.create(draft: CookingDraft(dish: dish), existingDish: dish, session: session, context: f.context)
         let first = f.cooks[0]
-        #expect(first.meaningfulVersionLabel == "Version 1" && second.meaningfulVersionLabel == "Version 2")
-        #expect(first.rankedItem?.name == "Dish 0 — Version 1") // sibling cache follows fallback visibility
+        #expect(first.meaningfulVersionLabel == "Cook 1" && second.meaningfulVersionLabel == "Cook 2")
+        #expect(first.rankedItem?.name == "Dish 0 — Cook 1") // sibling cache follows fallback visibility
 
         let before = try CookingGraphExport.snapshot(context: f.context)
         let order = f.list.orderedItems.map(\.id)
@@ -46,7 +55,7 @@ import Testing
 
         #expect(second.versionTitle == "Spicy Version")
         #expect(second.displayName == "Dish 0 — Spicy Version" && second.rankedItem?.name == second.displayName)
-        #expect(first.meaningfulVersionLabel == "Version 1")
+        #expect(first.meaningfulVersionLabel == "Cook 1")
         // IDs, strengths, uncertainty, diagnostics, comparisons and order are unchanged.
         func evidence(_ items: [RankedItemTransfer]) -> [String] {
             items.map { "\($0.id)|\($0.strength)|\($0.uncertainty)|\($0.rankingID?.uuidString ?? "")|\($0.sessionDiagnosticsData?.base64EncodedString() ?? "")" }.sorted()
@@ -60,8 +69,8 @@ import Testing
 
         // Clearing returns to the fallback; evidence stays untouched throughout.
         try rename(second, "   ", f.context)
-        #expect(second.versionTitle == nil && second.meaningfulVersionLabel == "Version 2")
-        #expect(second.rankedItem?.name == "Dish 0 — Version 2")
+        #expect(second.versionTitle == nil && second.meaningfulVersionLabel == "Cook 2")
+        #expect(second.rankedItem?.name == "Dish 0 — Cook 2")
         let cleared = try CookingGraphExport.snapshot(context: f.context)
         #expect(evidence(cleared.items) == evidence(before.items) && cleared.comparisons == before.comparisons)
     }

@@ -23,13 +23,12 @@ struct KitchenSettings<AccountUtilities: View>: View {
                 }.accessibilityIdentifier("settings-sync")
             }
             if request != nil {
-                Section("Social") {
+                // One section for who sees what (UX pass, November 29, 2026; was Social + Privacy & Safety).
+                Section {
                     NavigationLink("Sharing Preferences") { SocialSettingsView() }.accessibilityIdentifier("social-settings-open")
                     NavigationLink("Sent Requests") { FriendsView(section: .outgoing) }
-                }
-                Section {
                     NavigationLink("Blocked Accounts") { FriendsView(section: .blocked) }
-                } header: { Text("Privacy & Safety") } footer: {
+                } header: { Text("Sharing & Privacy") } footer: {
                     Text("Sharing is for mutual Sous Chefs. Profiles are private unless you choose Public in Profile; your cooking library is never public. Blocked accounts can’t see your profile or what you share, and their content is hidden from you.")
                 }
             }
@@ -56,10 +55,11 @@ struct KitchenSettings<AccountUtilities: View>: View {
                 // Replay records nothing and touches no data (FirstRunTutorial).
                 Button("How #stayGRUBBY Works") { showingTutorial = true }.accessibilityIdentifier("settings-tutorial")
                 Button("Privacy Policy") { showingPolicy = true }.accessibilityIdentifier("privacy-policy-open")
+                // The Community Guidelines page is published (owner, November 24, 2026); custom Terms stay flag-gated.
                 if flags.isOn(.legalTerms) {
                     Link("Terms of Use", destination: LegalDocuments.termsOfUse).accessibilityIdentifier("settings-terms")
-                    Link("Community Guidelines", destination: LegalDocuments.communityGuidelines).accessibilityIdentifier("settings-guidelines")
                 }
+                Link("Community Guidelines", destination: LegalDocuments.communityGuidelines).accessibilityIdentifier("settings-guidelines")
                 Link("Support", destination: URL(string: "https://staygrubby.com/support")!)
                 LabeledContent("StayGrubby", value: "\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") (\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? ""))")
             }

@@ -121,7 +121,7 @@ struct CookingModelTests {
             #expect(item.strength == before[item.id]?.0 && item.uncertainty == before[item.id]?.1)
             #expect(item.sessionDiagnosticsData == before[item.id]?.2)
         }
-        #expect(first.dish?.name == "Salmon" && first.rankedItem?.name == "Salmon — Version 1")
+        #expect(first.dish?.name == "Salmon" && first.rankedItem?.name == "Salmon — Cook 1")
         #expect(second.rankedItem?.name == "Salmon — Grilled")
         #expect(first.category == .main && second.category == .side && second.dish?.defaultCategory == .main)
         #expect(second.dietaryTags == [.kosher] && second.allergyTags == [.peanutFree])

@@ -137,7 +137,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
         app.buttons["recipe-editor-cancel"].tap();XCTAssertTrue(app.buttons["Keep Editing"].waitForExistence(timeout:5));app.buttons["Keep Editing"].tap()
         if !line.exists { ingredientRows(app).matching(NSPredicate(format:"label CONTAINS 'oli...'")).firstMatch.tap() }
         XCTAssertEqual(line.value as? String,"2 tbsp oli...")
-        app.buttons["Cancel"].tap();app.buttons["Discard Changes"].tap();XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8));XCTAssertFalse(app.textFields["choose-dish-search"].exists);app.buttons["Done"].tap();XCTAssertTrue(app.buttons["bible-empty-add"].waitForExistence(timeout:8))
+        app.buttons["Cancel"].tap();app.buttons["Discard Changes"].tap();XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8));XCTAssertFalse(app.textFields["choose-dish-search"].exists);app.buttons["add-recipe-done"].tap();XCTAssertTrue(app.buttons["bible-empty-add"].waitForExistence(timeout:8))
     }
     @MainActor func testNaturalIngredientSectionsAndLargeText() {
         let app=launch(["--test-light","--test-large-type","--test-reduce-motion","--bible-review","--score-unlock-fixture","10"])

@@ -6,13 +6,13 @@ import Testing
     @Test func onlyMeaningfulCookVersionLabelsWithoutStoredChanges() throws {
         let f = try CookingReRankingWorkflowTests().fixture(1); defer { withExtendedLifetime(f) {} }
         let cook = f.cooks[0]; cook.versionTitle = nil; cook.sequenceNumber = 1
-        #expect(cook.meaningfulVersionLabel == nil && !cook.displayName.contains("Version 1"))
-        #expect(cook.versionLabel == "Version 1")
+        #expect(cook.meaningfulVersionLabel == nil && !cook.displayName.contains("Cook 1"))
+        #expect(cook.versionLabel == "Cook 1")
         cook.versionTitle = "Extra crispy"; #expect(cook.meaningfulVersionLabel == "Extra crispy")
         cook.versionTitle = nil
         let second = CookingAttempt(item: RankedItem(name: "Second"), sequence: 2, category: .other, cookedAt: nil)
         cook.dish?.attempts.append(second); second.dish = cook.dish
-        #expect(cook.meaningfulVersionLabel == "Version 1" && second.meaningfulVersionLabel == "Version 2")
+        #expect(cook.meaningfulVersionLabel == "Cook 1" && second.meaningfulVersionLabel == "Cook 2")
         #expect(cook.sequenceNumber == 1 && cook.versionTitle == nil)
     }
     @Test func newSharingDefaultPreservesExistingAudienceAndForeignCreatorCredit() {

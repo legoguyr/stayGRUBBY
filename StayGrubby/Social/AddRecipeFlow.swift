@@ -54,7 +54,7 @@ struct AddRecipeFlow: View {
                 .navigationDestination(isPresented: $usingExisting) {
                     if let dish { ExistingRecipePicker(dish: dish) { finish() } }
                 }
-                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { finish() }.disabled(busy).accessibilityIdentifier("add-recipe-done") } }
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button(saved == nil ? "Cancel" : "Done") { finish() }.disabled(busy).accessibilityIdentifier("add-recipe-done") } }
                 .sheet(item: $claim, onDismiss: { finish() }) { claim in
                     if let list { AddCookingView(list: list, dish: localDish(saved), origin: claim) }
                 }

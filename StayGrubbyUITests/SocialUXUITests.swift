@@ -104,7 +104,7 @@ final class SocialUXUITests: StayGrubbyUITestCase {
         let nextToggle = revealSharing(app); waitToggle(nextToggle, value: "1")
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Light New Version sharing default"; shot.lifetime = .keepAlways; add(shot)
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 5)); app.buttons["Liked it"].tap()
-        let prefer = app.buttons["Prefer Version Soup — Version 2"]
+        let prefer = app.buttons["Prefer Version Soup — Cook 2"]
         XCTAssertTrue(prefer.waitForExistence(timeout: 8), app.debugDescription); prefer.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "automatic-share-success").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
     }

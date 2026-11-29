@@ -6,6 +6,9 @@ struct TopThreeShareAction: View {
     var title = "Share My Top 3"
     var identifier = "profile-share-top-three"
     var compact = false
+    /// A short visible word beside the compact icon, so it never looks like a neighbouring
+    /// icon-only Share (My Kitchen: the header shares the Kitchen link; this shares the image).
+    var compactLabel: String? = nil
     @Environment(\.cookingMediaRoot) private var mediaRoot
     @State private var sharing: RenderedDishShareCard?
     @State private var notice: ShareCardNotice?
@@ -28,7 +31,13 @@ struct TopThreeShareAction: View {
             catch { notice = .preparationFailed(error.localizedDescription) }
         } label: {
             if compact {
-                SGToolbarIcon(symbol: model == nil ? "lock.fill" : "square.and.arrow.up").sgUtilityTint()
+                if let compactLabel {
+                    Label(compactLabel, systemImage: model == nil ? "lock.fill" : "square.and.arrow.up")
+                        .font(SGTheme.TypeRole.secondary.weight(.semibold)).sgUtilityTint()
+                        .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+                } else {
+                    SGToolbarIcon(symbol: model == nil ? "lock.fill" : "square.and.arrow.up").sgUtilityTint()
+                }
             } else { Label(title, systemImage: model == nil ? "lock.fill" : "square.and.arrow.up").frame(maxWidth: .infinity) }
         }
     }

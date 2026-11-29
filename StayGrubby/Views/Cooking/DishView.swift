@@ -56,15 +56,20 @@ struct DishView: View {
         return attempts.min { position($0) < position($1) }
     }
     private var dishName: String { dish?.name ?? cook?.displayName ?? "Dish" }
+    private var showsTabs: Bool { recipe.recipe != nil || recipe.failed || tab == .recipe }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                 header
                 if flags.isOn(.dishCollections), let dish { DishFolderCallout(dish: dish) { editingCollections = true } }
-                Picker("Dish view", selection: $tab) {
-                    ForEach(DishTab.allCases) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).accessibilityIdentifier("dish-tabs")
+                // The Recipe tab appears once there is a Recipe to read (UX pass, November 29, 2026): a Dish
+                // without one shows a single Add Recipe row instead of an empty tab and a second Add action.
+                if showsTabs {
+                    Picker("Dish view", selection: $tab) {
+                        ForEach(DishTab.allCases) { Text($0.title).tag($0) }
+                    }.pickerStyle(.segmented).accessibilityIdentifier("dish-tabs")
+                }
                 switch tab {
                 case .ranking: DishRankingTab(dish: dish, cook: shownCook, recipe: recipe, openRecipe: { tab = .recipe },
                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },

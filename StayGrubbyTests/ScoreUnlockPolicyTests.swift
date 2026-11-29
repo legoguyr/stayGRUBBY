@@ -200,7 +200,7 @@ import UIKit
         let entries = ScoreUnlockPolicy.entries(in: context).prefix(3)
         #expect(model.rows.map(\.dish.title) == entries.map { $0.attempt.dish!.name })
         #expect(model.rows.prefix(2).allSatisfy { $0.dish.title == "The tenth dish" })
-        #expect(model.rows.prefix(2).map(\.dish.versionSubtitle) == ["Version 2", "Version 1"])
+        #expect(model.rows.prefix(2).map(\.dish.versionSubtitle) == ["Cook 2", "Cook 1"])
         #expect(model.rows.map(\.position) == [1, 2, 3])
         #expect(model.rows.map(\.dish.scoreText) == entries.map { ScoreUnlockPolicy.state(in: context).scoreText($0.attempt.rankedItem!.score) })
     }

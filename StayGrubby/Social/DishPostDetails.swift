@@ -119,7 +119,7 @@ private struct DishDetailsSectionView: View {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
                     Text(post.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    if let version = post.versionTitle { Text(version).font(SGTheme.TypeRole.headline).foregroundStyle(.secondary) }
+                    if let version = post.cookName { Text(version).font(SGTheme.TypeRole.headline).foregroundStyle(.secondary) }
                     if let metadata = SocialPostPresentation.metadata(post.metadata) {
                         Text(metadata).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).accessibilityIdentifier("post-course-cuisine")
                     }
@@ -264,7 +264,7 @@ private struct SharedCookRow: View {
         HStack(spacing: SGTheme.Space.small) {
             SocialPhoto(path: post.photoPath).sgPhotoFrame(.compactThumbnail)
             VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                Text(post.versionTitle ?? post.title).font(SGTheme.TypeRole.body.weight(.medium)).lineLimit(2)
+                Text(post.cookName ?? post.title).font(SGTheme.TypeRole.body.weight(.medium)).lineLimit(2)
                 Text(SocialPostPresentation.timestamp(post.date)).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading)
             if let score = post.scoreText { SGScore(text: score, role: .standard, identifier: "dish-cook-score") }

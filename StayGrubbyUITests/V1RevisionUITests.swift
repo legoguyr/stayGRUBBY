@@ -60,7 +60,7 @@ final class V1RevisionUITests: StayGrubbyUITestCase {
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))
         XCTAssertTrue(rows.matching(NSPredicate(format: "label BEGINSWITH 'Rank 1,'")).firstMatch.waitForExistence(timeout: 15))
         XCTAssertTrue(rows.matching(NSPredicate(format: "label BEGINSWITH 'Rank 2,'")).firstMatch.exists, "Ranks have no gaps")
-        let lower = rows.matching(NSPredicate(format: "label CONTAINS 'Version 1'")).firstMatch
+        let lower = rows.matching(NSPredicate(format: "label CONTAINS 'Cook 1'")).firstMatch
         for _ in 0..<6 where !lower.exists { app.swipeUp() }
         XCTAssertTrue(lower.exists, "A Dish's lower-ranked cook has its own row")
         app.swipeDown(); app.swipeDown(); app.swipeDown()

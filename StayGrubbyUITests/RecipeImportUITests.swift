@@ -59,7 +59,7 @@ final class RecipeImportUITests: StayGrubbyUITestCase {
         let app=launch(["--bible-review","--test-dark"])
         XCTAssertTrue(app.textViews["recipe-import-text"].exists)
         app.buttons["recipe-import-cancel"].tap()
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["add-recipe-done"].firstMatch.tap()
         XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout:8))
         let search=app.textFields["bible-search"];search.tap();search.typeText("Braised")
         let card=app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'bible-entry-'")).firstMatch

@@ -250,7 +250,7 @@ D1 (a) and (d)/(e) touch different files and can be split across the two agent l
 - A Dish can have several Recipes, with a selectable Main Recipe.
 - Food Bible is the Recipe lens.
 - Recipe revisions are Recipe History.
-- Cooking Attempts can be renamed, with a "Version N" fallback.
+- Cooking Attempts can be renamed, with a "Cook N" fallback (was "Version N" until November 29, 2026).
 - All Cooks and Cook Again are the new labels.
 - Explicit provenance associates automatically; loose matches are suggested.
 - As written vs as made applies to Diet as well as Contains.

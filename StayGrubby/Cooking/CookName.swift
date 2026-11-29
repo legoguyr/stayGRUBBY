@@ -3,7 +3,7 @@ import Foundation
 /// One resolver for a cook's user-facing name (FOOD_ARCHITECTURE §4.2).
 ///
 /// The custom name is stored in the existing `versionTitle` / `version_title` field.
-/// Without one, a cook shows the fallback "Version N" from its stable `sequenceNumber`
+/// Without one, a cook shows the fallback "Cook N" from its stable `sequenceNumber`
 /// (never renumbered). A lone unnamed cook shows no label. Names are labels only:
 /// identity, ranking evidence and Recipe provenance key on IDs, never on this value.
 nonisolated enum CookName {
@@ -19,7 +19,17 @@ nonisolated enum CookName {
         return String(collapsed.prefix(maximumLength))
     }
 
-    static func fallback(sequence: Int) -> String { "Version \(sequence)" }
+    static func fallback(sequence: Int) -> String { "Cook \(sequence)" }
+
+    /// Display form of a stored cook name. Posts written before November 29, 2026 (and the
+    /// server's post snapshot) carry the old "Version N" fallback; it reads as "Cook N".
+    /// Stored values are never rewritten.
+    static func displayed(_ value: String?) -> String? {
+        guard let value = normalized(value) else { return nil }
+        let parts = value.split(separator: " ")
+        if parts.count == 2, parts[0] == "Version", let n = Int(parts[1]), n > 0 { return fallback(sequence: n) }
+        return value
+    }
 
     /// The name shown wherever a cook needs a label, or nil for a lone unnamed first cook.
     static func label(custom: String?, sequence: Int, siblingCount: Int) -> String? {

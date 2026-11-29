@@ -34,7 +34,7 @@ struct SocialProfilePosts: View {
                                     .fixedSize(horizontal: false, vertical: true)
                             }.frame(maxWidth: .infinity, alignment: .topLeading).contentShape(Rectangle())
                                 .accessibilityElement(children: .ignore)
-                                .accessibilityLabel([post.title, post.versionTitle].compactMap { $0 }.joined(separator: ", "))
+                                .accessibilityLabel([post.title, post.cookName].compactMap { $0 }.joined(separator: ", "))
                         }.buttonStyle(.plain).accessibilityHint("Opens shared post details")
                             .accessibilityIdentifier("profile-post-\(post.id)")
                     }

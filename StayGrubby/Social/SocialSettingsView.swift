@@ -1,7 +1,7 @@
 import SwiftUI
 
 nonisolated enum SocialSharingCopy {
-    static let explanation = "Choose the default for future New Dishes and Cook Again cooks. You can change Post to The Pass for each cook. Shared new cooks include their food photo when present, their score when unlocked, Course, Cuisine and public recipe/source attribution. Private annotations stay yours. Existing cooking and posts stay unchanged."
+    static let explanation = "Choose whether new cooks are posted to The Pass. You can still change it for each cook. Posts include the food photo, your score once unlocked, Course, Cuisine and the public source; private notes stay private. Cooks and posts you already have don’t change."
 }
 
 struct SocialSettingsView: View {

@@ -154,6 +154,12 @@ struct SocialFeedCard: View {
     var delete: () -> Void
     var navigate: (SocialPostRoute) -> Void = { _ in }
     private var active: Bool { post.published && post.moderationState == "active" }
+    /// View Recipe and Make My Version (November 28, 2026: cook someone else's Dish yourself, ranked in
+    /// your own Grub Rank with credit to them; reuses the recreate flow, `social_cooking recreate`).
+    @ViewBuilder private var postChips: some View {
+        if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
+        if !post.isAuthor { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             HStack(alignment: .center, spacing: SGTheme.Space.small) {
@@ -163,7 +169,7 @@ struct SocialFeedCard: View {
             }
             Button { navigate(.post(post.id)) } label: { foodIdentity }
                 .buttonStyle(.plain).accessibilityLabel("Open Dish Details: \(post.title)")
-                .accessibilityValue([post.versionTitle, post.scoreText.map { "Score \($0)" + (post.sharedRankText.map { ", rank at sharing \($0)" } ?? "") } ?? "Score locked",
+                .accessibilityValue([post.cookName, post.scoreText.map { "Score \($0)" + (post.sharedRankText.map { ", rank at sharing \($0)" } ?? "") } ?? "Score locked",
                                      post.photoPath != nil ? "Food photo" : nil].compactMap { $0 }.joined(separator: ", "))
                 .accessibilityIdentifier("post-open-\(post.id)")
             if let description = post.postDescription, !description.isEmpty {
@@ -180,11 +186,10 @@ struct SocialFeedCard: View {
             if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
             if active {
                 SocialEngagementView(post: post) {
-                    HStack(spacing: SGTheme.Space.xSmall) {
-                        if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
-                        // Make My Version (November 28, 2026): cook someone else's Dish yourself, ranked in your own
-                        // Grub Rank with credit to them. Reuses the existing recreate flow (`social_cooking recreate`).
-                        if !post.isAuthor { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+                    // Chips stay on one line each; when both don't fit beside Hands they stack (November 29, 2026).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: SGTheme.Space.xSmall) { postChips }
+                        VStack(alignment: .trailing, spacing: 0) { postChips }
                     }
                 }
             }
@@ -241,6 +246,7 @@ struct SocialRecipeChip: View {
     var body: some View {
         Button { navigate(.currentRecipe(recipeID)) } label: {
             Label("View Recipe", systemImage: "book.closed").font(SGTheme.TypeRole.secondary.weight(.semibold))
+                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, SGTheme.Space.small).frame(minHeight: 32)
                 .background(SGTheme.ColorToken.surface, in: Capsule())
                 .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
@@ -257,6 +263,7 @@ struct SocialMakeMyVersionChip: View {
     var body: some View {
         Button { navigate(.recreate(postID)) } label: {
             Label("Make My Version", systemImage: "frying.pan").font(SGTheme.TypeRole.secondary.weight(.semibold))
+                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, SGTheme.Space.small).frame(minHeight: 32)
                 .background(SGTheme.ColorToken.surface, in: Capsule())
                 .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())

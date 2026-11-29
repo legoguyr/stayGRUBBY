@@ -162,7 +162,7 @@ final class PolishUITests: StayGrubbyUITestCase {
                 XCTAssertFalse(app.buttons["Save Cook"].exists)
                 tap(app.buttons["ranking-result-close"], app: app)
                 XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 10))
-                XCTAssertTrue(row("Harissa Chicken — Version 3", app: app).exists)
+                XCTAssertTrue(row("Harissa Chicken — Cook 3", app: app).exists)
             }
             app.terminate()
         }

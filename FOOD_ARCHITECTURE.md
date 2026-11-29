@@ -21,7 +21,7 @@ Status words: **Implemented** · **Implemented, pending deployment** · **Decide
 | 2 | ~~A Dish may have several Recipes and a user-selectable Main Recipe~~ — **superseded by decision 11.** Existing multi-Recipe data is preserved (§3.3), but V1 has one Recipe per Dish and no Main Recipe workflow | §3 |
 | 3 | **Food Bible stays the Recipe lens**: it lists Dishes that have Recipe content; a cooked Dish without a Recipe does not appear there | §6 |
 | 4 | Recipe revisions are **Recipe History**, never "versions" | §4 |
-| 5 | Each Cooking Attempt has a user **Cook Name** ("Original", "Spicy Version", "Thanksgiving 2026"), edited in Edit Cook. Without one it falls back to "Version N". No identity or ranking evidence depends on the name | §4 |
+| 5 | Each Cooking Attempt has a user **Cook Name** ("Original", "Spicy Version", "Thanksgiving 2026"), edited in Edit Cook. Without one it falls back to "Cook N" (was "Version N" until November 29, 2026). No identity or ranking evidence depends on the name | §4 |
 | 6 | **All Cooks** replaces the All Versions control (validated in §4.3) | §4.3 |
 | 7 | **Cook Again** is the action for making the Dish again | §7.2 |
 | 8 | ~~Explicit provenance associates automatically; loose matches are suggested~~ — **superseded by decision 11:** a Recipe belongs to its Dish by identity, so there is no relationship for the user to manage | §3 |
@@ -133,20 +133,20 @@ Owner P0 after a Recipe was deleted when only unlinking was intended. The model 
 | --- | --- | --- | --- |
 | One cook of a Dish | `CookingAttempt` (Cooking Attempt) | **cook** (singular); counts read "3 cooks" | "version" as the noun for the thing |
 | Its user-chosen name | stored `versionTitle` / `version_title` | **Cook Name** (field label); shown as the cook's name | "Version Title" |
-| Fallback when unnamed | `sequenceNumber` | **Version N** (e.g. "Version 2") | — (deliberately kept as the fallback *name*) |
+| Fallback when unnamed | `sequenceNumber` | **Cook N** (e.g. "Cook 2"; November 29, 2026) | "Version N" (legacy; still stored in older post snapshots and read as "Cook N") |
 | Making the Dish again | New Version flow | **Cook Again** | "New Version" |
 | Cooking from a Recipe | Recipe-origin cook | **Rank My Version** (approved vocabulary; your cook is your version *of the Recipe*) | — |
 | Grub Rank projection | `RankingsDisplayMode.topVersion` / `.allVersions` | Off: one row per Dish (its top cook). On: **All Cooks** | "All Versions", "Top Version" |
 | Recipe revisions | `recipe_revisions` | **Recipe History** (overflow item and screen title); a single entry is a "revision" | "Version History" |
 | Changing a cook's name | — | The **Cook Name** field in Edit Cook (no separate Rename action) | "Rename" |
 
-"Version" remains only inside the fallback name "Version N" and the Rank My Version action.
+"Version" remains only in the Make My Version and Rank My Version actions. Posts written before November 29, 2026 (and new posts, whose snapshot the server still writes as "Version N") display through `CookName.displayed`, which reads an exact "Version N" as "Cook N"; stored values and `RankedItem.name` caches are never rewritten for this.
 
 ### 4.2 Naming behavior (Decided; for the rebranding stage)
 
 - **Storage is unchanged.** The name *is* the existing `versionTitle` (SwiftData) / `version_title` (Supabase, ≤200 characters, synced). Don't rename the stored property: renaming a SwiftData attribute is a migration with no benefit. Add a `cookName` accessor if it helps readability.
 - **Normalization:** `CookName.normalized` trims, collapses internal whitespace runs and bounds the name at 200 characters (`CookingDraft.cleanTitle` uses it). An empty name becomes nil and returns to the fallback. Names are not unique: two "Spicy" cooks are allowed, because identity is the UUID.
-- **Display name** = custom name, else "Version N", where N = the stored `sequenceNumber`. That number is stable, so it is never renumbered after deletion, and a gap such as "Version 1, Version 3" is acceptable and honest. A lone unnamed cook shows **no** label (existing meaningful-label rule). Once a second cook exists, an unnamed first cook shows "Version 1". Legacy imports follow the same rule.
+- **Display name** = custom name, else "Cook N", where N = the stored `sequenceNumber`. That number is stable, so it is never renumbered after deletion, and a gap such as "Cook 1, Cook 3" is acceptable and honest. A lone unnamed cook shows **no** label (existing meaningful-label rule). Once a second cook exists, an unnamed first cook shows "Cook 1". Legacy imports follow the same rule.
 - **Ranking independence:**
   - Comparisons, assessments, reactions, unlock eligibility, Recipe-used snapshots and links all key on `CookingAttempt.id` / `RankedItem.id`, never on the name.
   - `RankedItem.name` is a display cache of `displayName`. `CookingStore.rename` refreshes it for that cook; creating or deleting a cook refreshes siblings whose fallback visibility changes (a lone first cook caches "Dish", then "Dish — Version 1" once a second cook exists). Strengths, uncertainty and evidence are never touched (`CookNameTests`).
@@ -276,7 +276,7 @@ Each part owns one record and is built by generalizing existing components (AGEN
   - **Otherwise:** the Recipe's own photo, else the Dish's representative cook photo. This is the same rule as the Dish's Food Bible card, so the card and the page match.
   - **Recipe photo unavailable:** falls back to the Dish's cook photo, never an empty frame.
 
-  Every option references one stored asset, never a copy. Beside score and rank, the header shows the noninteractive **Cooked N times**, the verified count of the Dish's Cooking Attempts. A native segmented control switches **Dish & Ranking** and **Recipe**. Both tabs read state the page already holds: the Dish's Recipe (`recipes dish`) is shown from the account read cache when known and refreshed in the background only when stale, on refresh or after a change, so switching is immediate and makes no request. The toolbar follows the tab: `DishActions` and Share on Dish & Ranking, Recipe sharing and owner management on Recipe.
+  Every option references one stored asset, never a copy. Beside score and rank, the header shows the noninteractive **Cooked N times**, the verified count of the Dish's Cooking Attempts. A native segmented control switches **Dish & Ranking** and **Recipe**; it appears only once the Dish has a Recipe (or the Recipe load failed), so a Dish without one shows a single *Add Recipe* row and no empty tab (UX pass, November 29, 2026). Both tabs read state the page already holds: the Dish's Recipe (`recipes dish`) is shown from the account read cache when known and refreshed in the background only when stale, on refresh or after a change, so switching is immediate and makes no request. The toolbar follows the tab: `DishActions` and Share on Dish & Ranking, Recipe sharing and owner management on Recipe.
 - **Dish & Ranking:** cook metadata, Dish text, a one-row Recipe preview (*View Recipe* with the Recipe title when it differs, time, yield and ingredient count; it switches tabs. *Add Recipe* opens `AddRecipeFlow`), the exact "Recipe used for this cook · revision N" when it differs, provenance, Source, Personal Notes and every cook with Cook Again. A Recipe-only Dish shows *Not ranked yet* with Rank My Version.
 - **Recipe:** the shared reader (`RecipeReaderContent`, the same component as the standalone `RecipeDetailView`) without repeating the header; ingredients, steps, serving scaling, attribution, revision and visibility, Rank My Version, and no separate Makes line: the cook count lives in the shared header. No Recipe yet: **Link a Recipe** (`AddRecipeFlow`).
 - **Routes:** Grub Rank rows, My Kitchen and cook lists open the Dish page on Dish & Ranking. A Food Bible card for an owned Recipe whose Dish is on the device opens it on Recipe; otherwise the standalone reader, which offers *Open [Dish]* for an owner's Recipe with a local Dish. Other creators' Recipes, Saved Recipes, deep links and The Pass's post Recipes use the standalone reader, which checks live access.

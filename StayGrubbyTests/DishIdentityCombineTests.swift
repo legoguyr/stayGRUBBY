@@ -31,7 +31,7 @@ import Testing
         // Dish text: empty fields filled, conflicting notes kept in order.
         #expect(ranked.publicDescription == "Smoky and bright." && ranked.cuisine?.label == "Moroccan")
         #expect(ranked.privateNotes == "Grill hot.\n\nMarinate overnight.")
-        #expect(movedCook.meaningfulVersionLabel == "Version 2" && movedCook.rankedItem?.name == movedCook.displayName)
+        #expect(movedCook.meaningfulVersionLabel == "Cook 2" && movedCook.rankedItem?.name == movedCook.displayName)
         #expect(try f.context.fetchCount(FetchDescriptor<SyncOperation>()) >= 0)
     }
 

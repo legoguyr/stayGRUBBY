@@ -33,6 +33,8 @@ nonisolated struct SocialPost: Codable, Identifiable, Sendable {
         return "#\(rankAtSharing) of \(rankedCountAtSharing)"
     }
     var date: Date { Date(timeIntervalSince1970: createdAt) }
+    /// The Cook Name as shown, with the legacy "Version N" fallback read as "Cook N".
+    var cookName: String? { CookName.displayed(versionTitle) }
 }
 nonisolated struct SocialPostsPage: Codable, Sendable { var posts: [SocialPost] }
 nonisolated struct SocialCleanupPage: Codable, Sendable {

@@ -93,21 +93,22 @@ struct SocialPostComposer: View {
                         Button("Done", action: close).accessibilityIdentifier("social-share-done")
                     }
                 } else {
-                Section("Post to The Pass") {
-                    Text("Your cooks stay private until you post one. This creates a separate post for your current Sous Chefs.")
+                // Plain copy, said once (UX pass, November 29, 2026); the title already says Post to The Pass.
+                Section {
+                    Text("Only your Sous Chefs see posts. Your other cooks stay private.")
                     Text(model.title).font(SGTheme.TypeRole.headline)
                     if let version = model.versionSubtitle { Text(version).foregroundStyle(.secondary) }
                     if let score = model.scoreText { SGScore(text: score, role: .outOfTen) }
                     else { Text("Your score is locked and will not be shared.").accessibilityIdentifier("social-share-score-locked") }
                     if attempt.primaryImage != nil { Toggle("Include this food photo", isOn: $includePhoto).accessibilityIdentifier("social-share-photo") }
-                    Text("Shares Course, Cuisine and the public source. Private notes, tags, allergens and comparison history stay private. An unlocked score may show its rank at sharing. You can edit the description later from the post’s menu.")
+                    Text("Also shows Course, Cuisine and the public source. Private notes, tags, allergens and comparisons stay private.")
                         .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                 }
                 RecipeShareChoice(model: attachment) { Task { await resolveRecipe() } }
                 Section("Description · optional") {
                     TextField("Tell your Sous Chefs about this cook", text: $postDescription, axis: .vertical)
                         .lineLimit(3...8).accessibilityIdentifier("post-description-input")
-                    Text("This cook’s description, shown as the caption. Changing it here changes it on this cook in Grub Rank too; your other cooks keep their own. Private Notes are never shared.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                    Text("Shown as the caption and saved on this cook. You can edit it later from the post’s menu.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                 }
                 if let identity {
                     if !identity.isConfigured {
@@ -128,7 +129,6 @@ struct SocialPostComposer: View {
                     else { ProgressView("Loading profile") }
                 }
                 if failed { Text("Couldn’t share. Check your connection and cooking sync, then retry. You can cancel a pending draft and try again.").accessibilityIdentifier("social-share-error") }
-                Text("The separate Share action opens the native image share sheet; it does not publish to Sous Chefs.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                 }
             }
             .navigationTitle("Post to The Pass").navigationBarTitleDisplayMode(.inline)

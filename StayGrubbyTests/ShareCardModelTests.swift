@@ -59,8 +59,8 @@ struct ShareCardModelTests {
         original.versionTitle = " \n "
         #expect(ShareCardModel.make(for: original).versionSubtitle == nil)
         let second = try add("Dish 0", context: f.context, dish: original.dish)
-        #expect(ShareCardModel.make(for: original).versionSubtitle == "Version 1")
-        #expect(ShareCardModel.make(for: second).versionSubtitle == "Version 2")
+        #expect(ShareCardModel.make(for: original).versionSubtitle == "Cook 1")
+        #expect(ShareCardModel.make(for: second).versionSubtitle == "Cook 2")
         second.versionTitle = "Extra crispy"
         #expect(ShareCardModel.make(for: second).versionSubtitle == "Extra crispy")
     }

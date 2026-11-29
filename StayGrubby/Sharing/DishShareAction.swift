@@ -20,7 +20,7 @@ struct DishShareAction: View {
                     .accessibilityIdentifier(model.scoreText == nil ? "dish-sharing-locked" : identifier)
                     .accessibilityLabel(model.scoreText == nil ? "Share locked. Rank \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks to unlock sharing." : "Share Dish")
             } else if model.scoreText == nil {
-                Label(compact ? "Share" : "Share Dish unlocks with your scores", systemImage: "lock.fill")
+                Label(compact ? "Share unlocks at \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks ranked" : "Share Dish unlocks with your scores", systemImage: "lock.fill")
                     .font(compact ? SGTheme.TypeRole.headline : SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                     .accessibilityIdentifier("dish-sharing-locked")
                     .accessibilityLabel("Share locked. Rank \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks to unlock sharing.")
