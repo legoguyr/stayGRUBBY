@@ -91,10 +91,18 @@ enum DevelopmentPersona {
         currentChicken.revision = 2
         currentChicken.updatedAt = date(9).timeIntervalSince1970
 
-        let soup = recipe(soupID, .init(title: "Red Lentil Soup", description: "Silky red lentils with cumin and lemon.",
+        var soup = recipe(soupID, .init(title: "Red Lentil Soup", description: "Silky red lentils with cumin and lemon.",
             ingredients: ["1 cup red lentils", "1 yellow onion", "4 cups vegetable stock", "1 tsp cumin", "1 lemon"],
             steps: ["Soften the chopped onion and toast the cumin.", "Add the lentils and stock. Simmer until tender, about 25 minutes.", "Blend and finish with lemon juice."],
             course: "soup", cuisine: "Turkish", yield: "4 servings", prepMinutes: 10, cookMinutes: 30), day: 0)
+        // Shared with Sous Chefs, so its posted cook gains View Recipe automatically (PostRecipeRecovery).
+        // The cake Recipe stays private and is never attached.
+        soup.visibility = "friends"
+        let cucumberID = id(205)
+        let cucumber = recipe(cucumberID, .init(title: "Smashed Cucumber Salad", description: "Cold, crunchy and a little numbing.",
+            ingredients: ["2 English cucumbers", "1 tbsp black vinegar", "1 tsp soy sauce", "1 clove garlic", "1 tbsp chili crisp"],
+            steps: ["Smash and chop the cucumbers. Salt for 10 minutes and drain.", "Toss with vinegar, soy, garlic and chili crisp."],
+            course: "salad", cuisine: "Chinese", yield: "2 servings", prepMinutes: 15), day: 12, creator: avery)
         let cake = recipe(cakeID, .init(title: "Lemon Olive Oil Cake",
             ingredients: ["1 1/2 cups flour", "2 eggs", "3/4 cup sugar", "1/2 cup olive oil", "2 lemons", "1 tsp baking powder"],
             steps: ["Rub lemon zest into the sugar. Whisk in the eggs and olive oil.", "Fold in the flour and baking powder. Bake in an 8-inch pan at 350°F until the center springs back."],
@@ -105,7 +113,7 @@ enum DevelopmentPersona {
             steps: ["Sizzle sliced garlic and rosemary in the oil.", "Add the beans with a splash of their cooking liquid. Simmer until creamy."],
             course: "main", cuisine: "Italian", yield: "3 servings", prepMinutes: 5, cookMinutes: 20), day: 11)
 
-        review.recipes = [chickenID: currentChicken, soupID: soup, cakeID: cake, beansID: beans]
+        review.recipes = [chickenID: currentChicken, soupID: soup, cakeID: cake, beansID: beans, cucumberID: cucumber]
         review.recipeVersions[chickenID] = [originalChicken, currentChicken]
         review.recipeActivityTimes[chickenID] = (id(401), originalChicken.createdAt)
         for (recipeID, index) in [(chickenID, 7), (soupID, 12), (cakeID, 10)] {
@@ -123,8 +131,11 @@ enum DevelopmentPersona {
         review.posts = [.init(id: peerPost, author: avery, title: "Smashed Cucumber Salad", versionTitle: nil,
             scoreText: "8.1", achievement: nil, createdAt: date(12).timeIntervalSince1970, photoPath: nil,
             published: true, isAuthor: false, moderationState: "active", likeCount: 1, liked: true,
+            recipeID: cucumberID, recipeRevision: 1,
             postDescription: "Chilled cucumbers, black vinegar and a generous spoon of chili crisp.",
             metadata: .init(course: "salad", cuisine: CuisineCatalog.existing("Chinese")))]
+        review.sharedRecipeSnapshots[peerPost] = .init(postID: peerPost, recipeID: cucumberID, revision: 1, content: cucumber.content,
+            creator: avery, cook: avery, isAuthor: false)
         if let cook = byItem[id(7)] {
             let post = id(502)
             review.posts.append(.init(id: post, author: maya, title: "Harissa Chicken", versionTitle: cook.versionTitle,
@@ -138,6 +149,15 @@ enum DevelopmentPersona {
                 createdAt: date(13).timeIntervalSince1970 + 3600, canDelete: true, isAuthor: false)]
             review.notices.append(.init(id: id(701), kind: "comment", actor: ines, targetID: post, postID: post,
                 createdAt: date(13).timeIntervalSince1970 + 3600, read: false))
+        }
+        if let cook = byItem[id(12)] {
+            // Posted before its Recipe was attached: View Recipe appears on its own (PostRecipeRecovery).
+            let post = id(503)
+            review.posts.append(.init(id: post, author: maya, title: cook.dish?.name ?? "Red Lentil Soup", versionTitle: cook.versionTitle,
+                scoreText: nil, achievement: nil, createdAt: date(11).timeIntervalSince1970, photoPath: nil,
+                published: true, isAuthor: true, moderationState: "active", likeCount: 0, commentCount: 0,
+                metadata: .init(course: "soup", cuisine: cook.dish?.cuisine)))
+            review.postCookIDs[post] = cook.id
         }
         review.notices.append(.init(id: id(702), kind: "request", actor: jonah, targetID: jonah.id, postID: nil,
             createdAt: date(11).timeIntervalSince1970, read: true))

@@ -45,7 +45,8 @@ final class RecipesLinksUITests: StayGrubbyUITestCase {
         let action = app.buttons["recreate-20000000-0000-0000-0000-000000000001"]
         for _ in 0..<5 { if action.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(action.waitForExistence(timeout: 8)); action.tap()
-        XCTAssertTrue(app.buttons["View Recipe"].waitForExistence(timeout: 8)); XCTAssertTrue(app.staticTexts["Your own version of Friendly Cook’s cook"].exists)
+        XCTAssertTrue(app.buttons["remake-view-recipe"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Inspired by @friend_cook'")).firstMatch.exists)
         app.buttons["shared-begin"].tap()
         XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 8)); XCTAssertEqual(app.textFields["dish-name"].value as? String, "Harissa Chicken with Roasted Peppers")
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 5)); app.buttons["Liked it"].tap()

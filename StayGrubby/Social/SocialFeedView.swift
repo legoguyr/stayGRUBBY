@@ -1,8 +1,10 @@
 import SwiftUI
+import SwiftData
 
 struct SocialFeedView: View {
     var isSelected = true
     @Environment(\.socialRequest) private var request
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.socialMedia) private var media
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accountContentCache) private var cache
@@ -121,6 +123,15 @@ struct SocialFeedView: View {
             self.cursor = next.cursor ?? self.cursor; hasMore = next.hasMore
             if !more { cache?.pass.store(PassSnapshot(posts: next.posts, cursor: next.cursor, hasMore: next.hasMore, identity: ownIdentity, friendCount: friendCount)) }
             await SocialPhotoCleanup.run(request: request, media: media)
+            // Own posts whose Recipe was written after posting gain it automatically (Sous Chef Recipes only).
+            // Reloads only this list; no app-wide change notice (an open composer would re-check itself).
+            if !poll {
+                let attached = await PostRecipeRecovery.run(posts: posts, request: request, cache: cache, dish: { PostRecipeRecovery.localDish($0, in: modelContext) })
+                if !attached.isEmpty, generation == token {
+                    PostRecipeRecovery.apply(attached, to: &posts)
+                    if var snapshot = cache?.pass.value { PostRecipeRecovery.apply(attached, to: &snapshot.posts); cache?.pass.store(snapshot) }
+                }
+            }
         } catch is CancellationError { } catch {
             // A failed background refresh keeps what is already shown.
             guard generation == token else { return }; if posts.isEmpty { hasMore = false }; failed = true
@@ -185,11 +196,13 @@ struct SocialFeedCard: View {
             if !post.published { Text("Unpublished photo draft").foregroundStyle(.secondary) }
             if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
             if active {
-                SocialEngagementView(post: post) {
-                    // Chips stay on one line each; when both don't fit beside Hands they stack (November 29, 2026).
+                SocialEngagementView(post: post) { EmptyView() }
+                // View Recipe and Make My Version get their own labelled row under Hands and Comments, so
+                // neither is ever squeezed to an icon (owner acceptance, November 29, 2026).
+                if post.recipeID != nil || !post.isAuthor {
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: SGTheme.Space.xSmall) { postChips }
-                        VStack(alignment: .trailing, spacing: 0) { postChips }
+                        VStack(alignment: .leading, spacing: 0) { postChips }
                     }
                 }
             }
@@ -245,8 +258,7 @@ struct SocialRecipeChip: View {
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
         Button { navigate(.currentRecipe(recipeID)) } label: {
-            Label("View Recipe", systemImage: "book.closed").font(SGTheme.TypeRole.secondary.weight(.semibold))
-                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            SGChipLabel(title: "View Recipe", symbol: "book.closed")
                 .padding(.horizontal, SGTheme.Space.small).frame(minHeight: 32)
                 .background(SGTheme.ColorToken.surface, in: Capsule())
                 .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
@@ -262,8 +274,7 @@ struct SocialMakeMyVersionChip: View {
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
         Button { navigate(.recreate(postID)) } label: {
-            Label("Make My Version", systemImage: "frying.pan").font(SGTheme.TypeRole.secondary.weight(.semibold))
-                .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+            SGChipLabel(title: "Make My Version", symbol: "frying.pan")
                 .padding(.horizontal, SGTheme.Space.small).frame(minHeight: 32)
                 .background(SGTheme.ColorToken.surface, in: Capsule())
                 .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
@@ -315,4 +326,17 @@ struct SocialPostCaption: View {
 struct SocialScoreMedallion: View {
     let text: String
     var body: some View { SGScore(text: text, role: .medallion, identifier: "social-score") }
+}
+
+/// Icon and text drawn explicitly: a SwiftUI `Label` may collapse to its icon in a tight row, and these
+/// post actions must always read as words (owner acceptance, November 29, 2026).
+struct SGChipLabel: View {
+    let title: String
+    let symbol: String
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: symbol).accessibilityHidden(true)
+            Text(title).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+        }.font(SGTheme.TypeRole.secondary.weight(.semibold))
+    }
 }

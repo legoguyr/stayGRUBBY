@@ -122,6 +122,84 @@ struct SharedCookingEntryView: View {
     @State private var completed = false
     @State private var generation = UUID()
     var body: some View {
+        Group {
+            // Make My Version from a post: the same editorial page language as the post itself (owner
+            // acceptance, November 29, 2026). Cooked Together invitations keep their list.
+            if postID != nil && eventID == nil && !failed { makeMyVersionPage } else { invitationList }
+        }.navigationTitle(eventID == nil ? "Make My Version" : "Cooked Together").navigationBarTitleDisplayMode(.inline)
+            .task { await load() }.refreshable { await load() }
+            .onSocialRefresh { if !busy { await load() } }
+            .onChange(of: phase) { _, next in generation = UUID(); event = nil; post = nil; if next == .active { Task { await load() } } }
+            .onDisappear { generation = UUID() }
+            .sheet(item: $claim, onDismiss: { Task { await load() } }) { claim in
+                if let list { AddCookingView(list: list, origin: claim) }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
+    }
+
+    @ViewBuilder private var makeMyVersionPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+                if let post {
+                    if let path = post.photoPath {
+                        SocialPhoto(path: path).sgPhotoFrame(.hero).accessibilityIdentifier("remake-photo")
+                    }
+                    VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                        SGEyebrow(text: "Make My Version")
+                        Text(post.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("remake-title")
+                        if let line = SocialPostPresentation.cookLine(post) {
+                            Text(line).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                        }
+                    }
+                    HStack(spacing: SGTheme.Space.small) {
+                        SocialAvatar(name: post.author.displayName, path: post.author.avatarPath, size: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Inspired by \(post.author.handle)").font(SGTheme.TypeRole.headline)
+                            Text("\(post.author.displayName) gets the credit on your cook").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                        }
+                    }.frame(minHeight: SGTheme.Size.minimumTap).accessibilityElement(children: .combine)
+                    if post.recipeID != nil {
+                        NavigationLink { SharedRecipeView(postID: post.id) } label: { SocialRecipeLinkLabel(subtitle: "Cook from \(post.author.displayName)’s Recipe") }
+                            .buttonStyle(.plain).accessibilityIdentifier("remake-view-recipe")
+                    }
+                    if let existing {
+                        NavigationLink { AttemptDetailView(attempt: existing) } label: {
+                            Label("View My Version", systemImage: "fork.knife").frame(maxWidth: .infinity)
+                        }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("remake-view-mine")
+                    } else if completed {
+                        Text("Already added to your cooking. It appears here once your account finishes restoring.")
+                            .font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+                    } else if !post.isAuthor {
+                        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+                            remakeStep("frying.pan", "Cook it your way")
+                            remakeStep("list.number", "Rank it in your own Grub Rank")
+                            remakeStep("lock", "Their score, notes and photos are never copied")
+                        }
+                        Button { Task { await begin() } } label: {
+                            Label("Make My Version", systemImage: "frying.pan").frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(SGButtonStyle(prominent: true, prominentColor: SGTheme.ColorToken.buttonAccent))
+                        .accessibilityIdentifier("shared-begin").disabled(busy)
+                    }
+                } else if busy {
+                    SGLoadingState(label: "Opening the post").frame(maxWidth: .infinity).padding(.top, SGTheme.Space.xLarge)
+                }
+            }
+            .frame(maxWidth: SGTheme.Size.contentMaximum)
+            .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.xLarge)
+            .frame(maxWidth: .infinity)
+        }
+        .background(SGTheme.ColorToken.background)
+    }
+
+    private func remakeStep(_ symbol: String, _ text: String) -> some View {
+        Label { Text(text).font(SGTheme.TypeRole.body) } icon: {
+            Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).frame(width: 24)
+        }
+    }
+
+    private var invitationList: some View {
         SGEditorialList {
             if failed {
                 SGContentState(title: "Cooking activity unavailable", symbol: "wifi.exclamationmark", message: "Your access may have changed or the connection was interrupted.")
@@ -157,15 +235,7 @@ struct SharedCookingEntryView: View {
                     if event != nil { Button("Decline invitation", role: .destructive) { Task { await decline() } }.accessibilityIdentifier("shared-decline").disabled(busy) }
                 }
             }
-        }.navigationTitle(eventID == nil ? "Make My Version" : "Cooked Together").navigationBarTitleDisplayMode(.inline)
-            .task { await load() }.refreshable { await load() }
-            .onSocialRefresh { if !busy { await load() } }
-            .onChange(of: phase) { _, next in generation = UUID(); event = nil; post = nil; if next == .active { Task { await load() } } }
-            .onDisappear { generation = UUID() }
-            .sheet(item: $claim, onDismiss: { Task { await load() } }) { claim in
-                if let list { AddCookingView(list: list, origin: claim) }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
+        }
     }
     private func stateLabel(_ state: String) -> String {
         switch state { case "pending": "Invited"; case "joining": "Reviewing"; case "joined": "Joined"; case "declined": "Declined"; default: "Removed" }

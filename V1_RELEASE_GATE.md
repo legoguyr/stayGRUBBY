@@ -18,6 +18,14 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 - [ ] Build 1.0 (10) owner physical review, then TestFlight approval.
 - Deferred (post-launch): one Make My Version origin per person per post (repeat cooks count via the remaker's Dish instead); first-launch splash duration.
 
+### Owner device acceptance feedback — November 29, 2026 (1.0 (10))
+
+Owner: Grub Rank repeat Cooks **passed** on iPhone. Three follow-ups fixed:
+
+- [x] **View Recipe on The Pass.** Root cause: most Recipes were written after their Cook was posted (production, read-only: 22 live posts, 3 with a Recipe; 5 more belong to a Cook whose Dish has a Recipe already shared with Sous Chefs), and attaching only ran at publish. Now `PostRecipeRecovery` runs on the author's own device when The Pass or My Kitchen loads: for the author's own active posts without a Recipe it attaches the Cook's/Dish's Recipe through the existing `recipes share_post` call, only when that Recipe is already shared with Sous Chefs. Private Recipes are never attached and no visibility changes; a Recipe the author removed is never re-attached on that device; at most 5 lookups per load, each post re-checked after 6 hours or right after a Recipe is saved. No migration. The labelled "View Recipe" and "Make My Version" chips moved to their own row under Hands and Comments and are drawn as icon + text (a SwiftUI `Label` was collapsing to its icon). Other authors' older posts gain their Recipe when that author opens this build. Edge: a Recipe removed on one device could be re-attached by another device that never saw the removal.
+- [x] **Make My Version screen** rebuilt in the post page's language: hero photo, Make My Version eyebrow, Dish title and Cook line, "Inspired by @username" with avatar, the shared View Recipe row, three short steps and one prominent Make My Version button (View My Version once saved). Same `social_cooking recreate` claim, provenance and independent ranking; Cooked Together invitations unchanged.
+- [x] **Sous Remakes.** The counter never loaded anywhere: its `.task` was on an empty `Group`. Fixed; My Kitchen shows a third statistic tile ("28 Sous Remakes") beside Dishes Ranked and Cooks Ranked, the Cook page and owned Recipes show an accent line ("3 Sous Remakes"); hidden at zero. The isolated test kitchen ("StayGrubby Love It Test") returns fixture counts and now also seeds Avery's post with a shared Recipe and an own Red Lentil Soup post that gains View Recipe automatically (the private cake Recipe stays private). No production activity created.
+
 ### Final UX audit — November 29, 2026 (1.0 (10))
 
 Reviewed Food Bible, Add Recipe, Recipe reader, Settings and its sub-pages, Profile, Sharing Preferences, Sous Chefs, a Sous Chef's Kitchen, the Post to The Pass composer, My Kitchen, The Pass and the Cook page.

@@ -155,9 +155,9 @@ private struct DishDetailsSectionView: View {
             if !post.published { Text("Unpublished photo draft").foregroundStyle(.secondary) }
             else if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
             else {
-                SocialEngagementView(post: post) {
-                    if !post.isAuthor && active { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
-                }
+                SocialEngagementView(post: post) { EmptyView() }
+                // Its own row, never squeezed beside Hands (owner acceptance, November 29, 2026).
+                if !post.isAuthor && active { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
             }
         case .otherCooks:
             if active { DishSharedCooks(post: post, navigate: navigate) }
@@ -353,24 +353,30 @@ struct SocialPostRecipeLink: View {
     let recipeID: UUID
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
-        Button { navigate(.currentRecipe(recipeID)) } label: {
-            HStack(spacing: SGTheme.Space.small) {
-                Image(systemName: "book.closed").font(.body.weight(.medium)).foregroundStyle(SGTheme.ColorToken.accent)
-                    .frame(width: 28).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("View Recipe").font(SGTheme.TypeRole.body.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
-                    Text("Linked Recipe · always the latest version").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
-            }
-            .padding(.horizontal, SGTheme.Space.small).padding(.vertical, SGTheme.Space.xSmall)
-            .frame(minHeight: SGTheme.Size.minimumTap)
-            .background(SGTheme.ColorToken.surface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field, style: .continuous))
-            .contentShape(Rectangle())
-        }
+        Button { navigate(.currentRecipe(recipeID)) } label: { SocialRecipeLinkLabel() }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore).accessibilityLabel("View Recipe").accessibilityAddTraits(.isButton)
         .accessibilityHint("Opens the latest version of the linked Recipe").accessibilityIdentifier("post-recipe")
+    }
+}
+
+/// The labelled "View Recipe" row shared by the post page and Make My Version.
+struct SocialRecipeLinkLabel: View {
+    var subtitle = "Linked Recipe · always the latest version"
+    var body: some View {
+        HStack(spacing: SGTheme.Space.small) {
+            Image(systemName: "book.closed").font(.body.weight(.medium)).foregroundStyle(SGTheme.ColorToken.accent)
+                .frame(width: 28).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("View Recipe").font(SGTheme.TypeRole.body.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
+                Text(subtitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+        }
+        .padding(.horizontal, SGTheme.Space.small).padding(.vertical, SGTheme.Space.xSmall)
+        .frame(minHeight: SGTheme.Size.minimumTap)
+        .background(SGTheme.ColorToken.surface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field, style: .continuous))
+        .contentShape(Rectangle())
     }
 }

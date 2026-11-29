@@ -160,6 +160,7 @@ struct RecipePostSharingEditor: View {
         guard let request else { return }; busy = true; failed = false; defer { busy = false }
         do {
             _ = try await request("recipes", remove ? "unshare_post" : "share_post", .init(postID: post.id, confirmed: true, recipeID: attachment.selection?.id, sourceRevision: attachment.selection?.revision))
+            if remove { PostRecipeRecovery.declined(post.id) }
             try Task.checkCancellation(); NotificationCenter.default.post(name: .socialContentChanged, object: nil); dismiss()
         } catch is CancellationError {} catch { failed = true }
     }

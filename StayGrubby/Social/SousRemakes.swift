@@ -10,15 +10,35 @@ nonisolated enum SousRemakeScope: Hashable, Sendable { case mine, dish(UUID), re
 /// endpoint (before deployment), offline or any failure shows nothing; nothing is estimated or cached.
 struct SousRemakesLabel: View {
     let scope: SousRemakeScope
+    /// `.tile`: My Kitchen's statistic tile beside Dishes Ranked and Cooks Ranked (owner acceptance,
+    /// November 29, 2026); `.line`: one accent line under a Cook or Recipe title.
+    enum Style { case line, tile }
+    var style: Style = .line
     @Environment(\.socialRequest) private var request
     @State private var count: Int?
     static func text(_ value: Int) -> String { value == 1 ? "1 Sous Remake" : "\(value) Sous Remakes" }
     var body: some View {
-        Group {
+        // A real container (not Group): Group hands its modifiers to its children, so with no count yet
+        // there was nothing to run `.task` on and the count never loaded (owner acceptance, Nov 29).
+        VStack(alignment: .leading, spacing: 0) {
             if let count, count > 0 {
-                Label(Self.text(count), systemImage: "arrow.triangle.2.circlepath")
-                    .font(SGTheme.TypeRole.secondary.weight(.medium)).foregroundStyle(.secondary)
-                    .accessibilityIdentifier("sous-remakes")
+                switch style {
+                case .line:
+                    Label(Self.text(count), systemImage: "frying.pan")
+                        .font(SGTheme.TypeRole.secondary.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
+                        .accessibilityIdentifier("sous-remakes")
+                case .tile:
+                    VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
+                        Text(count, format: .number).font(SGTheme.TypeRole.title).monospacedDigit()
+                        Text(count == 1 ? "Sous Remake" : "Sous Remakes").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    }.frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+                        .padding(SGTheme.Space.small)
+                        .background(SGTheme.ColorToken.surface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field, style: .continuous))
+                        .accessibilityElement(children: .ignore).accessibilityLabel(Self.text(count))
+                        .accessibilityHint("Times Sous Chefs cooked their own version of your Dishes and Recipes")
+                        .accessibilityIdentifier("sous-remakes")
+                        .padding(.leading, SGTheme.Space.small) // its own gap, so no gap remains when hidden
+                }
             }
         }
         .task(id: scope) { await load() }

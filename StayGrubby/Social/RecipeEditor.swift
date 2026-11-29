@@ -351,7 +351,8 @@ struct RecipeEditor: View {
             // Dish and Recipe are one Dish: a new Food Bible Recipe gets its local Dish immediately,
             // only once the server confirms the identity (an older server leaves it Recipe-only).
             if createsDish, let id = newDishIdentity, next.dishID == id { try? DishIdentityStore.ensureDish(id: id, for: next.content, context: modelContext) }
-            try Task.checkCancellation(); NotificationCenter.default.post(name: .socialContentChanged, object: nil); onSave(next); dismiss()
+            try Task.checkCancellation(); PostRecipeRecovery.recipeChanged()
+            NotificationCenter.default.post(name: .socialContentChanged, object: nil); onSave(next); dismiss()
         } catch is CancellationError {
         } catch let error as PostgrestError where error.code == "PT422" {
             saveMessage = "This Recipe contains text that can’t be shared. Edit it, or turn off Share with Sous Chefs to save it privately."

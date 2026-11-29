@@ -1,10 +1,14 @@
 import SwiftUI
+import SwiftData
 
-/// Reads only the server-authorized social profile page, never the local cooking graph.
+/// Reads the server-authorized social profile page. Only for the account's own posts does it read the local
+/// cooking graph, to find a Cook's Dish for `PostRecipeRecovery`.
 struct SocialProfilePosts: View {
     var open: (UUID) -> Void
     var personID: UUID? = nil // nil is the authenticated account, resolved by the server.
     @Environment(\.socialRequest) private var request
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.accountContentCache) private var cache
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var posts: [SocialPost] = []
@@ -57,6 +61,11 @@ struct SocialProfilePosts: View {
             let page = try JSONDecoder().decode(SocialPostsPage.self, from: await request("social_feed", "profile", .init(peerID: personID, beforeTime: cursor?.createdAt, beforeID: cursor?.id)))
             guard !Task.isCancelled, token == generation else { return }
             if nextPage { let ids = Set(posts.map(\.id)); posts += page.posts.filter { !ids.contains($0.id) } } else { posts = page.posts }; more = page.posts.count == 25
+            // My Kitchen: attach Sous Chef Recipes to the author's own older posts (`PostRecipeRecovery`).
+            if personID == nil {
+                let attached = await PostRecipeRecovery.run(posts: page.posts, request: request, cache: cache, dish: { PostRecipeRecovery.localDish($0, in: modelContext) })
+                if !attached.isEmpty, token == generation { PostRecipeRecovery.apply(attached, to: &posts) }
+            }
         } catch is CancellationError {} catch { if token == generation { posts = []; more = false; failed = true } }
     }
 }
