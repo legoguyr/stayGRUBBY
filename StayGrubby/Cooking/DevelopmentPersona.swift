@@ -134,6 +134,8 @@ enum DevelopmentPersona {
             recipeID: cucumberID, recipeRevision: 1,
             postDescription: "Chilled cucumbers, black vinegar and a generous spoon of chili crisp.",
             metadata: .init(course: "salad", cuisine: CuisineCatalog.existing("Chinese")))]
+        // Avery made their own version of Inés's salad: the card's "Inspired by @ines_cooks" opens Inés's profile.
+        review.posts[0].provenance = SocialProvenance(kind: "recreated", creator: ines)
         review.sharedRecipeSnapshots[peerPost] = .init(postID: peerPost, recipeID: cucumberID, revision: 1, content: cucumber.content,
             creator: avery, cook: avery, isAuthor: false)
         if let cook = byItem[id(7)] {

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// Dish Details for a post on The Pass (November 17, 2026; UI_ARCHITECTURE "The Pass — feed, comments and
 /// Dish Details"). The feed card already says what was cooked; this page adds what the card doesn't:
@@ -30,7 +31,7 @@ struct SocialPostDetailView: View {
                 VStack(alignment: .leading, spacing: SGTheme.Space.group) {
                     ForEach(DishDetailsSection.allCases) { section in
                         DishDetailsSectionView(section: section, post: post, profile: { person = post.author },
-                                               delete: { deleting = true }, navigate: { route = $0 })
+                                               delete: { deleting = true }, navigate: { route = $0 }, showPerson: { person = $0 })
                     }
                 }
                 .frame(maxWidth: SGTheme.Size.contentMaximum, alignment: .leading)
@@ -92,10 +93,12 @@ struct SocialPostDetailView: View {
     }
 }
 
-/// Dish Details sections, in page order. Each section decides for itself whether it has anything to show.
-/// Future: `.shop` (Shop This Dish) slots in after `.recipe` without touching the others.
+/// Dish Details sections, in page order (post redesign, November 29, 2026): the same creator line and
+/// credit as the card, the Dish with its score, the story, one *cook this* group (View Recipe, Recipe as
+/// posted, Make My Version), Hands and Comments, the remaining facts, then Previous Cooks. Each section
+/// decides for itself whether it has anything to show. Future: `.shop` (Shop This Dish) slots in after `.cook`.
 enum DishDetailsSection: String, CaseIterable, Identifiable {
-    case photo, identity, creator, story, details, recipe, engagement, otherCooks
+    case photo, creator, identity, story, cook, engagement, details, otherCooks
     var id: String { rawValue }
 }
 
@@ -105,6 +108,8 @@ private struct DishDetailsSectionView: View {
     var profile: () -> Void
     var delete: () -> Void
     var navigate: (SocialPostRoute) -> Void
+    var showPerson: (SocialPerson) -> Void
+    @Environment(\.modelContext) private var modelContext
     private var active: Bool { post.published && post.moderationState == "active" }
     var body: some View {
         switch section {
@@ -114,40 +119,49 @@ private struct DishDetailsSectionView: View {
                     .sgOpensPhotoViewer { [.post(path, label: post.title)] }
                     .accessibilityIdentifier("post-hero-photo").padding(.top, SGTheme.Space.small)
             }
+        case .creator:
+            SocialPostByline(post: post, profile: profile, delete: delete, showPerson: showPerson)
+                .padding(.top, post.photoPath == nil ? SGTheme.Space.small : 0)
         case .identity:
             HStack(alignment: .top, spacing: SGTheme.Space.small) {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    Text(post.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
+                    Text(post.title).font(SGTheme.TypeRole.page).fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
-                    if let version = post.cookName { Text(version).font(SGTheme.TypeRole.headline).foregroundStyle(.secondary) }
-                    if let metadata = SocialPostPresentation.metadata(post.metadata) {
-                        Text(metadata).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).accessibilityIdentifier("post-course-cuisine")
+                    if let line = SocialPostPresentation.cookLine(post) {
+                        Text(line).font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("post-course-cuisine")
+                    }
+                    // Your own post: how often Sous Chefs made their own version of this Dish (shown only above zero).
+                    if post.isAuthor, let dish = post.sourceAttemptID.flatMap({ PostRecipeRecovery.localDish($0, in: modelContext) }) {
+                        SousRemakesLabel(scope: .dish(dish.id))
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 SocialPostScore(post: post)
-            }.padding(.top, post.photoPath == nil ? SGTheme.Space.medium : 0)
-        case .creator:
-            HStack(spacing: SGTheme.Space.small) {
-                SocialPostAuthor(post: post, profile: profile)
-                Spacer(minLength: SGTheme.Space.xSmall)
-                SocialPostActions(post: post, delete: delete)
             }
         case .story:
             if let description = post.postDescription, !description.isEmpty {
-                Text(description).font(SGTheme.TypeRole.body).fixedSize(horizontal: false, vertical: true)
+                Text(description).font(SGTheme.TypeRole.reading).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("post-description-\(post.id)")
             }
-        case .details:
-            DishPostFacts(post: post)
-        case .recipe:
-            if let recipeID = post.recipeID, active {
+        case .cook:
+            if active, post.recipeID != nil || !post.isAuthor {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    SGSectionHeader(title: "Recipe")
-                    SocialPostRecipeLink(recipeID: recipeID, navigate: navigate)
-                    if let revision = post.recipeRevision {
-                        Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
-                            .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
-                            .accessibilityIdentifier("post-recipe-as-posted")
+                    if let recipeID = post.recipeID {
+                        SocialPostRecipeLink(recipeID: recipeID, subtitle: post.isAuthor ? "Your Recipe · always the latest version"
+                                             : "\(post.author.displayName)’s Recipe · always the latest version", navigate: navigate)
+                        if let revision = post.recipeRevision {
+                            Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
+                                .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
+                                .padding(.leading, SGTheme.Space.small).accessibilityIdentifier("post-recipe-as-posted")
+                        }
+                    }
+                    if !post.isAuthor {
+                        Button { navigate(.recreate(post.id)) } label: {
+                            SocialPostLinkLabel(title: "Make My Version", subtitle: "Cook it your way and rank it in your Grub Rank", symbol: "frying.pan")
+                        }
+                        .buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel("Make My Version")
+                        .accessibilityAddTraits(.isButton).accessibilityHint("Cook and rank your own version, with credit to the original cook")
+                        .accessibilityIdentifier("recreate-\(post.id)")
                     }
                 }
             }
@@ -156,16 +170,17 @@ private struct DishDetailsSectionView: View {
             else if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
             else {
                 SocialEngagementView(post: post) { EmptyView() }
-                // Its own row, never squeezed beside Hands (owner acceptance, November 29, 2026).
-                if !post.isAuthor && active { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+                    .overlay(alignment: .top) { SGTheme.ColorToken.border.frame(height: SGTheme.Size.border).offset(y: -SGTheme.Space.small) }
             }
+        case .details:
+            DishPostFacts(post: post)
         case .otherCooks:
             if active { DishSharedCooks(post: post, navigate: navigate) }
         }
     }
 }
 
-/// Source, collaborators and context — only facts the feed card leaves out.
+/// Source and milestone — the facts the creator line and title leave out (credit is on the creator line).
 private struct DishPostFacts: View {
     let post: SocialPost
     private var facts: [(label: String, value: String)] {
@@ -175,10 +190,6 @@ private struct DishPostFacts: View {
             let text = [source.recipe, source.name, source.author, source.page.map { "Page \($0)" }]
                 .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
             if !text.isEmpty { rows.append(("Source", text.joined(separator: " · "))) }
-        }
-        if let provenance = post.provenance {
-            if provenance.kind == "recreated", let creator = provenance.creator { rows.append(("Inspired by", creator.displayName)) }
-            else if let people = provenance.people, !people.isEmpty { rows.append(("Cooked with", ListFormatter.localizedString(byJoining: people.map(\.displayName)))) }
         }
         if let achievement = post.achievement { rows.append(("Milestone", achievement)) }
         return rows
@@ -351,9 +362,10 @@ struct SocialPostScore: View {
 /// latest version, which the server access-checks on every open.
 struct SocialPostRecipeLink: View {
     let recipeID: UUID
+    var subtitle = "Linked Recipe · always the latest version"
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
-        Button { navigate(.currentRecipe(recipeID)) } label: { SocialRecipeLinkLabel() }
+        Button { navigate(.currentRecipe(recipeID)) } label: { SocialRecipeLinkLabel(subtitle: subtitle) }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore).accessibilityLabel("View Recipe").accessibilityAddTraits(.isButton)
         .accessibilityHint("Opens the latest version of the linked Recipe").accessibilityIdentifier("post-recipe")
@@ -363,18 +375,27 @@ struct SocialPostRecipeLink: View {
 /// The labelled "View Recipe" row shared by the post page and Make My Version.
 struct SocialRecipeLinkLabel: View {
     var subtitle = "Linked Recipe · always the latest version"
+    var body: some View { SocialPostLinkLabel(title: "View Recipe", subtitle: subtitle, symbol: "book.closed") }
+}
+
+/// One labelled action row on the post page and the Make My Version page: accent symbol, title,
+/// one explanatory line and a chevron, on the shared surface.
+struct SocialPostLinkLabel: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
     var body: some View {
         HStack(spacing: SGTheme.Space.small) {
-            Image(systemName: "book.closed").font(.body.weight(.medium)).foregroundStyle(SGTheme.ColorToken.accent)
+            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(SGTheme.ColorToken.accent)
                 .frame(width: 28).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text("View Recipe").font(SGTheme.TypeRole.body.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
+                Text(title).font(SGTheme.TypeRole.body.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
                 Text(subtitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
             Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
         }
-        .padding(.horizontal, SGTheme.Space.small).padding(.vertical, SGTheme.Space.xSmall)
+        .padding(.horizontal, SGTheme.Space.small).padding(.vertical, SGTheme.Space.small)
         .frame(minHeight: SGTheme.Size.minimumTap)
         .background(SGTheme.ColorToken.surface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field, style: .continuous))
         .contentShape(Rectangle())
