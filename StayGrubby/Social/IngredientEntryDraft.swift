@@ -24,7 +24,7 @@ nonisolated struct IngredientEntryDraft: Equatable {
     func text(for row: RecipeIngredient) -> String { lines[row.id]?.raw ?? IngredientLineFormatter.editableLine(row) }
     func resolved(_ row: RecipeIngredient) -> RecipeIngredient {
         guard let line = lines[row.id], line.raw != line.baselineText else { return row }
-        return IngredientParser.parse(line.raw).ingredient(id:row.id,order:row.order)
+        return IngredientParser.parse(RecipeTextNormalizer.item(line.raw, kind: .ingredient)).ingredient(id:row.id,order:row.order)
     }
     mutating func forget(_ id: UUID) { lines[id] = nil; if editingID == id { editingID = nil } }
     /// Parse one Return or a multiline paste in-place; keep the existing first row ID.
@@ -47,7 +47,7 @@ nonisolated struct IngredientEntryDraft: Equatable {
         for (offset,piece) in pieces.enumerated() {
             let next: RecipeIngredient
             if offset == 0 && pieces.count == 1 && lines[id]?.baselineText == raw { next = row }
-            else { next = IngredientParser.parse(piece).ingredient(id:offset == 0 ? id : UUID(),order:index+offset) }
+            else { next = IngredientParser.parse(RecipeTextNormalizer.item(piece, kind: .ingredient)).ingredient(id:offset == 0 ? id : UUID(),order:index+offset) }
             parsed.append(next)
             lines[next.id] = Line(raw:piece,baselineText:piece,baseline:next)
         }

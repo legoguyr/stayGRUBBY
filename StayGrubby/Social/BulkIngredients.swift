@@ -5,9 +5,8 @@ nonisolated enum BulkIngredients {
     struct Line: Equatable { var original: String; var text: String }
     static func lines(_ text: String) -> [Line] {
         text.components(separatedBy: .newlines).compactMap { original in
-            var value = IngredientParser.trim(original)
-            // Require whitespace after punctuation: keep -1, 1.5, 1/2 and 7 spice intact.
-            value = value.replacingOccurrences(of: #"^(?:[-•*‣]\s+|\d{1,3}[.)]\s+)"#, with: "", options: .regularExpression)
+            // The shared list cleanup keeps -1, 1.5, 1/2 and 7 spice intact.
+            let value = RecipeTextNormalizer.item(IngredientParser.trim(original), kind: .ingredient)
             return value.isEmpty ? nil : Line(original: original, text: value)
         }
     }

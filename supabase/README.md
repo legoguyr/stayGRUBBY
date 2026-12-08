@@ -4,6 +4,19 @@
 >
 > This setup record preserves historical deployment evidence. Current product/provider/privacy boundaries are in [STAYGRUBBY_ARCHITECTURE.md](../STAYGRUBBY_ARCHITECTURE.md); development/deployment rules are in [AGENTS.md](../AGENTS.md). Old initial empty-project counts, provisioning limitations and publication requirements below are dated observations. Inspect actual migration history and current authorization for a deployment; do not replay historical setup against the live project.
 
+## Migration workflow (permanent) — December 8, 2026
+
+Owner decision, December 8, 2026; the rule itself lives in [AGENTS.md](../AGENTS.md#data-security-and-external-services).
+
+1. **Classify.** *Safe*: additive and backward-compatible (new nullable column, table, index, read-only or behavior-preserving function replacement, additive grant to an existing role), compatible with the shipped app before and after. *Needs owner approval*: anything destructive (drop, rename, type narrowing, row deletion or rewrite), authentication/RLS/grant-removal or other security-boundary changes, bulk data modification or backfill, or anything unverified.
+2. **Verify locally.** `npm test` in `Backend/` (schema parity with `Backend/schema.sql`, RLS/security, feature tests and the hosted-order rehearsal). New tables document growth, class and retention in the header; no function raises `40001`/`40P01`.
+3. **Coordinate.** One agent owns each migration and its deployment. Name the file in the task's roadmap row before deploying; never deploy or rename another agent's pending migration; one file per connector call, in timestamp order (the November 21 ledger collision).
+4. **Deploy safe migrations during approved development work** through the connector. Capture pre-change counts/fingerprints for any data the migration reads or touches.
+5. **Verify production.** Stored SQL SHA-256 equals the file; pre/post counts and fingerprints unchanged where expected; `DevelopmentTools/database_health.sql`; security advisor; grants as intended.
+6. **Align and record.** Rename the local file to the hosted version byte-identically, update `Backend/schema.sql` and test filename checks, and record the deployment below (version, hash, counts, health, recovery) and in both roadmaps.
+
+Migrations needing approval stop after step 2 with the evidence and a deploy plan for the owner. A documentation change never needs a migration.
+
 ## Post-V1 account deletion deployment — October 20, 2026
 
 The ninth migration `20261020141022_account_deletion_foundation.sql` and authenticated `delete-account` version 2 are deployed. Supabase assigned that version at deployment; the earlier unapplied local filename was `20261018202309_account_deletion_foundation.sql`. SQL bytes/hash are unchanged, and all nine local hashes match hosted history. The original eight migrations were not edited. The function has JWT verification enabled and rejects unauthenticated POSTs. All 17 private tables have RLS, with zero anonymous table grants and zero direct authenticated writes. No user/account/data deletion was invoked.

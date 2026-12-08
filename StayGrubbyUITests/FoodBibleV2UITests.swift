@@ -71,4 +71,30 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8));XCTAssertEqual(hero.value as? String,"StayGrubby placeholder")
     }
 
+    /// Universal scaling and paste cleanup (TestFlight feedback, December 8, 2026): a manual Recipe with no
+    /// yield and pasted bulleted ingredients still scales, from a starting count the reader can change.
+    @MainActor func testRecipeWithoutYieldScalesFromAStartingPointAndPastedBulletsAreClean() {
+        let app = launch("--test-light")
+        app.buttons["bible-add"].tap(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
+        let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout:8)); title.tap(); title.typeText("Bullet Stew"); app.buttons["recipe-keyboard-done"].tap()
+        let paste = app.buttons.matching(identifier:"recipe-paste-ingredients").firstMatch; reach(paste,app:app); paste.tap()
+        let input = app.textViews["bulk-ingredient-text"]; XCTAssertTrue(input.waitForExistence(timeout:5)); input.tap()
+        input.typeText("• 2 cups stock\n▢ 1 onion\n- Salt, to taste"); app.buttons["bulk-ingredient-format"].tap()
+        app.buttons["recipe-save"].tap(); app.skipRankPrompt()
+        let card = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'bible-entry-'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout:8)); card.tap(); XCTAssertTrue(app.waitForRecipeReader(timeout: 8))
+        func row(_ label: String) -> XCUIElement { app.descendants(matching:.any).matching(NSPredicate(format:"label == %@", label)).firstMatch }
+        XCTAssertFalse(app.descendants(matching:.any).matching(NSPredicate(format:"label BEGINSWITH '•' OR label BEGINSWITH '▢'")).firstMatch.exists)
+        let servings = app.steppers["recipe-servings"]; reach(servings,app:app)
+        XCTAssertEqual(servings.value as? String, "4"); XCTAssertTrue(app.buttons["recipe-servings-base"].exists)
+        servings.buttons["recipe-servings-Increment"].tap(); servings.buttons["recipe-servings-Increment"].tap(); servings.buttons["recipe-servings-Increment"].tap(); servings.buttons["recipe-servings-Increment"].tap()
+        XCTAssertEqual(servings.value as? String, "8")
+        XCTAssertTrue(row("2 onions").exists, app.debugDescription); XCTAssertTrue(row("4 cups stock").exists, app.debugDescription)
+        screenshot(app, "Recipe without a yield scaled from a starting point, pasted bullets removed")
+        app.buttons["recipe-servings-reset"].tap(); XCTAssertEqual(servings.value as? String, "4"); XCTAssertTrue(row("1 onion").exists); XCTAssertTrue(row("2 cups stock").exists)
+        // Scaling never edits the Recipe: the editor still has no yield.
+        app.openRecipeAction("recipe-edit"); let yield = app.textFields["recipe-yield"]; XCTAssertTrue(yield.waitForExistence(timeout:8))
+        XCTAssertNotEqual(yield.value as? String, "8 servings")
+    }
+
 }

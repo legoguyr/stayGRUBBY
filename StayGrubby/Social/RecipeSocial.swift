@@ -193,7 +193,7 @@ struct SharedRecipeView: View {
                     NavigationLink { RecipeDetailView(id: value.recipeID) } label: {
                         Label("Open Recipe to Save", systemImage: "bookmark").frame(maxWidth: .infinity)
                     }.buttonStyle(SGButtonStyle()).disabled(busy).accessibilityIdentifier("shared-recipe-open-current")
-                    RecipeReadingBody(content: value.content, allowScaling: true)
+                    RecipeReadingBody(content: value.content)
                     if let source = value.content.source { Text("Source · \(source)") }
                     if let creator = value.content.originalCreator { Text("Original creator · \(creator)") }
                     Text("This link opens this post’s shared revision for Sous Chefs who still have access.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)

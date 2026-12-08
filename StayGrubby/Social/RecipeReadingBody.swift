@@ -1,22 +1,25 @@
 import SwiftUI
 
-/// Readable content shared with immutable cook snapshots; optional scaling is a value-only projection.
+/// Readable content shared by every Recipe surface: the Recipe reader, a shared post's Recipe, Recipe
+/// History and Cook snapshots. Serving scaling (`RecipeScaling`) and list-marker cleanup
+/// (`RecipeTextNormalizer`) are value-only projections; the saved Recipe is never changed here.
 struct RecipeReadingBody: View {
     let content: RecipeContent
-    var allowScaling = false
     @State private var servings: Int?
+    @State private var assumedBase: Int?
     @State private var units = RecipeUnitMode.original
-    private var displayed: RecipeContent { RecipeUnits.content(content, mode: RecipeUnits.showsControl ? units : .original, servings: allowScaling ? servings : nil) }
+    private var yield: RecipeYield { RecipeYield.parse(content.yield) }
+    private var base: Int { yield.isStated ? yield.base : (assumedBase ?? yield.base) }
+    private var displayed: RecipeContent {
+        let scaled = RecipeScaling.content(content, from: base, to: servings ?? base, yield: yield)
+        return RecipeUnits.showsControl && units != .original ? RecipeUnits.content(scaled, mode: units, servings: nil) : scaled
+    }
     @Environment(\.dynamicTypeSize) private var size
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xLarge) {
-            if RecipeUnits.showsControl || (allowScaling && RecipeScaling.canonicalServings(content.yield) != nil) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: SGTheme.Space.medium) { servingControl; if RecipeUnits.showsControl { unitControl } }
-                    VStack(alignment: .leading, spacing: SGTheme.Space.small) { servingControl; if RecipeUnits.showsControl { unitControl } }
-                }
-            }
             RecipeSummaryMetrics(content: displayed)
+            RecipeServingSelector(yield: yield, assumedBase: $assumedBase, servings: $servings)
+            if RecipeUnits.showsControl { unitControl }
             VStack(alignment: .leading, spacing: SGTheme.Space.group) {
                 SGEyebrow(text: "Ingredients")
                 ForEach(displayed.orderedComponents) { part in
@@ -61,12 +64,6 @@ struct RecipeReadingBody: View {
                 }.font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-allergen-information")
             }
         }.textSelection(.enabled)
-    }
-    @ViewBuilder private var servingControl: some View {
-        if allowScaling, let base = RecipeScaling.canonicalServings(content.yield) {
-            Stepper(value: Binding(get: { servings ?? base }, set: { servings = $0 }), in: 1...100) { Text("Servings: \(servings ?? base)") }.accessibilityIdentifier("recipe-servings")
-            if let servings, servings != base { Button("Reset Servings") { self.servings = nil } }
-        }
     }
     private var unitControl: some View {
         Menu { Picker("Units", selection: $units) { ForEach(RecipeUnitMode.allCases) { Text($0.rawValue).tag($0) } } }

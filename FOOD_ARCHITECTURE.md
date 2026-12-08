@@ -192,6 +192,17 @@ Recipe fields describe the Recipe **as written**. Cooking Attempt fields describ
 - The cook's Diet and Contains may be *preselected* from the Recipe's author-selected Diet and reviewed Contains. The user sees and confirms them. Possible is never prefilled, and Certification is never prefilled.
 - After a cook is saved, editing the Recipe never changes it, and editing the cook never changes the Recipe.
 
+### 5.1 Serving adjustment and pasted list formatting
+
+TestFlight feedback, December 8, 2026. These are reader projections of the Recipe **as written**; they are never saved, never change a revision and never call a provider.
+
+- **Every Recipe scales.** Before, the control appeared only when the saved yield read exactly "Serves 4" / "4 servings". Ranges, "Makes 24 cookies", "1 loaf" and missing yields had no control, and older free-text ingredient lines only scaled when they carried a recognized unit. The fix is one set of parts used by every reader (`RecipeReadingBody`):
+  - `RecipeYield`: the stated yield (lower bound of a range) or, when none is stated, a starting count of 4 shown as "This Recipe doesn’t list servings". The reader can change that starting count ("Recipe serves N"); it is never saved or displayed as the Recipe's yield.
+  - The accepted `IngredientParser` / `IngredientQuantity` grammar reads amounts: fractions, glyphs, decimals, mixed numbers and ranges. Older free-text lines ("2 large eggs, beaten") are read into amount and unit, and the remaining words are kept exactly as written.
+  - `RecipeScaling` calculates with exact rationals, then rounds to amounts a cook can measure: eighths/thirds for cups and spoons, quarters for counts, whole pinches/dashes, and whole grams/mL from 10 up. Rounded amounts are marked "≈" (spoken "about"). Decimals stay decimals and units stay as written. A counted noun changes between singular and plural only across 1. "To taste", "as needed", "per person" and "per serving" never scale. Method steps, times, temperatures and other numbers are never read.
+  - `RecipeServingSelector` (an `sgCard` with a native Stepper, `recipe-servings`) shows the count, "As written" or "Scaled from …", Reset to the written size, and "Recipe serves N" when no yield is stated.
+- **Pasted list formatting.** `RecipeTextNormalizer` is the only cleanup for leading bullets (• ◦ ▪ ▢ ☐ ✓ and `-` `*` `–` `·` followed by a space), numbered prefixes (`1.` `2)` `(3)`, `Step 4:` on method lines) and checkboxes. It runs on Paste Ingredients, inline multi-line paste, the Paste Recipe AI review (before the negative-quantity check, so "- 2 tbsp" is no longer rejected as −2), Continue Manually, and `preparedForSave()`. Hyphens without a following space, ranges, fractions, decimals, `7 spice`, `00 flour` and `2%` are never stripped. Recipes saved earlier are shown without markers by the reader; their stored text changes only when the owner explicitly saves.
+
 ## 6. Two lenses over one library
 
 | | Grub Rank | Food Bible |

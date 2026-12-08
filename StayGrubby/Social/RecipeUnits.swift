@@ -88,11 +88,11 @@ nonisolated enum RecipeUnits {
     }
     static func content(_ value: RecipeContent, mode: RecipeUnitMode, servings: Int?) -> RecipeContent {
         var result = value
-        let base = RecipeScaling.canonicalServings(value.yield)
+        let yield = RecipeYield.parse(value.yield), base: Int? = yield.base
         result.components = value.orderedComponents.map { part in
             var part = part; part.ingredients = part.ingredients.map { ingredient($0, mode: mode, base: base, servings: servings) }; return part
         }
-        if base != nil, let servings, (1...100).contains(servings) { result.yield = "\(servings) servings" }
+        if let servings, RecipeYield.range.contains(servings), yield.isStated { result.yield = yield.label(servings) }
         return result
     }
 }

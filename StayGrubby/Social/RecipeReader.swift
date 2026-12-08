@@ -145,7 +145,7 @@ struct RecipeReaderContent: View {
                     .accessibilityHint(recipe.saved ? "Removes it from Saved Recipes" : "Keeps a reference in Saved Recipes; the creator keeps ownership")
                     .accessibilityIdentifier("recipe-save")
             }
-            RecipeReadingBody(content: recipe.content, allowScaling: true)
+            RecipeReadingBody(content: recipe.content)
             if showsHeader, let dish = relatedDish, cooks > 0 {
                 Divider()
                 DishCooksSection(dish: dish, linksByDestination: true, title: "Your cooks of \(dish.name)")

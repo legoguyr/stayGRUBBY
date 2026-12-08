@@ -51,9 +51,10 @@ extension RecipeContent {
     }
     /// Order is the array order, canonicalized at save; quantities remain exact user text (1 1/2, etc.).
     nonisolated func preparedForSave() -> RecipeContent {
-        var copy = self
+        // Pasted list markers never reach a saved revision (shared cleanup, December 8, 2026).
+        var copy = RecipeTextNormalizer.content(self)
         copy.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        copy.components = orderedComponents.enumerated().map { index, part in
+        copy.components = copy.orderedComponents.enumerated().map { index, part in
             var part = part; part.order = index
             part.ingredients = part.ingredients.enumerated().map { index, row in var row = row; row.order = index; return row }
             part.steps = part.steps.enumerated().map { index, row in var row = row; row.order = index; return row }

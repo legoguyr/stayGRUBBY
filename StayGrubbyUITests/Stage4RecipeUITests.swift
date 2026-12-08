@@ -48,6 +48,9 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(servings.buttons["recipe-servings-Increment"].exists, app.debugDescription); servings.buttons["recipe-servings-Increment"].tap()
         XCTAssertEqual(servings.value as? String, "5")
         shot("V1 written quantities and serving scaling dark", app)
+        // Reset returns to the Recipe as written (universal scaling, December 8, 2026).
+        XCTAssertTrue(app.buttons["recipe-servings-reset"].exists, app.debugDescription); app.buttons["recipe-servings-reset"].tap()
+        XCTAssertEqual(servings.value as? String, "4"); XCTAssertFalse(app.buttons["recipe-servings-reset"].exists)
         action("recipe-history", app)
         XCTAssertTrue(app.navigationBars["Recipe History"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["recipe-version-1"].exists)

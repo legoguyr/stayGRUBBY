@@ -4,6 +4,15 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Universal Recipe scaling and paste cleanup — December 8, 2026 (TestFlight feedback)
+
+- [x] **Every Recipe scales** (reader, shared Recipe, Recipe History, Cook snapshots): root cause was a strict yield match ("Serves 4" only) plus free-text lines scaling only with a recognized unit. Shared `RecipeYield` / `RecipeScaling` / `RecipeServingSelector`; missing yields start from 4, labelled and changeable, never saved; rounded amounts marked "≈"; ambiguous amounts, steps, times and temperatures unchanged; no AI call, offline, view-only ([FOOD_ARCHITECTURE §5.1](FOOD_ARCHITECTURE.md#51-serving-adjustment-and-pasted-list-formatting)).
+- [x] **Pasted bullets removed** by one `RecipeTextNormalizer` on every entry path, on explicit Save and in the reader (older Recipes display clean; stored text changes only on the owner's Save). Fixed in passing: an AI-drafted "- 2 tbsp …" line was rejected as a negative quantity and failed the whole Paste Recipe draft.
+- [x] Tests: `RecipeScalingTests` (10), `RecipeTextNormalizerTests` (5) and the existing Recipe parser/units/editor/AI/Social suites (64 total) pass; UI `testRecipeWithoutYieldScalesFromAStartingPointAndPastedBulletsAreClean` (new), `testRecipePhotoSaveRemoveAndServingProjection`, `testUnitsServingsAndCompactActionsLeaveCanonicalRecipeIntact` (extended with Reset) pass.
+- [x] Regression: full unit suite 532/535, plus Stage4Recipe, FoodBible, FoodBibleV2 and ConnectedRecipeSharing UI suites. The 3 unit failures (`RankingsPresentationTests.normalTopThreeOmitsMilestoneClaim…`, `SharingPresentationTests.nativeCompletionDelivers…`, `Stage2OwnerCorrectionTests.hiddenLegacyMetadataSurvives…`) fail identically without this change; they are older failures outside Recipes, still open.
+- [x] Permanent migration workflow recorded in AGENTS.md and supabase/README.md (no migration in this cycle).
+- [ ] Owner physical acceptance on iPhone; TestFlight upload needs owner approval.
+
 ## 1.0 (10) features and UX pass — November 28, 2026
 
 **Missing repeat Cook root cause:** presentation filter, not sync/eligibility/data. Grub Rank was hard-coded to one row per Dish (its best-ranked cook, owner decision November 18), so a repeat Cook ranked below an earlier Cook of the same Dish was hidden. Now every ranked Cook has its own row and global rank; Dish Variation pages stay one row per Dish.

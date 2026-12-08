@@ -76,6 +76,7 @@ Source of truth: `StayGrubby/DesignSystem/StayGrubbyTheme.swift` (`SGTheme`). Ch
 | Browse controls | `SGSearchField`, `SGFilterChip` + `SGFilterGroupSheet` (direct groups), `SGFilterButton` + `SGFilterSheet` + `SGFilterGroupLink` (larger sets), `SGFilterGroupPage`, `SGBrowseSortMenu`, `SGBrowseToggle`, `SGBrowseControlLabel` — see 5.4 |
 | Photos (loading) | `DishPhoto`, `RecipePhoto`, `SocialPhoto` load bytes; `SGHeroMedia` (Dish/Signature hero fade); `CookingPhotoEditor` |
 | Tags/allergens | `TagChip`, `SourceSummary`, `SGAllergenChoices` / Contains selector |
+| Recipe servings | `RecipeServingSelector` (in every `RecipeReadingBody`; `sgCard`, native Stepper `recipe-servings`, Reset `recipe-servings-reset`, unstated-yield starting count `recipe-servings-base`) over `RecipeYield` + `RecipeScaling`; list cleanup `RecipeTextNormalizer` ([FOOD_ARCHITECTURE §5.1](FOOD_ARCHITECTURE.md#51-serving-adjustment-and-pasted-list-formatting)) |
 | Sharing | `SocialLinkShareAction` (compact = toolbar utility), native activity controller for rendered exports |
 
 Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage`), the old uneven horizontally scrolling filter chips, the Grub Rank Top Version / All Versions segmented control, the combined Sort & View menu and Grub Rank's single Filters sheet (both removed in the owner revision), and Food Bible's Photo filter. Retired in Stage A: `SGFoodPlaceholder` (→ `SGPhotoPlaceholder`), unused `SGEmptyState` (→ `SGContentState`), per-screen score text/medallion code (→ `SGScore`).

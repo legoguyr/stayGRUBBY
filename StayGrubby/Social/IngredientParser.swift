@@ -96,6 +96,8 @@ nonisolated struct ParsedIngredient: Equatable, Sendable {
 nonisolated enum IngredientParser {
     private static let atom = #"(?:\d{1,6}\s+\d{1,6}\s*/\s*\d{1,6}|\d{1,6}\s*[½¼¾⅓⅔⅛⅜⅝⅞]|\d{1,6}\s*/\s*\d{1,6}|\d{1,6}\.\d{1,6}|\d{1,6}|[½¼¾⅓⅔⅛⅜⅝⅞])"#
     private static let amount = atom + #"(?:\s*(?:-|–|—|to)\s*"# + atom + #")?"#
+    /// The accepted quantity grammar (whole, mixed, glyph and decimal numbers, ranges), for yield and scaling reads.
+    static var amountPattern: String { amount }
     private static let prefix = try! NSRegularExpression(pattern: "^(\(amount))\\s*(\(IngredientUnit.pattern))\\.?(?=\\s|$)\\s+(?:of\\s+)?(.+)$", options: .caseInsensitive)
     private static let suffix = try! NSRegularExpression(pattern: "^(.+?)[\\s,]+(\(amount))\\s*(\(IngredientUnit.pattern))\\.?$", options: .caseInsensitive)
     private static let barePrefix = try! NSRegularExpression(pattern: "^(\(amount))\\s+(.+)$", options: .caseInsensitive)
@@ -176,7 +178,8 @@ nonisolated enum IngredientLineFormatter {
         let spokenUnit: String
         if let word = singular[unit] { spokenUnit = word + (q.map { $0.upper == nil && $0.lower.numerator > 0 && $0.lower.numerator <= $0.lower.denominator } == true ? "" : "s") }
         else { spokenUnit = IngredientUnit.display(row.unit,quantity:row.quantity) }
-        return [[q?.display ?? row.quantity,spokenUnit,row.name].filter { !$0.isEmpty }.joined(separator:" "),row.preparation,row.note].filter { !$0.isEmpty }.joined(separator:", ")
+        let spokenQuantity = q?.display ?? (row.quantity.hasPrefix("≈") ? "about " + IngredientParser.trim(String(row.quantity.dropFirst())) : row.quantity)
+        return [[spokenQuantity,spokenUnit,row.name].filter { !$0.isEmpty }.joined(separator:" "),row.preparation,row.note].filter { !$0.isEmpty }.joined(separator:", ")
     }
     static func amount(_ row: RecipeIngredient) -> String {
         [IngredientQuantity.parse(row.quantity)?.display ?? row.quantity,IngredientUnit.display(row.unit,quantity:row.quantity)].filter { !$0.isEmpty }.joined(separator:" ")

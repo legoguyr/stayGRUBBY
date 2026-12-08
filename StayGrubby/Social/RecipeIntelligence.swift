@@ -60,10 +60,12 @@ nonisolated enum RecipeImportValidation {
         let parts = try value.components.enumerated().map { i, part in
             guard part.ingredients.count <= 100, part.steps.count <= 100, !part.ingredients.isEmpty || !part.steps.isEmpty else { throw RecipeImportFailure.invalid }
             let ingredients = try part.ingredients.enumerated().map { n, text in
-                guard !RecipeCreatorValidation.invalidQuantity(text) else { throw RecipeImportFailure.invalid }
-                return IngredientParser.parse(RecipeCreatorValidation.ingredientLine(try excerpt(text, limit: 500))).ingredient(id: UUID(), order: n)
+                // List markers ("- 2 tbsp") are formatting, not a negative amount; "-2" is still rejected.
+                let line = RecipeTextNormalizer.item(try excerpt(text, limit: 500), kind: .ingredient)
+                guard !RecipeCreatorValidation.invalidQuantity(line) else { throw RecipeImportFailure.invalid }
+                return IngredientParser.parse(RecipeCreatorValidation.ingredientLine(line)).ingredient(id: UUID(), order: n)
             }
-            let steps = try part.steps.enumerated().map { n, text in RecipeStep(order: n, instruction: try excerpt(text, limit: 2000, kind: "step")) }
+            let steps = try part.steps.enumerated().map { n, text in RecipeStep(order: n, instruction: RecipeTextNormalizer.text(try excerpt(text, limit: 2000, kind: "step"), kind: .step)) }
             count += ingredients.count + steps.count
             return RecipeComponent(title: try optional(part.title, limit: 120, kind: "title"), order: i, ingredients: ingredients, steps: steps)
         }
@@ -85,7 +87,9 @@ nonisolated enum RecipeImportValidation {
     }
     static func manual(_ raw: String, dishTitle: String) -> RecipeImportResult {
         // Keep the ENTIRE original in editable method text; never pretend this is parsed output.
-        RecipeImportResult(draft: RecipeContent(title: dishTitle, components: [.init(steps: stride(from: 0, to: raw.count, by: 2000).enumerated().map { index, start in .init(order: index, instruction: String(raw.dropFirst(start).prefix(2000))) })]), warnings: ["Original text is in the method. Move ingredients into their sections using Paste Ingredients, and review before saving."], provider: "Manual")
+        // List markers are removed line by line; every line and paragraph break is kept.
+        let raw = RecipeTextNormalizer.text(raw, kind: .step)
+        return RecipeImportResult(draft: RecipeContent(title: dishTitle, components: [.init(steps: stride(from: 0, to: raw.count, by: 2000).enumerated().map { index, start in .init(order: index, instruction: String(raw.dropFirst(start).prefix(2000))) })]), warnings: ["Original text is in the method. Move ingredients into their sections using Paste Ingredients, and review before saving."], provider: "Manual")
     }
 }
 
