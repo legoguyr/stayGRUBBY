@@ -61,11 +61,12 @@ struct RecipeReadingBody<Actions: View>: View {
                     .font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-diet-information")
             }
             if let allergens = content.allergens, !allergens.contains.isEmpty || !allergens.possible.isEmpty {
-                VStack(alignment: .leading, spacing: SGTheme.Space.compact) {
-                    if !allergens.contains.isEmpty { Text("Contains: " + allergens.contains.compactMap { Allergen(rawValue: $0)?.label }.joined(separator: ", ")) }
-                    if !allergens.possible.isEmpty { Text("Possible: " + allergens.possible.compactMap { Allergen(rawValue: $0)?.label }.joined(separator: ", ")) }
-                    DisclosureGroup("Allergen safety") { Text(RecipeAllergenAssessment.safetyText).font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
-                }.font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-allergen-information")
+                // The same plain Contains line as a cook (December 9, 2026); the food-safety note lives in the
+                // Community Guidelines rather than being repeated under every Recipe.
+                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                    ContainsLine(items: allergens.contains.compactMap { Allergen(rawValue: $0)?.label }, identifier: "recipe-contains")
+                    ContainsLine("Possible", items: allergens.possible.compactMap { Allergen(rawValue: $0)?.label }, identifier: "recipe-possible")
+                }.accessibilityElement(children: .contain).accessibilityIdentifier("recipe-allergen-information")
             }
         }.textSelection(.enabled)
     }

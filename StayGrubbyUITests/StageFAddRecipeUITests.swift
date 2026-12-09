@@ -67,7 +67,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         var opened = false
         for index in 0..<min(rows.count, 6) {
             rows.element(boundBy: index).tap(); XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 10))
-            let add = app.buttons["dish-add-recipe"], view = app.buttons["dish-view-recipe"]
+            let add = app.buttons["dish-add-recipe"], view = app.segmentedControls["dish-tabs"].buttons["Recipe"]
             for _ in 0..<8 where !(add.exists || view.exists) { app.swipeUp() }
             if add.exists { opened = true; break }
             app.navigationBars.buttons.firstMatch.tap()
@@ -82,8 +82,8 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         let choice = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'existing-recipe-' AND label CONTAINS 'Grandma Stew'")).firstMatch
         XCTAssertTrue(choice.waitForExistence(timeout: 8)); shot("F Use a Food Bible Recipe dark", app); choice.tap()
         let confirm = app.buttons.matching(identifier: "existing-recipe-confirm").firstMatch; XCTAssertTrue(confirm.waitForExistence(timeout: 5)); confirm.tap()
-        XCTAssertTrue(app.buttons["dish-view-recipe"].waitForExistence(timeout: 10))
-        app.buttons["dish-view-recipe"].tap()
+        XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Recipe"].waitForExistence(timeout: 10))
+        app.segmentedControls["dish-tabs"].buttons["Recipe"].tap()
         XCTAssertTrue(app.waitForRecipeReader(timeout: 10)); XCTAssertEqual(app.recipeReaderTitle, "Grandma Stew Method")
         XCTAssertFalse(app.descendants(matching: .any)["recipe-not-cooked"].exists)
         // The empty Recipe-only Dish is gone: Food Bible lists the Recipe once, under the ranked Dish.
@@ -115,7 +115,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         var withRecipe = false, withoutRecipe = false
         for index in 0..<min(rows.count, 6) where !(withRecipe && withoutRecipe) {
             rows.element(boundBy: index).tap(); XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 10))
-            let view = app.buttons["dish-view-recipe"], add = app.buttons["dish-add-recipe"]
+            let view = app.segmentedControls["dish-tabs"].buttons["Recipe"], add = app.buttons["dish-add-recipe"]
             for _ in 0..<8 where !(add.exists || view.exists) { app.swipeUp() }
             let hasRecipe = view.exists
             if (hasRecipe && !withRecipe) || (!hasRecipe && !withoutRecipe) {

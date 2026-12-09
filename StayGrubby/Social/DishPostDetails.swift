@@ -123,20 +123,18 @@ private struct DishDetailsSectionView: View {
             SocialPostByline(post: post, profile: profile, delete: delete, showPerson: showPerson)
                 .padding(.top, post.photoPath == nil ? SGTheme.Space.small : 0)
         case .identity:
-            HStack(alignment: .top, spacing: SGTheme.Space.small) {
-                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    Text(post.title).font(SGTheme.TypeRole.page).fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if let line = SocialPostPresentation.cookLine(post) {
-                        Text(line).font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("post-course-cuisine")
-                    }
-                    // Your own post: how often Sous Chefs made their own version of this Dish (shown only above zero).
-                    if post.isAuthor, let dish = post.sourceAttemptID.flatMap({ PostRecipeRecovery.localDish($0, in: modelContext) }) {
-                        SousRemakesLabel(scope: .dish(dish.id))
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                SocialPostScore(post: post)
+            // The same identity block as the Dish page (December 9, 2026): name, cook line and the creator's
+            // shared score. Then the creation's community statistic — how many Sous Remakes it has — never anyone's
+            // personal scores or cooking history. Shown only above zero; one request per opened post, none per card.
+            VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+                FoodIdentityBlock(title: post.title, subtitle: SocialPostPresentation.cookLine(post),
+                                  titleIdentifier: "post-title", subtitleIdentifier: "post-course-cuisine") { SocialPostScore(post: post) }
+                if active {
+                    let scope: SousRemakeScope? = post.isAuthor
+                        ? post.sourceAttemptID.flatMap { PostRecipeRecovery.localDish($0, in: modelContext) }.map { .dish($0.id) }
+                        : .post(post.id)
+                    if let scope { SGStatLine(stats: []) { SousRemakesLabel(scope: scope, style: .stat, showsZero: false) } }
+                }
             }
         case .story:
             if let description = post.postDescription, !description.isEmpty {

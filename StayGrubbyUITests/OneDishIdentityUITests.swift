@@ -43,7 +43,8 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         let confirm = app.buttons.matching(identifier: "existing-recipe-confirm").firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5)); XCTAssertEqual(confirm.label, "Combine Dishes"); confirm.tap()
         // One Dish: both cooks, its Recipe, and Dish A is gone.
-        XCTAssertTrue(app.buttons["dish-view-recipe"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Recipe"].waitForExistence(timeout: 10))
+        app.openDishTab("Cooks")
         let cooks = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'"))
         for _ in 0..<8 where cooks.count < 2 { app.swipeUp() }
         XCTAssertEqual(cooks.count, 2)

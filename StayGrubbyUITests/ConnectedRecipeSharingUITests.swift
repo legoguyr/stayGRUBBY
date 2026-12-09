@@ -20,7 +20,7 @@ final class ConnectedRecipeSharingUITests: StayGrubbyUITestCase {
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Braised Short Ribs'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10)); entry.tap()
         let tabs = app.segmentedControls["dish-tabs"]; XCTAssertTrue(tabs.waitForExistence(timeout: 10))
-        tabs.buttons["Dish & Ranking"].tap()
+        tabs.buttons["Dish"].tap()
         app.cookAction("share-with-friends").tap()
         XCTAssertTrue(app.navigationBars["Post to The Pass"].waitForExistence(timeout: 10))
     }
@@ -46,7 +46,8 @@ final class ConnectedRecipeSharingUITests: StayGrubbyUITestCase {
         XCTAssertTrue(preview.label.contains("Private Recipe · not included"), "The composer states the Recipe's sharing at a glance")
         shot("Composer · private Recipe attachment", app)
         reach(toggle, app)
-        XCTAssertTrue(toggle.waitUntilSettled()); toggle.tapSwitchControl()
+        // Tap the switch element itself: a fixed-offset coordinate tap on the row can miss the control (December 9, 2026).
+        XCTAssertTrue(toggle.waitUntilSettled()); toggle.switches.firstMatch.tap()
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: toggle)], timeout: 5), .completed)
         XCTAssertFalse(app.staticTexts["post-recipe-linked-note"].exists, "A private Recipe keeps its sharing note until posted")
         XCTAssertTrue(app.descendants(matching: .any)["post-recipe-preview"].label.contains("will be shared with your Sous Chefs"))

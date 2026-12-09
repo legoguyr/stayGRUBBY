@@ -50,7 +50,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
 
         // The Mushroom cook was really a different Dish: separate it from the Dish page.
         let risottoRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Risotto'")).firstMatch
-        openDish(risottoRow, app)
+        openDish(risottoRow, app); app.openDishTab("Cooks")
         let separate = app.buttons["dish-separate-cooks"]
         for _ in 0..<8 where !separate.isHittable { app.swipeUp() }
         separate.tap()
@@ -69,7 +69,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         if !app.rankingHeader.exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 10))
         let separated = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Mushroom Risotto'")).firstMatch
-        openDish(separated, app)
+        openDish(separated, app); app.openDishTab("Cooks")
         let explore = app.buttons["dish-explore-Risotto"]
         // Variations sit after the Dish's own cooks (December 9, 2026).
         for _ in 0..<8 where !explore.exists { app.swipeUp() }
@@ -78,7 +78,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Separated Dish with its collection"; shot.lifetime = .keepAlways; add(shot)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let original = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Butternut Squash'")).firstMatch // the Dish that stays
-        openDish(original, app)
+        openDish(original, app); app.openDishTab("Cooks")
         for _ in 0..<8 where !app.buttons["dish-explore-Risotto"].exists { app.swipeUp() }
         XCTAssertTrue(app.buttons["dish-explore-Risotto"].waitForExistence(timeout: 8), "Both Dishes are in the folder")
         // Dish Variations tab: one Risotto variation holding both Dishes, never merged.
@@ -160,9 +160,9 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         app.tabBars.buttons["Food Bible"].tap()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Mushroom Risotto'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10)); entry.tap()
-        let open = app.buttons["recipe-open-dish"]
-        XCTAssertTrue(open.waitForExistence(timeout: 10)); XCTAssertTrue(open.label.contains("Mushroom Risotto"))
-        open.tap()
+        // The Recipe opens on its own Dish page; the slider's Dish tab is that Dish (no separate "Dish details" row).
+        app.openDishTab("Dish")
+        XCTAssertTrue(app.staticTexts["dish-title"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts["dish-title"].label, "Mushroom Risotto")
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Saffron'")).firstMatch.exists)
 
@@ -173,7 +173,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         openDish(saffron, app)
         // A Dish without a Recipe offers one Add Recipe row and no empty Recipe tab (November 29, 2026).
         XCTAssertTrue(app.buttons["dish-add-recipe"].waitForExistence(timeout: 10), "No inherited Recipe")
-        XCTAssertFalse(app.segmentedControls["dish-tabs"].exists)
+        XCTAssertFalse(app.segmentedControls["dish-tabs"].buttons["Recipe"].exists, "No empty Recipe tab")
     }
 
     /// Recipe safety (November 20, 2026): Unlink keeps the Recipe in Food Bible; Delete moves it to Recently

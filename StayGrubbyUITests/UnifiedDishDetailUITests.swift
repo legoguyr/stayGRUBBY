@@ -32,8 +32,8 @@ final class UnifiedDishDetailUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 10))
         reach(app.buttons["detail-new-version"], app)
         XCTAssertEqual(app.buttons["detail-new-version"].label, "Cook Again")
-        // One Recipe side per Dish: View Recipe, or Add Recipe that writes this Dish's Recipe.
-        let view = app.buttons["dish-view-recipe"], add = app.buttons["dish-add-recipe"]
+        // One Recipe side per Dish: the Recipe tab, or Add Recipe that writes this Dish's Recipe.
+        let view = app.segmentedControls["dish-tabs"].buttons["Recipe"], add = app.buttons["dish-add-recipe"]
         for _ in 0..<8 where !(view.exists || add.exists) { app.swipeUp() }
         if !view.exists {
             reach(add, app); add.tap()
@@ -41,18 +41,22 @@ final class UnifiedDishDetailUITests: StayGrubbyUITestCase {
             let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout: 8))
             app.buttons["recipe-save"].tap()
         }
-        reach(view, app); shot("D3 Dish View Recipe light", app)
+        shot("D3 Dish View Recipe light", app)
         XCTAssertFalse(app.descendants(matching: .any)["MAIN RECIPE"].exists)
         view.tap()
-        // Connected UI: the Recipe is the same Dish page's Recipe tab; cooks stay on Dish & Ranking.
+        // Connected UI: the Recipe is the same Dish page's Recipe tab; cooks are the Cooks tab.
         XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Recipe"].isSelected)
         XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.descendants(matching: .any)["recipe-not-cooked"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["dish-stat-cooks"].exists, "Your Cooks in the Dish stats")
         XCTAssertFalse(app.descendants(matching: .any)["recipe-makes"].exists)
         app.revealRecipeActions(); XCTAssertFalse(app.buttons["recipe-link"].exists)
-        app.swipeDown(); app.swipeDown(); app.segmentedControls["dish-tabs"].buttons["Dish & Ranking"].tap()
-        XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Dish & Ranking"].isSelected)
+        // The Dish's statistics are on the Dish tab (December 9, 2026), not repeated over the Recipe.
+        XCTAssertFalse(app.descendants(matching: .any)["dish-stat-cooks"].exists)
+        app.swipeDown(); app.swipeDown(); app.openDishTab("Dish")
+        XCTAssertTrue(app.descendants(matching: .any)["dish-stat-cooks"].waitForExistence(timeout: 5), "Your Cooks in the Dish stats")
+        app.swipeDown(); app.swipeDown()
+        app.openDishTab("Cooks")
+        XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Cooks"].isSelected)
         let cooks = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'")).firstMatch
         reach(cooks, app)
         XCTAssertFalse(rowLabel.isEmpty)

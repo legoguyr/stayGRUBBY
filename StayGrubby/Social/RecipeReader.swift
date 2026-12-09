@@ -163,7 +163,18 @@ struct RecipeReaderContent: View {
                 if let source = recipe.content.source, !source.isEmpty { Text("Source · \(source)") }
                 if let url = recipe.content.externalURL.flatMap(URL.init(string:)) { Link("Original source", destination: url) }
                 if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id); SousRemakesLabel(scope: .recipe(recipe.id)) }
-                Text("Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")"
+                if recipe.isOwner {
+                    // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).
+                    Button { model.management = .history(recipe) } label: {
+                        HStack(spacing: SGTheme.Space.xSmall) {
+                            Text(status).foregroundStyle(.secondary)
+                            Text("Recipe History").fontWeight(.semibold).foregroundStyle(SGTheme.ColorToken.accent)
+                        }.font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityLabel("\(status). Recipe History").accessibilityIdentifier("recipe-history-link")
+                } else {
+                    Text(status).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                }
             }.font(SGTheme.TypeRole.body)
         }
     }

@@ -42,6 +42,11 @@ try {
  const remake=await save(1,remaker.ranking,soupClaim.itemID);await complete(1,soupClaim);
  check(same(await counts(),{mine:1,soup:1,salad:0,recipe:1}),'Saving the remake raises the creator, source Dish and source Recipe once each (one cook linked twice counts once)');
  await complete(1,soupClaim);check((await counts()).mine===1,'A completion retry never double-counts');
+ // The Pass (December 9, 2026): anyone who can see the post reads its Dish's community count — the aggregate only.
+ await actor(2);const seen=await rpc('sous_remakes','post',{postID:soupPost});
+ check(seen.remakes===1&&Object.keys(seen).sort().join()==='cooks,remakes','A Sous Chef who can see the post reads its Sous Remakes count and nothing else');
+ check((await rpc('sous_remakes','post',{postID:saladPost})).remakes===0,'A post nobody remade reads zero');
+ await actor(0);check((await rpc('sous_remakes','post',{postID:soupPost})).remakes===1,'The creator reads the same count on their own post');
  await actor(1);const credit=(await rpc('social_cooking','own',{targetID:soupClaim.itemID})).origins.find(o=>o.kind==='recreated');
  check(credit?.creator?.id===users[0].id,'The remake keeps tappable credit to the original creator');
 
@@ -70,10 +75,35 @@ try {
  await rejects(()=>rpc('sous_remakes','dish',{dishID:soupDish}));await rejects(()=>rpc('sous_remakes','recipe',{recipeID:rid}));
  // Blocking either way withdraws that person's remakes; unblocking restores them.
  await rpc('social_people','block',{peerID:users[0].id});
+ await rejects(()=>rpc('sous_remakes','post',{postID:soupPost}));
  check(same(await counts(),{mine:1,soup:0,salad:0,recipe:1}),'A block excludes the blocked person\'s remakes everywhere');
  await actor(1);await rpc('social_people','unblock',{peerID:users[0].id});
  check((await counts()).mine===4,'Unblocking restores them');
  // Deleting a cook stops it counting.
  await db.exec('reset role');await db.query('update staygrubby.cooking_attempts set deleted_at=now() where account_id=$1 and id=$2',[users[1].id,again.attempt]);
  check(same(await counts(),{mine:3,soup:1,salad:1,recipe:2}),'A deleted remake cook stops counting');
+
+ // Every remaining entry point (December 9, 2026 attribution audit). The app completes a Recipe cook when the
+ // saved cook syncs (the `reconcile_recipe_cook` trigger); the coordinator's explicit completion is a retry.
+ // A saved Recipe (bookmark) stays the creator's: Rank My Version from it credits the creator and the Recipe.
+ // (User 1's block above ended their Sous Chef connection, so user 2 is the reader from here.)
+ await actor(2);await rpc('recipes','ticket',{recipeID:rid});
+ const fromSaved=await rpc('recipes','begin',{recipeID:rid,originID:randomUUID()});
+ await save(2,third.ranking,fromSaved.itemID);
+ check(same(await counts(),{mine:4,soup:1,salad:1,recipe:3}),'A cook from a saved Recipe counts for the creator and the Recipe once it syncs');
+ await db.exec('reset role');
+ check((await db.query('select owner_id from staygrubby.recipes where id=$1',[rid])).rows[0].owner_id===users[0].id,'Saving a Recipe never changes its creator');
+ // A private copy keeps its source identity; a cook from the copy counts for the original creator and Recipe.
+ const copy=randomUUID();await actor(2);await rpc('recipes','fork',{recipeID:rid,targetID:copy,confirmed:true});
+ await db.exec('reset role');
+ const fork=(await db.query('select source_recipe_id,source_owner_id from staygrubby.recipe_forks where recipe_id=$1',[copy])).rows[0];
+ check(fork?.source_recipe_id===rid&&fork?.source_owner_id===users[0].id,'A copy keeps the original Recipe and creator');
+ await actor(2);const fromCopy=await rpc('recipes','begin',{recipeID:copy,originID:randomUUID()});
+ await save(2,third.ranking,fromCopy.itemID);await actor(2);await rpc('recipes','complete',{originID:fromCopy.id});
+ check(same(await counts(),{mine:5,soup:1,salad:1,recipe:4}),'A cook from a private copy counts once for the original creator and Recipe');
+ // A cook ranked without any Recipe, whose Dish later gets the creator's Recipe linked, is never credited.
+ await save(2,third.ranking,randomUUID());
+ check((await counts()).mine===5,'A cook made without a Recipe or post is never a Sous Remake');
+ await actor(2);check((await rpc('sous_remakes','post',{postID:soupPost})).remakes===(await (async()=>{await actor(0);return (await rpc('sous_remakes','dish',{dishID:soupDish})).remakes;})()),'The post count always equals the creator\'s own Dish count');
+ await actor(2);await rejects(()=>rpc('sous_remakes','post',{postID:randomUUID()}));await rejects(()=>rpc('sous_remakes','post',{postID:'not-a-uuid'}));
 } finally { await finish(); }

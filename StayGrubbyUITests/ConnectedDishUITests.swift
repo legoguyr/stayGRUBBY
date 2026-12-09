@@ -1,6 +1,6 @@
 import XCTest
 
-/// Connected UI Phase 1 (November 15, 2026): one Dish page with Dish & Ranking and Recipe tabs, Food Bible
+/// Connected UI Phase 1 (November 15, 2026): one Dish page with Dish and Recipe tabs, Food Bible
 /// My Recipes / Saved Recipes, and saves that reference (never copy) another creator's Recipe.
 final class ConnectedDishUITests: StayGrubbyUITestCase {
     @MainActor private func launch(_ arguments: [String]) -> XCUIApplication {
@@ -42,7 +42,7 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         let tabs = app.segmentedControls["dish-tabs"]; XCTAssertTrue(tabs.waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 10))
         shot("Recipe reader · compact facts and servings", app)
-        tabs.buttons["Dish & Ranking"].tap()
+        tabs.buttons["Dish"].tap()
         XCTAssertTrue(score.waitForExistence(timeout: 5))
         XCTAssertEqual(score.label, grubRankScore, "The same cook's score wherever the Dish is opened")
         XCTAssertFalse(app.descendants(matching: .any)["dish-stat-average"].label.contains("locked"))
@@ -55,11 +55,11 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         XCTAssertTrue(cook.waitForExistence(timeout: 10)); cook.tap()
         let tabs = app.segmentedControls["dish-tabs"]
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))
-        XCTAssertTrue(tabs.buttons["Dish & Ranking"].isSelected)
+        XCTAssertTrue(tabs.buttons["Dish"].isSelected)
         let rank = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'overall'")).firstMatch
         XCTAssertTrue(rank.waitForExistence(timeout: 5)); let rankBefore = rank.label
         // Make sure this Dish has a Recipe (Add Recipe writes it on the same Dish).
-        let view = app.buttons["dish-view-recipe"], add = app.buttons["dish-add-recipe"]
+        let view = app.segmentedControls["dish-tabs"].buttons["Recipe"], add = app.buttons["dish-add-recipe"]
         for _ in 0..<8 where !(view.exists || add.exists) { app.swipeUp() }
         if !view.exists {
             reach(add, app); add.tap()
@@ -70,31 +70,34 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         // The Recipe tab is the same page: header stays, Recipe content is already there.
         XCTAssertTrue(tabs.buttons["Recipe"].isSelected)
         XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 3))
-        // December 9, 2026: one stats row in the shared header (Your Cooks · Sous Remakes · Average Score), never a control.
-        let count = app.descendants(matching: .any)["dish-stat-cooks"]
-        XCTAssertTrue(count.exists, "Your Cooks in the shared header"); XCTAssertTrue(count.label.hasSuffix("of your cooks"), count.label)
-        XCTAssertFalse(app.buttons["dish-stat-cooks"].exists); XCTAssertFalse(app.descendants(matching: .any)["recipe-makes"].exists)
-        XCTAssertTrue(app.descendants(matching: .any)["dish-stat-average"].exists)
+        // December 9, 2026: no "Dish details" row in the Recipe — the slider is the only route between them.
+        XCTAssertFalse(app.buttons["recipe-open-dish"].exists); XCTAssertFalse(app.descendants(matching: .any)["recipe-makes"].exists)
         let recipeHeroOnRecipeTab = app.descendants(matching: .any)["recipe-hero"].exists
         XCTAssertFalse(app.buttons["recipe-fork"].exists)
         shot("Connected Dish page · Recipe tab", app)
         // Back and forth is immediate (no loading state) and the ranking is unchanged.
         for _ in 0..<3 {
             app.swipeDown(); app.swipeDown()
-            tabs.buttons["Dish & Ranking"].tap()
+            tabs.buttons["Dish"].tap()
             XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 2))
             XCTAssertFalse(app.descendants(matching: .any)["Opening the Recipe"].exists)
             tabs.buttons["Recipe"].tap()
             XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 2))
         }
-        tabs.buttons["Dish & Ranking"].tap()
+        tabs.buttons["Dish"].tap()
         // One header photo for the page: the same source on both tabs.
         XCTAssertEqual(app.descendants(matching: .any)["recipe-hero"].exists, recipeHeroOnRecipeTab)
-        XCTAssertEqual(app.descendants(matching: .any)["dish-stat-cooks"].label, count.label)
+        // The Dish's statistics, one unboxed line on the Dish tab (Your Cooks · Sous Remakes · Avg. Score), never a control.
+        let count = app.descendants(matching: .any)["dish-stat-cooks"]
+        reach(count, app); XCTAssertTrue(count.label.hasSuffix("of your cooks"), count.label)
+        XCTAssertFalse(app.buttons["dish-stat-cooks"].exists); XCTAssertTrue(app.descendants(matching: .any)["dish-stat-average"].exists)
+        XCTAssertFalse(app.buttons["dish-view-recipe"].exists, "The Recipe is the slider's tab, not a second button")
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'overall'")).firstMatch.label, rankBefore)
+        shot("Connected Dish page · Dish tab", app)
+        app.swipeDown(); app.swipeDown(); tabs.buttons["Cooks"].tap()
         let cooks = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'")).firstMatch
-        reach(cooks, app)
-        shot("Connected Dish page · Dish & Ranking tab", app)
+        XCTAssertTrue(cooks.waitForExistence(timeout: 5))
+        shot("Connected Dish page · Cooks tab", app)
     }
 
     @MainActor func testSavedRecipeIsACreditedReferenceSeparateFromMyRecipes() throws {

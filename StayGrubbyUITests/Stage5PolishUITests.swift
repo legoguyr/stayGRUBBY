@@ -72,7 +72,7 @@ final class Stage5PolishUITests: StayGrubbyUITestCase {
         let cook = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'" )).firstMatch
         XCTAssertTrue(cook.waitForExistence(timeout: 8)); cook.tap()
         XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 8))
-        let view = app.buttons["dish-view-recipe"], add = app.buttons["dish-add-recipe"]
+        let view = app.segmentedControls["dish-tabs"].buttons["Recipe"], add = app.buttons["dish-add-recipe"]
         for _ in 0..<8 where !(view.exists || add.exists) { app.swipeUp() }
         XCTAssertTrue(view.exists || add.exists, app.debugDescription)
         XCTAssertFalse(app.buttons["dish-link-recipe"].exists); XCTAssertFalse(app.buttons["dish-recipes-add"].exists)
