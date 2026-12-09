@@ -79,6 +79,23 @@ nonisolated struct ScoreUnlockState: Equatable, Sendable {
     }
 }
 
+/// The one score gate for the whole app (December 9, 2026). Applied at the app root so every tab and sheet —
+/// Grub Rank, Food Bible, My Kitchen, The Pass — reads the same unlock state. Before this, only Grub Rank
+/// injected it and every Dish page opened from a Recipe fell back to `.locked` and hid its score.
+/// Recomputed when cooks or tombstones change; reads only, never writes.
+struct ScoreUnlockEnvironment: ViewModifier {
+    @Environment(\.modelContext) private var context
+    @Query private var attempts: [CookingAttempt]
+    @Query private var tombstones: [SyncTombstone]
+    func body(content: Content) -> some View {
+        content.environment(\.scoreUnlockState, state)
+    }
+    private var state: ScoreUnlockState {
+        _ = attempts.count; _ = tombstones.count
+        return ScoreUnlockPolicy.state(in: context)
+    }
+}
+
 private struct ScoreUnlockStateKey: EnvironmentKey { static let defaultValue = ScoreUnlockState.locked }
 private struct ScoreMilestoneScopeKey: EnvironmentKey { static let defaultValue: String? = nil }
 extension EnvironmentValues {

@@ -8,7 +8,6 @@ struct HomeView: View {
     @State private var path = NavigationPath()
     @Environment(\.grubRankRequest) private var grubRankRequest
     @Query private var attempts: [CookingAttempt]
-    @Query private var scoreTombstones: [SyncTombstone]
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -30,12 +29,7 @@ struct HomeView: View {
         }
         .environment(\.returnToRankings, { path = NavigationPath() })
         .onChange(of: grubRankRequest) { _, request in if request != nil { path = NavigationPath() } } // Show the list itself.
-        .environment(\.scoreUnlockState, scoreState)
-    }
-
-    private var scoreState: ScoreUnlockState {
-        _ = attempts.count; _ = scoreTombstones.count
-        return ScoreUnlockPolicy.state(in: context, list: cookingList)
+        // The score gate comes from the app root (`ScoreUnlockEnvironment`), shared with every tab.
     }
 
     @ViewBuilder private var rankingContent: some View {

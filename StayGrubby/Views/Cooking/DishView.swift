@@ -62,7 +62,6 @@ struct DishView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                 header
-                if flags.isOn(.dishCollections), let dish { DishFolderCallout(dish: dish) { editingCollections = true } }
                 // The Recipe tab appears once there is a Recipe to read (UX pass, November 29, 2026): a Dish
                 // without one shows a single Add Recipe row instead of an empty tab and a second Add action.
                 if showsTabs {
@@ -73,7 +72,8 @@ struct DishView: View {
                 switch tab {
                 case .ranking: DishRankingTab(dish: dish, cook: shownCook, recipe: recipe, openRecipe: { tab = .recipe },
                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },
-                                              separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil)
+                                              separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
+                                              editVariations: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil)
                 case .recipe: recipeTab
                 }
             }
@@ -160,8 +160,8 @@ struct DishView: View {
             SGHeroMedia(media: nil, name: dishName)
         }
         if let shownCook {
-            DishIdentityHeader(attempt: shownCook, showsCookCount: true)
-            if let dish { SousRemakesLabel(scope: .dish(dish.id)) }
+            DishIdentityHeader(attempt: shownCook)
+            if let dish { DishStatsRow(dish: dish) }
             // A visible Share for this cook's ranking image (the toolbar icon alone was easy to miss). Same
             // renderer and share sheet as the ranking result; reads current score/rank, writes nothing.
             DishShareAction(model: .make(for: shownCook), compact: true,
@@ -184,7 +184,6 @@ struct DishView: View {
                     HStack(spacing: SGTheme.Space.small) {
                         Label("Dish details: \(dish.name)", systemImage: "fork.knife").font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText)
                         Spacer(minLength: 0)
-                        Text(dish.attempts.count == 1 ? "1 cook" : "\(dish.attempts.count) cooks").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                         Image(systemName: "chevron.right").foregroundStyle(.secondary)
                     }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("recipe-open-dish")
@@ -231,6 +230,8 @@ private struct DishRankingTab: View {
     var addRecipe: () -> Void
     var cookAgain: () -> Void
     var separateCooks: (() -> Void)? = nil
+    /// Dish Variations, when enabled: related but different Dishes (shown after this Dish's own cooks).
+    var editVariations: (() -> Void)? = nil
     @Environment(\.socialRequest) private var request
     @Environment(\.modelContext) private var context
     @ScaledMetric(relativeTo: .caption) private var tagColumnWidth = SGTheme.Size.tagColumnWidth
@@ -287,6 +288,8 @@ private struct DishRankingTab: View {
                     .buttonStyle(SGButtonStyle(prominent: true)).disabled(recipe.busy).accessibilityIdentifier("dish-rank-first")
             }
         }
+        // Related but different Dishes come after this Dish's own cooks.
+        if let dish, let editVariations { DishVariationsSection(dish: dish, edit: editVariations) }
     }
 
     /// One row: the Dish's Recipe (opens the Recipe tab) or Add Recipe. No extra request.

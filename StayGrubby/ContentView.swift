@@ -37,6 +37,8 @@ struct ContentView: View {
         #if DEBUG
         .modifier(SocialReviewModifier())
         #endif
+        // Outermost, so every tab, sheet and link presentation shares one score gate.
+        .modifier(ScoreUnlockEnvironment())
 
     }
 

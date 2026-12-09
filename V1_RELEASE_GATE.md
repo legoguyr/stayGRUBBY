@@ -4,6 +4,17 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe, Dish & Cook UX overhaul — December 9, 2026 (physical iPhone feedback)
+
+**Missing score root cause:** stale environment, not data or ranking. The score-unlock gate (`scoreUnlockState`) was injected only by the Grub Rank tab, so a Dish page opened from its Recipe in Food Bible (or from My Kitchen) read the default `.locked` and showed a lock instead of the cook's score. It is now provided once at the app root (`ScoreUnlockEnvironment`), so every tab and sheet reads the same gate.
+
+- [x] Compact Recipe reader: Prep · Cook · Total on one row, Yield once with − / + beside it, no servings card, Reset only after an adjustment, actions after the facts, section titles with counts; universal scaling, offline use and Recipe History unchanged. Pan sizes ("9 × 9-inch tray") scale as batches, never servings ([FOOD_ARCHITECTURE §5.1](FOOD_ARCHITECTURE.md#51-serving-adjustment-and-pasted-list-formatting)).
+- [x] Dish page: no "From your Grub Rank" eyebrow or duplicate cook counts; one stats row Your Cooks · Sous Remakes · Average Score (`DishStats`: same eligible entries as Grub Rank; average of your own displayed cook scores, "—" when locked or unscored, never zero, never stored). Ranking engine, calibration and data untouched.
+- [x] Variations: layers icon, own section after the Dish's cooks, one line distinguishing Cook Again / a Variation (different Dish) / Recipe History. No Dish, relationship or ranking change.
+- [x] Tests: `DishStatsTests` (3, new), `RecipeScalingTests` (11, pan sizes added); full unit suite 536/539 (the same 3 older failures listed below). UI: new `testDishOpenedFromItsRecipeShowsTheSameScoreAsGrubRank` passes; UnifiedDishDetail, DishOrganization (Separate Cooks passed on rerun after one flaky run), Stage4Recipe and FoodBibleV2 serving tests pass. `ConnectedDishUITests.testDishPageTabsShare…` (looks for an "overall" rank label) and `testKitchenStatisticsOpenGrubRank…` (expects one row per Dish) fail identically on the unchanged baseline: older test debt.
+- [x] Light and dark screenshots reviewed (Dish page from Food Bible with score and stats; scaled Recipe reader).
+- [ ] Owner physical acceptance on iPhone; TestFlight upload needs owner approval.
+
 ## Universal Recipe scaling and paste cleanup — December 8, 2026 (TestFlight feedback)
 
 - [x] **Every Recipe scales** (reader, shared Recipe, Recipe History, Cook snapshots): root cause was a strict yield match ("Serves 4" only) plus free-text lines scaling only with a recognized unit. Shared `RecipeYield` / `RecipeScaling` / `RecipeServingSelector`; missing yields start from 4, labelled and changeable, never saved; rounded amounts marked "≈"; ambiguous amounts, steps, times and temperatures unchanged; no AI call, offline, view-only ([FOOD_ARCHITECTURE §5.1](FOOD_ARCHITECTURE.md#51-serving-adjustment-and-pasted-list-formatting)).

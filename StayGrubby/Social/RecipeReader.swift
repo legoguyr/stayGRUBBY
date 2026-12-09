@@ -113,8 +113,26 @@ struct RecipeReaderContent: View {
     @Environment(\.modelContext) private var context
     private var cooks: Int { relatedDish?.attempts.count ?? 0 }
 
+    /// Rank My Version, and Save for another creator's Recipe, side by side when they fit.
+    @ViewBuilder private var actions: some View {
+        let make = Button { Task { await model.begin(context: context, request: request) } } label: { Label("Rank My Version", systemImage: "fork.knife").frame(maxWidth: .infinity) }
+            .buttonStyle(SGButtonStyle(prominent: true)).disabled(model.busy).accessibilityIdentifier("recipe-make")
+        if recipe.isOwner { make } else {
+            let save = Button { Task { await model.toggleSaved(request: request) } } label: {
+                Label(recipe.saved ? "Saved" : "Save Recipe", systemImage: recipe.saved ? "bookmark.fill" : "bookmark").frame(maxWidth: .infinity)
+            }.buttonStyle(SGButtonStyle()).disabled(model.busy)
+                .accessibilityLabel(recipe.saved ? "Saved to Food Bible" : "Save Recipe")
+                .accessibilityHint(recipe.saved ? "Removes it from Saved Recipes" : "Keeps a reference in Saved Recipes; the creator keeps ownership")
+                .accessibilityIdentifier("recipe-save")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: SGTheme.Space.small) { make; save }
+                VStack(spacing: SGTheme.Space.small) { make; save }
+            }
+        }
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.section) {
+        VStack(alignment: .leading, spacing: SGTheme.Space.large) {
             if showsHeader {
                 RecipePhoto(id: recipe.content.photoID, dish: relatedDish, name: recipe.content.title, cook: linkedCook, exactCookLink: recipe.linkedAttemptID != nil)
                     .sgPhotoFrame(.hero).accessibilityIdentifier("recipe-hero")
@@ -131,21 +149,11 @@ struct RecipeReaderContent: View {
                     Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-attribution")
                     if !recipe.isOwner, let added = recipe.creator, added.displayName.caseInsensitiveCompare(creator) != .orderedSame { Text("Added by \(added.displayName)").font(SGTheme.TypeRole.body) }
                 }
-                // The Dish's cook count sits in the Dish header beside score and rank; the standalone
-                // reader shows the same noninteractive count.
-                if showsHeader, recipe.isOwner, cooks > 0 { DishCookCount(count: cooks) }
                 if let description = recipe.content.description, !description.isEmpty { Text(description).font(SGTheme.TypeRole.reading).lineSpacing(6) }
             }
-            Button { Task { await model.begin(context: context, request: request) } } label: { Label("Rank My Version", systemImage: "fork.knife").frame(maxWidth: .infinity) }
-                .buttonStyle(SGButtonStyle(prominent: true)).disabled(model.busy).accessibilityIdentifier("recipe-make")
-            if !recipe.isOwner {
-                Button { Task { await model.toggleSaved(request: request) } } label: {
-                    Label(recipe.saved ? "Saved to Food Bible" : "Save Recipe", systemImage: recipe.saved ? "bookmark.fill" : "bookmark").frame(maxWidth: .infinity)
-                }.buttonStyle(SGButtonStyle()).disabled(model.busy)
-                    .accessibilityHint(recipe.saved ? "Removes it from Saved Recipes" : "Keeps a reference in Saved Recipes; the creator keeps ownership")
-                    .accessibilityIdentifier("recipe-save")
-            }
-            RecipeReadingBody(content: recipe.content)
+            // Facts, then the actions, then Ingredients and Method (compact reader, December 9, 2026). The cooks
+            // themselves (with their scores) are listed below; the reader shows no separate count or Recipe score.
+            RecipeReadingBody(content: recipe.content) { actions }
             if showsHeader, let dish = relatedDish, cooks > 0 {
                 Divider()
                 DishCooksSection(dish: dish, linksByDestination: true, title: "Your cooks of \(dish.name)")

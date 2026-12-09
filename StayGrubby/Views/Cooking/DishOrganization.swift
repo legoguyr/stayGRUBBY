@@ -88,13 +88,18 @@ struct DishCollectionsEditor: View {
     }
 }
 
-/// Dish page: the Dish Variations this Dish is in, as "Explore Risotto" links, plus one quiet edit action.
-/// A folder is organization only; the page's own cook history stays below.
-struct DishFolderCallout: View {
+/// Dish page: the Dish Variations this Dish is in (December 9, 2026: its own section after the Dish's
+/// cooks, so the page reads Dish → its cooks → related Dishes). Each Variation opens as "Explore Risotto";
+/// one quiet action adds or edits. A Variation is organization only: it never merges Dishes, moves cooks,
+/// changes Recipes or touches ranking.
+struct DishVariationsSection: View {
     let dish: Dish
     var edit: () -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+            SGSectionHeader(title: DishVariationCopy.plural)
+            Text(DishVariationCopy.distinction).font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("dish-variations-explanation")
             ForEach(dish.collections, id: \.self) { label in
                 NavigationLink { DishCollectionView(label: label) } label: {
                     HStack(spacing: SGTheme.Space.small) {
@@ -111,7 +116,7 @@ struct DishFolderCallout: View {
             }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent)
                 .accessibilityLabel(dish.collections.isEmpty ? DishVariationCopy.addTo : "\(DishVariationCopy.editMany): \(dish.collections.joined(separator: ", "))")
                 .accessibilityIdentifier("dish-collections")
-        }
+        }.padding(.vertical, SGTheme.Space.small)
     }
 }
 

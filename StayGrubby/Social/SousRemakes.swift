@@ -12,7 +12,8 @@ struct SousRemakesLabel: View {
     let scope: SousRemakeScope
     /// `.tile`: My Kitchen's statistic tile beside Dishes Ranked and Cooks Ranked (owner acceptance,
     /// November 29, 2026); `.line`: one accent line under a Cook or Recipe title.
-    enum Style { case line, tile }
+    /// `.stat`: the Dish page's stats row, always shown ("0", or "—" when the count can't be read).
+    enum Style { case line, tile, stat }
     var style: Style = .line
     @Environment(\.socialRequest) private var request
     @State private var count: Int?
@@ -21,7 +22,12 @@ struct SousRemakesLabel: View {
         // A real container (not Group): Group hands its modifiers to its children, so with no count yet
         // there was nothing to run `.task` on and the count never loaded (owner acceptance, Nov 29).
         VStack(alignment: .leading, spacing: 0) {
-            if let count, count > 0 {
+            if style == .stat {
+                SGStatTile(value: count.map { "\($0)" } ?? "—", title: "Sous Remakes",
+                           accessibilityLabel: count.map(Self.text) ?? "Sous Remakes not available")
+                    .accessibilityHint("Times Sous Chefs cooked their own version from your creation")
+                    .accessibilityIdentifier("sous-remakes")
+            } else if let count, count > 0 {
                 switch style {
                 case .line:
                     Label(Self.text(count), systemImage: "frying.pan")
@@ -38,6 +44,7 @@ struct SousRemakesLabel: View {
                         .accessibilityHint("Times Sous Chefs cooked their own version of your Dishes and Recipes")
                         .accessibilityIdentifier("sous-remakes")
                         .padding(.leading, SGTheme.Space.small) // its own gap, so no gap remains when hidden
+                case .stat: EmptyView()
                 }
             }
         }

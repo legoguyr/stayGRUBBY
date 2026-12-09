@@ -3,8 +3,10 @@ import SwiftUI
 /// Readable content shared by every Recipe surface: the Recipe reader, a shared post's Recipe, Recipe
 /// History and Cook snapshots. Serving scaling (`RecipeScaling`) and list-marker cleanup
 /// (`RecipeTextNormalizer`) are value-only projections; the saved Recipe is never changed here.
-struct RecipeReadingBody: View {
+/// Order (December 9, 2026): facts (times, yield and servings) → the host's actions → Ingredients → Method.
+struct RecipeReadingBody<Actions: View>: View {
     let content: RecipeContent
+    @ViewBuilder var actions: Actions
     @State private var servings: Int?
     @State private var assumedBase: Int?
     @State private var units = RecipeUnitMode.original
@@ -16,26 +18,28 @@ struct RecipeReadingBody: View {
     }
     @Environment(\.dynamicTypeSize) private var size
     var body: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.xLarge) {
-            RecipeSummaryMetrics(content: displayed)
-            RecipeServingSelector(yield: yield, assumedBase: $assumedBase, servings: $servings)
+        VStack(alignment: .leading, spacing: SGTheme.Space.large) {
+            VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+                RecipeFactsPanel(content: content, yield: yield, assumedBase: $assumedBase, servings: $servings)
+                actions
+            }
             if RecipeUnits.showsControl { unitControl }
-            VStack(alignment: .leading, spacing: SGTheme.Space.group) {
-                SGEyebrow(text: "Ingredients")
+            VStack(alignment: .leading, spacing: SGTheme.Space.compact) {
+                SGSectionHeader(title: "Ingredients") { countLabel(ingredientCount, "ingredient") }
                 ForEach(displayed.orderedComponents) { part in
                     VStack(alignment: .leading, spacing: 0) {
                         sectionTitle(part)
                         ForEach(part.ingredients) { ingredient in
-                            ingredientRow(ingredient).padding(.vertical, SGTheme.Space.stack)
+                            ingredientRow(ingredient).padding(.vertical, SGTheme.Space.small)
                             Divider().accessibilityHidden(true)
                         }
                     }
                 }
             }
-            VStack(alignment: .leading, spacing: SGTheme.Space.large) {
-                SGEyebrow(text: "Method").accessibilityIdentifier("recipe-method-heading")
+            VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+                SGSectionHeader(title: "Method") { countLabel(stepCount, "step") }.accessibilityIdentifier("recipe-method-heading")
                 ForEach(displayed.orderedComponents) { part in
-                    VStack(alignment: .leading, spacing: SGTheme.Space.group) {
+                    VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                         sectionTitle(part)
                         ForEach(Array(part.steps.enumerated()), id: \.element.id) { index, step in
                             HStack(alignment: .firstTextBaseline, spacing: SGTheme.Space.medium) {
@@ -65,6 +69,11 @@ struct RecipeReadingBody: View {
             }
         }.textSelection(.enabled)
     }
+    private var ingredientCount: Int { content.orderedComponents.reduce(0) { $0 + $1.ingredients.count } }
+    private var stepCount: Int { content.orderedComponents.reduce(0) { $0 + $1.steps.count } }
+    @ViewBuilder private func countLabel(_ count: Int, _ noun: String) -> some View {
+        if count > 0 { Text(count == 1 ? "1 \(noun)" : "\(count) \(noun)s").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).monospacedDigit() }
+    }
     private var unitControl: some View {
         Menu { Picker("Units", selection: $units) { ForEach(RecipeUnitMode.allCases) { Text($0.rawValue).tag($0) } } }
             label: { SGBrowseControlLabel(title: units == .original ? "Units" : units.rawValue, symbol: "arrow.left.arrow.right", active: units != .original) }
@@ -78,16 +87,6 @@ struct RecipeReadingBody: View {
     }
     private func offset(_ id: UUID) -> Int { content.orderedComponents.prefix { $0.id != id }.reduce(0) { $0+$1.steps.count } }
 }
-struct RecipeSummaryMetrics: View {
-    let content: RecipeContent
-    @Environment(\.dynamicTypeSize) private var size
-    var body: some View {
-        LazyVGrid(columns: size.isAccessibilitySize ? [GridItem(.flexible(), alignment: .leading)] : [GridItem(.adaptive(minimum: 100), alignment: .leading)], alignment: .leading, spacing: 18) {
-            if let yield = content.yield, !yield.isEmpty { metric("Yield", yield) }
-            if let prep = content.prepMinutes { metric("Prep", "\(prep) min") }
-            if let cook = content.cookMinutes { metric("Cook", "\(cook) min") }
-            if let total = content.totalMinutes { metric("Total", "\(total) min") }
-        }.padding(.vertical, SGTheme.Space.xSmall)
-    }
-    private func metric(_ title: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 5) { Text(title.uppercased()).font(.caption.bold()).foregroundStyle(.secondary); Text(value).font(.body.weight(.semibold)) }.accessibilityElement(children: .combine) }
+extension RecipeReadingBody where Actions == EmptyView {
+    init(content: RecipeContent) { self.init(content: content) { EmptyView() } }
 }

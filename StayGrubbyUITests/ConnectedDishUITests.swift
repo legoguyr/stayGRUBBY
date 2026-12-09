@@ -19,6 +19,36 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         let a = XCTAttachment(screenshot: app.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
 
+    /// The missing-score bug (physical iPhone, December 9, 2026): a Dish opened from its Recipe in Food Bible
+    /// showed a lock instead of the score Grub Rank shows, because only Grub Rank provided the score gate.
+    @MainActor func testDishOpenedFromItsRecipeShowsTheSameScoreAsGrubRank() throws {
+        let app = launch(["--score-unlock-fixture", "10", "--test-light"])
+        let cook = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'")).firstMatch
+        XCTAssertTrue(cook.waitForExistence(timeout: 10)); cook.tap()
+        let title = app.staticTexts["dish-title"]; XCTAssertTrue(title.waitForExistence(timeout: 10)); let dishName = title.label
+        let score = app.descendants(matching: .any)["dish-cook-score"]
+        XCTAssertTrue(score.waitForExistence(timeout: 5)); let grubRankScore = score.label
+        XCTAssertNotEqual(grubRankScore, "Score locked", "Ten ranked cooks unlock scores")
+        let average = app.descendants(matching: .any)["dish-stat-average"]; XCTAssertTrue(average.label.hasPrefix("Average score "), average.label)
+        XCTAssertFalse(average.label.contains("locked"), average.label)
+        // Give the Dish a Recipe, then reach the same Dish from Food Bible.
+        let add = app.buttons["dish-add-recipe"]; reach(add, app); add.tap()
+        XCTAssertTrue(app.buttons["dish-recipe-manual"].waitForExistence(timeout: 5)); app.buttons["dish-recipe-manual"].tap()
+        XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout: 8)); app.buttons["recipe-save"].tap()
+        XCTAssertTrue(app.segmentedControls["dish-tabs"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Food Bible"].tap()
+        let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS %@", dishName)).firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 10), app.debugDescription); entry.tap()
+        let tabs = app.segmentedControls["dish-tabs"]; XCTAssertTrue(tabs.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 10))
+        shot("Recipe reader · compact facts and servings", app)
+        tabs.buttons["Dish & Ranking"].tap()
+        XCTAssertTrue(score.waitForExistence(timeout: 5))
+        XCTAssertEqual(score.label, grubRankScore, "The same cook's score wherever the Dish is opened")
+        XCTAssertFalse(app.descendants(matching: .any)["dish-stat-average"].label.contains("locked"))
+        shot("Dish page from Food Bible · score and stats", app)
+    }
+
     @MainActor func testDishPageTabsShareOneHeaderAndSwitchWithoutLosingTheRanking() throws {
         let app = launch(["--discovery-fixture", "--bible-review", "--stage4-review", "--recipe-photo-review", "--test-light"])
         let cook = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'")).firstMatch
@@ -40,10 +70,11 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         // The Recipe tab is the same page: header stays, Recipe content is already there.
         XCTAssertTrue(tabs.buttons["Recipe"].isSelected)
         XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 3))
-        // MVP stabilization: the cook count is a plain header metric beside score and rank, never a control.
-        let count = app.descendants(matching: .any)["dish-cook-count"]
-        XCTAssertTrue(count.exists, "Verified cook count in the shared header"); XCTAssertTrue(count.label.hasPrefix("Cooked "), count.label)
-        XCTAssertFalse(app.buttons["dish-cook-count"].exists); XCTAssertFalse(app.descendants(matching: .any)["recipe-makes"].exists)
+        // December 9, 2026: one stats row in the shared header (Your Cooks · Sous Remakes · Average Score), never a control.
+        let count = app.descendants(matching: .any)["dish-stat-cooks"]
+        XCTAssertTrue(count.exists, "Your Cooks in the shared header"); XCTAssertTrue(count.label.hasSuffix("of your cooks"), count.label)
+        XCTAssertFalse(app.buttons["dish-stat-cooks"].exists); XCTAssertFalse(app.descendants(matching: .any)["recipe-makes"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["dish-stat-average"].exists)
         let recipeHeroOnRecipeTab = app.descendants(matching: .any)["recipe-hero"].exists
         XCTAssertFalse(app.buttons["recipe-fork"].exists)
         shot("Connected Dish page · Recipe tab", app)
@@ -59,7 +90,7 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         tabs.buttons["Dish & Ranking"].tap()
         // One header photo for the page: the same source on both tabs.
         XCTAssertEqual(app.descendants(matching: .any)["recipe-hero"].exists, recipeHeroOnRecipeTab)
-        XCTAssertEqual(app.descendants(matching: .any)["dish-cook-count"].label, count.label)
+        XCTAssertEqual(app.descendants(matching: .any)["dish-stat-cooks"].label, count.label)
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'overall'")).firstMatch.label, rankBefore)
         let cooks = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'")).firstMatch
         reach(cooks, app)

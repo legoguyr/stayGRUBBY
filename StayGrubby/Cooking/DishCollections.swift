@@ -35,8 +35,9 @@ nonisolated enum DishVariationCopy {
     static let singular = "Dish Variation"
     static let plural = "Dish Variations"
     static let short = "Variation"
-    static let symbol = "square.stack.3d.up"
-    static let addSymbol = "square.stack.3d.up.badge.plus"
+    /// Layers (December 9, 2026; was a 3D box stack that read as "storage"): related Dishes stacked together.
+    static let symbol = "square.3.layers.3d"
+    static let addSymbol = "plus.square.on.square"
     static let addTo = "Add to Variation"
     static let create = "Create Variation"
     static let edit = "Edit Variation"
@@ -45,6 +46,8 @@ nonisolated enum DishVariationCopy {
     static let delete = "Delete Variation"
     static let removeFrom = "Remove from Variation"
     static let explanation = "Dish Variations group related Dishes, like all your risottos. Each Dish keeps its own cooks, Recipe and ranking."
+    /// Cook vs Variation vs Recipe revision, in one line on the Dish page (December 9, 2026).
+    static let distinction = "Made it again? Use Cook Again. A different take, like Mushroom vs Lemon Risotto, is its own Dish in a Variation. Recipe edits stay in Recipe History."
 }
 
 @MainActor enum DishCollectionStore {

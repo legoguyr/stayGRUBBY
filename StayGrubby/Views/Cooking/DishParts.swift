@@ -5,35 +5,26 @@ import Supabase
 // D2 Unified Dish Detail parts (FOOD_ARCHITECTURE §8). Each part owns one record and is
 // shared by Dish Detail (from Grub Rank) and the Recipe reader (from Food Bible).
 
-/// Dish name, the selected cook's name, its score and global rank.
+/// Dish name, the selected cook's name, its score and global rank. "Signature Dish" marks the #1 cook;
+/// the old "From your Grub Rank" eyebrow and the cook count are gone (December 9, 2026): counts live once,
+/// in `DishStatsRow`.
 struct DishIdentityHeader: View {
     let attempt: CookingAttempt
-    /// Shows the Dish's verified cook count beside score and rank (the Dish page header).
-    var showsCookCount = false
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            SGEyebrow(text: globalRank == 1 ? "Signature Dish" : "From your Grub Rank")
+            if globalRank == 1 { SGEyebrow(text: "Signature Dish") }
             Text(attempt.dish?.name ?? "Dish").font(SGTheme.TypeRole.hero)
                 .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("dish-title")
             if let name = attempt.meaningfulVersionLabel {
                 Text(name).font(SGTheme.TypeRole.body).foregroundStyle(.secondary).accessibilityIdentifier("detail-cook-name")
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: SGTheme.Space.small) { scoreAndRank; cookCount }
-                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    HStack(spacing: SGTheme.Space.small) { scoreAndRank }
-                    cookCount
-                }
+            HStack(spacing: SGTheme.Space.small) {
+                // This cook's own score: scores belong to ranked cooks, never to a Dish or Recipe.
+                if let item = attempt.rankedItem { ScoreBadge(score: item.score).accessibilityElement(children: .combine).accessibilityIdentifier("dish-cook-score") }
+                if let dishPosition { Text("#\(dishPosition) in Grub Rank").font(SGTheme.TypeRole.body).foregroundStyle(.secondary).fixedSize()
+                    .accessibilityIdentifier("dish-position") }
             }
         }
-    }
-    @ViewBuilder private var scoreAndRank: some View {
-        if let item = attempt.rankedItem { ScoreBadge(score: item.score) }
-        if let dishPosition { Text("#\(dishPosition) in Grub Rank").font(SGTheme.TypeRole.body).foregroundStyle(.secondary).fixedSize()
-            .accessibilityIdentifier("dish-position") }
-    }
-    @ViewBuilder private var cookCount: some View {
-        if showsCookCount, let dish = attempt.dish { DishCookCount(count: dish.attempts.count) }
     }
     /// The Dish's place in All Dishes (by its best cook), the same number Grub Rank shows (Nov 18, 2026).
     private var dishPosition: Int? {
@@ -50,16 +41,52 @@ struct DishIdentityHeader: View {
     }
 }
 
-/// The Dish's verified number of cooks (its local Cooking Attempts; nothing inferred or aggregated
-/// from the cloud). Informational only: the cooks themselves are listed on Dish & Ranking.
-struct DishCookCount: View {
-    let count: Int
+/// Your Cooks · Sous Remakes · Average Score: the Dish page's one stats area (December 9, 2026).
+/// Counts and the average come from `DishStats` (the same eligible entries as Grub Rank); Sous Remakes
+/// is the existing server count. Nothing here writes.
+struct DishStatsRow: View {
+    let dish: Dish
+    @Environment(\.scoreUnlockState) private var scores
+    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var size
+    /// Observed so the stats refresh when a cook is ranked, re-ranked or deleted.
+    @Query private var attempts: [CookingAttempt]
+    private var stats: DishStats {
+        _ = attempts.count
+        return DishStats.make(dish: dish, entries: ScoreUnlockPolicy.entries(in: context), scores: scores)
+    }
     var body: some View {
-        Label(count == 1 ? "Cooked once" : "Cooked \(count) times", systemImage: "fork.knife")
-            .font(SGTheme.TypeRole.body).foregroundStyle(.secondary).fixedSize()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(count == 1 ? "Cooked once" : "Cooked \(count) times")
-            .accessibilityIdentifier("dish-cook-count")
+        let stats = stats
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SGTheme.Space.small))
+                                              : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
+        layout {
+            SGStatTile(value: "\(stats.cookCount)", title: stats.cookCount == 1 ? "Your Cook" : "Your Cooks",
+                       accessibilityLabel: stats.cookCount == 1 ? "1 of your cooks" : "\(stats.cookCount) of your cooks")
+                .accessibilityIdentifier("dish-stat-cooks")
+            SousRemakesLabel(scope: .dish(dish.id), style: .stat)
+            SGStatTile(value: stats.averageText(scores), title: "Average Score",
+                       accessibilityLabel: stats.averageScore.flatMap(scores.scoreText).map { "Average score \($0)" }
+                           ?? (scores.isUnlocked ? "Average score not available" : "Average score locked until \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks are ranked"))
+                .accessibilityIdentifier("dish-stat-average")
+        }
+        .padding(.vertical, SGTheme.Space.small)
+        .background(SGTheme.ColorToken.surface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field, style: .continuous))
+    }
+}
+
+/// A number over a quiet label: one statistic in a stats row (Dish page; Sous Remakes).
+struct SGStatTile: View {
+    let value: String
+    let title: String
+    var accessibilityLabel: String? = nil
+    var body: some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
+            Text(value).font(SGTheme.TypeRole.title).monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+        .padding(.horizontal, SGTheme.Space.small)
+        .accessibilityElement(children: .ignore).accessibilityLabel(accessibilityLabel ?? "\(value) \(title)")
     }
 }
 

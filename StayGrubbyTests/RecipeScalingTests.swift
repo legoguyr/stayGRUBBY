@@ -18,6 +18,29 @@ struct RecipeScalingTests {
         #expect(loaf.base == 1 && loaf.label(2) == "2 loaves" && loaf.label(1) == "1 loaf")
         #expect(RecipeYield.parse("200 servings").base == 200 && RecipeYield.parse("200 servings").bounds.upperBound == 400)
     }
+    /// A pan size is one batch, never a count from its dimensions (December 9, 2026).
+    @Test func panDimensionsAreABatchNotServings() {
+        for (text, vessel) in [("9 × 9-inch tray", "9 × 9-inch tray"), ("Makes one 9x13 pan", "9x13 pan"), ("23cm round tin", "23cm round tin"),
+                               ("9-inch pie", "9-inch pie"), ("8 by 8 baking dish", "8 by 8 baking dish"), ("1 9x5-inch loaf", "9x5-inch loaf")] {
+            let yield = RecipeYield.parse(text)
+            #expect(yield.isStated && yield.base == 1 && !yield.countsServings, "\(text)")
+            #expect(yield.vessel == vessel, "\(text)")
+            #expect(yield.label(1) == "1 batch (\(vessel))" && yield.label(2) == "2 batches (\(vessel))", "\(text)")
+        }
+        // Numbers that are counts stay counts.
+        for (text, base, noun) in [("Makes 12 2-inch squares", 12, "2-inch squares"), ("Makes 2 9-inch pies", 2, "9-inch pies"),
+                                   ("4 x 250 g burgers", 4, "x 250 g burgers"), ("Serves 4 (9-inch pan)", 4, "servings")] {
+            let yield = RecipeYield.parse(text)
+            #expect(yield.vessel == nil && yield.base == base, "\(text)")
+            if noun == "servings" { #expect(yield.countsServings, "\(text)") }
+        }
+        // Doubling a tray doubles the ingredients and counts trays, not servings.
+        let content = RecipeContent(title: "Brownies", components: [.init(ingredients: [.init(quantity: "200", unit: "g", name: "chocolate")])], yield: "9 × 9-inch tray")
+        let doubled = RecipeScaling.content(content, from: 1, to: 2, yield: RecipeYield.parse(content.yield))
+        #expect(doubled.yield == "2 batches (9 × 9-inch tray)")
+        #expect(doubled.orderedComponents[0].ingredients[0].quantity == "400")
+    }
+
     @Test func missingYieldIsAStartingPointNeverAStatedYield() {
         for text in [nil, "", "a crowd", "Varies"] as [String?] {
             let yield = RecipeYield.parse(text)
