@@ -7,6 +7,8 @@ struct DishSelectionView: View {
     var selectedCookID: UUID? = nil
     var disabled = false
     var onSelectCook: ((CookingAttempt) -> Void)? = nil
+    /// Overrides the default title (Grub Rank's New Cook picker).
+    var title: String? = nil
     @State private var search = ""
 
     var body: some View {
@@ -23,7 +25,7 @@ struct DishSelectionView: View {
                     .padding(SGTheme.Space.medium).background(SGTheme.ColorToken.background)
             }
             .scrollDismissesKeyboard(.interactively).background(SGTheme.ColorToken.background)
-            .navigationTitle(onSelectCook == nil ? "Choose a Dish" : "Link a Dish").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(title ?? (onSelectCook == nil ? "Choose a Dish" : "Link a Dish")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel", action: onCancel).disabled(disabled) } }
         }
     }

@@ -202,9 +202,14 @@ struct DishActions: View {
     var separateCooks: (() -> Void)? = nil
     var editCollections: (() -> Void)? = nil
     var delete: () -> Void
+    /// The Dish's Recipe, when the owner can edit it: Edit Dish and Edit Recipe are offered together on either
+    /// Dish page tab (owner steer, December 10, 2026).
+    var editRecipe: (() -> Void)? = nil
     var body: some View {
         Menu {
-            Button("Edit Cook", systemImage: "pencil", action: editCook).accessibilityIdentifier("detail-edit-cook")
+            // Edit Dish opens the cook form (its *This Dish* section, then the shown cook).
+            Button("Edit Dish", systemImage: "pencil", action: editCook).accessibilityIdentifier("detail-edit-cook")
+            if let editRecipe { Button("Edit Recipe", systemImage: "book", action: editRecipe).accessibilityIdentifier("dish-edit-recipe") }
             Button("Re-rank", systemImage: "arrow.triangle.2.circlepath", action: rerank).accessibilityIdentifier("detail-rerank")
             if let shareWithSousChefs { Button("Post to The Pass", systemImage: "person.2", action: shareWithSousChefs).accessibilityIdentifier("share-with-friends") }
             Button("Edit Private Notes", systemImage: "lock", action: editDishText).accessibilityIdentifier("dish-text-edit")

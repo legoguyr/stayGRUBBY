@@ -13,6 +13,36 @@ struct SGCreateButton: View {
     }
 }
 
+/// One choice behind the circular + when a screen offers more than one way to create (December 10, 2026:
+/// Grub Rank's + asks New Dish or New Cook).
+struct SGCreateChoice: Identifiable {
+    let title: String
+    let symbol: String
+    let identifier: String
+    let action: () -> Void
+    var id: String { identifier }
+}
+
+/// The same circular + as `SGCreateButton`, opening a compact native menu of choices instead of acting directly.
+struct SGCreateMenu: View {
+    let title: String
+    var identifier: String
+    let choices: [SGCreateChoice]
+    var body: some View {
+        Menu {
+            ForEach(choices) { choice in
+                Button(choice.title, systemImage: choice.symbol, action: choice.action).accessibilityIdentifier(choice.identifier)
+            }
+        } label: {
+            Image(systemName: "plus").font(SGTheme.TypeRole.headline)
+                .frame(width: SGTheme.Size.minimumTap, height: SGTheme.Size.minimumTap)
+                .foregroundStyle(SGTheme.ColorToken.onAccent)
+                .background(SGTheme.ColorToken.buttonAccent, in: Circle())
+        }
+        .buttonStyle(.plain).accessibilityLabel(title).accessibilityIdentifier(identifier)
+    }
+}
+
 /// Horizontally scrolling filter chips with one clear X at their end, and a compact circular Sort pinned
 /// beside them so it stays reachable while the chips scroll.
 struct SGFilterRail<Chips: View, Sort: View>: View {
@@ -47,6 +77,8 @@ struct SGLibraryHeader<Trailing: View>: View {
     var create: (() -> Void)? = nil
     var createTitle = "Create"
     var createIdentifier = "creation-toggle"
+    /// When set, the + opens these choices (with `createIdentifier`) instead of calling `create`.
+    var createChoices: [SGCreateChoice] = []
     /// Stable accessibility identifier for the title group.
     var identifier = "primary-brand-title"
     @ViewBuilder var trailing: Trailing
@@ -62,7 +94,9 @@ struct SGLibraryHeader<Trailing: View>: View {
                 .accessibilityIdentifier(identifier)
             Spacer(minLength: 0)
             trailing
-            if let create { SGCreateButton(title: createTitle, identifier: createIdentifier, action: create) }
+            if !createChoices.isEmpty {
+                SGCreateMenu(title: createTitle, identifier: createIdentifier, choices: createChoices)
+            } else if let create { SGCreateButton(title: createTitle, identifier: createIdentifier, action: create) }
         }
         .frame(minHeight: SGTheme.Size.minimumTap)
     }
@@ -72,8 +106,10 @@ struct SGLibraryHeader<Trailing: View>: View {
     }
 }
 extension SGLibraryHeader where Trailing == EmptyView {
-    init(page: String, create: (() -> Void)? = nil, createTitle: String = "Create", createIdentifier: String = "creation-toggle", identifier: String = "primary-brand-title") {
-        self.init(page: page, create: create, createTitle: createTitle, createIdentifier: createIdentifier, identifier: identifier) { EmptyView() }
+    init(page: String, create: (() -> Void)? = nil, createTitle: String = "Create", createIdentifier: String = "creation-toggle",
+         createChoices: [SGCreateChoice] = [], identifier: String = "primary-brand-title") {
+        self.init(page: page, create: create, createTitle: createTitle, createIdentifier: createIdentifier,
+                  createChoices: createChoices, identifier: identifier) { EmptyView() }
     }
 }
 

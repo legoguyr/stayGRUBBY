@@ -186,13 +186,16 @@ struct RecipeReaderContent: View {
 /// Owner management and sharing in the navigation bar, for any host showing a Recipe.
 struct RecipeReaderToolbar: ToolbarContent {
     let model: RecipeReaderModel
+    /// On a Dish page: Edit Dish leads the menu so Edit Dish and Edit Recipe are offered on both tabs.
+    var editDish: (() -> Void)? = nil
     /// Unlink is offered only once its server action is live (`FeatureFlag.recipeRecovery`).
     @Environment(\.featureFlags) private var flags
     var body: some ToolbarContent {
         if let recipe = model.recipe {
             RecipeToolbarActions(url: recipe.visibility == "friends" ? AppRoute.recipeURL(recipe.id) : nil, sendContent: recipe.visibility == "friends" ? .recipe(recipe.id) : nil, disabled: model.busy) {
+                if let editDish { Button("Edit Dish", systemImage: "pencil", action: editDish).accessibilityIdentifier("recipe-edit-dish") }
                 if recipe.isOwner {
-                    Button("Edit Recipe", systemImage: "pencil") { model.management = .edit(recipe) }.accessibilityIdentifier("recipe-edit")
+                    Button("Edit Recipe", systemImage: editDish == nil ? "pencil" : "book") { model.management = .edit(recipe) }.accessibilityIdentifier("recipe-edit")
                     Button("Recipe History", systemImage: "clock") { model.management = .history(recipe) }.accessibilityIdentifier("recipe-history")
                     Button("Save as New Recipe", systemImage: "document.on.document") { model.management = .duplicate(recipe) }.accessibilityIdentifier("recipe-save-new")
                     // Unlink is never a destructive action and is listed apart from Delete.

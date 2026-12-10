@@ -32,14 +32,21 @@ extension XCUIApplication {
         launchArguments = cleaned + ["-UIPreferredContentSizeCategoryName", category]
         launch()
     }
-    /// Grub Rank's + is now Rank a Dish itself; this waits for it (older tests opened a menu first).
+    /// Grub Rank's + (December 10, 2026): with no Dish yet it is New Dish itself (`new-dish`); otherwise it is a
+    /// menu (`create-menu`) offering New Dish (`new-dish`) and New Cook (`new-cook`). This leaves New Dish visible.
     @MainActor func revealCreation() {
-        if buttons["new-dish"].waitForExistence(timeout: 15) { return }
-        let toggle = buttons["creation-toggle"]
-        XCTAssertTrue(toggle.waitForExistence(timeout: 15))
-        for _ in 0..<3 {
-            toggle.tap()
-            if buttons["new-dish"].waitForExistence(timeout: 3) { return }
+        let direct = buttons["new-dish"], menu = buttons["create-menu"]
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline {
+            if direct.exists { return }
+            if menu.exists {
+                for _ in 0..<3 {
+                    menu.tap()
+                    if direct.waitForExistence(timeout: 3) { return }
+                }
+                break
+            }
+            _ = menu.waitForExistence(timeout: 0.5)
         }
         XCTFail("Creation choices did not appear")
     }

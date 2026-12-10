@@ -91,7 +91,8 @@ struct DishView: View {
         .navigationTitle(tab.navigationTitle).navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar {
-            if tab == .recipe { RecipeReaderToolbar(model: recipe) }
+            // Edit Dish and Edit Recipe sit together at the top of ⋯ on both tabs (owner steer, December 10, 2026).
+            if tab == .recipe { RecipeReaderToolbar(model: recipe, editDish: shownCook == nil ? nil : { editing = true }) }
             else if let shownCook {
                 // Edit, Re-rank, Post, notes, Variations, Separate and Delete for the shown cook.
                 ToolbarItemGroup(placement: .topBarTrailing) {
@@ -100,7 +101,8 @@ struct DishView: View {
                                 editDishText: { editingDishText = true },
                                 separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
                                 editCollections: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil,
-                                delete: { deleting = true })
+                                delete: { deleting = true },
+                                editRecipe: recipe.recipe.flatMap { owned in owned.isOwner ? { recipe.management = .edit(owned) } : nil })
                 }.sgIndependentToolbarBackground()
             }
         }
@@ -128,7 +130,7 @@ struct DishView: View {
                 }
             }
         }
-        .sheet(isPresented: $editing) { if let shownCook { EditCookingView(attempt: shownCook) } }
+        .sheet(isPresented: $editing) { if let shownCook { EditCookingView(attempt: shownCook, title: "Edit Dish") } }
         .sheet(isPresented: $reranking) { if let shownCook { ReRankView(attempt: shownCook) } }
         .sheet(isPresented: $addingVersion, onDismiss: {
             if versionFinalized { versionFinalized = false; returnToRankings() }

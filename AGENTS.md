@@ -42,7 +42,7 @@ Use established vocabulary where appropriate:
 | Delete | **Delete** for every basic action — Delete Cook/Recipe/Comment/Post, "Delete this Cook?" (owner decision, November 18, 2026; replaces "86"). A Recipe's Dish association is removed with **Unlink from Dish**, never Delete; deleted Recipes go to **Recently Deleted** (30 days; Restore / Delete Permanently) |
 | Future achievements / intention list | Stars ⭐ / Want to Cook (approved post-V1) |
 | Dish organization labels / repair a mis-logged cook | Dish Variations (owner decision, November 18, 2026; internally Smart Collections / `collections`; never folders) — Add to Variation, Create Variation, Edit Variation, Remove from Variation / Separate Cooks |
-| + menu entries | Rank a Dish / Add a Recipe |
+| Grub Rank + choices / Dish page edits | New Dish / New Cook (owner steer, December 10, 2026; New Dish opens Rank a Dish, New Cook picks a Dish then Cook Again) · Food Bible +: Add a Recipe / Edit Dish and Edit Recipe, together on both Dish page tabs |
 
 **The Pass** (owner decision, November 11, 2026; formerly "Grub List") is intentionally shared Cook activity from Sous Chefs; Recipes never appear there merely because they were created, imported or edited. Internal API/table/identifier names (`social_feed`, `activity_page`, `feed-*`, `StayGrubbyTab.feed`) stay stable.
 

@@ -113,7 +113,7 @@ final class Stage5PolishUITests: StayGrubbyUITestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 8)); row.tap()
         func openEditor() {
             app.cookAction("detail-edit-cook").press(forDuration: 0.2)
-            XCTAssertTrue(app.navigationBars["Edit Cook"].waitForExistence(timeout: 8))
+            XCTAssertTrue(app.navigationBars["Edit Dish"].waitForExistence(timeout: 8))
         }
         func openPicker() {
             let picker = app.buttons["cooked-with-open"]
@@ -142,7 +142,7 @@ final class Stage5PolishUITests: StayGrubbyUITestCase {
         let row=app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'cook-row-'")).firstMatch;XCTAssertTrue(row.waitForExistence(timeout:8));row.tap()
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout:8));let share=app.buttons["detail-share-dish"],menu=app.buttons["cook-more-actions"]
         XCTAssertTrue(share.exists && menu.exists);XCTAssertEqual(share.frame.midY,menu.frame.midY,accuracy:3);XCTAssertFalse(app.buttons["detail-edit-cook"].exists)
-        shot("Closeout native Dish toolbar dark",app);app.cookAction("detail-edit-cook").press(forDuration:0.2);XCTAssertTrue(app.navigationBars["Edit Cook"].waitForExistence(timeout:8),app.debugDescription);app.buttons["Cancel"].tap()
+        shot("Closeout native Dish toolbar dark",app);app.cookAction("detail-edit-cook").press(forDuration:0.2);XCTAssertTrue(app.navigationBars["Edit Dish"].waitForExistence(timeout:8),app.debugDescription);app.buttons["Cancel"].tap()
         app.cookAction("detail-rerank").press(forDuration:0.2);XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout:8));app.buttons["Cancel"].tap();XCTAssertTrue(menu.waitForExistence(timeout:8))
     }
 }

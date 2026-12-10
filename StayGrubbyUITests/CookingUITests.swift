@@ -129,8 +129,10 @@ final class CookingUITests: StayGrubbyUITestCase {
         tap(app.buttons["save-cook-metadata"])
         XCTAssertTrue(app.staticTexts["Grilled"].waitForExistence(timeout: 15))
 
-        // Cook Name is edited in Edit Cook (no separate Rename); the cook keeps its overall rank.
-        XCTAssertTrue(app.staticTexts["#1 overall"].waitForExistence(timeout: 10))
+        // Cook Name is edited in Edit Dish (no separate Rename); the cook keeps its rank (the Dish header shows
+        // "#N in Grub Rank" inside `dish-cook-score` since December 10, 2026).
+        let rank = app.descendants(matching: .any)["dish-cook-score"]
+        XCTAssertTrue(rank.waitForExistence(timeout: 10)); XCTAssertTrue(rank.label.contains("#1 in Grub Rank"), rank.label)
         XCTAssertFalse(app.buttons["detail-rename-cook"].exists)
 
         transition(app.cookAction("detail-rerank"), to: app.buttons["Liked it"])

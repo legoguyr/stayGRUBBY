@@ -107,11 +107,18 @@ struct CookingRankingView: View {
         .modifier(GrubRankChrome(isVariation: variation != nil))
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: SGTheme.Space.xSmall) {
-                // Grub Rank's + goes straight to Rank a Dish (no menu; Recipes are added in Food Bible).
-                // A variation page keeps the navigation bar (title, back, its ⋯ menu) instead of the tab header.
+                // Grub Rank's + (owner steer, December 10, 2026) asks New Dish or New Cook in a compact menu:
+                // New Dish is Rank a Dish; New Cook picks one of your Dishes, then Cook Again for it. With no
+                // Dish yet there is nothing to cook again, so + goes straight to New Dish. Recipes are added in
+                // Food Bible. A variation page keeps the navigation bar (title, back, its ⋯ menu) instead.
                 if variation == nil {
-                    SGLibraryHeader(page: "Grub Rank", create: { newDish = true }, createTitle: "Rank a Dish",
-                                    createIdentifier: "new-dish", identifier: "staygrubby-header-rankings")
+                    SGLibraryHeader(page: "Grub Rank", create: { newDish = true }, createTitle: eligibleDishes.isEmpty ? "New Dish" : "Rank",
+                                    createIdentifier: eligibleDishes.isEmpty ? "new-dish" : "create-menu",
+                                    createChoices: eligibleDishes.isEmpty ? [] : [
+                                        SGCreateChoice(title: "New Dish", symbol: "fork.knife", identifier: "new-dish") { newDish = true },
+                                        SGCreateChoice(title: "New Cook", symbol: "arrow.triangle.2.circlepath", identifier: "new-cook") { choosingDish = true }
+                                    ],
+                                    identifier: "staygrubby-header-rankings")
                 }
                 if variation != nil, !variationDishes.isEmpty {
                     SGSearchField(placeholder: "Search this variation", text: $searchText,
@@ -148,7 +155,7 @@ struct CookingRankingView: View {
         }) {
             DishSelectionView(dishes: eligibleDishes, onSelect: { dish in
                 pendingDish = dish; choosingDish = false
-            }, onCancel: { choosingDish = false })
+            }, onCancel: { choosingDish = false }, title: "New Cook")
         }
     }
 

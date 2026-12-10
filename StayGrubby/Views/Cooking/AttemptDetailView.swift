@@ -26,7 +26,11 @@ struct EditCookingView: View {
     @State private var reloadSelection = 0
     @State private var saving = false
     @State private var savedDraft = false
-    init(attempt: CookingAttempt) { self.attempt = attempt; _draft = State(initialValue: CookingDraft(attempt: attempt)) }
+    /// "Edit Dish" from the Dish page's ⋯ (December 10, 2026); "Edit Cook" from a post on The Pass.
+    var title = "Edit Cook"
+    init(attempt: CookingAttempt, title: String = "Edit Cook") {
+        self.attempt = attempt; self.title = title; _draft = State(initialValue: CookingDraft(attempt: attempt))
+    }
 
     private var accepted: Bool {
         CookPublicationReadiness.revision(for: attempt, binding: bindings.first, requireCurrent: false) != nil
@@ -42,7 +46,7 @@ struct EditCookingView: View {
                               fallbackCookName: CookName.label(custom: nil, sequence: attempt.sequenceNumber, siblingCount: attempt.dish?.attempts.count ?? 1),
                               sharedCookCount: attempt.dish?.attempts.count ?? 0)
                 .disabled(saving || savedDraft)
-                .navigationTitle("Edit Cook").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(savedDraft ? "Close" : "Cancel") { dismiss() }.disabled(saving)
