@@ -87,6 +87,8 @@ nonisolated struct AttemptTransfer: Codable, Equatable, Sendable {
     var dishID: UUID?
     var tagKeys: [String]
     var publicDescription: String? = nil
+    /// Always sent (null clears it); a server older than `recipes_per_cook` ignores it, and an absent key decodes as nil.
+    var recipeID: UUID? = nil
     @MainActor init(_ value: CookingAttempt) {
         self.id = value.id
         self.rankedItemID = value.rankedItemID
@@ -101,6 +103,18 @@ nonisolated struct AttemptTransfer: Codable, Equatable, Sendable {
         self.dishID = value.dish?.id
         self.tagKeys = value.tags.map(\.key).sorted()
         publicDescription = value.publicDescription
+        recipeID = value.recipeID
+    }
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id); try c.encode(rankedItemID, forKey: .rankedItemID)
+        try c.encodeIfPresent(cookedAt, forKey: .cookedAt); try c.encodeIfPresent(versionTitle, forKey: .versionTitle)
+        try c.encodeIfPresent(notes, forKey: .notes); try c.encode(categoryCode, forKey: .categoryCode)
+        try c.encode(sequenceNumber, forKey: .sequenceNumber); try c.encode(createdAt, forKey: .createdAt)
+        try c.encode(updatedAt, forKey: .updatedAt); try c.encode(isLegacyImport, forKey: .isLegacyImport)
+        try c.encodeIfPresent(dishID, forKey: .dishID); try c.encode(tagKeys, forKey: .tagKeys)
+        try c.encodeIfPresent(publicDescription, forKey: .publicDescription)
+        try c.encode(recipeID, forKey: .recipeID)
     }
 }
 

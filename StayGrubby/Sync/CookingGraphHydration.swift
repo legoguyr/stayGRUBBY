@@ -88,6 +88,7 @@ import SwiftData
                 value.versionTitle = row.versionTitle
                 value.notes = row.notes
                 value.publicDescription = row.publicDescription
+                value.recipeID = row.recipeID
                 value.categoryCode = row.categoryCode
                 value.sequenceNumber = row.sequenceNumber
                 value.createdAt = row.createdAt

@@ -14,6 +14,10 @@ final class CookingAttempt {
     var notes: String?
     /// nil preserves an unresolved legacy description; an empty string is an explicit clear.
     var publicDescription: String?
+    /// The owner's Recipe this cook belongs to (DISH_ORGANIZATION_PLAN §4a, December 10, 2026), for cooks without an
+    /// exact "made from" record: logged before the Recipe existed, moved by Combine Dishes, or set in Edit Cook. A
+    /// pointer only: the Recipe lives on the server and every read rechecks access. Synced with the cook.
+    var recipeID: UUID?
     var categoryCode: String
     var sequenceNumber: Int
     var createdAt: Date

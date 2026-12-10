@@ -277,7 +277,7 @@ import Supabase
             }
 
             if action == "set_dish", let rid = payload.recipeID, let claim = payload.recipeDishID, recipes[rid]?.isOwner == true {
-                guard !recipeDishes.contains(where: { $0.key != rid && $0.value == claim }) else { throw URLError(.cannotParseResponse) }
+                // Since Recipes per cook (December 10, 2026) a Dish may hold several of its owner's Recipes.
                 recipeDishes[rid] = claim; try persistRecipes(); return try JSONEncoder().encode(linkedRecipe(rid))
             }
             if action == "share_options" {
@@ -352,8 +352,9 @@ import Supabase
                 }.sorted { $0.id.uuidString < $1.id.uuidString }
                 return try JSONEncoder().encode(CookbookPage(entries: entries))
             }
-            if action == "dish", let dish = payload.dishID, let own = recipes.keys.first(where: { linkedRecipe($0)?.dishID == dish }) {
-                return try JSONEncoder().encode(DishRecipeResponse(recipe: linkedRecipe(own)))
+            if action == "dish", let dish = payload.dishID {
+                let own = recipes.values.filter { linkedRecipe($0.id)?.dishID == dish }.sorted { $0.updatedAt > $1.updatedAt }.compactMap { linkedRecipe($0.id) }
+                if let first = own.first { return try JSONEncoder().encode(DishRecipeResponse(recipe: first, recipes: own)) }
             }
             // Since the integrity migration (deployed November 20) a Dish shows only its own Recipe.
             if action == "dish", payload.dishID != nil { return try JSONEncoder().encode(DishRecipeResponse(recipe: nil)) }

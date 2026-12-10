@@ -8,7 +8,9 @@ import SwiftData
 /// - an unnamed cook takes its old Dish name as its Cook Name, so the difference stays visible (D2);
 /// - Dish text fills empty fields, Private Notes and extra Sources are kept as notes, folders are unioned;
 /// - the other Dishes are deleted (synced tombstones).
-/// Recipes are server-side: the caller handles them before combining (§4 step 7, §4a). Undo is in memory (D3).
+/// - Recipes stay with their cooks (§4a, D6): `recipes` maps a Dish to its Recipe, and every cook of that Dish
+///   without a Recipe tie is tied to it. The caller moves each Recipe's home Dish on the server first.
+/// Undo is in memory (D3).
 @MainActor extension DishIdentityStore {
     enum CombineError: Error, Equatable {
         /// Fewer than two distinct Dishes, the survivor isn't one of them, or the name is empty.
@@ -31,11 +33,14 @@ import SwiftData
         let absorbed: [DishState]
         /// Cooks whose Cook Name the combine set, with the name it set (cleared on Undo only if unchanged).
         let assignedNames: [UUID: String]
+        /// Cooks the combine tied to their old Dish's Recipe (cleared on Undo only if unchanged).
+        let assignedRecipes: [UUID: UUID]
     }
 
     /// Combines `dishes` into `survivor`, renamed `name`. Returns what Undo needs.
     @discardableResult
-    static func combine(_ dishes: [Dish], into survivor: Dish, named name: String, context: ModelContext) throws -> CombineUndo {
+    static func combine(_ dishes: [Dish], into survivor: Dish, named name: String, recipes: [UUID: UUID] = [:],
+                        context: ModelContext) throws -> CombineUndo {
         var seen = Set<UUID>()
         let unique = dishes.filter { seen.insert($0.id).inserted }
         let absorbed = unique.filter { $0.id != survivor.id }
@@ -59,7 +64,11 @@ import SwiftData
 
         let baseline = try SyncJournal.begin(context)
         do {
-            var assigned: [UUID: String] = [:]
+            var assigned: [UUID: String] = [:], tied: [UUID: UUID] = [:]
+            for dish in unique {
+                guard let recipe = recipes[dish.id] else { continue }
+                for cook in dish.attempts where cook.recipeID == nil { cook.recipeID = recipe; cook.updatedAt = .now; tied[cook.id] = recipe }
+            }
             // D2: an unnamed cook keeps its old Dish name as its Cook Name, unless that is the new name.
             for dish in unique {
                 let oldName = dish.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -94,7 +103,7 @@ import SwiftData
             try SyncJournal.stage(baseline, kind: "combineDishes", context: context)
             try context.save()
             SyncJournal.didCommit(context)
-            return CombineUndo(survivorID: survivor.id, survivor: survivorState, absorbed: absorbedStates, assignedNames: assigned)
+            return CombineUndo(survivorID: survivor.id, survivor: survivorState, absorbed: absorbedStates, assignedNames: assigned, assignedRecipes: tied)
         } catch { context.rollback(); throw error }
     }
 
@@ -136,6 +145,7 @@ import SwiftData
             for dish in [survivor] + recreated {
                 for cook in dish.attempts {
                     if let set = undo.assignedNames[cook.id], cook.versionTitle == set { cook.versionTitle = nil; cook.updatedAt = .now }
+                    if let tie = undo.assignedRecipes[cook.id], cook.recipeID == tie { cook.recipeID = nil; cook.updatedAt = .now }
                     cook.rankedItem?.name = cook.displayName
                 }
             }

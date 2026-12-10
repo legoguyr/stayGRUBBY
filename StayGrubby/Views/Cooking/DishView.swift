@@ -136,7 +136,7 @@ struct DishView: View {
             if versionFinalized { versionFinalized = false; returnToRankings() }
         }) {
             if let list = shownCook?.rankedItem?.list, let dish {
-                CookAgainFlow(list: list, dish: dish, knownRecipe: recipe.recipe, recipeKnown: recipe.loaded, onResultClose: { versionFinalized = true })
+                CookAgainFlow(list: list, dish: dish, knownRecipe: recipe.recipe, knownRecipes: recipe.dishRecipes, recipeKnown: recipe.loaded, onResultClose: { versionFinalized = true })
             }
         }
         .alert("Delete this Cook?", isPresented: $deleting) {
@@ -206,6 +206,7 @@ struct DishView: View {
                 Text("Offline. Showing your previously opened Recipe. Changes need a connection to save.")
                     .font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-error")
             }
+            if recipe.dishRecipes.count > 1 { recipeChoices(selected: value) }
             RecipeReaderContent(model: recipe, recipe: value, relatedDish: dish, linkedCook: linkedCook(value), showsHeader: false)
         } else if recipe.failed {
             SGContentState(title: "Recipe unavailable", symbol: "wifi.exclamationmark", message: "Recipes need a connection. Your Dish and ranking are unchanged.") {
@@ -224,12 +225,40 @@ struct DishView: View {
 
     /// The Dish's Recipe: shown at once from the account cache when known, then refreshed in the
     /// background only when stale or after a change (`onlyIfStale` false: pull to refresh, edits, links).
+    /// Recipes per cook (DISH_ORGANIZATION_PLAN §4a): a Dish whose cooks were made from different Recipes lists them
+    /// here; the tab opens on the shown cook's Recipe. Each choice says how many of this Dish's cooks use it.
+    private func recipeChoices(selected: Recipe) -> some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+            Text("\(recipe.dishRecipes.count) Recipes for this Dish").font(SGTheme.TypeRole.secondary)
+                .foregroundStyle(SGTheme.ColorToken.subdued)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    ForEach(recipe.dishRecipes, id: \.id) { choice in
+                        let cooks = dish?.attempts.filter { $0.recipeID == choice.id }.count ?? 0
+                        Button { recipe.show(choice) } label: {
+                            SGBrowseControlLabel(title: choice.content.title, symbol: "book", active: choice.id == selected.id)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(choice.content.title), \(cooks == 1 ? "1 cook" : "\(cooks) cooks")")
+                        .accessibilityAddTraits(choice.id == selected.id ? .isSelected : [])
+                        .accessibilityIdentifier("dish-recipe-choice-\(choice.id)")
+                    }
+                }
+            }
+        }.accessibilityIdentifier("dish-recipe-choices")
+    }
     private func loadRecipe(onlyIfStale: Bool = false) async {
         guard let dish else { return }
         let cached = cache?.dishRecipe(dish.id)
         if !recipe.loaded, let cached, cached.hasValue { recipe.recipe = cached.value ?? nil; recipe.loaded = true }
         if onlyIfStale, cached?.isFresh() == true { return }
-        await recipe.load(dishID: dish.id, request: request)
+        await recipe.load(dishID: dish.id, preferring: shownCook?.recipeID, request: request)
+        // Several Recipes and no tie: the Recipe the shown cook was made from, when one was recorded.
+        if recipe.dishRecipes.count > 1, shownCook?.recipeID == nil, let item = shownCook?.rankedItemID {
+            for choice in recipe.dishRecipes where choice.id != recipe.recipe?.id {
+                if await RecipeCookIndex.load(choice.id, request: request)?.contains(where: { $0.itemID == item }) == true { recipe.show(choice); break }
+            }
+        }
         if recipe.loaded, !recipe.failed { cache?.storeDishRecipe(recipe.recipe, for: dish.id) }
     }
 }

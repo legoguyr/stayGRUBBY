@@ -60,7 +60,7 @@ Per-cycle check: **A** owner-requested; **B** reuses labels, combine, move, set_
 4. **Dish text**: survivor values first; empty fields filled from absorbed Dishes in selection order; conflicting Private Notes appended; conflicting Sources kept as "Also from:" notes (existing `mergedNotes`). Nothing written is dropped.
 5. **Folders**: the union of every selected Dish's labels, normalized and capped at 20 (fixes gap (a)). If the union exceeds 20, the sheet says so before saving and the user removes some; nothing is silently dropped.
 6. **Course** stays per cook. **Cuisine**: survivor's, else the first absorbed Dish's.
-7. **Recipes stay with their cooks** (owner decision D6, December 10; see §4a). Nothing is unlinked or deleted. Each absorbed cook that has no exact "made from" record (`recipe_cooks`) is tied to its old Dish's Recipe, so after combining *Mushroom Risotto* and *Butternut Squash Risotto* into *Risotto*, the Mushroom cooks still open the Mushroom Recipe and the Butternut cooks the Butternut Recipe. Every Recipe's home Dish becomes the combined Dish. Until migration M1 (§4a) is deployed, Combine works when at most one selected Dish has a Recipe and, with two or more, explains that it needs the Recipes-per-cook update instead of unlinking anything.
+7. **Recipes stay with their cooks** (owner decision D6, December 10; see §4a). Nothing is unlinked or deleted. Each absorbed cook that has no exact "made from" record (`recipe_cooks`) is tied to its old Dish's Recipe, so after combining *Mushroom Risotto* and *Butternut Squash Risotto* into *Risotto*, the Mushroom cooks still open the Mushroom Recipe and the Butternut cooks the Butternut Recipe. Every Recipe's home Dish becomes the combined Dish. M1 is deployed (December 10), so any number of selected Dishes may have Recipes.
 8. **Absorbed Dishes** are tombstoned (synced), as today.
 
 **Never changes:** any cook's global rank, score, uncertainty, unlock state, comparisons or evidence; Signature Dishes; posts and their snapshots; Recipe content and history.
@@ -79,8 +79,8 @@ Per-cycle check: **A** owner-requested; **B** reuses labels, combine, move, set_
 - **Add a Recipe** on a Dish ties the new Recipe to the shown cook. **Edit Cook** gains a *Recipe* row (this Dish's Recipes, Food Bible, or none) that sets only the tie.
 - **Food Bible → Dish** opens the Recipe's home Dish at the latest cook tied to that Recipe.
 
-**Server: migration M1 (needs Guy's explicit approval; not a "safe" migration).**
-1. *Additive:* `cooking_attempts.recipe_id uuid null`, carried by the private sync functions (like `collections`); the server accepts only a Recipe the account owns (anything else is refused), and every read still rechecks Recipe access. Older servers ignore it, so the client keeps it behind a flag until M1 is deployed.
+**Server: migration M1 (approved by Guy and deployed December 10, 2026 as `20261210185512_recipes_per_cook`).**
+1. *Additive:* `cooking_attempts.recipe_id uuid null`, carried by the private sync functions (like `collections`); the server accepts a UUID or null (anything else is refused with 22023) and every read rechecks that the Recipe is the owner's, so a stale or foreign ID shows nothing. Older clients omit the key, which keeps the stored value.
 2. *Constraint change (the approval point):* replace the unique index `recipes_owner_dish` (one Recipe per Dish per owner) with a non-unique index, so several Recipes can share a home Dish.
 3. *Function replacements:* `recipe_library set_dish` no longer refuses a Dish that already has a Recipe (`PT409` stays for foreign or missing Dishes); `recipes dish` returns all of the Dish's Recipes, keeping the first in today's field so shipped builds keep working (they show one Recipe, as now); Recently Deleted *Restore* reattaches whenever the Dish still exists.
 No row is rewritten or backfilled; RLS and grants are unchanged; `recipe_cooks` provenance is untouched. Tests: schema/RLS suite, `dish-recipe-identity` and Recipe recovery tests updated for many-per-Dish, a new test that a foreign `recipe_id` is refused, hosted-order rehearsal, data fingerprints before and after.
@@ -118,7 +118,7 @@ Reuse first (AGENTS.md): Grub Rank rows, `SGLibraryHeader` create menu, the shar
 | 0 | + New Dish / New Cook; Edit Dish + Edit Recipe on both tabs | Build, affected UI tests — **done December 10** (`CreateAndEditMenuUITests`; owner iPhone acceptance pending) | Nothing |
 | 1 | Variations → Grub Folders copy and placement; Dish page folder chips; new distinction line; AGENTS vocabulary row | Build, folder UI tests, copy audit for "Variation" — **copy, vocabulary and docs implemented December 10** (folder chips on the Dish page still to do) | D1 (approved) |
 | 2 | N-way combine engine: `DishIdentityStore.combine(_ dishes:, named:)`; folder union; Cook Name carry-over; in-memory Undo snapshot; refuses two or more Recipes until 2b | Unit tests: every cook ID, ranked item, strength/uncertainty, comparison, photo, score and global order identical before/after; folder union; Cook Names; Undo round-trip restores names, text, folders and cook→Dish grouping | D2, D3 (approved) — **engine implemented December 10** (`StayGrubby/Cooking/DishCombine.swift`, `DishCombineTests`); the survivor and any Recipe check are the caller's (Phase 3 UI) |
-| 2b | Recipes tied to cooks (§4a): migration M1, sync of `recipe_id`, cook Recipe resolution, Recipe tab selector, Cook Again/Edit Cook Recipe choice, combine ties cooks to their Recipes | Migration workflow tests, focused unit/UI tests | **M1 approval** |
+| 2b | Recipes tied to cooks (§4a): migration M1, sync of `recipe_id`, cook Recipe resolution, Recipe tab selector, Cook Again/Edit Cook Recipe choice, combine ties cooks to their Recipes | Migration workflow tests, focused unit/UI tests | **M1 deployed December 10**; sync, Dish Recipe chooser and Cook Again choice implemented |
 | 3 | Combine UI (Select Dishes, Dish page and folder entry points, Combine sheet, Undo toast) | Build, UI tests for each entry point and the Recipe chooser; Simulator run of the owner's risotto scenario on a fixture | Phase 2 |
 | 4 | Separate Cooks → Split by Cook Name | Unit + UI test | Phase 2 |
 
@@ -143,5 +143,5 @@ Answered by Guy on December 10, 2026.
 | D3 | Undo recreates the absorbed Dishes with new internal IDs | **Yes** |
 | D4 | Positions may shift after a combine, as rankings normally shift, but nothing ranked lower ever moves above something ranked higher | **Yes, with that condition** (guaranteed: no ranking change) |
 | D5 | Own cooks count as Your Cooks, Sous Chefs' cooks as Sous Remakes | **Yes** (current behavior) |
-| D6 | Recipes are tied to cooks, so one Dish can hold cooks made from different Recipes (replaces "pick one, unlink the rest") | **Yes**; needs migration M1 (§4a), **pending Guy's approval** |
+| D6 | Recipes are tied to cooks, so one Dish can hold cooks made from different Recipes (replaces "pick one, unlink the rest") | **Yes**; migration M1 (§4a) **approved and deployed December 10** |
 | D7 | Existing Variations become Grub Folders; nothing combined automatically | **Yes** |

@@ -104,7 +104,9 @@ nonisolated struct CookbookEntry: Codable, Identifiable, Sendable {
     var duration: Int? { if let elapsedMinutes { return elapsedMinutes }; if creatorMetadata == true { return nil }; return prepMinutes == nil && cookMinutes == nil ? nil : (prepMinutes ?? 0) + (cookMinutes ?? 0) }
 }
 nonisolated struct CookbookPage: Codable { var entries: [CookbookEntry] }
-nonisolated struct DishRecipeResponse: Codable { var recipe: Recipe? }
+/// `recipe` is the Dish's first Recipe (all builds); `recipes` lists every Recipe of the Dish since Recipes per cook
+/// (December 10, 2026; absent on older servers).
+nonisolated struct DishRecipeResponse: Codable { var recipe: Recipe?; var recipes: [Recipe]? }
 
 extension RecipeIngredient {
     private enum CodingKeys: String, CodingKey { case id, order, quantity, unit, name, preparation, note }

@@ -29,15 +29,24 @@ import SwiftData
         guard let request else { failed = true; return }
         await fetch { try await RecipeService.recipe("get", id: id, request: request) }
     }
-    /// The Dish's own Recipe (`recipes.dish_id`); nil means the Dish has no Recipe yet.
-    func load(dishID: UUID, request: SocialRequest?) async {
+    /// Every Recipe of the Dish this reader was opened for (Recipes per cook, December 10, 2026); one or none for most.
+    var dishRecipes: [Recipe] = []
+    /// The Dish's Recipe for one cook (`recipes.dish_id`; DISH_ORGANIZATION_PLAN §4a): the Recipe the cook is tied to
+    /// (`preferring`) when the Dish has it, else the Dish's first. Nil means the Dish has no Recipe yet.
+    func load(dishID: UUID, preferring preferred: UUID? = nil, request: SocialRequest?) async {
         guard let request else { failed = true; return }
         shownForDish = dishID
+        var listed: [Recipe] = []
         await fetch {
             var payload = SocialPayload(); payload.dishID = dishID
-            return try JSONDecoder().decode(DishRecipeResponse.self, from: await request("recipes", "dish", payload)).recipe
+            let response = try JSONDecoder().decode(DishRecipeResponse.self, from: await request("recipes", "dish", payload))
+            listed = response.recipes ?? response.recipe.map { [$0] } ?? []
+            return listed.first { $0.id == preferred } ?? response.recipe
         }
+        if loaded, !failed { dishRecipes = listed }
     }
+    /// Switches the Dish page's Recipe tab to another of the Dish's Recipes (no request; the list is current).
+    func show(_ choice: Recipe) { recipe = choice }
     private func fetch(_ work: () async throws -> Recipe?) async {
         let token = UUID(); generation = token; failed = false
         do {

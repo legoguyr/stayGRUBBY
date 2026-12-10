@@ -10,12 +10,16 @@ struct CookAgainFlow: View {
     let dish: Dish
     /// The Dish's Recipe when the host already knows it; otherwise it is loaded here.
     var knownRecipe: Recipe? = nil
+    /// Every Recipe of the Dish when the host knows them (Recipes per cook, December 10, 2026).
+    var knownRecipes: [Recipe] = []
     /// True when the host knows whether the Dish has a Recipe (skips the lookup).
     var recipeKnown = false
     var onResultClose: () -> Void = {}
     @Environment(\.socialRequest) private var request
     @Environment(\.dismiss) private var dismiss
     @State private var recipe: Recipe?
+    /// The Dish's Recipes; with several, Cook Again offers each one (DISH_ORGANIZATION_PLAN §4a).
+    @State private var recipes: [Recipe] = []
     @State private var loaded = false
     @State private var choice: Choice?
     @State private var claim: SocialCookingClaim?
@@ -46,9 +50,17 @@ struct CookAgainFlow: View {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     SGEyebrow(text: "Cook Again")
                     Text(dish.name).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
-                    Button { Task { await cookFromRecipe(recipe) } } label: {
-                        SGDestinationLabel(title: "Cook from the Recipe", subtitle: recipe.content.title + " · records the revision you used", symbol: "book")
-                    }.buttonStyle(.plain).disabled(busy).accessibilityIdentifier("cook-again-recipe")
+                    if recipes.count > 1 {
+                        ForEach(recipes, id: \.id) { choice in
+                            Button { Task { await cookFromRecipe(choice) } } label: {
+                                SGDestinationLabel(title: "Cook from \(choice.content.title)", subtitle: "Records the revision you used", symbol: "book")
+                            }.buttonStyle(.plain).disabled(busy).accessibilityIdentifier("cook-again-recipe-\(choice.id)")
+                        }
+                    } else {
+                        Button { Task { await cookFromRecipe(recipe) } } label: {
+                            SGDestinationLabel(title: "Cook from the Recipe", subtitle: recipe.content.title + " · records the revision you used", symbol: "book")
+                        }.buttonStyle(.plain).disabled(busy).accessibilityIdentifier("cook-again-recipe")
+                    }
                     Button { choice = .without } label: {
                         SGDestinationLabel(title: "Without the Recipe", subtitle: "Cook it your way this time", symbol: "fork.knife")
                     }.buttonStyle(.plain).disabled(busy).accessibilityIdentifier("cook-again-without")
@@ -63,12 +75,15 @@ struct CookAgainFlow: View {
 
     private func load() async {
         guard !loaded else { return }
-        if recipeKnown || request == nil { recipe = knownRecipe; loaded = true; return }
+        if recipeKnown || request == nil {
+            recipe = knownRecipe; recipes = knownRecipes.isEmpty ? knownRecipe.map { [$0] } ?? [] : knownRecipes
+            loaded = true; return
+        }
         do {
-            struct DishResponse: Decodable { var recipe: Recipe? }
             var payload = SocialPayload(); payload.dishID = dish.id
-            recipe = try JSONDecoder().decode(DishResponse.self, from: await request!("recipes", "dish", payload)).recipe
-        } catch { recipe = nil } // Offline or unavailable: cook without the Recipe, as before.
+            let response = try JSONDecoder().decode(DishRecipeResponse.self, from: await request!("recipes", "dish", payload))
+            recipe = response.recipe; recipes = response.recipes ?? response.recipe.map { [$0] } ?? []
+        } catch { recipe = nil; recipes = [] } // Offline or unavailable: cook without the Recipe, as before.
         loaded = true
     }
     private func cookFromRecipe(_ recipe: Recipe) async {
