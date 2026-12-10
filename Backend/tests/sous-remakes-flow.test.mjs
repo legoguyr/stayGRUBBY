@@ -104,6 +104,14 @@ try {
  // A cook ranked without any Recipe, whose Dish later gets the creator's Recipe linked, is never credited.
  await save(2,third.ranking,randomUUID());
  check((await counts()).mine===5,'A cook made without a Recipe or post is never a Sous Remake');
+ // Your cooks of a Recipe (December 10, 2026): only the caller's own completed cooks, with the revision used.
+ await actor(2);const own=(await rpc('recipe_cooks','mine',{recipeID:rid})).cooks;
+ await db.exec('reset role');const mineItems=new Set((await db.query('select ranked_item_id from staygrubby.cooking_attempts where account_id=$1',[users[2].id])).rows.map(r=>r.ranked_item_id));await actor(2);
+ check(own.some(c=>c.itemID===fromSaved.itemID&&c.revision===1)&&own.every(c=>mineItems.has(c.itemID)),'Your cooks of a Recipe list your own cook and the revision it used');
+ check((await rpc('recipe_cooks','mine',{recipeID:copy})).cooks.length===1,'A cook from your private copy belongs to the copy');
+ await actor(0);const creatorView=(await rpc('recipe_cooks','mine',{recipeID:rid})).cooks;
+ check(!creatorView.some(c=>c.itemID===fromSaved.itemID),'The creator never sees another person\'s cooks of their Recipe');
+ await actor(2);await rejects(()=>rpc('recipe_cooks','mine',{}),'22023');await rejects(()=>rpc('recipe_cooks','all',{recipeID:rid}),'22023');
  await actor(2);check((await rpc('sous_remakes','post',{postID:soupPost})).remakes===(await (async()=>{await actor(0);return (await rpc('sous_remakes','dish',{dishID:soupDish})).remakes;})()),'The post count always equals the creator\'s own Dish count');
  await actor(2);await rejects(()=>rpc('sous_remakes','post',{postID:randomUUID()}));await rejects(()=>rpc('sous_remakes','post',{postID:'not-a-uuid'}));
 } finally { await finish(); }

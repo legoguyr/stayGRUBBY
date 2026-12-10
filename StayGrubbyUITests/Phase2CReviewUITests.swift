@@ -29,7 +29,6 @@ final class Phase2CReviewUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 10))
         capture("Detail with photo Dark", app: app)
         XCTAssertFalse(app.buttons["Delete Cook"].exists)
-        app.openDishTab("Cooks")
         let sibling = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-' AND label CONTAINS 'Golden sear'")).firstMatch
         tap(sibling, app: app)
         XCTAssertTrue(app.staticTexts["Golden sear"].waitForExistence(timeout: 10))

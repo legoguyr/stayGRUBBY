@@ -215,7 +215,7 @@ extension XCUIElement {
     }
 }
 extension XCUIApplication {
-    /// The Dish page's slider (December 9, 2026): "Dish", "Cooks" or "Recipe", pinned under the navigation bar.
+    /// The Dish page's slider (December 9, 2026): "Dish" or "Recipe" (every cook is on Dish, December 10, 2026), pinned under the navigation bar.
     @MainActor func openDishTab(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
         let tabs = segmentedControls["dish-tabs"]
         XCTAssertTrue(tabs.waitForExistence(timeout: 10), "Dish tabs unavailable", file: file, line: line)

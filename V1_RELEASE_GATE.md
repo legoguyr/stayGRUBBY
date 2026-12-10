@@ -4,6 +4,17 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Final pre-release UI consolidation — December 10, 2026
+
+- [x] Dish | Recipe only: Cooks folded into the Dish tab (shown cook, stats, Cook Again, All Cooks with their own rank and score, Separate Cooks, Variations). Ranking untouched.
+- [x] Repeat cook / Recipe revision / Variation kept distinct; a cook's revision shown only where recorded ("Recipe rev. N"; Recipe History "You cooked this revision"). Nothing inferred for older cooks.
+- [x] Recipe page statistics, *From this Recipe*: your cooks recorded as made from it, their average score, owner's Sous Remakes. Never the Dish's numbers, never a Recipe score; hidden when unknown.
+- [x] Statistics never clip (`SGStatLine`: full labels → short labels → two columns → one per line); checked at large text and in dark mode.
+- [x] The Pass post page: **Make My Version | View Recipe** side by side (feed chips), no explanatory paragraphs; existing remake flow and credit unchanged.
+- [x] Migration `20261210032035_recipe_cooks_index` (new read-only `api.recipe_cooks`, your own rows only; deployed under the standing workflow; hash verified, counts unchanged, anon denied, health and advisor ok). Backend: Sous Remakes flow (34), schema (101), hosted-order rehearsal pass.
+- [x] Tests: new `FinalConsolidationUITests` (4) and `RecipeScopedStatsTests` (2) pass; affected suites rerun (results in the owner report).
+- [ ] Owner physical acceptance on iPhone; TestFlight upload needs owner approval.
+
 ## Unified Recipe, Dish, Cook & The Pass design — December 9, 2026
 
 - [x] Dish page: **Dish · Cooks · Recipe** slider pinned under the navigation bar on every route; *View Recipe* (`dish-view-recipe`) and *Dish details* (`recipe-open-dish`) buttons removed. Shared `FoodIdentityBlock` header (score and #N in Grub Rank on the right); one meta line; unboxed stats line **Your Cooks · Sous Remakes · Avg. Score**; Cook Again + Share; allergens last as a plain *Contains:* line (also in the Recipe reader, no safety disclosure). All Cooks, Separate Cooks and Variations on the Cooks tab; Recipe History linked from the Recipe footer.

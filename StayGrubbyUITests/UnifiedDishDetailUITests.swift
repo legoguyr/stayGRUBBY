@@ -55,8 +55,9 @@ final class UnifiedDishDetailUITests: StayGrubbyUITestCase {
         app.swipeDown(); app.swipeDown(); app.openDishTab("Dish")
         XCTAssertTrue(app.descendants(matching: .any)["dish-stat-cooks"].waitForExistence(timeout: 5), "Your Cooks in the Dish stats")
         app.swipeDown(); app.swipeDown()
-        app.openDishTab("Cooks")
-        XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Cooks"].isSelected)
+        // Every cook is on the Dish tab (December 10, 2026: no separate Cooks tab).
+        XCTAssertFalse(app.segmentedControls["dish-tabs"].buttons["Cooks"].exists)
+        XCTAssertTrue(app.segmentedControls["dish-tabs"].buttons["Dish"].isSelected)
         let cooks = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'")).firstMatch
         reach(cooks, app)
         XCTAssertFalse(rowLabel.isEmpty)

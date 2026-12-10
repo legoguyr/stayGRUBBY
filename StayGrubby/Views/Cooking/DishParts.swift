@@ -35,30 +35,47 @@ struct DishIdentityHeader: View {
     }
 }
 
-/// 4 Your Cooks · 12 Sous Remakes · 8.7 Avg. Score — the Dish's personal statistics on one unboxed line
-/// (December 9, 2026). Counts and the average come from `DishStats` (the same eligible entries as Grub Rank);
-/// Sous Remakes is the existing server count, left out when it can't be read. Nothing here writes.
+/// 4 Your Cooks · 12 Sous Remakes · 8.7 Average Score — the Dish's statistics (December 9–10, 2026). Counts
+/// and the average come from `DishStats` (the same eligible entries as Grub Rank); Sous Remakes is the server
+/// count for this Dish. Laid out by `SGStatLine`, which never clips a label. Nothing here writes.
 struct DishStatsRow: View {
     let dish: Dish
     @Environment(\.scoreUnlockState) private var scores
     @Environment(\.modelContext) private var context
     /// Observed so the statistics refresh when a cook is ranked, re-ranked or deleted.
     @Query private var attempts: [CookingAttempt]
-    private var stats: DishStats {
-        _ = attempts.count
-        return DishStats.make(dish: dish, entries: ScoreUnlockPolicy.entries(in: context), scores: scores)
-    }
     var body: some View {
-        let stats = stats
-        SGStatLine(stats: [
-            SGStat(value: "\(stats.cookCount)", label: stats.cookCount == 1 ? "Your Cook" : "Your Cooks",
-                   accessibilityLabel: stats.cookCount == 1 ? "1 of your cooks" : "\(stats.cookCount) of your cooks", identifier: "dish-stat-cooks"),
-        ]) {
-            SousRemakesLabel(scope: .dish(dish.id), style: .stat)
-            SGStatItem(stat: SGStat(value: stats.averageText(scores), label: "Avg. Score",
-                                    accessibilityLabel: stats.averageScore.flatMap(scores.scoreText).map { "Average score \($0)" }
-                                        ?? (scores.isUnlocked ? "Average score not available" : "Average score locked until \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks are ranked"),
-                                    identifier: "dish-stat-average"))
+        let _ = attempts.count
+        let stats = DishStats.make(dish: dish, entries: ScoreUnlockPolicy.entries(in: context), scores: scores)
+        FoodStatsLine(stats: stats.items(scores, prefix: "dish", scope: "of this Dish"), remakes: .dish(dish.id))
+    }
+}
+
+/// The same statistics for a Recipe, counting only your cooks made from it (`RecipeCookIndex`), and its Sous
+/// Remakes for its owner. Shown once that list is known; never falls back to the Dish's cooks, never a
+/// Recipe score — the average is of your own cooks' scores.
+struct RecipeStatsRow: View {
+    let recipe: Recipe
+    @Environment(\.scoreUnlockState) private var scores
+    @Environment(\.modelContext) private var context
+    @Environment(\.socialRequest) private var request
+    @Query private var attempts: [CookingAttempt]
+    @State private var links: [RecipeCookLink]?
+    var body: some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+            if let links, !links.isEmpty || recipe.isOwner {
+                let _ = attempts.count
+                let stats = DishStats.make(itemIDs: Set(links.map(\.itemID)), entries: ScoreUnlockPolicy.entries(in: context), scores: scores)
+                Text("From this Recipe").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .textCase(.uppercase).accessibilityHidden(true)
+                FoodStatsLine(stats: stats.items(scores, prefix: "recipe", scope: "from this Recipe"),
+                              remakes: recipe.isOwner ? .recipe(recipe.id) : nil)
+            }
+        }
+        .accessibilityElement(children: .contain).accessibilityIdentifier("recipe-stats")
+        .task(id: recipe.id) { links = await RecipeCookIndex.load(recipe.id, request: request) }
+        .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in
+            RecipeCookIndex.clear(); Task { links = await RecipeCookIndex.load(recipe.id, request: request) }
         }
     }
 }
@@ -73,6 +90,9 @@ struct DishCooksSection: View {
     /// A cook's own page lists only the Dish's other cooks (the current one is the page itself).
     var othersOnly = false
     var title = "Cooks"
+    /// The Recipe revision each cook was made from, by ranked item (`RecipeCookIndex`); shown as "Recipe rev. N"
+    /// only where it was recorded — never inferred.
+    var revisions: [UUID: Int] = [:]
     var cookAgain: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var textSize
 
@@ -91,7 +111,7 @@ struct DishCooksSection: View {
                     .accessibilityIdentifier("dish-no-other-cooks")
             }
             ForEach(shown, id: \.attempt.id) { entry in
-                let tags = marks.tags(for: entry.attempt)
+                let tags = marks.tags(for: entry.attempt) + (revisions[entry.attempt.rankedItemID].map { ["Recipe rev. \($0)"] } ?? [])
                 if entry.attempt.id == current?.id {
                     row(entry.attempt, rank: entry.rank, current: true, tags: tags)
                 } else if linksByDestination {

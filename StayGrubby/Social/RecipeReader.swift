@@ -150,6 +150,9 @@ struct RecipeReaderContent: View {
                     if !recipe.isOwner, let added = recipe.creator, added.displayName.caseInsensitiveCompare(creator) != .orderedSame { Text("Added by \(added.displayName)").font(SGTheme.TypeRole.body) }
                 }
                 if let description = recipe.content.description, !description.isEmpty { Text(description).font(SGTheme.TypeRole.reading).lineSpacing(6) }
+                // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line
+                // as the Dish page, scoped to this Recipe only (December 10, 2026).
+                RecipeStatsRow(recipe: recipe)
             }
             // Facts, then the actions, then Ingredients and Method (compact reader, December 9, 2026). The cooks
             // themselves (with their scores) are listed below; the reader shows no separate count or Recipe score.
@@ -162,7 +165,7 @@ struct RecipeReaderContent: View {
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
                 if let source = recipe.content.source, !source.isEmpty { Text("Source · \(source)") }
                 if let url = recipe.content.externalURL.flatMap(URL.init(string:)) { Link("Original source", destination: url) }
-                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id); SousRemakesLabel(scope: .recipe(recipe.id)) }
+                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id) }
                 let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")"
                 if recipe.isOwner {
                     // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).

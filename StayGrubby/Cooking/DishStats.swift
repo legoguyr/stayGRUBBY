@@ -19,6 +19,14 @@ import Foundation
                          averageScore: average(mine.compactMap { $0.attempt.rankedItem?.score }, scores: scores))
     }
 
+    /// Recipe scope (December 10, 2026): only the cooks made from that Recipe (`RecipeCookIndex` item IDs),
+    /// among the same eligible entries. Never widened to the Recipe's Dish.
+    static func make(itemIDs: Set<UUID>, entries: [CookingDiscovery.Entry], scores: ScoreUnlockState) -> DishStats {
+        let mine = entries.filter { itemIDs.contains($0.attempt.rankedItemID) }
+        return DishStats(cookCount: mine.count,
+                         averageScore: average(mine.compactMap { $0.attempt.rankedItem?.score }, scores: scores))
+    }
+
     /// Mean of finite scores, only when scores are unlocked.
     nonisolated static func average(_ values: [Double], scores: ScoreUnlockState) -> Double? {
         guard scores.isUnlocked else { return nil }
@@ -28,4 +36,18 @@ import Foundation
 
     /// "8.4", or "—" when no average is available (locked or unscored). Same rounding as every score.
     func averageText(_ scores: ScoreUnlockState) -> String { averageScore.flatMap(scores.scoreText) ?? "—" }
+
+    /// The shared statistics (Your Cooks, Average Score) for `FoodStatsLine`; `scope` names what they count
+    /// for VoiceOver ("of your cooks from this Recipe"). Identifiers are prefixed per page (`dish`, `recipe`).
+    func items(_ scores: ScoreUnlockState, prefix: String, scope: String) -> [SGStat] {
+        let average = averageScore.flatMap(scores.scoreText)
+        return [
+            SGStat(value: "\(cookCount)", label: cookCount == 1 ? "Your Cook" : "Your Cooks",
+                   accessibilityLabel: "\(cookCount) of your cooks \(scope)", identifier: "\(prefix)-stat-cooks"),
+            SGStat(value: averageText(scores), label: "Average Score", shortLabel: "Avg. Score",
+                   accessibilityLabel: average.map { "Average score \($0) \(scope)" }
+                       ?? (scores.isUnlocked ? "Average score not available" : "Average score locked until \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks are ranked"),
+                   identifier: "\(prefix)-stat-average"),
+        ]
+    }
 }

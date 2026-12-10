@@ -1,15 +1,15 @@
 import SwiftUI
 import SwiftData
 
-/// The lenses of one Dish (FOOD_ARCHITECTURE §3; Connected UI Phase 1, November 15, 2026; Cooks added
-/// December 9, 2026). `ranking` is the Dish itself (identity, score, stats, actions, details); `cooks` lists
-/// every cook with Separate Cooks and Variations; `recipe` is the shared Recipe reader. Each appears only
-/// when it has something to show.
+/// The two lenses of one Dish (FOOD_ARCHITECTURE §3; Connected UI Phase 1, November 15, 2026). `ranking` is
+/// the Dish: the shown cook, statistics, actions, every cook and Variations (final pre-release consolidation,
+/// December 10, 2026: the short-lived Cooks tab is folded back in). `recipe` is the shared Recipe reader and
+/// appears only when there is a Recipe.
 enum DishTab: String, CaseIterable, Identifiable, Hashable {
-    case ranking, cooks, recipe
+    case ranking, recipe
     var id: String { rawValue }
-    var title: String { switch self { case .ranking: "Dish"; case .cooks: "Cooks"; case .recipe: "Recipe" } }
-    var navigationTitle: String { switch self { case .ranking: "Dish Details"; case .cooks: "Cooks"; case .recipe: "Recipe" } }
+    var title: String { switch self { case .ranking: "Dish"; case .recipe: "Recipe" } }
+    var navigationTitle: String { switch self { case .ranking: "Dish Details"; case .recipe: "Recipe" } }
 }
 
 /// The canonical Dish page: one header (photo, Dish name, score and rank) over **Dish & Ranking** and
@@ -61,12 +61,9 @@ struct DishView: View {
     }
     private var dishName: String { dish?.name ?? cook?.displayName ?? "Dish" }
     /// Recipe appears once there is a Recipe to read (UX pass, November 29, 2026): a Dish without one shows a
-    /// single Add Recipe row instead of an empty tab. Cooks appears once the Dish has a cook.
+    /// single Add Recipe row instead of an empty tab, and no slider.
     private var tabs: [DishTab] {
-        var shown: [DishTab] = [.ranking]
-        if !(dish?.attempts.isEmpty ?? true) { shown.append(.cooks) }
-        if recipe.recipe != nil || recipe.failed || tab == .recipe { shown.append(.recipe) }
-        return shown
+        recipe.recipe != nil || recipe.failed || tab == .recipe ? [.ranking, .recipe] : [.ranking]
     }
 
     var body: some View {
@@ -75,13 +72,9 @@ struct DishView: View {
                 header
                 switch tab {
                 case .ranking: DishOverviewTab(dish: dish, cook: shownCook, recipe: recipe,
-                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true })
-                case .cooks:
-                    if let dish {
-                        DishCooksTab(dish: dish, current: shownCook,
-                                     separateCooks: dish.attempts.count > 1 ? { separating = true } : nil,
-                                     editVariations: flags.isOn(.dishCollections) ? { editingCollections = true } : nil)
-                    }
+                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },
+                                               separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
+                                               editVariations: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil)
                 case .recipe: recipeTab
                 }
             }
@@ -89,7 +82,7 @@ struct DishView: View {
             .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.xLarge)
             .frame(maxWidth: .infinity)
         }
-        // One slider for Dish · Cooks · Recipe, pinned directly under the navigation bar on every route (Grub
+        // One slider for Dish · Recipe, pinned directly under the navigation bar on every route (Grub
         // Rank, Food Bible, My Kitchen), so the destinations never need their own buttons in the page.
         .safeAreaInset(edge: .top, spacing: 0) {
             if tabs.count > 1 {
@@ -107,7 +100,7 @@ struct DishView: View {
         .toolbar {
             if tab == .recipe { RecipeReaderToolbar(model: recipe) }
             else if let shownCook {
-                // Edit, Re-rank, Post, notes, Variations, Separate and Delete for this cook, on Dish and Cooks.
+                // Edit, Re-rank, Post, notes, Variations, Separate and Delete for the shown cook.
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     DishActions(editCook: { editing = true }, rerank: { reranking = true },
                                 shareWithSousChefs: request == nil ? nil : { sharingSocial = true },
@@ -229,20 +222,24 @@ struct DishView: View {
     }
 }
 
-/// The Dish tab (December 9, 2026), in the same order as a post on The Pass: compact facts and the cook's
-/// description under the shared header, the Dish's statistics on one unboxed line, the primary actions
-/// (Cook Again and Share, or Rank My Version for a Recipe-only Dish), then provenance, source and private
-/// notes, with allergens last. Every cook, Separate Cooks and Variations are on the Cooks tab; the Recipe is
-/// the Recipe tab, so this tab has no View Recipe row.
+/// The Dish tab (December 9–10, 2026), in the same order as a post on The Pass. First the shown cook — its
+/// facts, description, the Dish's statistics, Cook Again and Share, then that cook's Recipe revision,
+/// provenance, source, private notes and allergens. Then the Dish's other parts: every cook in Grub Rank order
+/// (each with its own rank, score, date and the Recipe revision it used, when recorded), Separate Cooks, and
+/// Dish Variations — related but different Dishes, each keeping its own ranking.
 private struct DishOverviewTab: View {
     let dish: Dish?
     let cook: CookingAttempt?
     let recipe: RecipeReaderModel
     var addRecipe: () -> Void
     var cookAgain: () -> Void
+    var separateCooks: (() -> Void)?
+    var editVariations: (() -> Void)?
     @Environment(\.socialRequest) private var request
     @Environment(\.modelContext) private var context
     @ScaledMetric(relativeTo: .caption) private var tagColumnWidth = SGTheme.Size.tagColumnWidth
+    /// Which Recipe revision each of your cooks used (recorded evidence only; empty when unknown).
+    @State private var revisions: [UUID: Int] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
@@ -285,6 +282,22 @@ private struct DishOverviewTab: View {
                 }
             }
         }
+        if let dish, let cook {
+            // Every cook keeps its own rank and score; the shown one is checked, the others open their own page.
+            DishCooksSection(dish: dish, current: cook, linksByDestination: true, title: "All Cooks", revisions: revisions)
+            if let separateCooks {
+                Button(action: separateCooks) {
+                    Label("Different dishes in here? Separate Cooks", systemImage: "square.split.2x1")
+                        .font(SGTheme.TypeRole.secondary.weight(.medium)).frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+                }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("dish-separate-cooks")
+            }
+        }
+        if let dish, let editVariations { DishVariationsSection(dish: dish, edit: editVariations) }
+        Color.clear.frame(height: 0)
+            .task(id: recipe.recipe?.id) {
+                guard let id = recipe.recipe?.id else { revisions = [:]; return }
+                revisions = (await RecipeCookIndex.load(id, request: request)).map(RecipeCookIndex.revisions) ?? [:]
+            }
     }
 
     /// The shown cook's own description; a cook without one yet (legacy) still shows the old Dish text. An
@@ -327,26 +340,6 @@ private struct DishOverviewTab: View {
                 }
             }
         }
-    }
-}
-
-/// The Cooks tab: every cook of the Dish in Grub Rank order (the shown cook checked), then the repair for
-/// cooks that are really different Dishes, then Dish Variations — Dish → its cooks → related Dishes.
-private struct DishCooksTab: View {
-    let dish: Dish
-    let current: CookingAttempt?
-    var separateCooks: (() -> Void)?
-    var editVariations: (() -> Void)?
-    var body: some View {
-        // Destination links work from every route (Grub Rank, Food Bible, My Kitchen), not only Grub Rank's stack.
-        DishCooksSection(dish: dish, current: current, linksByDestination: true, title: "All Cooks")
-        if let separateCooks {
-            Button(action: separateCooks) {
-                Label("Different dishes in here? Separate Cooks", systemImage: "square.split.2x1")
-                    .font(SGTheme.TypeRole.secondary.weight(.medium)).frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("dish-separate-cooks")
-        }
-        if let editVariations { DishVariationsSection(dish: dish, edit: editVariations) }
     }
 }
 

@@ -133,7 +133,7 @@ private struct DishDetailsSectionView: View {
                     let scope: SousRemakeScope? = post.isAuthor
                         ? post.sourceAttemptID.flatMap { PostRecipeRecovery.localDish($0, in: modelContext) }.map { .dish($0.id) }
                         : .post(post.id)
-                    if let scope { SGStatLine(stats: []) { SousRemakesLabel(scope: scope, style: .stat, showsZero: false) } }
+                    if let scope { FoodStatsLine(stats: [], remakes: scope, showsZeroRemakes: false) }
                 }
             }
         case .story:
@@ -142,24 +142,20 @@ private struct DishDetailsSectionView: View {
                     .accessibilityIdentifier("post-description-\(post.id)")
             }
         case .cook:
+            // Two compact actions side by side, the same chips as the feed card (December 10, 2026): Make My Version
+            // (someone else's post) and View Recipe (only when the post carries a Recipe; access is checked on open).
+            // Credit to the creator is recorded by the existing remake flow, not by these buttons.
             if active, post.recipeID != nil || !post.isAuthor {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    if let recipeID = post.recipeID {
-                        SocialPostRecipeLink(recipeID: recipeID, subtitle: post.isAuthor ? "Your Recipe · always the latest version"
-                                             : "\(post.author.displayName)’s Recipe · always the latest version", navigate: navigate)
-                        if let revision = post.recipeRevision {
-                            Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
-                                .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
-                                .padding(.leading, SGTheme.Space.small).accessibilityIdentifier("post-recipe-as-posted")
-                        }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: SGTheme.Space.small) { postActions }
+                        VStack(spacing: SGTheme.Space.small) { postActions }
                     }
-                    if !post.isAuthor {
-                        Button { navigate(.recreate(post.id)) } label: {
-                            SocialPostLinkLabel(title: "Make My Version", subtitle: "Cook it your way and rank it in your Grub Rank", symbol: "frying.pan")
-                        }
-                        .buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel("Make My Version")
-                        .accessibilityAddTraits(.isButton).accessibilityHint("Cook and rank your own version, with credit to the original cook")
-                        .accessibilityIdentifier("recreate-\(post.id)")
+                    if post.recipeID != nil, let revision = post.recipeRevision {
+                        // The revision the creator posted, beside the always-current Recipe.
+                        Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
+                            .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
+                            .accessibilityIdentifier("post-recipe-as-posted")
                     }
                 }
             }
@@ -175,6 +171,13 @@ private struct DishDetailsSectionView: View {
         case .otherCooks:
             if active { DishSharedCooks(post: post, navigate: navigate) }
         }
+    }
+}
+
+extension DishDetailsSectionView {
+    @ViewBuilder var postActions: some View {
+        if !post.isAuthor { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+        if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
     }
 }
 
@@ -353,20 +356,6 @@ struct SocialPostScore: View {
                 .labelStyle(.iconOnly).frame(minWidth: SGTheme.Size.minimumTap, minHeight: SGTheme.Size.minimumTap)
                 .accessibilityIdentifier("post-score-locked")
         }
-    }
-}
-
-/// The linked Recipe as one compact row: it references the creator's Recipe (never a copy) and opens its
-/// latest version, which the server access-checks on every open.
-struct SocialPostRecipeLink: View {
-    let recipeID: UUID
-    var subtitle = "Linked Recipe · always the latest version"
-    var navigate: (SocialPostRoute) -> Void
-    var body: some View {
-        Button { navigate(.currentRecipe(recipeID)) } label: { SocialRecipeLinkLabel(subtitle: subtitle) }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore).accessibilityLabel("View Recipe").accessibilityAddTraits(.isButton)
-        .accessibilityHint("Opens the latest version of the linked Recipe").accessibilityIdentifier("post-recipe")
     }
 }
 

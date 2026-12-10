@@ -60,46 +60,97 @@ struct FoodMetaLine: View {
     }
 }
 
-/// One statistic: a number and a short label ("4 Your Cooks").
-struct SGStat: Identifiable {
+/// One statistic: a number and its label ("4 Your Cooks"), with an optional shorter label ("Avg. Score" for
+/// "Average Score") used only when the full labels don't fit on one line.
+struct SGStat: Identifiable, Equatable {
     let value: String
     let label: String
+    var shortLabel: String? = nil
     var accessibilityLabel: String? = nil
     var identifier: String
     var id: String { identifier }
 }
 
-/// Statistics as one unboxed line of number + label pairs, wrapping to a column at large text sizes.
-/// No cards or callouts: the numbers carry the weight.
-struct SGStatLine<Trailing: View>: View {
+/// Statistics as unboxed number + label pairs (December 10, 2026: never truncated). The first layout that fits
+/// is used: one row with full labels, one row with short labels, two columns, then one per line, where a long
+/// label wraps instead of being clipped. No cards, no shrinking text: the numbers carry the weight.
+struct SGStatLine: View {
     let stats: [SGStat]
-    /// A statistic loaded separately (Sous Remakes), placed after the others.
-    @ViewBuilder var trailing: Trailing
-    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
-        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: SGTheme.Space.xSmall))
-                                              : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: SGTheme.Space.large))
-        layout {
-            ForEach(stats) { SGStatItem(stat: $0) }
-            trailing
+        // A real container, so hosts can attach `.task` even before any statistic is known.
+        VStack(alignment: .leading, spacing: 0) {
+            if !stats.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    row(short: false)
+                    row(short: true)
+                    columns
+                    VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                        ForEach(stats) { SGStatItem(stat: $0, wraps: true) }
+                    }
+                }
+            }
         }
     }
-}
-extension SGStatLine where Trailing == EmptyView {
-    init(stats: [SGStat]) { self.init(stats: stats) { EmptyView() } }
+    private func row(short: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: SGTheme.Space.large) {
+            ForEach(stats) { SGStatItem(stat: $0, short: short).fixedSize() }
+        }
+    }
+    private var columns: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: SGTheme.Space.large, verticalSpacing: SGTheme.Space.xSmall) {
+            ForEach(Array(stride(from: 0, to: stats.count, by: 2)), id: \.self) { index in
+                GridRow {
+                    SGStatItem(stat: stats[index]).fixedSize()
+                    if index + 1 < stats.count { SGStatItem(stat: stats[index + 1]).fixedSize() }
+                }
+            }
+        }
+    }
 }
 
 struct SGStatItem: View {
     let stat: SGStat
+    var short = false
+    /// Only in the one-per-line layout: a label longer than the screen wraps rather than being clipped.
+    var wraps = false
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(stat.value).font(.headline.weight(.bold)).monospacedDigit()
-            Text(stat.label).font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+            Text(short ? stat.shortLabel ?? stat.label : stat.label).font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+                .fixedSize(horizontal: !wraps, vertical: true)
         }
-        .lineLimit(1).minimumScaleFactor(0.85)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(stat.accessibilityLabel ?? "\(stat.value) \(stat.label)")
         .accessibilityIdentifier(stat.identifier)
+    }
+}
+
+/// The shared statistics line for a Dish, a Recipe and a post (December 10, 2026): the caller's local
+/// statistics plus the server's Sous Remakes count for `remakes`, placed second ("2 Your Cooks · 3 Sous
+/// Remakes · 8.7 Average Score"). The count is left out when it can't be read; it is never estimated.
+struct FoodStatsLine: View {
+    let stats: [SGStat]
+    var remakes: SousRemakeScope? = nil
+    /// Whether a known count of zero is shown (your own Dish or Recipe) or hidden (another person's post).
+    var showsZeroRemakes = true
+    @Environment(\.socialRequest) private var request
+    @State private var count: Int?
+    private var all: [SGStat] {
+        guard let count, count > 0 || showsZeroRemakes else { return stats }
+        var all = stats
+        all.insert(SGStat(value: "\(count)", label: count == 1 ? "Sous Remake" : "Sous Remakes",
+                          accessibilityLabel: SousRemakesLabel.text(count), identifier: "sous-remakes"), at: min(1, all.count))
+        return all
+    }
+    var body: some View {
+        SGStatLine(stats: all)
+            .task(id: remakes) { await load() }
+            .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load(fresh: true) } }
+    }
+    private func load(fresh: Bool = false) async {
+        guard let remakes else { count = nil; return }
+        if fresh { SousRemakeCache.clear() }
+        count = await SousRemakeCount.load(remakes, request: request)
     }
 }
 

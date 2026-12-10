@@ -21,17 +21,35 @@ nonisolated enum SousRemakeScope: Hashable, Sendable { case mine, dish(UUID), re
     static func clear() { values.removeAll() }
 }
 
+extension SousRemakeCount {
+    /// The count for `scope` from the one-minute cache, else from the server; nil when it can't be read
+    /// (offline, a server without the action, or a scope the caller may not see). Never estimated.
+    @MainActor static func load(_ scope: SousRemakeScope, request: SocialRequest?) async -> Int? {
+        guard let request else { return nil }
+        if let cached = SousRemakeCache.value(scope) { return cached }
+        var payload = SocialPayload(), action = "mine"
+        switch scope {
+        case .mine: break
+        case .dish(let id): action = "dish"; payload.dishID = id
+        case .recipe(let id): action = "recipe"; payload.recipeID = id
+        case .post(let id): action = "post"; payload.postID = id
+        }
+        do {
+            let value = try JSONDecoder().decode(SousRemakeCount.self, from: await request("sous_remakes", action, payload)).remakes
+            SousRemakeCache.store(value, for: scope); return value
+        } catch { return nil }
+    }
+}
+
 /// One concise line, "28 Sous Remakes", shown only for a genuine count above zero. A server without the
 /// endpoint (before deployment), offline or any failure shows nothing; nothing is estimated or stored.
 struct SousRemakesLabel: View {
     let scope: SousRemakeScope
     /// `.tile`: My Kitchen's statistic tile beside Dishes Ranked and Cooks Ranked (owner acceptance,
     /// November 29, 2026); `.line`: one accent line under a Cook or Recipe title.
-    /// `.stat`: one item in an `SGStatLine` (Dish page, a post on The Pass), shown whenever the count is known.
-    enum Style { case line, tile, stat }
+    /// (Statistics lines use `FoodStatsLine`, which loads the same count.)
+    enum Style { case line, tile }
     var style: Style = .line
-    /// `.stat` only: whether a known count of zero is shown ("0 Sous Remakes" on your own Dish) or hidden (The Pass).
-    var showsZero = true
     @Environment(\.socialRequest) private var request
     @State private var count: Int?
     static func text(_ value: Int) -> String { value == 1 ? "1 Sous Remake" : "\(value) Sous Remakes" }
@@ -39,14 +57,7 @@ struct SousRemakesLabel: View {
         // A real container (not Group): Group hands its modifiers to its children, so with no count yet
         // there was nothing to run `.task` on and the count never loaded (owner acceptance, Nov 29).
         VStack(alignment: .leading, spacing: 0) {
-            if style == .stat {
-                // An unboxed statistic beside the others; hidden when the count can't be read.
-                if let count, count > 0 || showsZero {
-                    SGStatItem(stat: SGStat(value: "\(count)", label: count == 1 ? "Sous Remake" : "Sous Remakes",
-                                            accessibilityLabel: Self.text(count), identifier: "sous-remakes"))
-                        .accessibilityHint("Times Sous Chefs cooked their own version from this creation")
-                }
-            } else if let count, count > 0 {
+            if let count, count > 0 {
                 switch style {
                 case .line:
                     Label(Self.text(count), systemImage: "frying.pan")
@@ -63,27 +74,11 @@ struct SousRemakesLabel: View {
                         .accessibilityHint("Times Sous Chefs cooked their own version of your Dishes and Recipes")
                         .accessibilityIdentifier("sous-remakes")
                         .padding(.leading, SGTheme.Space.small) // its own gap, so no gap remains when hidden
-                case .stat: EmptyView()
                 }
             }
         }
         .task(id: scope) { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in SousRemakeCache.clear(); Task { await load() } }
     }
-    private func load() async {
-        guard let request else { count = nil; return }
-        if let cached = SousRemakeCache.value(scope) { count = cached; return }
-        var payload = SocialPayload(), action = "mine"
-        switch scope {
-        case .mine: break
-        case .dish(let id): action = "dish"; payload.dishID = id
-        case .recipe(let id): action = "recipe"; payload.recipeID = id
-        case .post(let id): action = "post"; payload.postID = id
-        }
-        do {
-            let value = try JSONDecoder().decode(SousRemakeCount.self, from: await request("sous_remakes", action, payload)).remakes
-            SousRemakeCache.store(value, for: scope); count = value
-        }
-        catch is CancellationError {} catch { count = nil }
-    }
+    private func load() async { count = await SousRemakeCount.load(scope, request: request) }
 }

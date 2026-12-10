@@ -21,6 +21,8 @@ struct RecipeHistoryView: View {
     @State private var failed = false
     @State private var loading = false
     @State private var more = true
+    /// How many of your cooks used each revision (recorded evidence only; December 10, 2026).
+    @State private var cooked: [Int: Int] = [:]
     var body: some View {
         NavigationStack {
             List {
@@ -29,6 +31,11 @@ struct RecipeHistoryView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text("Revision \(version.revision)\(version.revision == recipe.revision ? " · Current" : "")").font(SGTheme.TypeRole.headline)
                             Text(version.title).font(SGTheme.TypeRole.body)
+                            if let count = cooked[version.revision] {
+                                Label(count == 1 ? "You cooked this revision" : "You cooked this revision \(count) times", systemImage: "fork.knife")
+                                    .font(SGTheme.TypeRole.secondary.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
+                                    .accessibilityIdentifier("recipe-version-cooked-\(version.revision)")
+                            }
                             Text(Date(timeIntervalSince1970: version.createdAt), format: .dateTime.month().day().year()).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                         }.frame(minHeight: 44)
                     }.accessibilityIdentifier("recipe-version-\(version.revision)")
@@ -38,6 +45,7 @@ struct RecipeHistoryView: View {
             }.navigationTitle("Recipe History")
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
                 .task { await load() }
+                .task { cooked = (await RecipeCookIndex.load(recipe.id, request: request)).map(RecipeCookIndex.cooksPerRevision) ?? [:] }
                 .navigationDestination(item: $selection) { version in
                     RecipeVersionReader(recipe: recipe, version: version.revision) { next in restored(next); dismiss() }
                 }

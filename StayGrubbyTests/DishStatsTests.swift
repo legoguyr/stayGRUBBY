@@ -57,3 +57,29 @@ import Testing
         #expect(EnvironmentValues().scoreUnlockState == .locked, "Without the root gate a score falls back to locked")
     }
 }
+
+/// Recipe scope (December 10, 2026): only cooks made from that Recipe, never widened to its Dish.
+@MainActor struct RecipeScopedStatsTests {
+    @Test func recipeStatisticsCountOnlyTheCooksMadeFromIt() throws {
+        let f = try CookingReRankingWorkflowTests().fixture(10); defer { withExtendedLifetime(f) {} }
+        let entries = ScoreUnlockPolicy.entries(in: f.context), scores = ScoreUnlockPolicy.state(in: f.context)
+        let made = try #require(f.cooks.first)
+        let recipe = DishStats.make(itemIDs: [made.rankedItemID], entries: entries, scores: scores)
+        #expect(recipe.cookCount == 1 && recipe.averageScore == made.rankedItem?.score)
+        // Unknown or empty: zero cooks and no average, never the Dish's cooks.
+        let none = DishStats.make(itemIDs: [], entries: entries, scores: scores)
+        #expect(none.cookCount == 0 && none.averageScore == nil && none.averageText(scores) == "—")
+        let items = recipe.items(scores, prefix: "recipe", scope: "from this Recipe")
+        #expect(items.map(\.identifier) == ["recipe-stat-cooks", "recipe-stat-average"])
+        #expect(items[0].accessibilityLabel == "1 of your cooks from this Recipe")
+        #expect(items[1].label == "Average Score" && items[1].shortLabel == "Avg. Score")
+    }
+
+    @Test func recordedRevisionsAreGroupedNeverInferred() {
+        let a = UUID(), b = UUID(), c = UUID()
+        let links = [RecipeCookLink(itemID: a, revision: 1), RecipeCookLink(itemID: b, revision: 1), RecipeCookLink(itemID: c, revision: 3)]
+        #expect(RecipeCookIndex.revisions(links) == [a: 1, b: 1, c: 3])
+        #expect(RecipeCookIndex.cooksPerRevision(links) == [1: 2, 3: 1])
+        #expect(RecipeCookIndex.revisions([]).isEmpty)
+    }
+}

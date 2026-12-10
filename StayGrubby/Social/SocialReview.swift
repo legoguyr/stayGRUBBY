@@ -644,6 +644,16 @@ import Supabase
             }
             return try JSONEncoder().encode(SocialPostsPage(posts: payload.postID == nil ? posts.filter(\.isAuthor) : posts.filter { $0.id == payload.postID }))
         }
+        if endpoint == "recipe_cooks" {
+            // Fixture: your cook linked to the Recipe, made from revision 1 (isolated review stores only).
+            let attempts = (try? reviewContext?.fetch(FetchDescriptor<CookingAttempt>())) ?? []
+            let rid = payload.recipeID
+            let dish = rid.flatMap { id in dishRecipes.first { $0.value == id }?.key }
+            let linked = rid.flatMap { cookRecipeLinks[$0] }
+                ?? attempts.filter { $0.dish?.id == dish }.min { $0.createdAt < $1.createdAt }?.id
+            let cooks = attempts.filter { $0.id == linked }.map { RecipeCookLink(itemID: $0.rankedItemID, attemptID: $0.id, revision: 1) }
+            return try JSONEncoder().encode(RecipeCookLinksPage(cooks: cooks))
+        }
         if endpoint == "sous_remakes" {
             // Fixture counts for isolated review stores only.
             let remakes = action == "mine" ? 28 : action == "dish" ? 3 : 2
