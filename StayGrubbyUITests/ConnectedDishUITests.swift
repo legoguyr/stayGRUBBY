@@ -56,8 +56,10 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         let tabs = app.segmentedControls["dish-tabs"]
         XCTAssertTrue(tabs.waitForExistence(timeout: 10))
         XCTAssertTrue(tabs.buttons["Dish"].isSelected)
-        let rank = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'overall'")).firstMatch
+        // The header's score mark (score + "#N in Grub Rank") is one combined accessibility element.
+        let rank = app.descendants(matching: .any)["dish-cook-score"]
         XCTAssertTrue(rank.waitForExistence(timeout: 5)); let rankBefore = rank.label
+        XCTAssertTrue(rankBefore.contains("#1 in Grub Rank"), "The first Grub Rank row is #1: \(rankBefore)")
         // Make sure this Dish has a Recipe (Add Recipe writes it on the same Dish).
         let view = app.segmentedControls["dish-tabs"].buttons["Recipe"], add = app.buttons["dish-add-recipe"]
         for _ in 0..<8 where !(view.exists || add.exists) { app.swipeUp() }
@@ -89,10 +91,10 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         XCTAssertEqual(app.descendants(matching: .any)["recipe-hero"].exists, recipeHeroOnRecipeTab)
         // The Dish's statistics, one unboxed line on the Dish tab (Your Cooks · Sous Remakes · Avg. Score), never a control.
         let count = app.descendants(matching: .any)["dish-stat-cooks"]
-        reach(count, app); XCTAssertTrue(count.label.hasSuffix("of your cooks"), count.label)
+        reach(count, app); XCTAssertTrue(count.label.hasSuffix("of your cooks of this Dish"), count.label) // scoped label, Dec 10
         XCTAssertFalse(app.buttons["dish-stat-cooks"].exists); XCTAssertTrue(app.descendants(matching: .any)["dish-stat-average"].exists)
         XCTAssertFalse(app.buttons["dish-view-recipe"].exists, "The Recipe is the slider's tab, not a second button")
-        XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'overall'")).firstMatch.label, rankBefore)
+        XCTAssertEqual(app.descendants(matching: .any)["dish-cook-score"].label, rankBefore)
         shot("Connected Dish page · Dish tab", app)
         // All Cooks sit on the Dish tab under the shown cook (December 10, 2026).
         XCTAssertFalse(tabs.buttons["Cooks"].exists)
@@ -170,8 +172,8 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         XCTAssertEqual(count("recipes.library_index"), bible + 1, log.label)
     }
 
-    /// My Kitchen statistics open Grub Rank's All Dishes: one row per Dish (Nov 18, 2026: no Top / All
-    /// toggle). Search and filters are cleared.
+    /// My Kitchen statistics open Grub Rank with search and filters cleared. Grub Rank lists every ranked cook
+    /// as its own row (owner, November 28, 2026), so both Dishes Ranked and Cooks Ranked show every cook.
     @MainActor func testKitchenStatisticsOpenGrubRankInTheMatchingView() throws {
         let app = launch(["--discovery-fixture", "--test-light"])
         func count(_ id: String) -> Int { Int(app.descendants(matching: .any)[id].label.split(separator: " ").first ?? "") ?? -1 }
@@ -180,15 +182,62 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         app.tabBars.buttons["My Kitchen"].tap()
         let dishes = app.descendants(matching: .any)["profile-dish-count"]; XCTAssertTrue(dishes.waitForExistence(timeout: 10))
         let dishCount = count("profile-dish-count"), makes = count("profile-entry-count")
-        XCTAssertGreaterThan(makes, dishCount, "The fixture has Dishes with several cooks")
+        XCTAssertEqual(dishCount, 4, "Discovery fixture: four Dishes"); XCTAssertEqual(makes, 5, "Discovery fixture: five cooks")
         dishes.tap()
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
-        for _ in 0..<16 where rows.count < dishCount { app.swipeUp() }
-        XCTAssertLessThanOrEqual(rows.count, dishCount, "All Dishes lists one row per Dish")
+        for _ in 0..<16 where rows.count < makes { app.swipeUp() }
+        XCTAssertEqual(rows.count, makes, "Grub Rank lists every cook, including a Dish's repeat cooks")
         app.tabBars.buttons["My Kitchen"].tap()
         let total = app.descendants(matching: .any)["profile-entry-count"]; XCTAssertTrue(total.waitForExistence(timeout: 10)); total.tap()
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
+        for _ in 0..<16 where rows.count < makes { app.swipeUp() }
+        XCTAssertEqual(rows.count, makes, "Cooks Ranked opens the same every-cook list")
         XCTAssertFalse(app.descendants(matching: .any)["discovery-result-count"].exists, "No search or filter narrows the list")
         shot("Grub Rank from Total Makes", app)
+    }
+
+    /// A repeat cook's Dish header shows that cook's own Grub Rank, the same "#N" as its Grub Rank row
+    /// (December 10, 2026). Discovery fixture: Smoky Sunday is #1, Golden sear (same Dish) is #2.
+    @MainActor func testDishHeaderShowsTheShownCooksOwnGrubRank() throws {
+        let app = launch(["--discovery-fixture", "--test-light"])
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Golden sear'")).firstMatch
+        reach(row, app)
+        let label = row.label
+        let rank = try XCTUnwrap(label.split(separator: ",").first.flatMap { Int($0.replacingOccurrences(of: "Rank ", with: "")) }, label)
+        XCTAssertGreaterThan(rank, 1, "Golden sear is below its Dish's best cook: \(label)")
+        row.tap()
+        let score = app.descendants(matching: .any)["dish-cook-score"]; XCTAssertTrue(score.waitForExistence(timeout: 10))
+        XCTAssertTrue(score.label.contains("#\(rank) in Grub Rank"), "Header \(score.label) vs row \(label)")
+        shot("Repeat cook header · own Grub Rank", app)
+    }
+
+    /// Owner steer (December 10, 2026): the Dish | Recipe slider sits directly under the photo and, once the
+    /// page scrolls up, pins under the navigation bar. Light default text and dark large text.
+    @MainActor func testDishSliderSitsUnderThePhotoAndPinsUnderTheNavigationBar() throws {
+        for options in [["--test-light"], ["--test-dark", "--test-large-type"]] {
+            let app = launch(["--discovery-fixture"] + options)
+            let cook = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Smoky Sunday'")).firstMatch
+            reach(cook, app); cook.tap()
+            // Give the Dish a Recipe so the slider appears, then come back to the Dish tab at the top.
+            let add = app.buttons["dish-add-recipe"]; reach(add, app); add.tap()
+            XCTAssertTrue(app.buttons["dish-recipe-manual"].waitForExistence(timeout: 5)); app.buttons["dish-recipe-manual"].tap()
+            XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout: 8)); app.buttons["recipe-save"].tap()
+            let tabs = app.segmentedControls["dish-tabs"]; XCTAssertTrue(tabs.waitForExistence(timeout: 10))
+            tabs.buttons["Dish"].tap()
+            for _ in 0..<6 { app.swipeDown() }
+            let hero = app.descendants(matching: .any).matching(identifier: "hero-photo").firstMatch; XCTAssertTrue(hero.waitForExistence(timeout: 5))
+            XCTAssertGreaterThanOrEqual(tabs.frame.minY, hero.frame.maxY - 2, "The slider starts under the photo \(options)")
+            let title = app.descendants(matching: .any).matching(identifier: "dish-title").firstMatch
+            XCTAssertLessThan(tabs.frame.maxY, title.frame.minY + 2, "…and above the Dish name \(options)")
+            shot("Dish slider under the photo \(options)", app)
+            for _ in 0..<4 { app.swipeUp() }
+            let bar = app.navigationBars.firstMatch
+            XCTAssertTrue(tabs.isHittable, "Pinned slider stays usable \(options)")
+            XCTAssertLessThan(abs(tabs.frame.minY - bar.frame.maxY), 24, "Pinned under the navigation bar \(options)")
+            shot("Dish slider pinned \(options)", app)
+            tabs.buttons["Recipe"].tap(); XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 3))
+            tabs.buttons["Dish"].tap(); XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 2))
+            app.terminate()
+        }
     }
 }

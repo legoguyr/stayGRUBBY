@@ -153,7 +153,7 @@ Ownership: Claude owns SwiftUI presentation, design system and client flows; Cod
 
 | Debt | Impact | Plan |
 | --- | --- | --- |
-| Stale UI tests (Edit Cook in the actions menu, `hero-photo`/`hero-placeholder`, SocialUX share-default switch tap) | Noise in regression runs | Update with the next Dish page cycle (UI_ARCHITECTURE §10) |
+| Stale UI tests — **Dec 10: the Phase2CReview, Polish (2), ConnectedDish (2) and ConnectedRecipeSharing flake fixed** ([triage](V1_RELEASE_GATE.md#baseline-ui-test-triage--december-10-2026)); still open: SocialUX share-default switch tap, Stage2Product `dish-cuisine`, ReviewEnvironment Avoid chip, Stage5Polish toolbar Share / add-sheet Done, 3 unit failures | Noise in regression runs | Triage before the TestFlight candidate's broad regression |
 | Add Manually nested navigation (`RecipeEditor` owns a `NavigationStack`) | Back + Cancel | Embedded editor mode, coordinated with the Recipe editor owner |
 | Legacy caption/Dish conflicts and old Dish-bound UI | Seven active hosted value differences, three historical-caption groups (overlap possible) | No guessed overwrite; owner-only evidence and explicit per-Cook choice. Claude UI binding before release (§4) |
 | Client features that silently depend on pending migrations | The Pass photo P0 (Nov 18) | Every client call to a pending function must degrade (missing-function → fallback) and be listed in §4 until deployed |

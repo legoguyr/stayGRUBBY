@@ -5,7 +5,7 @@ import Supabase
 // D2 Unified Dish Detail parts (FOOD_ARCHITECTURE §8). Each part owns one record and is
 // shared by Dish Detail (from Grub Rank) and the Recipe reader (from Food Bible).
 
-/// Dish name, the selected cook's name, and that cook's score with the Dish's place in Grub Rank — the
+/// Dish name, the selected cook's name, and that cook's score with its own place in Grub Rank — the
 /// same `FoodIdentityBlock` as a post on The Pass (December 9, 2026). "Signature Dish" marks the #1 cook.
 /// Scores belong to ranked cooks: this is the shown cook's score, never a Dish or Recipe score.
 struct DishIdentityHeader: View {
@@ -15,19 +15,13 @@ struct DishIdentityHeader: View {
         FoodIdentityBlock(eyebrow: globalRank == 1 ? "Signature Dish" : nil, title: attempt.dish?.name ?? "Dish",
                           subtitle: attempt.meaningfulVersionLabel) {
             if let item = attempt.rankedItem {
-                FoodScoreMark(text: scores.scoreText(item.score), rank: dishPosition.map { "#\($0) in Grub Rank" }, rankIdentifier: "dish-position")
+                FoodScoreMark(text: scores.scoreText(item.score), rank: globalRank.map { "#\($0) in Grub Rank" }, rankIdentifier: "dish-position")
                     .accessibilityIdentifier("dish-cook-score")
             }
         }
     }
-    /// The Dish's place in All Dishes (by its best cook), the same number Grub Rank shows (Nov 18, 2026).
-    private var dishPosition: Int? {
-        guard let dish = attempt.dish, let ordered = attempt.rankedItem?.list?.orderedItems else { return nil }
-        let rank = Dictionary(uniqueKeysWithValues: ordered.enumerated().map { ($1.id, $0) })
-        func best(_ dish: Dish) -> Int? { dish.attempts.compactMap { rank[$0.rankedItemID] }.min() }
-        guard let mine = best(dish), let all = attempt.modelContext.flatMap({ try? $0.fetch(FetchDescriptor<Dish>()) }) else { return nil }
-        return all.filter { other in other.id != dish.id && (best(other).map { $0 < mine } ?? false) }.count + 1
-    }
+    /// The shown cook's own place in Grub Rank: the same number as its Grub Rank row and its All Cooks
+    /// "#N" (December 10, 2026; every cook is its own Grub Rank row since November 28). Presentation only.
     private var globalRank: Int? {
         guard let item = attempt.rankedItem, let ordered = item.list?.orderedItems,
               let index = ordered.firstIndex(where: { $0.id == item.id }) else { return nil }

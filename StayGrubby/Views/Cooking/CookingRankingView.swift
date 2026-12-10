@@ -97,8 +97,8 @@ struct CookingRankingView: View {
         .accessibilityIdentifier("ranking-scroll")
         .background(SGTheme.ColorToken.background)
         .onChange(of: scores.isUnlocked) { _, unlocked in if !unlocked && sort.needsScores { sort = .grubRank } }
-        // My Kitchen statistics: show exactly what was counted (Dishes Ranked → one row per Dish,
-        // Cooks Ranked → every cook). Applied once per request.
+        // My Kitchen statistics (Dishes Ranked, Cooks Ranked) open Grub Rank as it is: every ranked cook, with
+        // search, filters and sort reset (November 28, 2026). Applied once per request.
         .task(id: grubRankRequest?.id) {
             guard let request = grubRankRequest, appliedRequest != request.id else { return }
             appliedRequest = request.id

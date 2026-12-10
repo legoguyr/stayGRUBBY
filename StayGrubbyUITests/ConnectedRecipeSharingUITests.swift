@@ -47,8 +47,7 @@ final class ConnectedRecipeSharingUITests: StayGrubbyUITestCase {
         shot("Composer · private Recipe attachment", app)
         reach(toggle, app)
         // Tap the switch element itself: a fixed-offset coordinate tap on the row can miss the control (December 9, 2026).
-        XCTAssertTrue(toggle.waitUntilSettled()); toggle.switches.firstMatch.tap()
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: toggle)], timeout: 5), .completed)
+        XCTAssertTrue(toggle.waitUntilSettled()); toggle.turnSwitchOn()
         XCTAssertFalse(app.staticTexts["post-recipe-linked-note"].exists, "A private Recipe keeps its sharing note until posted")
         XCTAssertTrue(app.descendants(matching: .any)["post-recipe-preview"].label.contains("will be shared with your Sous Chefs"))
         let publish = app.buttons["social-share-publish"]; reach(publish, app); publish.tap()
@@ -74,7 +73,7 @@ final class ConnectedRecipeSharingUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.descendants(matching: .any)["social-share-success"].waitForExistence(timeout: 15))
         let add = app.buttons["social-add-recipe-to-post"]; reach(add, app); add.tap()
         let addToggle = app.switches["post-include-recipe"]
-        XCTAssertTrue(addToggle.waitForExistence(timeout: 10)); XCTAssertTrue(addToggle.waitUntilSettled()); addToggle.tapSwitchControl()
+        XCTAssertTrue(addToggle.waitForExistence(timeout: 10)); XCTAssertTrue(addToggle.waitUntilSettled()); addToggle.turnSwitchOn()
         let confirm = app.buttons["post-share-recipe"]; XCTAssertTrue(confirm.waitForExistence(timeout: 5)); XCTAssertTrue(confirm.isEnabled)
         shot("Add Recipe to an existing post", app)
         confirm.tap()

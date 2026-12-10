@@ -34,7 +34,7 @@ final class Phase2CReviewUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.staticTexts["Golden sear"].waitForExistence(timeout: 10))
         // Bring the compact hero/header into view after opening a different version.
         capture("Detail without photo Dark", app: app)
-        tap(app.buttons["Edit Cook"], app: app)
+        app.cookAction("detail-edit-cook").tap() // Edit Cook lives in the cook's ⋯ menu.
         XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 10))
         let name = "Slow roasted harissa chicken with preserved lemon and garden vegetables"
         let version = "Sunday supper with a smoky finish and extra crispy edges"
@@ -55,7 +55,7 @@ final class Phase2CReviewUITests: StayGrubbyUITestCase {
         tap(row(version, app: app), app: app)
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 10))
         capture("Detail Light Accessibility", app: app)
-        tap(app.buttons["detail-new-version"], app: app)
+        tap(app.buttons.matching(identifier: "detail-new-version").firstMatch, app: app) // Cook Again
         XCTAssertTrue(app.staticTexts["inherited-dish-name"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts["inherited-dish-name"].label, name)
         capture("New Version Light Accessibility", app: app)

@@ -68,31 +68,24 @@ struct DishView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: SGTheme.Space.large) {
-                header
-                switch tab {
-                case .ranking: DishOverviewTab(dish: dish, cook: shownCook, recipe: recipe,
-                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },
-                                               separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
-                                               editVariations: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil)
-                case .recipe: recipeTab
-                }
+            // The Dish | Recipe slider sits directly under the photo and pins under the navigation bar once the
+            // page scrolls (owner steer, December 10, 2026; replaces the December 9 slider pinned from the start).
+            LazyVStack(alignment: .leading, spacing: SGTheme.Space.large, pinnedViews: [.sectionHeaders]) {
+                heroPhoto
+                Section {
+                    identity
+                    switch tab {
+                    case .ranking: DishOverviewTab(dish: dish, cook: shownCook, recipe: recipe,
+                                                   addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },
+                                                   separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
+                                                   editVariations: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil)
+                    case .recipe: recipeTab
+                    }
+                } header: { tabSlider }
             }
             .frame(maxWidth: SGTheme.Size.contentMaximum)
             .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.xLarge)
             .frame(maxWidth: .infinity)
-        }
-        // One slider for Dish · Recipe, pinned directly under the navigation bar on every route (Grub
-        // Rank, Food Bible, My Kitchen), so the destinations never need their own buttons in the page.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if tabs.count > 1 {
-                Picker("Dish view", selection: $tab) {
-                    ForEach(tabs) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).accessibilityIdentifier("dish-tabs")
-                    .frame(maxWidth: SGTheme.Size.contentMaximum)
-                    .padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
-                    .frame(maxWidth: .infinity).background(SGTheme.ColorToken.background)
-            }
         }
         .background(SGTheme.ColorToken.background)
         .navigationTitle(tab.navigationTitle).navigationBarTitleDisplayMode(.inline)
@@ -162,7 +155,7 @@ struct DishView: View {
     /// November 16, 2026). Opened from a cook, that cook's photo leads; otherwise the Dish's photo is its
     /// Recipe's own photo, else the Dish's representative cook photo — the same rule as its Food Bible
     /// card. Every option is an existing stored asset shown by reference, never a copy.
-    @ViewBuilder private var header: some View {
+    @ViewBuilder private var heroPhoto: some View {
         if let media = cook?.primaryImage {
             SGHeroMedia(media: media, name: dishName, opensViewer: true)
         } else if let value = recipe.recipe {
@@ -174,6 +167,23 @@ struct DishView: View {
         } else {
             SGHeroMedia(media: nil, name: dishName)
         }
+    }
+
+    /// One slider for Dish · Recipe on every route (Grub Rank, Food Bible, My Kitchen), so the destinations
+    /// never need their own buttons in the page. Opaque, edge to edge, so content never shows through once pinned.
+    @ViewBuilder private var tabSlider: some View {
+        if tabs.count > 1 {
+            Picker("Dish view", selection: $tab) {
+                ForEach(tabs) { Text($0.title).tag($0) }
+            }.pickerStyle(.segmented).accessibilityIdentifier("dish-tabs")
+                .padding(.vertical, SGTheme.Space.xSmall)
+                .frame(maxWidth: .infinity)
+                .background(SGTheme.ColorToken.background.padding(.horizontal, -SGTheme.Space.medium))
+        }
+    }
+
+    /// Dish name, the shown cook and its score and rank — the same on both tabs.
+    @ViewBuilder private var identity: some View {
         if let shownCook {
             DishIdentityHeader(attempt: shownCook)
         }

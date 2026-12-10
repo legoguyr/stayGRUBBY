@@ -213,9 +213,18 @@ extension XCUIElement {
     func tapSwitchControl() {
         coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     }
+    /// Turns a switch on by tapping the switch element itself, retrying the gesture (never the assertion)
+    /// while it is still off: a synthesized tap is occasionally swallowed (December 10, 2026).
+    @MainActor func turnSwitchOn(file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<3 where value as? String != "1" {
+            switches.firstMatch.tap()
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: self)], timeout: 4)
+        }
+        XCTAssertEqual(value as? String, "1", "Switch is on", file: file, line: line)
+    }
 }
 extension XCUIApplication {
-    /// The Dish page's slider (December 9, 2026): "Dish" or "Recipe" (every cook is on Dish, December 10, 2026), pinned under the navigation bar.
+    /// The Dish page's slider: "Dish" or "Recipe" (every cook is on Dish, December 10, 2026); under the photo, pinned under the navigation bar once scrolled.
     @MainActor func openDishTab(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
         let tabs = segmentedControls["dish-tabs"]
         XCTAssertTrue(tabs.waitForExistence(timeout: 10), "Dish tabs unavailable", file: file, line: line)
