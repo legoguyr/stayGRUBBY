@@ -29,25 +29,25 @@ nonisolated enum DishCollectionPolicy {
     static func valid(_ labels: [String]) -> Bool { labels == normalized(labels) }
 }
 
-/// User-facing name of Smart Collections. Presentation only (owner decision, November 18, 2026: "Dish
-/// Variations"); storage, sync and identifiers keep the `collections` name. Change the product name here.
+/// User-facing name of Smart Collections. Presentation only: "Grub Folders" (owner decision, December 10, 2026;
+/// was "Dish Variations", November 18). Storage, sync, flags and identifiers keep the `collections` name, and this
+/// enum keeps its name so call sites stay stable. Change the product name here.
 nonisolated enum DishVariationCopy {
-    static let singular = "Dish Variation"
-    static let plural = "Dish Variations"
-    static let short = "Variation"
-    /// Layers (December 9, 2026; was a 3D box stack that read as "storage"): related Dishes stacked together.
-    static let symbol = "square.3.layers.3d"
-    static let addSymbol = "plus.square.on.square"
-    static let addTo = "Add to Variation"
-    static let create = "Create Variation"
-    static let edit = "Edit Variation"
-    static let editMany = "Edit Variations"
-    static let rename = "Rename Variation"
-    static let delete = "Delete Variation"
-    static let removeFrom = "Remove from Variation"
-    static let explanation = "Dish Variations group related Dishes, like all your risottos. Each Dish keeps its own cooks, Recipe and ranking."
-    /// Cook vs Variation vs Recipe revision, in one line on the Dish page (December 9, 2026).
-    static let distinction = "Made it again? Use Cook Again. A different take, like Mushroom vs Lemon Risotto, is its own Dish in a Variation. Recipe edits stay in Recipe History."
+    static let singular = "Grub Folder"
+    static let plural = "Grub Folders"
+    static let short = "Folder"
+    static let symbol = "folder"
+    static let addSymbol = "folder.badge.plus"
+    static let addTo = "Add to Folder"
+    static let create = "New Folder"
+    static let edit = "Edit Folder"
+    static let editMany = "Edit Folders"
+    static let rename = "Rename Folder"
+    static let delete = "Delete Folder"
+    static let removeFrom = "Remove from Folder"
+    static let explanation = "Grub Folders group your Dishes however you like, like Risottos or Date Night. Every cook of a Dish is in its folders."
+    /// Cook vs folder vs Recipe revision, in one line on the Dish page (December 10, 2026: a different take is a cook).
+    static let distinction = "Made it differently? Cook Again and give the cook a name. Folders group Dishes however you like. Recipe edits stay in Recipe History."
 }
 
 @MainActor enum DishCollectionStore {

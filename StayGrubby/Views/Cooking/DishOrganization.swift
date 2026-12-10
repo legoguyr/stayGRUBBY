@@ -40,7 +40,7 @@ struct DishCollectionsField: View {
                 }
             }
             if labels.count < DishCollectionPolicy.maximumPerDish {
-                TextField("Add to a variation, like Risotto", text: $entry)
+                TextField("Add to a folder, like Risottos", text: $entry)
                     .focused($focused).submitLabel(.done).onSubmit { if let newLabel { add(newLabel) } }
                     .autocorrectionDisabled().accessibilityIdentifier("collection-entry").sgField()
                 if focused || !entry.isEmpty {
@@ -186,8 +186,8 @@ struct SeparateCooksSheet: View {
                     if flags.isOn(.dishCollections) {
                         SGFormSection(title: "\(DishVariationCopy.singular) · optional") {
                             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                                Toggle("Put these Dishes in one variation", isOn: $groups).accessibilityIdentifier("separate-folder-toggle")
-                                if groups { TextField("Variation name", text: $folder).accessibilityIdentifier("separate-folder-name").sgField() }
+                                Toggle("Put these Dishes in one folder", isOn: $groups).accessibilityIdentifier("separate-folder-toggle")
+                                if groups { TextField("Folder name", text: $folder).accessibilityIdentifier("separate-folder-name").sgField() }
                             }
                         }
                     }
@@ -258,7 +258,7 @@ struct FolderGrid: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
             if summaries.isEmpty {
-                SGContentState(title: "No Dish Variations yet", symbol: DishVariationCopy.symbol,
+                SGContentState(title: "No Grub Folders yet", symbol: DishVariationCopy.symbol,
                                message: "Group related Dishes, like all your risottos. Each Dish keeps its own cooks, Recipe and ranking.") {
                     Button(DishVariationCopy.create, systemImage: "plus") { creating = true }
                         .buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("variation-create")
@@ -277,7 +277,7 @@ struct FolderGrid: View {
                             .buttonStyle(.plain)
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel("\(summary.label), \(summary.dishCountText), \(summary.averageText(scores))")
-                            .accessibilityHint("Opens the variation").accessibilityIdentifier("folder-\(summary.label)")
+                            .accessibilityHint("Opens the folder").accessibilityIdentifier("folder-\(summary.label)")
                     }
                 }
             }
@@ -321,7 +321,7 @@ struct VariationEditorSheet: View {
             // The shared Dish picker (multiple selection), with the variation's name above the Dishes.
             DishPickerList(dishes: dishes, query: search, selection: .multiple(Binding(get: { members }, set: { selected = $0 }))) {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    TextField("Variation name, like Risotto", text: $name)
+                    TextField("Folder name, like Risottos", text: $name)
                         .autocorrectionDisabled().font(SGTheme.TypeRole.title).accessibilityIdentifier("variation-name").sgField()
                     if nameTaken { Text("“\(cleanName ?? "")” already exists. Choose another name.").font(SGTheme.TypeRole.secondary).foregroundStyle(SGTheme.ColorToken.accent) }
                     Text(DishVariationCopy.explanation).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
@@ -389,7 +389,7 @@ struct KitchenCollectionsSection: View {
                                 .buttonStyle(.plain)
                                 .accessibilityElement(children: .ignore)
                                 .accessibilityLabel("\(summary.label), \(summary.dishCountText), \(summary.cookCountText)")
-                                .accessibilityHint("Opens the variation").accessibilityIdentifier("kitchen-collection-\(summary.label)")
+                                .accessibilityHint("Opens the folder").accessibilityIdentifier("kitchen-collection-\(summary.label)")
                         }
                     }
                 }
@@ -433,7 +433,7 @@ struct DishCollectionView: View {
                 Menu {
                     Button(DishVariationCopy.edit, systemImage: "pencil") { editing = true }.accessibilityIdentifier("collection-edit")
                     Button(DishVariationCopy.delete, systemImage: "trash", role: .destructive) { removing = true }.accessibilityIdentifier("collection-delete")
-                } label: { SGToolbarIcon(symbol: "ellipsis") }.sgUtilityTint().accessibilityLabel("Variation actions").accessibilityIdentifier("collection-actions")
+                } label: { SGToolbarIcon(symbol: "ellipsis") }.sgUtilityTint().accessibilityLabel("Folder actions").accessibilityIdentifier("collection-actions")
             }
         }
         // Renaming here changes the label on its Dishes; this page then closes back to the variations.
@@ -443,7 +443,7 @@ struct DishCollectionView: View {
         .alert("Delete “\(label)”?", isPresented: $removing) {
             Button(DishVariationCopy.delete, role: .destructive) { apply { try DishCollectionStore.remove(label, dishes: dishes, context: context); dismiss() } }
             Button("Cancel", role: .cancel) { }
-        } message: { Text("Only the variation goes. Every Dish, cook and Recipe in it stays.") }
+        } message: { Text("Only the folder goes. Every Dish, cook and Recipe in it stays.") }
         .alert("Couldn't save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") { error = nil } } message: { Text(error ?? "") }
     }
 

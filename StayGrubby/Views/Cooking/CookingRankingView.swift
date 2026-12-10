@@ -121,7 +121,7 @@ struct CookingRankingView: View {
                                     identifier: "staygrubby-header-rankings")
                 }
                 if variation != nil, !variationDishes.isEmpty {
-                    SGSearchField(placeholder: "Search this variation", text: $searchText,
+                    SGSearchField(placeholder: "Search this folder", text: $searchText,
                                   identifier: "ranking-search-field", clearIdentifier: "header-clear-search")
                     browseControls
                 } else if variation == nil, !list.items.isEmpty {

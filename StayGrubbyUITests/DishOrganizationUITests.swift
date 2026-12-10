@@ -84,7 +84,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         // Dish Variations tab: one Risotto variation holding both Dishes, never merged.
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.segmentedControls["grub-rank-sections"].waitForExistence(timeout: 8))
-        app.segmentedControls["grub-rank-sections"].buttons["Dish Variations"].tap()
+        app.segmentedControls["grub-rank-sections"].buttons["Grub Folders"].tap()
         let card = app.descendants(matching: .any).matching(identifier: "folder-Risotto").firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 8), app.debugDescription); XCTAssertTrue(card.label.contains("2 Dishes"), card.label)
         let folders = XCTAttachment(screenshot: app.screenshot()); folders.name = "Grub Rank Folders"; folders.lifetime = .keepAlways; add(folders)
@@ -118,7 +118,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         // Persistence: relaunch the same isolated store.
         app.terminate(); app.launchWithReviewOptions()
         XCTAssertTrue(app.segmentedControls["grub-rank-sections"].waitForExistence(timeout: 15))
-        app.segmentedControls["grub-rank-sections"].buttons["Dish Variations"].tap()
+        app.segmentedControls["grub-rank-sections"].buttons["Grub Folders"].tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "folder-Weeknight").firstMatch.waitForExistence(timeout: 8), "Variations persist after relaunch")
         let cards = XCTAttachment(screenshot: app.screenshot()); cards.name = "Dish Variations after relaunch"; cards.lifetime = .keepAlways; add(cards)
     }

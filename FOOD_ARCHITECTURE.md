@@ -321,7 +321,7 @@ Each part owns one record and is built by generalizing existing components (AGEN
 
 ### 10.1 Dish Variations — Smart Collections (built November 18, 2026; deployed and enabled November 20, `dish_collections`)
 
-> **Planned (owner direction, December 10, 2026):** Variations are dropped as a concept and the same labels become **Grub Folders**; Dishes that are really one Dish are joined with **Combine Dishes**. See [DISH_ORGANIZATION_PLAN.md](DISH_ORGANIZATION_PLAN.md). The text below stays current until that plan's phases land.
+> **Renamed Grub Folders (owner decision, December 10, 2026; Phase 1 of [DISH_ORGANIZATION_PLAN.md](DISH_ORGANIZATION_PLAN.md)):** the same labels, unchanged in storage, now read *Grub Folders* (New Folder, Add to Folder, Edit Folder, Remove from Folder). A different take on a Dish is a cook with a Cook Name; Dishes that are really one are joined with **Combine Dishes** (engine built December 10; UI and Recipes-per-cook pending). Below, read "variation" as "folder".
 
 User-facing name **Dish Variations** (owner decision, November 18, 2026), e.g. the *Risotto* variation holds Butternut Squash Risotto, Mushroom Risotto and Pea and Mahi Mahi Risotto as three independent Dishes. The name is presentation only (`DishVariationCopy`); storage, sync, flags and identifiers keep `collections`.
 

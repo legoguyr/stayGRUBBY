@@ -120,7 +120,7 @@ import Testing
         try DishCollectionStore.setMembers(of: "Risottos", name: "Risottos", members: [butternut.id, mushroom.id], dishes: all, context: s.context)
         #expect(try s.operations() == settled)
         #expect(throws: (any Error).self) { try DishCollectionStore.setMembers(of: nil, name: "  ", members: [pea.id], dishes: all, context: s.context) }
-        #expect(DishVariationCopy.plural == "Dish Variations" && GrubRankSection.folders.title == DishVariationCopy.plural)
+        #expect(DishVariationCopy.plural == "Grub Folders" && GrubRankSection.folders.title == DishVariationCopy.plural)
     }
 
     /// Dish Variations V2: a variation's average is the mean of each Dish's best-cook score, each Dish counted

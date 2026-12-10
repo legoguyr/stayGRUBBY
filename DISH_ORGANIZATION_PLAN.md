@@ -1,6 +1,6 @@
 # Dish organization plan: Grub Folders, Combine Dishes, no Variations
 
-**Status:** planned (December 10, 2026). Plan only: no code, no migration. Nothing here is current behavior until a phase lands and the owning documents ([FOOD_ARCHITECTURE.md](FOOD_ARCHITECTURE.md), [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md), both roadmaps, [AGENTS.md](AGENTS.md) vocabulary) are updated.
+**Status:** planned (December 10, 2026); owner decisions answered December 10 (§10). Plan only: no code, no migration. Nothing here is current behavior until a phase lands and the owning documents ([FOOD_ARCHITECTURE.md](FOOD_ARCHITECTURE.md), [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md), both roadmaps, [AGENTS.md](AGENTS.md) vocabulary) are updated.
 
 **Owner direction (Guy, December 10, 2026).**
 1. Drop **Dish Variations** as a separate concept. A different take on a Dish is just a **cook** with an optional Cook Name and notes.
@@ -20,7 +20,7 @@
 | Ranking | Bradley–Terry evidence, comparisons, assessments, unlock and calibration key on cook / ranked-item IDs. `RankingEngine` has no Dish awareness. Signature Dishes are the top three **cooks** (`ProfileSnapshot.topFoods`). | Combining never changes any cook's rank, score, unlock state or the Signature Dishes. |
 | Dish-level numbers | All Dishes numbering (`RankingsPresentation.dishPositions`), Dishes Ranked count, Dish page Your Cooks and Average Score (`DishStats`), folder card averages: all derived on render. | These recompute by themselves after a combine. Nothing is stored. |
 | Sous Remakes | `api.sous_remakes` counts, per Dish, remakes whose source cook's **current** `dish_id` is the Dish (and Recipe-based remakes via `recipes.dish_id`). | A combined Dish automatically carries the remakes of every cook moved into it. See §5 for the remaker-side effect. |
-| + menu and Edit | Already being implemented in the Claude worktree (uncommitted as of this plan): + shows New Dish / New Cook (New Cook opens the Dish picker, then Cook Again); Edit Dish and Edit Recipe sit at the top of ⋯ on both Dish page tabs. | Covered by that change; listed here only for completeness (Phase 0). |
+| + menu and Edit | Implemented and verified December 10 (Phase 0): + shows New Dish / New Cook (New Cook opens the Dish picker, then Cook Again); Edit Dish and Edit Recipe sit at the top of ⋯ on both Dish page tabs. | Covered by that change; listed here only for completeness (Phase 0). |
 | Hosted data | The read-only fingerprint query (Dishes, Dishes with labels, distinct labels, cooks, multi-cook Dishes, Recipes on Dishes) could not run on December 10 (database not reachable through the connector). | Capture it before Phase 2 owner acceptance (§9). |
 
 ## 2. Concepts after the change
@@ -60,29 +60,43 @@ Per-cycle check: **A** owner-requested; **B** reuses labels, combine, move, set_
 4. **Dish text**: survivor values first; empty fields filled from absorbed Dishes in selection order; conflicting Private Notes appended; conflicting Sources kept as "Also from:" notes (existing `mergedNotes`). Nothing written is dropped.
 5. **Folders**: the union of every selected Dish's labels, normalized and capped at 20 (fixes gap (a)). If the union exceeds 20, the sheet says so before saving and the user removes some; nothing is silently dropped.
 6. **Course** stays per cook. **Cuisine**: survivor's, else the first absorbed Dish's.
-7. **Recipes** (a Dish has at most one):
-   - None among the selection: nothing to do.
-   - Exactly one: it becomes (or stays) the survivor's Recipe (`recipe_library set_dish` when it was on an absorbed Dish).
-   - Two or more: the sheet asks *"Which Recipe should this Dish use?"*. The others are **unlinked** with the existing **Unlink from Dish** (`unlink_dish`): they stay in Food Bible under *Not on a Dish* with all photos, Recipe History and cook provenance, and can be relinked later. No Recipe is ever deleted. Each cook still shows the exact Recipe revision it was made from (`recipe_cooks`).
-   - Order: server Recipe steps first (unlink, then `set_dish`); the local combine runs only when they succeed. If a server step fails, nothing local changes and the user sees a retryable error. A Recipe unlinked before a later failure stays unlinked and relinkable (no data lost); the error says which.
+7. **Recipes stay with their cooks** (owner decision D6, December 10; see §4a). Nothing is unlinked or deleted. Each absorbed cook that has no exact "made from" record (`recipe_cooks`) is tied to its old Dish's Recipe, so after combining *Mushroom Risotto* and *Butternut Squash Risotto* into *Risotto*, the Mushroom cooks still open the Mushroom Recipe and the Butternut cooks the Butternut Recipe. Every Recipe's home Dish becomes the combined Dish. Until migration M1 (§4a) is deployed, Combine works when at most one selected Dish has a Recipe and, with two or more, explains that it needs the Recipes-per-cook update instead of unlinking anything.
 8. **Absorbed Dishes** are tombstoned (synced), as today.
 
 **Never changes:** any cook's global rank, score, uncertainty, unlock state, comparisons or evidence; Signature Dishes; posts and their snapshots; Recipe content and history.
 
 **Changes (derived, shown at once):** All Dishes numbering (the combined Dish is one row at its best cook; Dishes below move up), Dishes Ranked count, the Dish page's Your Cooks and Average Score, folder card averages and counts, cook fallback labels ("Cook N").
 
+## 4a. Recipes tied to cooks (owner decision D6, December 10, 2026)
+
+**Rule.** A Recipe belongs to the cooks made with it. A Dish can hold cooks made from different Recipes (Mushroom and Butternut Squash risotto cooks under *Risotto*, each with its own Recipe). Supersedes "a Dish has at most one Recipe" (FOOD_ARCHITECTURE §3.1/§3.6) once M1 lands.
+
+**A cook's Recipe**, in order: (1) the exact revision it was made from (`recipe_cooks`, already recorded by Rank My Version and Cook Again with a Recipe; unchanged); (2) its explicit tie, new `cooking_attempts.recipe_id` (for cooks logged before their Recipe existed, cooks moved by a combine, or one the owner sets in Edit Cook); (3) the Dish's only Recipe when the Dish has exactly one (keeps every existing Dish working with no backfill); otherwise none.
+
+**Dish page.**
+- **Recipe tab** shows the shown cook's Recipe. When the Dish has two or more Recipes, a compact selector at the top of the tab lists them (*Mushroom Risotto · Butternut Squash Risotto*) with how many cooks use each; choosing one shows that Recipe and its scoped statistics (*From this Recipe*, already cook-scoped).
+- **Cook Again** asks which Recipe (the Dish's Recipes, or none), reusing the existing first step of `CookAgainFlow`.
+- **Add a Recipe** on a Dish ties the new Recipe to the shown cook. **Edit Cook** gains a *Recipe* row (this Dish's Recipes, Food Bible, or none) that sets only the tie.
+- **Food Bible → Dish** opens the Recipe's home Dish at the latest cook tied to that Recipe.
+
+**Server: migration M1 (needs Guy's explicit approval; not a "safe" migration).**
+1. *Additive:* `cooking_attempts.recipe_id uuid null`, carried by the private sync functions (like `collections`); the server accepts only a Recipe the account owns (anything else is refused), and every read still rechecks Recipe access. Older servers ignore it, so the client keeps it behind a flag until M1 is deployed.
+2. *Constraint change (the approval point):* replace the unique index `recipes_owner_dish` (one Recipe per Dish per owner) with a non-unique index, so several Recipes can share a home Dish.
+3. *Function replacements:* `recipe_library set_dish` no longer refuses a Dish that already has a Recipe (`PT409` stays for foreign or missing Dishes); `recipes dish` returns all of the Dish's Recipes, keeping the first in today's field so shipped builds keep working (they show one Recipe, as now); Recently Deleted *Restore* reattaches whenever the Dish still exists.
+No row is rewritten or backfilled; RLS and grants are unchanged; `recipe_cooks` provenance is untouched. Tests: schema/RLS suite, `dish-recipe-identity` and Recipe recovery tests updated for many-per-Dish, a new test that a foreign `recipe_id` is refused, hosted-order rehearsal, data fingerprints before and after.
+
 ## 5. Ranking, social and attribution impact
 
-- **Ranking (frozen system): no change to ranking math.** Combining moves cooks between Dishes; the ranking model has no Dish input. Comparisons already made between, say, Mushroom and Pea risotto simply become comparisons between two cooks of one Dish, which the model already supports. No owner approval is needed for ranking math; the visible Dish-level renumbering in §4 is the only ranking-adjacent effect (*D4 acknowledges it*).
+- **Ranking (frozen system): no change to ranking math.** Combining moves cooks between Dishes; the ranking model has no Dish input. Comparisons already made between, say, Mushroom and Pea risotto simply become comparisons between two cooks of one Dish, which the model already supports. No owner approval is needed for ranking math. **Order never inverts (D4, owner, December 10):** every cook keeps its exact global rank and score, so no cook or Dish ranked below another ever moves above it. All Dishes positions shift only because Dishes collapse into one row (at the combined Dish's best cook), which moves later Dishes up while keeping their order.
 - **Posts on The Pass**: reference cooks and ranked items, never the Dish. Existing posts keep their snapshot name (a post titled *Pea Risotto* still reads *Pea Risotto*). Opening the Dish from a post resolves through the cook, so it opens the combined Dish.
-- **Make My Version / Sous Remakes**: origins key on posts and cooks, so remakes of your cooks move with them; the combined Dish shows the sum. Recipe-based remakes follow `recipes.dish_id`: a Recipe unlinked during a combine still counts on the Recipe, but no longer on the Dish.
-- **Remaker-side effect (pre-existing, made more visible):** `sous_remakes` counts **all** of the remaker's cooks of the Dish they remade into. If a Sous Chef later combines their remake Dish with other Dishes, your count can rise. Options (*owner decision D5*): accept it (recommended for V1: honest "cooks of that Dish", no server change) or later count only cooks linked to the remake (a server function change that alters results, so it needs approval under the migration workflow).
+- **Make My Version / Sous Remakes**: origins key on posts and cooks, so remakes of your cooks move with them; the combined Dish shows the sum. Recipe-based remakes follow the Recipe's home Dish, which becomes the combined Dish, so nothing drops out.
+- **Counting (D5, owner, December 10):** your own cooks of a Dish count in *Your Cooks* (4 risottos by you = 4 cooks); cooks by Sous Chefs count as *Sous Remakes*, each of a Sous Chef's cooks of the Dish they remade into counting once. That is exactly how `DishStats` and `api.sous_remakes` count today (the server already excludes your own cooks), so no change is needed. A Sous Chef combining their remake Dishes can raise your count, which matches this rule.
 - **Shared cooking (Tag a Sous Chef), Tickets, Hands, comments**: keyed on cooks/posts; unaffected.
 - **Credit** ("Inspired by @username", "Made from [name]'s Recipe"): stored on the cook's origin and Recipe provenance; unaffected.
 
 ## 6. Undo and unmerge
 
-- **Immediate Undo (Phase 3).** After Combine, a toast *"Combined 3 Dishes · Undo"* for about 10 seconds, plus Undo on the combined Dish page until the app leaves it. The pre-combine snapshot (Dish names, text, folders, cook→Dish map, sequence numbers, Cook Names set by step 2, Recipe links) is kept **in memory only**. Undo uses the existing Separate Cooks move to recreate each absorbed Dish with **new UUIDs** and its original name, text and folders, clears only the Cook Names the combine assigned, restores sequence numbers, and relinks the Recipes with `set_dish`. Ranking is untouched in both directions. Reusing the original UUIDs would require resurrecting synced tombstones, which the sync protocol does not do; nothing outside the account graph references a Dish UUID except `recipes.dish_id` (relinked) and an in-flight Sous Remakes request (re-read), so new UUIDs lose nothing (*D3*).
+- **Immediate Undo (Phase 3).** After Combine, a toast *"Combined 3 Dishes · Undo"* for about 10 seconds, plus Undo on the combined Dish page until the app leaves it. The pre-combine snapshot (Dish names, text, folders, cook→Dish map, sequence numbers, Cook Names set by step 2, Recipe home Dishes and cook ties) is kept **in memory only**. Undo uses the existing Separate Cooks move to recreate each absorbed Dish with **new UUIDs** and its original name, text and folders, clears only the Cook Names the combine assigned, restores sequence numbers, and returns each Recipe to its recreated Dish (clearing ties the combine added). Ranking is untouched in both directions. Reusing the original UUIDs would require resurrecting synced tombstones, which the sync protocol does not do; nothing outside the account graph references a Dish UUID except `recipes.dish_id` (relinked) and an in-flight Sous Remakes request (re-read), so new UUIDs lose nothing (*D3*).
 - **Later unmerge.** Separate Cooks, improved with **Split by Cook Name** (Phase 4): it groups the Dish's cooks by Cook Name and proposes one new Dish per group (named after the group), the reverse of step 2. The original Dish text and Recipe stay with the Dish that remains, as Separate Cooks does today. No merge-history storage is added.
 
 ## 7. UI flows
@@ -90,42 +104,44 @@ Per-cycle check: **A** owner-requested; **B** reuses labels, combine, move, set_
 Reuse first (AGENTS.md): Grub Rank rows, `SGLibraryHeader` create menu, the shared Dish picker (`DishSelectionView`), Separate Cooks sheet patterns, Recipe picker rows, confirmation patterns and the folder page.
 
 1. **Grub Folders (Phase 1).** Grub Rank's segment *All Dishes | Dish Variations* → *All Dishes | Grub Folders*. Cards, average score and the folder page are unchanged. Actions: New Folder, Add to Folder, Edit Folder, Rename Folder, Delete Folder (labels only; Dishes untouched), Remove from Folder. The Dish page shows the Dish's folders as small chips under the stats with Add to Folder; Rank a Dish, Cook Again, Edit Cook and Add a Recipe keep their Add to Folder control. Accessibility identifiers keep `variation`/`collection` names so tests stay stable.
-2. **+ in Grub Rank (Phase 0, in progress).** New Dish → Rank a Dish. New Cook → Dish picker → Cook Again for that Dish. With no Dishes, + goes straight to New Dish.
+2. **+ in Grub Rank (Phase 0, done December 10).** New Dish → Rank a Dish. New Cook → Dish picker → Cook Again for that Dish. With no Dishes, + goes straight to New Dish.
 3. **Combine Dishes (Phase 3).**
    - Entry points: Grub Rank ⋯ → **Select Dishes** (All Dishes view, one row per Dish, checkmarks, a bottom bar *Combine (N)* enabled at two or more); Dish page ⋯ → **Combine with Another Dish…** (shared Dish picker, multi-select, current Dish preselected); folder page ⋯ → **Combine These Dishes** (all Dishes in the folder preselected, editable).
-   - Combine sheet: title *Combine N Dishes*; *Name* as a list of the selected Dish names plus *New name…* (text field); a preview line *"5 cooks · each keeps its score and rank"*; when two or more Recipes, *Which Recipe should this Dish use?* with *The others stay in Food Bible.*; folder overflow notice when needed; **Combine** (not destructive styling) and Cancel. One clear sentence: *"Cooks keep their names, photos, notes, scores and ranks. You can separate them again later."*
+   - Combine sheet: title *Combine N Dishes*; *Name* as a list of the selected Dish names plus *New name…* (text field); a preview line *"5 cooks · each keeps its score and rank"*; when the Dishes have Recipes, a line *"Each cook keeps its Recipe."*; folder overflow notice when needed; **Combine** (not destructive styling) and Cancel. One clear sentence: *"Cooks keep their names, photos, notes, scores and ranks. You can separate them again later."*
    - After: the combined Dish page opens, with the Undo toast.
-4. **Edit on the Dish page (Phase 0, in progress).** ⋯ always starts with Edit Dish and Edit Recipe (or Add a Recipe), on both tabs.
+4. **Edit on the Dish page (Phase 0, done December 10).** ⋯ always starts with Edit Dish and Edit Recipe (the owner's Recipe), on both tabs. A Dish without a Recipe keeps its Add Recipe row on the Dish tab.
 
 ## 8. Phased build
 
 | Phase | Scope | Verification | Needs |
 | --- | --- | --- | --- |
-| 0 | + New Dish / New Cook; Edit Dish + Edit Recipe on both tabs | Build, affected UI tests (in progress) | Nothing |
-| 1 | Variations → Grub Folders copy and placement; Dish page folder chips; new distinction line; AGENTS vocabulary row | Build, folder UI tests, copy audit for "Variation" | D1 (name) |
-| 2 | N-way combine engine: `DishIdentityStore.combine(_ dishes:, into:, name:, keepingRecipe:)`; folder union; Cook Name carry-over; Recipe unlink/set_dish ordering; in-memory undo snapshot | Unit tests: before/after fingerprint of every cook ID, ranked-item strength/uncertainty, comparison set, photo refs, scores and global order identical; folder union; Recipe cases 0/1/2+; failure leaves local state untouched; sync payload validates; undo round-trip restores names, text, folders, Recipe links | D2, D3 |
+| 0 | + New Dish / New Cook; Edit Dish + Edit Recipe on both tabs | Build, affected UI tests — **done December 10** (`CreateAndEditMenuUITests`; owner iPhone acceptance pending) | Nothing |
+| 1 | Variations → Grub Folders copy and placement; Dish page folder chips; new distinction line; AGENTS vocabulary row | Build, folder UI tests, copy audit for "Variation" — **copy, vocabulary and docs implemented December 10** (folder chips on the Dish page still to do) | D1 (approved) |
+| 2 | N-way combine engine: `DishIdentityStore.combine(_ dishes:, named:)`; folder union; Cook Name carry-over; in-memory Undo snapshot; refuses two or more Recipes until 2b | Unit tests: every cook ID, ranked item, strength/uncertainty, comparison, photo, score and global order identical before/after; folder union; Cook Names; Undo round-trip restores names, text, folders and cook→Dish grouping | D2, D3 (approved) — **engine implemented December 10** (`StayGrubby/Cooking/DishCombine.swift`, `DishCombineTests`); the survivor and any Recipe check are the caller's (Phase 3 UI) |
+| 2b | Recipes tied to cooks (§4a): migration M1, sync of `recipe_id`, cook Recipe resolution, Recipe tab selector, Cook Again/Edit Cook Recipe choice, combine ties cooks to their Recipes | Migration workflow tests, focused unit/UI tests | **M1 approval** |
 | 3 | Combine UI (Select Dishes, Dish page and folder entry points, Combine sheet, Undo toast) | Build, UI tests for each entry point and the Recipe chooser; Simulator run of the owner's risotto scenario on a fixture | Phase 2 |
 | 4 | Separate Cooks → Split by Cook Name | Unit + UI test | Phase 2 |
-| 5 (optional) | Sous Remakes remaker-side counting change | Backend test, migration workflow | D5 = change |
 
-Owner physical acceptance (after Phase 3): combine *Mushroom Risotto*, *Butternut Squash Risotto* and *Pea Risotto* into *Risotto*; check every cook's score and rank are unchanged, cooks read Mushroom/Butternut/Pea, Recipe choice works, the Pass posts still open, then Undo and redo it. Until then: **AUTOMATED ACCEPTANCE PASSED — OWNER PHYSICAL ACCEPTANCE PENDING** for each phase.
+Owner physical acceptance (after Phase 3): combine *Mushroom Risotto*, *Butternut Squash Risotto* and *Pea Risotto* into *Risotto*; check every cook's score and rank are unchanged, cooks read Mushroom/Butternut/Pea, each cook opens its own Recipe, the Pass posts still open, then Undo and redo it. Until then: **AUTOMATED ACCEPTANCE PASSED — OWNER PHYSICAL ACCEPTANCE PENDING** for each phase.
 
 ## 9. Safety, RLS and data protection
 
-- **No RLS, grant or schema change.** Combining is the owner's own graph edit through the existing private sync functions (owner-scoped; foreign IDs are refused). Recipe steps use existing owner-checked `recipe_library` actions (`set_dish` refuses a taken Dish with `PT409`). Nothing becomes visible to anyone new.
+- **No RLS or grant change.** Combining is the owner's own graph edit through the existing private sync functions (owner-scoped; foreign IDs are refused). Phases 1–2 need no schema change; Phase 2b needs migration M1 (§4a), which needs Guy's approval because it removes the one-Recipe-per-Dish unique index. Nothing becomes visible to anyone new.
 - **No server data migration.** Existing Variation labels become folders as they are. Nothing is backfilled, renamed or deleted on the server.
-- **User-initiated data changes only.** Combine tombstones Dish rows and (if chosen) unlinks Recipes, but only when the owner confirms it, with Undo. Every cook, score, date, note, photo, rank and Recipe survives.
+- **User-initiated data changes only.** Combine tombstones Dish rows only when the owner confirms it, with Undo; it never unlinks or deletes a Recipe. Every cook, score, date, note, photo, rank and Recipe survives.
 - **Before Phase 2 acceptance** capture the read-only fingerprint (Dish, cook, ranked-item, comparison, photo, Recipe-link counts and the owner's global order hash) and compare after the owner's test combine.
 - Fixtures use isolated UUID stores; tests never write to production.
 
 ## 10. Owner decisions
 
-| # | Decision | Recommendation |
+Answered by Guy on December 10, 2026.
+
+| # | Decision | Answer |
 | --- | --- | --- |
-| D1 | User-facing name: "Grub Folders" (section and cards) with short actions "New Folder / Add to Folder". Reverses the November 18 "never folders" vocabulary rule. | Yes |
-| D2 | On combine, unnamed cooks take their old Dish name as Cook Name (only those; named cooks unchanged). This writes Cook Names. | Yes; it keeps the difference and enables Split by Cook Name |
-| D3 | Undo recreates the absorbed Dishes with new internal IDs (nothing visible differs) instead of reviving the old IDs. | Yes |
-| D4 | Accept that All Dishes numbering, Dishes Ranked and Dish-level averages change after a combine (cook ranks and scores never do). | Yes |
-| D5 | Sous Remakes remaker-side counting (§5): keep as is for V1, or change it later (server change). | Keep for V1 |
-| D6 | When two or more selected Dishes have Recipes: the user picks one; the rest are unlinked (kept in Food Bible), never deleted. | Yes |
-| D7 | Existing Dish Variations simply become Grub Folders with the same names and Dishes; nothing is auto-combined. Guy can combine his risotto folder with *Combine These Dishes*. | Yes |
+| D1 | User-facing name "Grub Folders", actions "New Folder / Add to Folder" (reverses the November 18 "never folders" vocabulary rule) | **Yes** |
+| D2 | On combine, unnamed cooks take their old Dish name as Cook Name | **Yes** |
+| D3 | Undo recreates the absorbed Dishes with new internal IDs | **Yes** |
+| D4 | Positions may shift after a combine, as rankings normally shift, but nothing ranked lower ever moves above something ranked higher | **Yes, with that condition** (guaranteed: no ranking change) |
+| D5 | Own cooks count as Your Cooks, Sous Chefs' cooks as Sous Remakes | **Yes** (current behavior) |
+| D6 | Recipes are tied to cooks, so one Dish can hold cooks made from different Recipes (replaces "pick one, unlink the rest") | **Yes**; needs migration M1 (§4a), **pending Guy's approval** |
+| D7 | Existing Variations become Grub Folders; nothing combined automatically | **Yes** |
