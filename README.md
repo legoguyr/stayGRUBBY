@@ -22,6 +22,7 @@ Native iPhone cooking journal with comparison ranking, personal Recipes (Food Bi
 
 | Document | Purpose |
 | --- | --- |
+| [DISH_ORGANIZATION_PLAN.md](DISH_ORGANIZATION_PLAN.md) | Planned (Dec 10, 2026): Dish Variations become Grub Folders, Combine Dishes (multi-select, chosen name, lossless, Undo), Split by Cook Name; owner decisions D1–D7 |
 | [FOOD_ARCHITECTURE.md](FOOD_ARCHITECTURE.md) | One Dish over separate Dish/Recipe/cook records: relationships, Main Recipe, renameable cooks and final terminology, as written vs as made, lenses and filters, Add Recipe / Cook Again flows, reusable Dish UI parts |
 | [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md) | Current design-system spec, known UI defects, overhaul stages and their run order |
 | [COOK_DESCRIPTION_INTEGRITY.md](COOK_DESCRIPTION_INTEGRITY.md) | Per-Cook description contract, legacy conflicts, Codex/Claude ownership and pending rollout |
