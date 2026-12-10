@@ -416,8 +416,10 @@ struct DishCollectionView: View {
     @Query private var dishes: [Dish]
     @State private var editing = false
     @State private var removing = false
+    @State private var combining: CombineDishesRequest?
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
+    private func inFolder(_ dish: Dish) -> Bool { dish.collections.contains { DishCollectionPolicy.key($0) == DishCollectionPolicy.key(label) } }
 
     var body: some View {
         Group {
@@ -432,10 +434,16 @@ struct DishCollectionView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button(DishVariationCopy.edit, systemImage: "pencil") { editing = true }.accessibilityIdentifier("collection-edit")
+                    if dishes.filter(inFolder).count > 1 {
+                        Button("Combine Dishes", systemImage: "arrow.triangle.merge") {
+                            combining = CombineDishesRequest(preselected: Set(dishes.filter(inFolder).map(\.id)))
+                        }.accessibilityIdentifier("collection-combine")
+                    }
                     Button(DishVariationCopy.delete, systemImage: "trash", role: .destructive) { removing = true }.accessibilityIdentifier("collection-delete")
                 } label: { SGToolbarIcon(symbol: "ellipsis") }.sgUtilityTint().accessibilityLabel("Folder actions").accessibilityIdentifier("collection-actions")
             }
         }
+        .combineDishes($combining)
         // Renaming here changes the label on its Dishes; this page then closes back to the variations.
         .sheet(isPresented: $editing) {
             VariationEditorSheet(label: label) { saved in if DishCollectionPolicy.key(saved) != DishCollectionPolicy.key(label) { dismiss() } }

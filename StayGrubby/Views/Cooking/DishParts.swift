@@ -200,6 +200,8 @@ struct DishActions: View {
     var editDishText: () -> Void
     /// Only when the Dish has several cooks: separate cooks that are really different Dishes.
     var separateCooks: (() -> Void)? = nil
+    /// Combine Dishes with this Dish kept (December 10, 2026).
+    var combine: (() -> Void)? = nil
     var editCollections: (() -> Void)? = nil
     var delete: () -> Void
     /// The Dish's Recipe, when the owner can edit it: Edit Dish and Edit Recipe are offered together on either
@@ -214,6 +216,7 @@ struct DishActions: View {
             if let shareWithSousChefs { Button("Post to The Pass", systemImage: "person.2", action: shareWithSousChefs).accessibilityIdentifier("share-with-friends") }
             Button("Edit Private Notes", systemImage: "lock", action: editDishText).accessibilityIdentifier("dish-text-edit")
             if let editCollections { Button(DishVariationCopy.plural, systemImage: DishVariationCopy.symbol, action: editCollections).accessibilityIdentifier("dish-collections-edit") }
+            if let combine { Button("Combine with Other Dishes", systemImage: "arrow.triangle.merge", action: combine).accessibilityIdentifier("dish-combine") }
             if let separateCooks { Button("Separate Cooks", systemImage: "square.split.2x1", action: separateCooks).accessibilityIdentifier("cook-separate") }
             Button("Delete Cook", systemImage: "trash", role: .destructive, action: delete)
         } label: { SGToolbarIcon(symbol: "ellipsis") }

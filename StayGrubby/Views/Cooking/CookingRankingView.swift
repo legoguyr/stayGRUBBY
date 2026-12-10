@@ -17,6 +17,8 @@ struct CookingRankingView: View {
     @State private var pendingDish: Dish?
     /// Rank a Dish → "Add another cook": which Dish (nil = open the picker), applied once the sheet closes.
     @State private var existingChoice: Dish??
+    /// Combine Dishes (December 10, 2026), from the + menu once there are two Dishes.
+    @State private var combining: CombineDishesRequest?
     @Environment(\.featureFlags) private var flags
     /// All Dishes | Folders (Folders only while the `dish_collections` gate is on).
     @State private var section = GrubRankSection.dishes
@@ -117,7 +119,9 @@ struct CookingRankingView: View {
                                     createChoices: eligibleDishes.isEmpty ? [] : [
                                         SGCreateChoice(title: "New Dish", symbol: "fork.knife", identifier: "new-dish") { newDish = true },
                                         SGCreateChoice(title: "New Cook", symbol: "arrow.triangle.2.circlepath", identifier: "new-cook") { choosingDish = true }
-                                    ],
+                                    ] + (eligibleDishes.count > 1 ? [
+                                        SGCreateChoice(title: "Combine Dishes", symbol: "arrow.triangle.merge", identifier: "combine-dishes") { combining = CombineDishesRequest() }
+                                    ] : []),
                                     identifier: "staygrubby-header-rankings")
                 }
                 if variation != nil, !variationDishes.isEmpty {
@@ -150,6 +154,7 @@ struct CookingRankingView: View {
             AddCookingView(list: list, chooseExisting: { dish in existingChoice = .some(dish); newDish = false })
         }
         .sheet(item: $selectedDish) { CookAgainFlow(list: list, dish: $0) }
+        .combineDishes($combining)
         .sheet(isPresented: $choosingDish, onDismiss: {
             selectedDish = pendingDish; pendingDish = nil
         }) {

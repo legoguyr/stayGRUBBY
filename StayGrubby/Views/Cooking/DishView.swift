@@ -31,6 +31,7 @@ struct DishView: View {
     @State private var recipe = RecipeReaderModel()
     @State private var separating = false
     @State private var separated = false
+    @State private var combining: CombineDishesRequest?
     @State private var editingCollections = false
     @State private var sharingSocial = false
     @State private var editing = false
@@ -100,6 +101,7 @@ struct DishView: View {
                                 shareWithSousChefs: request == nil ? nil : { sharingSocial = true },
                                 editDishText: { editingDishText = true },
                                 separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
+                                combine: dish.map { kept in { combining = CombineDishesRequest(preselected: [kept.id], keep: kept.id) } },
                                 editCollections: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil,
                                 delete: { deleting = true },
                                 editRecipe: recipe.recipe.flatMap { owned in owned.isOwner ? { recipe.management = .edit(owned) } : nil })
@@ -121,6 +123,7 @@ struct DishView: View {
         .sheet(isPresented: $sharingSocial) { if let shownCook { SocialPostComposer(attempt: shownCook, close: { sharingSocial = false }) } }
         .sheet(isPresented: $editingDishText) { if let dish { DishTextEditor(dish: dish) } }
         .sheet(isPresented: $editingCollections) { if let dish { DishCollectionsEditor(dish: dish) } }
+        .combineDishes($combining)
         // The cook now belongs to another Dish, so this page (of the original Dish) closes.
         .sheet(isPresented: $separating, onDismiss: { if separated { dismiss() } }) {
             if let dish {
