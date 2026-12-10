@@ -1,15 +1,15 @@
 import SwiftUI
 import SwiftData
 
-/// The lenses of one Dish (FOOD_ARCHITECTURE §3; Connected UI Phase 1, November 15, 2026; Cooks added
-/// December 9, 2026). `ranking` is the Dish itself (identity, score, stats, actions, details); `cooks` lists
-/// every cook with Separate Cooks and Variations; `recipe` is the shared Recipe reader. Each appears only
-/// when it has something to show.
+/// The lenses of one Dish (FOOD_ARCHITECTURE §3; Connected UI Phase 1, November 15, 2026): **Dish | Recipe**.
+/// `ranking` is the Dish itself — the shown cook's identity, score and details, the Dish's statistics, Cook Again,
+/// All Cooks, Separate Cooks and Dish Variations (the separate Cooks tab of December 9 was merged into it,
+/// final UI consolidation, December 10, 2026); `recipe` is the shared Recipe reader, shown only with a Recipe.
 enum DishTab: String, CaseIterable, Identifiable, Hashable {
-    case ranking, cooks, recipe
+    case ranking, recipe
     var id: String { rawValue }
-    var title: String { switch self { case .ranking: "Dish"; case .cooks: "Cooks"; case .recipe: "Recipe" } }
-    var navigationTitle: String { switch self { case .ranking: "Dish Details"; case .cooks: "Cooks"; case .recipe: "Recipe" } }
+    var title: String { switch self { case .ranking: "Dish"; case .recipe: "Recipe" } }
+    var navigationTitle: String { switch self { case .ranking: "Dish Details"; case .recipe: "Recipe" } }
 }
 
 /// The canonical Dish page: one header (photo, Dish name, score and rank) over **Dish & Ranking** and
@@ -61,10 +61,9 @@ struct DishView: View {
     }
     private var dishName: String { dish?.name ?? cook?.displayName ?? "Dish" }
     /// Recipe appears once there is a Recipe to read (UX pass, November 29, 2026): a Dish without one shows a
-    /// single Add Recipe row instead of an empty tab. Cooks appears once the Dish has a cook.
+    /// single Add Recipe row instead of an empty tab, and then no slider at all.
     private var tabs: [DishTab] {
         var shown: [DishTab] = [.ranking]
-        if !(dish?.attempts.isEmpty ?? true) { shown.append(.cooks) }
         if recipe.recipe != nil || recipe.failed || tab == .recipe { shown.append(.recipe) }
         return shown
     }
@@ -75,13 +74,9 @@ struct DishView: View {
                 header
                 switch tab {
                 case .ranking: DishOverviewTab(dish: dish, cook: shownCook, recipe: recipe,
-                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true })
-                case .cooks:
-                    if let dish {
-                        DishCooksTab(dish: dish, current: shownCook,
-                                     separateCooks: dish.attempts.count > 1 ? { separating = true } : nil,
-                                     editVariations: flags.isOn(.dishCollections) ? { editingCollections = true } : nil)
-                    }
+                                               addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },
+                                               separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
+                                               editVariations: flags.isOn(.dishCollections) ? { editingCollections = true } : nil)
                 case .recipe: recipeTab
                 }
             }
@@ -89,7 +84,7 @@ struct DishView: View {
             .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.xLarge)
             .frame(maxWidth: .infinity)
         }
-        // One slider for Dish · Cooks · Recipe, pinned directly under the navigation bar on every route (Grub
+        // One slider for Dish | Recipe, pinned directly under the navigation bar on every route (Grub
         // Rank, Food Bible, My Kitchen), so the destinations never need their own buttons in the page.
         .safeAreaInset(edge: .top, spacing: 0) {
             if tabs.count > 1 {
@@ -107,7 +102,7 @@ struct DishView: View {
         .toolbar {
             if tab == .recipe { RecipeReaderToolbar(model: recipe) }
             else if let shownCook {
-                // Edit, Re-rank, Post, notes, Variations, Separate and Delete for this cook, on Dish and Cooks.
+                // Edit, Re-rank, Post, notes, Variations, Separate and Delete for this cook.
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     DishActions(editCook: { editing = true }, rerank: { reranking = true },
                                 shareWithSousChefs: request == nil ? nil : { sharingSocial = true },
@@ -195,7 +190,7 @@ struct DishView: View {
 
     @ViewBuilder private var recipeTab: some View {
         if let value = recipe.recipe {
-            // The Dish and its cooks are the slider's other tabs; the reader repeats no "Dish details" row.
+            // The Dish and its cooks are the slider's Dish tab; the reader repeats no "Dish details" row.
             if recipe.failed {
                 // Same offline contract as the standalone reader: the owner's last-opened Recipe stays readable.
                 Text("Offline. Showing your previously opened Recipe. Changes need a connection to save.")
@@ -229,17 +224,20 @@ struct DishView: View {
     }
 }
 
-/// The Dish tab (December 9, 2026), in the same order as a post on The Pass: compact facts and the cook's
-/// description under the shared header, the Dish's statistics on one unboxed line, the primary actions
-/// (Cook Again and Share, or Rank My Version for a Recipe-only Dish), then provenance, source and private
-/// notes, with allergens last. Every cook, Separate Cooks and Variations are on the Cooks tab; the Recipe is
-/// the Recipe tab, so this tab has no View Recipe row.
+/// The Dish tab (December 9, 2026; Cooks merged in December 10, 2026), in the same order as a post on The
+/// Pass: compact facts and the cook's description under the shared header, the Dish's statistics as unboxed
+/// columns, the primary actions (Cook Again and Share, or Rank My Version for a Recipe-only Dish), then the
+/// Recipe revision this cook used, provenance, source, private notes and allergens — everything about the shown
+/// cook — then the Dish's relationships: All Cooks (each opens its own page with its own score, date and
+/// notes), Separate Cooks and Dish Variations. The Recipe is the Recipe tab, so this tab has no View Recipe row.
 private struct DishOverviewTab: View {
     let dish: Dish?
     let cook: CookingAttempt?
     let recipe: RecipeReaderModel
     var addRecipe: () -> Void
     var cookAgain: () -> Void
+    var separateCooks: (() -> Void)?
+    var editVariations: (() -> Void)?
     @Environment(\.socialRequest) private var request
     @Environment(\.modelContext) private var context
     @ScaledMetric(relativeTo: .caption) private var tagColumnWidth = SGTheme.Size.tagColumnWidth
@@ -256,7 +254,7 @@ private struct DishOverviewTab: View {
                 Text(description).font(SGTheme.TypeRole.reading).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("dish-public-description")
             }
-            if let dish, cook != nil { DishStatsRow(dish: dish) }
+            if let dish, cook != nil { FoodStatsRow(scope: .dish(dish)) }
             actions
         }
         VStack(alignment: .leading, spacing: SGTheme.Space.compact) {
@@ -265,7 +263,7 @@ private struct DishOverviewTab: View {
                     .buttonStyle(RecipeInlineAction()).accessibilityIdentifier("dish-add-recipe")
             }
             if let cook {
-                DishUsedRecipe(dish: dish, cook: cook, current: recipe.recipe)
+                DishUsedRecipe(dish: dish, cook: cook, model: recipe)
                 CookingProvenanceView(itemID: cook.rankedItemID, includesRecipe: false)
             }
             if let source = dish?.source { SourceSummary(source: source) }
@@ -285,6 +283,7 @@ private struct DishOverviewTab: View {
                 }
             }
         }
+        if let dish, cook != nil { DishRelationships(dish: dish, current: cook, separateCooks: separateCooks, editVariations: editVariations) }
     }
 
     /// The shown cook's own description; a cook without one yet (legacy) still shows the old Dish text. An
@@ -330,21 +329,27 @@ private struct DishOverviewTab: View {
     }
 }
 
-/// The Cooks tab: every cook of the Dish in Grub Rank order (the shown cook checked), then the repair for
-/// cooks that are really different Dishes, then Dish Variations — Dish → its cooks → related Dishes.
-private struct DishCooksTab: View {
+/// The Dish's relationships, after everything about the shown cook: every cook of the Dish in Grub Rank order
+/// (the shown cook checked; each other cook opens its own page, so scores, dates and notes never mix), the
+/// repair for cooks that are really different Dishes, then Dish Variations — Dish → its cooks → related Dishes.
+/// All Cooks appears once the Dish has a second cook.
+private struct DishRelationships: View {
     let dish: Dish
     let current: CookingAttempt?
     var separateCooks: (() -> Void)?
     var editVariations: (() -> Void)?
     var body: some View {
-        // Destination links work from every route (Grub Rank, Food Bible, My Kitchen), not only Grub Rank's stack.
-        DishCooksSection(dish: dish, current: current, linksByDestination: true, title: "All Cooks")
-        if let separateCooks {
-            Button(action: separateCooks) {
-                Label("Different dishes in here? Separate Cooks", systemImage: "square.split.2x1")
-                    .font(SGTheme.TypeRole.secondary.weight(.medium)).frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
-            }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("dish-separate-cooks")
+        if dish.attempts.count > 1 {
+            VStack(alignment: .leading, spacing: 0) {
+                // Destination links work from every route (Grub Rank, Food Bible, My Kitchen), not only Grub Rank's stack.
+                DishCooksSection(dish: dish, current: current, linksByDestination: true, title: "All Cooks")
+                if let separateCooks {
+                    Button(action: separateCooks) {
+                        Label("Different dishes in here? Separate Cooks", systemImage: "square.split.2x1")
+                            .font(SGTheme.TypeRole.secondary.weight(.medium)).frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+                    }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("dish-separate-cooks")
+                }
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("dish-all-cooks")
         }
         if let editVariations { DishVariationsSection(dish: dish, edit: editVariations) }
     }
@@ -367,23 +372,39 @@ enum DishRecipePreview {
     }
 }
 
-/// The exact Recipe revision this cook was made from, when it differs from the current Recipe.
+/// The exact Recipe revision this cook was made from (`recipe_cooks`), when one was recorded: "Made from
+/// revision 3 · current" or, for an older revision, a link to that cook's snapshot. Nothing is inferred for a
+/// cook without a record. The revision is also handed to the Recipe reader so Recipe History can mark it.
 private struct DishUsedRecipe: View {
     let dish: Dish?
     let cook: CookingAttempt
-    let current: Recipe?
+    let model: RecipeReaderModel
     @Environment(\.socialRequest) private var request
     @State private var used: RecipeCookSnapshot?
+    private var current: Recipe? { model.recipe }
     var body: some View {
         Group {
-            if let used, used.recipeID != current?.id || used.revision != current?.revision {
-                NavigationLink { RecipeSnapshotView(cook: used) } label: {
-                    Label("Recipe used for this cook · revision \(used.revision)", systemImage: "clock")
-                }.frame(minHeight: 44).accessibilityIdentifier("cook-recipe-snapshot")
+            if let used {
+                let isCurrent = used.recipeID == current?.id && used.revision == current?.revision
+                let creator = used.creatorName.map { "\($0)’s Recipe" }
+                if isCurrent {
+                    Label([creator.map { "Made from \($0)" } ?? "Made from this Recipe", "revision \(used.revision) · current"].joined(separator: " · "),
+                          systemImage: "clock")
+                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).accessibilityIdentifier("cook-recipe-revision")
+                } else {
+                    NavigationLink { RecipeSnapshotView(cook: used) } label: {
+                        Label("Made from revision \(used.revision)\(creator.map { " of \($0)" } ?? "") · View", systemImage: "clock")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }.frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("cook-recipe-snapshot")
+                }
             }
         }.task(id: cook.id) {
             guard let request, let dish else { return }
             used = try? await DishRecipeService.usedRecipe(for: cook.id, dishID: dish.id, request: request)
+            model.cookRevision = used.flatMap { snapshot in
+                snapshot.recipeID.map { RecipeCookRevision(recipeID: $0, revision: snapshot.revision, cookName: cook.meaningfulVersionLabel) }
+            }
         }
     }
 }

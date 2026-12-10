@@ -71,6 +71,14 @@ final class PassRedesignUITests: StayGrubbyUITestCase {
         let source = app.descendants(matching: .any)["dish-fact-Source"]; XCTAssertTrue(source.waitForExistence(timeout: 5))
         XCTAssertTrue(source.label.contains("Weeknight Fire"), source.label)
         XCTAssertTrue(app.buttons["post-recipe"].exists && app.buttons["post-recipe-as-posted"].exists, "Live and as-posted Recipe")
+        // Make My Version | View Recipe as one compact side-by-side pair, without explanatory rows (December 10, 2026).
+        let remake = app.buttons["recreate-\(postID)"], recipe = app.buttons["post-recipe"]
+        if remake.exists {
+            XCTAssertEqual(remake.frame.midY, recipe.frame.midY, accuracy: 2, "Side by side")
+            XCTAssertLessThan(remake.frame.minX, recipe.frame.minX, "Make My Version first")
+        }
+        XCTAssertFalse(app.staticTexts["Cook it your way and rank it in your Grub Rank"].exists)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'always the latest version'")).firstMatch.exists)
         shot("Dish Details top", app)
 
         let charred = app.buttons["dish-cook-20000000-0000-0000-0000-0000000000A1"]

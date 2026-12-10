@@ -94,8 +94,8 @@ struct SocialPostDetailView: View {
 }
 
 /// Dish Details sections, in page order (post redesign, November 29, 2026): the same creator line and
-/// credit as the card, the Dish with its score, the story, one *cook this* group (View Recipe, Recipe as
-/// posted, Make My Version), Hands and Comments, the remaining facts, then Previous Cooks. Each section
+/// credit as the card, the Dish with its score, the story, one *cook this* group (Make My Version | View
+/// Recipe, then Recipe as posted), Hands and Comments, the remaining facts, then Previous Cooks. Each section
 /// decides for itself whether it has anything to show. Future: `.shop` (Shop This Dish) slots in after `.cook`.
 enum DishDetailsSection: String, CaseIterable, Identifiable {
     case photo, creator, identity, story, cook, engagement, details, otherCooks
@@ -142,24 +142,16 @@ private struct DishDetailsSectionView: View {
                     .accessibilityIdentifier("post-description-\(post.id)")
             }
         case .cook:
+            // Make My Version | View Recipe as the feed card's compact pair (final UI consolidation, December 10,
+            // 2026; replaces two labelled rows with explanations). View Recipe only when the server included a
+            // Recipe the viewer may open; the Recipe as posted stays one quiet link under the pair.
             if active, post.recipeID != nil || !post.isAuthor {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    if let recipeID = post.recipeID {
-                        SocialPostRecipeLink(recipeID: recipeID, subtitle: post.isAuthor ? "Your Recipe · always the latest version"
-                                             : "\(post.author.displayName)’s Recipe · always the latest version", navigate: navigate)
-                        if let revision = post.recipeRevision {
-                            Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
-                                .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
-                                .padding(.leading, SGTheme.Space.small).accessibilityIdentifier("post-recipe-as-posted")
-                        }
-                    }
-                    if !post.isAuthor {
-                        Button { navigate(.recreate(post.id)) } label: {
-                            SocialPostLinkLabel(title: "Make My Version", subtitle: "Cook it your way and rank it in your Grub Rank", symbol: "frying.pan")
-                        }
-                        .buttonStyle(.plain).accessibilityElement(children: .ignore).accessibilityLabel("Make My Version")
-                        .accessibilityAddTraits(.isButton).accessibilityHint("Cook and rank your own version, with credit to the original cook")
-                        .accessibilityIdentifier("recreate-\(post.id)")
+                    SocialPostCookActions(post: post, navigate: navigate)
+                    if post.recipeID != nil, let revision = post.recipeRevision {
+                        Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
+                            .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
+                            .accessibilityIdentifier("post-recipe-as-posted")
                     }
                 }
             }
@@ -356,27 +348,13 @@ struct SocialPostScore: View {
     }
 }
 
-/// The linked Recipe as one compact row: it references the creator's Recipe (never a copy) and opens its
-/// latest version, which the server access-checks on every open.
-struct SocialPostRecipeLink: View {
-    let recipeID: UUID
-    var subtitle = "Linked Recipe · always the latest version"
-    var navigate: (SocialPostRoute) -> Void
-    var body: some View {
-        Button { navigate(.currentRecipe(recipeID)) } label: { SocialRecipeLinkLabel(subtitle: subtitle) }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore).accessibilityLabel("View Recipe").accessibilityAddTraits(.isButton)
-        .accessibilityHint("Opens the latest version of the linked Recipe").accessibilityIdentifier("post-recipe")
-    }
-}
-
-/// The labelled "View Recipe" row shared by the post page and Make My Version.
+/// The labelled "View Recipe" row on the Make My Version page.
 struct SocialRecipeLinkLabel: View {
     var subtitle = "Linked Recipe · always the latest version"
     var body: some View { SocialPostLinkLabel(title: "View Recipe", subtitle: subtitle, symbol: "book.closed") }
 }
 
-/// One labelled action row on the post page and the Make My Version page: accent symbol, title,
+/// One labelled action row on the Make My Version page: accent symbol, title,
 /// one explanatory line and a chevron, on the shared surface.
 struct SocialPostLinkLabel: View {
     let title: String

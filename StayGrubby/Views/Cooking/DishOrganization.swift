@@ -95,6 +95,10 @@ struct DishCollectionsEditor: View {
 struct DishVariationsSection: View {
     let dish: Dish
     var edit: () -> Void
+    /// Every local Dish, to list the related Dishes in each variation (no request).
+    @Query private var dishes: [Dish]
+    /// Related Dishes listed inline per variation; Explore opens the full variation.
+    static let inlineLimit = 4
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             SGSectionHeader(title: DishVariationCopy.plural)
@@ -109,6 +113,19 @@ struct DishVariationsSection: View {
                         Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("dish-explore-\(label)")
+                // The related Dishes themselves, each opening its own Dish page (own cooks, Recipe and ranking).
+                ForEach(DishCollectionStore.related(to: dish, in: label, among: dishes).prefix(Self.inlineLimit)) { other in
+                    NavigationLink { DishView(dish: other) } label: {
+                        HStack(spacing: SGTheme.Space.small) {
+                            Text(other.name).font(SGTheme.TypeRole.body).foregroundStyle(SGTheme.ColorToken.primaryText)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+                        }.padding(.leading, SGTheme.Space.large + SGTheme.Space.xSmall)
+                            .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                        .accessibilityLabel("\(other.name), also in \(label)").accessibilityIdentifier("dish-variation-related-\(other.name)")
+                }
             }
             Button(action: edit) {
                 Label(dish.collections.isEmpty ? DishVariationCopy.addTo : DishVariationCopy.editMany, systemImage: dish.collections.isEmpty ? DishVariationCopy.addSymbol : DishVariationCopy.symbol)

@@ -51,6 +51,14 @@ nonisolated enum DishVariationCopy {
 }
 
 @MainActor enum DishCollectionStore {
+    /// The other Dishes sharing one Dish Variation with `dish`, by name (final UI consolidation, December 10,
+    /// 2026). Read-only: each stays its own Dish with its own cooks, Recipe and ranking; nothing merges.
+    static func related(to dish: Dish, in label: String, among dishes: [Dish]) -> [Dish] {
+        let key = DishCollectionPolicy.key(label)
+        return dishes.filter { other in other.id != dish.id && other.collections.contains { DishCollectionPolicy.key($0) == key } }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
     /// Sets one Dish's collections. Writes (and syncs) only when membership actually changes.
     static func set(_ labels: [String], on dish: Dish, context: ModelContext) throws {
         let next = DishCollectionPolicy.normalized(labels)

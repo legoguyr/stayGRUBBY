@@ -4,6 +4,18 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Final pre-release UI consolidation — December 10, 2026
+
+Final polish, no new features. Client only: no migration, schema, sync, ranking, calibration or attribution change.
+
+- [x] Dish page: **Dish | Recipe** only (the Cooks tab merged into Dish). The Dish tab shows the shown cook (score, rank, details), the Dish's statistics, Cook Again + Share, then All Cooks (each opens its own page with its own score, date and notes), Separate Cooks and Dish Variations, whose related Dishes link to their own pages. Slider still pinned under the navigation bar.
+- [x] Versions and variations: the Recipe revision a cook was made from shows on its Dish page only when `recipe_cooks` recorded it, and Recipe History marks it (*Used for [Cook Name]*). Nothing inferred or rewritten.
+- [x] Recipe page statistics through the shared `FoodStatsRow`/`DishStats`: Your Cooks and Average Score only for the owner's Recipe's own Dish; Sous Remakes is the Recipe-scoped server count; a one-line legend states the scope. No Recipe score or ranking; other creators' Recipes show none.
+- [x] Statistics never ellipsize: equal columns, number over label, labels wrap; accessibility sizes stack.
+- [x] The Pass post page: **Make My Version | View Recipe** as the card's compact pair (explanatory rows removed); View Recipe only when the server includes a viewable Recipe; the card uses the same order; *Recipe as posted* kept as one quiet link; creator credit unchanged.
+- [ ] Build, focused unit tests (`DishStatsTests`, `DishOrganizationTests`) and UI tests (ConnectedDish, UnifiedDishDetail, DishOrganization, OneDishIdentity, Phase2CReview, Polish, PassRedesign) on the owner's Mac; light/dark and small-width review.
+- [ ] Debug build installed on the owner's iPhone; owner physical acceptance. TestFlight upload needs owner approval.
+
 ## Unified Recipe, Dish, Cook & The Pass design — December 9, 2026
 
 - [x] Dish page: **Dish · Cooks · Recipe** slider pinned under the navigation bar on every route; *View Recipe* (`dish-view-recipe`) and *Dish details* (`recipe-open-dish`) buttons removed. Shared `FoodIdentityBlock` header (score and #N in Grub Rank on the right); one meta line; unboxed stats line **Your Cooks · Sous Remakes · Avg. Score**; Cook Again + Share; allergens last as a plain *Contains:* line (also in the Recipe reader, no safety disclosure). All Cooks, Separate Cooks and Variations on the Cooks tab; Recipe History linked from the Recipe footer.

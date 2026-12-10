@@ -157,7 +157,7 @@ struct SocialFeedView: View {
 
 /// One cook on The Pass (post redesign, November 29, 2026; UI_ARCHITECTURE "The Pass"). Food first:
 /// creator (with tappable *Inspired by* / *Cooked with* credit) → photo → Dish name with the score →
-/// Cook Name · course • cuisine → caption → **View Recipe** / **Make My Version** as one labelled pair →
+/// Cook Name · course • cuisine → caption → **Make My Version** / **View Recipe** as one labelled pair →
 /// Hands and Comments. Tapping the photo or Dish name opens the post page; nothing writes until the viewer acts.
 struct SocialFeedCard: View {
     let post: SocialPost
@@ -261,7 +261,7 @@ struct SocialPostCredit: View {
     }
 }
 
-/// View Recipe and Make My Version as one equal-width, always-labelled pair (owner acceptance,
+/// Make My Version and View Recipe as one equal-width, always-labelled pair (owner acceptance,
 /// November 29, 2026: never an unlabelled icon, never squeezed beside Hands). Make My Version
 /// (November 28, 2026) cooks someone else's Dish yourself, ranked in your own Grub Rank with credit to them.
 struct SocialPostCookActions: View {
@@ -271,8 +271,9 @@ struct SocialPostCookActions: View {
         let recipe = post.recipeID, remake = !post.isAuthor
         if recipe != nil || remake {
             HStack(spacing: SGTheme.Space.small) {
-                if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
+                // Make My Version | View Recipe (owner order, December 10, 2026), on the card and the post page.
                 if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+                if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
                 // A single action keeps the pair's width, so every card's buttons line up.
                 if recipe == nil || !remake { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
             }

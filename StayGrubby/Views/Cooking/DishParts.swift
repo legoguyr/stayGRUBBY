@@ -35,31 +35,72 @@ struct DishIdentityHeader: View {
     }
 }
 
-/// 4 Your Cooks · 12 Sous Remakes · 8.7 Avg. Score — the Dish's personal statistics on one unboxed line
-/// (December 9, 2026). Counts and the average come from `DishStats` (the same eligible entries as Grub Rank);
-/// Sous Remakes is the existing server count, left out when it can't be read. Nothing here writes.
-struct DishStatsRow: View {
-    let dish: Dish
+/// Which records a statistics line counts. Dish and Recipe pages share `FoodStatsRow`, so a number never
+/// silently changes scope: Sous Remakes asks the server for exactly this Dish or exactly this Recipe.
+enum FoodStatsScope {
+    case dish(Dish)
+    /// The viewer's Recipe and the Dish it is shown with; personal statistics need `Recipe.dishID == dish.id`.
+    case recipe(Recipe, dish: Dish?)
+}
+
+/// 4 Your Cooks · 12 Sous Remakes · 8.7 Average Score — personal statistics as unboxed columns (December 9,
+/// 2026; Recipe page added December 10, 2026). Counts and the average come from `DishStats` (the same eligible
+/// entries as Grub Rank); Sous Remakes is the existing server count for the same scope, left out when it can't
+/// be read. Never a Recipe score or ranking, and never another person's scores. Nothing here writes.
+struct FoodStatsRow: View {
+    let scope: FoodStatsScope
     @Environment(\.scoreUnlockState) private var scores
     @Environment(\.modelContext) private var context
     /// Observed so the statistics refresh when a cook is ranked, re-ranked or deleted.
     @Query private var attempts: [CookingAttempt]
-    private var stats: DishStats {
+    private var stats: DishStats? {
         _ = attempts.count
-        return DishStats.make(dish: dish, entries: ScoreUnlockPolicy.entries(in: context), scores: scores)
+        let entries = ScoreUnlockPolicy.entries(in: context)
+        switch scope {
+        case .dish(let dish): return DishStats.make(dish: dish, entries: entries, scores: scores)
+        case .recipe(let recipe, let dish):
+            // An uncooked Recipe already says "Not cooked yet"; it shows no "0 Your Cooks".
+            return DishStats.make(recipeDishID: recipe.dishID, isOwner: recipe.isOwner, dish: dish, entries: entries, scores: scores)
+                .flatMap { $0.cookCount > 0 ? $0 : nil }
+        }
     }
+    private var remakes: SousRemakeScope? {
+        switch scope {
+        case .dish(let dish): return .dish(dish.id)
+        // The server counts Sous Remakes only for the creator's own Recipe.
+        case .recipe(let recipe, _): return recipe.isOwner ? .recipe(recipe.id) : nil
+        }
+    }
+    private var prefix: String {
+        switch scope { case .dish: return "dish"; case .recipe: return "recipe" }
+    }
+
     var body: some View {
         let stats = stats
-        SGStatLine(stats: [
-            SGStat(value: "\(stats.cookCount)", label: stats.cookCount == 1 ? "Your Cook" : "Your Cooks",
-                   accessibilityLabel: stats.cookCount == 1 ? "1 of your cooks" : "\(stats.cookCount) of your cooks", identifier: "dish-stat-cooks"),
-        ]) {
-            SousRemakesLabel(scope: .dish(dish.id), style: .stat)
-            SGStatItem(stat: SGStat(value: stats.averageText(scores), label: "Avg. Score",
-                                    accessibilityLabel: stats.averageScore.flatMap(scores.scoreText).map { "Average score \($0)" }
-                                        ?? (scores.isUnlocked ? "Average score not available" : "Average score locked until \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks are ranked"),
-                                    identifier: "dish-stat-average"))
+        if stats != nil || remakes != nil {
+            VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                SGStatLine(stats: stats.map { [cooks($0)] } ?? []) {
+                    if let remakes { SousRemakesLabel(scope: remakes, style: .stat, showsZero: stats != nil) }
+                    if let stats { average(stats) }
+                }
+                // The Recipe's statistics say what they count, so they are never read as Dish-wide or vice versa.
+                if case .recipe(_, let dish?) = scope, stats != nil {
+                    Text("Your cooks of \(dish.name) · Sous Remakes from this Recipe")
+                        .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("recipe-stats-scope")
+                }
+            }
         }
+    }
+    private func cooks(_ stats: DishStats) -> SGStat {
+        SGStat(value: "\(stats.cookCount)", label: stats.cookCount == 1 ? "Your Cook" : "Your Cooks",
+               accessibilityLabel: stats.cookCount == 1 ? "1 of your cooks" : "\(stats.cookCount) of your cooks", identifier: "\(prefix)-stat-cooks")
+    }
+    private func average(_ stats: DishStats) -> some View {
+        SGStatItem(stat: SGStat(value: stats.averageText(scores), label: "Average Score",
+                                accessibilityLabel: stats.averageScore.flatMap(scores.scoreText).map { "Average score \($0)" }
+                                    ?? (scores.isUnlocked ? "Average score not available" : "Average score locked until \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks are ranked"),
+                                identifier: "\(prefix)-stat-average"))
     }
 }
 

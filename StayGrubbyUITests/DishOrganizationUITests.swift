@@ -50,7 +50,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
 
         // The Mushroom cook was really a different Dish: separate it from the Dish page.
         let risottoRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Risotto'")).firstMatch
-        openDish(risottoRow, app); app.openDishTab("Cooks")
+        openDish(risottoRow, app); XCTAssertTrue(app.revealDishCooks())
         let separate = app.buttons["dish-separate-cooks"]
         for _ in 0..<8 where !separate.isHittable { app.swipeUp() }
         separate.tap()
@@ -69,16 +69,20 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         if !app.rankingHeader.exists { app.navigationBars.buttons.element(boundBy: 0).tap() }
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 10))
         let separated = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Mushroom Risotto'")).firstMatch
-        openDish(separated, app); app.openDishTab("Cooks")
+        openDish(separated, app)
         let explore = app.buttons["dish-explore-Risotto"]
         // Variations sit after the Dish's own cooks (December 9, 2026).
         for _ in 0..<8 where !explore.exists { app.swipeUp() }
         XCTAssertTrue(explore.waitForExistence(timeout: 8), "Explore Risotto in the Variations section")
         XCTAssertTrue(app.staticTexts["dish-variations-explanation"].exists, "Cook vs Variation vs Recipe History explained")
+        // The related Dish is listed and links back to its own Dish page (December 10, 2026).
+        let related = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'dish-variation-related-'")).firstMatch
+        for _ in 0..<4 where !related.exists { app.swipeUp() }
+        XCTAssertTrue(related.exists, "The other Dish in the variation links back")
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Separated Dish with its collection"; shot.lifetime = .keepAlways; add(shot)
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let original = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Butternut Squash'")).firstMatch // the Dish that stays
-        openDish(original, app); app.openDishTab("Cooks")
+        openDish(original, app)
         for _ in 0..<8 where !app.buttons["dish-explore-Risotto"].exists { app.swipeUp() }
         XCTAssertTrue(app.buttons["dish-explore-Risotto"].waitForExistence(timeout: 8), "Both Dishes are in the folder")
         // Dish Variations tab: one Risotto variation holding both Dishes, never merged.

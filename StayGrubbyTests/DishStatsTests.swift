@@ -48,6 +48,34 @@ import Testing
         #expect(DishStats.average([8, 6], scores: .locked) == nil)
     }
 
+    /// Recipe page statistics (December 10, 2026): only your own Recipe, only over that Recipe's own Dish. A
+    /// Dish reached through a weaker link never lends its cooks, so a Recipe count never silently becomes Dish-wide.
+    @Test func recipeStatisticsCountOnlyTheOwnersRecipeDish() throws {
+        let f = try CookingReRankingWorkflowTests().fixture(10); defer { withExtendedLifetime(f) {} }
+        let first = try #require(f.cooks.first), dish = try #require(first.dish)
+        _ = try secondCook(of: first, in: f)
+        let entries = ScoreUnlockPolicy.entries(in: f.context), scores = ScoreUnlockPolicy.state(in: f.context)
+        let own = try #require(DishStats.make(recipeDishID: dish.id, isOwner: true, dish: dish, entries: entries, scores: scores))
+        #expect(own == DishStats.make(dish: dish, entries: entries, scores: scores), "Same selector as the Dish page")
+        #expect(own.cookCount == 2)
+        #expect(DishStats.make(recipeDishID: dish.id, isOwner: false, dish: dish, entries: entries, scores: scores) == nil,
+                "Another creator's Recipe shows no personal statistics")
+        #expect(DishStats.make(recipeDishID: nil, isOwner: true, dish: dish, entries: entries, scores: scores) == nil,
+                "A Recipe without its own Dish borrows no cooks")
+        let other = try #require(f.cooks[1].dish)
+        #expect(DishStats.make(recipeDishID: other.id, isOwner: true, dish: dish, entries: entries, scores: scores) == nil,
+                "Another Dish's Recipe never counts this Dish's cooks")
+        #expect(!DishStats.appliesToRecipe(recipeDishID: nil, isOwner: true, dishID: nil))
+    }
+
+    /// Statistics columns share the width equally and never go negative (no clipped or ellipsized labels).
+    @Test func statisticColumnsShareTheLine() {
+        #expect(SGStatColumnsLayout.columnWidth(available: 288, count: 3, spacing: 16) == (288 - 32) / 3)
+        #expect(SGStatColumnsLayout.columnWidth(available: 361, count: 1, spacing: 16) == 361)
+        #expect(SGStatColumnsLayout.columnWidth(available: 10, count: 3, spacing: 16) == 0)
+        #expect(SGStatColumnsLayout.columnWidth(available: 300, count: 0, spacing: 16) == 0)
+    }
+
     /// The missing-score bug: the score gate was injected only by Grub Rank, so the Dish page opened from a
     /// Recipe (Food Bible) read the default `.locked`. The root gate reads the same state as Grub Rank.
     @Test func everyTabReadsTheSameScoreGate() throws {

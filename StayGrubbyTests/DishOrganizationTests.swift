@@ -52,6 +52,11 @@ import Testing
         #expect(risotto.members.map(\.dish.id) == [butternut.id, mushroom.id, saffron.id], "Ordered by each Dish's best Grub Rank cook")
         #expect(risotto.members.count == 3 && risotto.cookCount == 4)
         #expect(risotto.members.allSatisfy { $0.scoreText == nil }, "Locked scores stay locked; none are invented")
+        // The Dish page lists the other Dishes in a variation, each its own Dish (December 10, 2026).
+        let related = DishCollectionStore.related(to: mushroom, in: "RISOTTO", among: try s.dishes())
+        #expect(related.map(\.id) == [butternut.id, saffron.id], "Other members by name, never the Dish itself")
+        #expect(DishCollectionStore.related(to: butternut, in: "Comfort Food", among: try s.dishes()).isEmpty)
+        #expect(mushroom.attempts.count == 2 && saffron.attempts.count == 1, "Listing never merges cooks")
         let operationsAfter = try s.operations(), dishesAfter = try s.dishes().count
         #expect(operationsAfter == before && dishesAfter == dishCount && !s.context.hasChanges)
 

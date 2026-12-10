@@ -150,7 +150,7 @@ final class PolishUITests: StayGrubbyUITestCase {
             tap(app.buttons["Cancel"], app: app)
             if options == ["--test-light"] {
                 // Create from a nested version detail, then close all the way to Rankings.
-                openDetail("Golden sear", app: app); app.openDishTab("Cooks")
+                openDetail("Golden sear", app: app); XCTAssertTrue(app.revealDishCooks())
                 let sibling = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-' AND label CONTAINS 'Smoky Sunday'")).firstMatch
                 tap(sibling, app: app); tap(app.buttons["detail-new-version"], app: app)
                 tap(app.buttons["Continue"], app: app); tap(app.buttons["Liked it"], app: app)

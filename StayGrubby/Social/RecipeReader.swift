@@ -17,6 +17,8 @@ import SwiftData
     var deleted = false
     var unlinking = false
     var notice: String?
+    /// The Recipe revision the Dish page's shown cook was made from, when recorded (Recipe History marks it).
+    var cookRevision: RecipeCookRevision?
     /// The Dish this reader was opened for (the Dish page's Recipe tab), if any.
     @ObservationIgnored private(set) var shownForDish: UUID?
     @ObservationIgnored var reservation = UUID()
@@ -94,6 +96,16 @@ import SwiftData
     }
 }
 
+/// One cook's recorded Recipe revision (`recipe_cooks`), for marking it in Recipe History. Never inferred.
+struct RecipeCookRevision: Equatable {
+    let recipeID: UUID
+    let revision: Int
+    /// The cook's meaningful name ("Smoky Sunday"), if it has one.
+    var cookName: String?
+    /// "Used for Smoky Sunday", or "Used for this cook".
+    var label: String { "Used for \(cookName ?? "this cook")" }
+}
+
 enum RecipeManagementSheet: Identifiable {
     case edit(Recipe), history(Recipe), link(Recipe), duplicate(Recipe)
     var id: String { switch self { case .edit: "edit"; case .history: "history"; case .link: "link"; case .duplicate: "duplicate" } }
@@ -150,9 +162,12 @@ struct RecipeReaderContent: View {
                     if !recipe.isOwner, let added = recipe.creator, added.displayName.caseInsensitiveCompare(creator) != .orderedSame { Text("Added by \(added.displayName)").font(SGTheme.TypeRole.body) }
                 }
                 if let description = recipe.content.description, !description.isEmpty { Text(description).font(SGTheme.TypeRole.reading).lineSpacing(6) }
+                // The same statistics as the Dish page, scoped to this Recipe (December 10, 2026): your cooks and
+                // their average only for your own Recipe's own Dish, Sous Remakes from this Recipe. No Recipe score.
+                FoodStatsRow(scope: .recipe(recipe, dish: relatedDish))
             }
             // Facts, then the actions, then Ingredients and Method (compact reader, December 9, 2026). The cooks
-            // themselves (with their scores) are listed below; the reader shows no separate count or Recipe score.
+            // themselves (with their scores) are listed below; the statistics above are never a Recipe score.
             RecipeReadingBody(content: recipe.content) { actions }
             if showsHeader, let dish = relatedDish, cooks > 0 {
                 Divider()
@@ -162,7 +177,8 @@ struct RecipeReaderContent: View {
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
                 if let source = recipe.content.source, !source.isEmpty { Text("Source · \(source)") }
                 if let url = recipe.content.externalURL.flatMap(URL.init(string:)) { Link("Original source", destination: url) }
-                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id); SousRemakesLabel(scope: .recipe(recipe.id)) }
+                // Sous Remakes of this Recipe is in the statistics above.
+                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id) }
                 let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")"
                 if recipe.isOwner {
                     // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).
@@ -237,7 +253,8 @@ private struct RecipeReaderPresentation: ViewModifier {
             .sheet(item: $model.management, onDismiss: { Task { await reload() } }) { sheet in
                 switch sheet {
                 case .edit(let r): RecipeEditor(recipe: r) { model.recipe = $0 }
-                case .history(let r): RecipeHistoryView(recipe: r) { model.recipe = $0 }
+                case .history(let r):
+                    RecipeHistoryView(recipe: r, cookRevision: model.cookRevision?.recipeID == r.id ? model.cookRevision : nil) { model.recipe = $0 }
                 case .link(let r): RecipeDishChooser(recipe: r) { model.recipe = $0 }
                 case .duplicate(let r): RecipeEditor(draft: r.content, initiallyShared: false) { _ in }
                 }

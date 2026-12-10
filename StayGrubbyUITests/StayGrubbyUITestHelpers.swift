@@ -215,10 +215,22 @@ extension XCUIElement {
     }
 }
 extension XCUIApplication {
-    /// The Dish page's slider (December 9, 2026): "Dish", "Cooks" or "Recipe", pinned under the navigation bar.
+    /// The Dish page's slider: "Dish" or "Recipe" (Dish | Recipe, December 10, 2026), pinned under the navigation bar.
     @MainActor func openDishTab(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
         let tabs = segmentedControls["dish-tabs"]
         XCTAssertTrue(tabs.waitForExistence(timeout: 10), "Dish tabs unavailable", file: file, line: line)
         tabs.buttons[title].tap()
+    }
+    /// All Cooks is on the Dish tab (the Cooks tab was merged into Dish, December 10, 2026): selects Dish when the
+    /// slider shows (a Dish with a Recipe) and scrolls to the first cook row. False when the Dish has one cook.
+    @MainActor @discardableResult func revealDishCooks() -> Bool {
+        let tabs = segmentedControls["dish-tabs"]
+        if tabs.waitForExistence(timeout: 3) {
+            XCTAssertFalse(tabs.buttons["Cooks"].exists, "Only Dish | Recipe")
+            tabs.buttons["Dish"].tap()
+        }
+        let row = descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'")).firstMatch
+        for _ in 0..<10 where !(row.exists && row.isHittable) { swipeUp() }
+        return row.exists
     }
 }

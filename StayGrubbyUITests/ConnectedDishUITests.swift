@@ -94,10 +94,9 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         XCTAssertFalse(app.buttons["dish-view-recipe"].exists, "The Recipe is the slider's tab, not a second button")
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'overall'")).firstMatch.label, rankBefore)
         shot("Connected Dish page · Dish tab", app)
-        app.swipeDown(); app.swipeDown(); tabs.buttons["Cooks"].tap()
-        let cooks = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'version-row-'")).firstMatch
-        XCTAssertTrue(cooks.waitForExistence(timeout: 5))
-        shot("Connected Dish page · Cooks tab", app)
+        // All Cooks is part of the Dish tab (December 10, 2026): no third segment.
+        XCTAssertFalse(tabs.buttons["Cooks"].exists, "Only Dish | Recipe")
+        if app.revealDishCooks() { shot("Connected Dish page · All Cooks on the Dish tab", app) }
     }
 
     @MainActor func testSavedRecipeIsACreditedReferenceSeparateFromMyRecipes() throws {

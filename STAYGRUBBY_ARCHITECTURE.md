@@ -84,7 +84,7 @@ Completed initial ranks and re-ranks record a private dated reaction in the exis
 ## Food Bible and Recipes — Architecture V2
 
 **Connected UI Phase 1 (November 15, 2026).**
-- Every Dish route opens one Dish page with a **Dish · Cooks · Recipe** slider pinned under the navigation bar (December 9, 2026; was Dish & Ranking / Recipe) over a shared header. Each tab appears only when it has content; the slider is the only route between them (no View Recipe or Dish details buttons). Switching is immediate, and the Dish's Recipe is fetched once per page.
+- Every Dish route opens one Dish page with a **Dish | Recipe** slider pinned under the navigation bar (December 10, 2026; the December 9 Cooks tab was merged into Dish) over a shared header. The Dish tab holds the shown cook, the Dish's statistics, Cook Again, All Cooks and Dish Variations; Recipe appears only with a Recipe, and the slider is the only route between them (no View Recipe or Dish details buttons). Dish and Recipe share one statistics row (`FoodStatsRow`) with explicit scope. Switching is immediate, and the Dish's Recipe is fetched once per page.
 - Food Bible separates **My Recipes** from **Saved Recipes**, which are access-rechecked references through `recipe_tickets`; the new UI makes no copies.
 - My Kitchen shows **Total Makes** from verified local cooks.
 - **MVP stabilization (November 16, 2026).**
@@ -122,7 +122,7 @@ Rules for future reads:
 - Use these caches instead of adding per-screen ones.
 - Cloud rows and the local SwiftData library remain canonical.
 
-Detail: [FOOD_ARCHITECTURE §3.3a and §8.1](FOOD_ARCHITECTURE.md#81-the-dish-page--dish--ranking-and-recipe-tabs-current-connected-ui-phase-1-november-15-2026).
+Detail: [FOOD_ARCHITECTURE §3.3a and §8.1](FOOD_ARCHITECTURE.md#81-the-dish-page--dish-and-recipe-tabs-current-connected-ui-phase-1-november-15-2026-cooks-merged-into-dish-december-10-2026).
 
 Recipe means **how I make something**; Dish means **what I cooked and ranked**. Either exists alone. (This section describes the current Build 4 implementation; the decided unified presentation is in [FOOD_ARCHITECTURE.md](FOOD_ARCHITECTURE.md).) Food Bible indexes Recipe UUIDs once each (standalone owned Recipes plus eligible Recipes linked to the caller's Dishes) through bounded `library_index` pagination. Add Recipe offers **Paste Recipe / Add Manually**, neither requiring a Dish. Recipe Detail keeps **Rank My Version** primary, with compact Share/Send and overflow (Edit, Version History, Save as New, Link a Dish, 86 Recipe). Linking uses the photographic Dish/version selector. New Recipe creation plus exact linking is atomic.
 

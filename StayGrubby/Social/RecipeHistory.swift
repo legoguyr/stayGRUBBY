@@ -13,6 +13,8 @@ nonisolated struct RecipeRevisionContent: Codable { var content: RecipeContent; 
 
 struct RecipeHistoryView: View {
     let recipe: Recipe
+    /// The revision the Dish page's cook was made from, when recorded; marked in the list.
+    var cookRevision: RecipeCookRevision? = nil
     let restored: (Recipe) -> Void
     @Environment(\.socialRequest) private var request
     @Environment(\.dismiss) private var dismiss
@@ -30,6 +32,13 @@ struct RecipeHistoryView: View {
                             Text("Revision \(version.revision)\(version.revision == recipe.revision ? " · Current" : "")").font(SGTheme.TypeRole.headline)
                             Text(version.title).font(SGTheme.TypeRole.body)
                             Text(Date(timeIntervalSince1970: version.createdAt), format: .dateTime.month().day().year()).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                            if let cookRevision, cookRevision.revision == version.revision {
+                                // Same quiet capsule as a cook's "Latest" / "Top cook" tags.
+                                Text(cookRevision.label).font(.caption.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(SGTheme.ColorToken.accent.opacity(0.1), in: Capsule())
+                                    .accessibilityIdentifier("recipe-version-used-\(version.revision)")
+                            }
                         }.frame(minHeight: 44)
                     }.accessibilityIdentifier("recipe-version-\(version.revision)")
                 }
