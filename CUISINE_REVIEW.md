@@ -74,3 +74,14 @@ The Master Roadmap now records Cuisine as the approved near-term enhancement and
 - `TESTFLIGHT_READINESS_REVIEW.md`
 - `Website/README.md`
 - `supabase/migrations/20261020222034_dish_primary_cuisine.sql` (original checkpoint filename: `20261020214451_dish_primary_cuisine.sql`)
+
+## Suggested Cuisine from the Dish name — December 11, 2026
+
+Owner feedback: the Grub Rank Cuisine filter missed obvious Dishes (Pasta alla Norma was not Italian) because most Dishes have no Cuisine set. This supersedes the "no inference" non-goal above for **filtering and suggestion only**; stored data is unchanged.
+
+- `CuisineInference.suggestion(for:)` (`StayGrubby/Cooking/CuisineInference.swift`) maps a Dish name to one of the 26 predefined catalog Cuisines using a bundled phrase lexicon. Names are normalized with `CuisineCatalog.key`, matched on whole words, longest phrase first with each matched word consumed (so "French Toast" is American, "Korean Fried Chicken" is Korean). Explicit cuisine/place words weigh 3, dish phrases weigh their word count, and a tie between cuisines returns nothing. Simple plurals match.
+- `CookingDiscovery.filterCuisine(for:)` uses the Dish's own Cuisine first and the suggestion only when it is unset. Global ranks, scores and evidence are untouched; nothing is written.
+- The cook Details sheet shows **Use suggested: <Cuisine>** under an empty Cuisine row. Tapping it fills the draft; it is saved only through the normal Save, and the user can change it later.
+- Cost/privacy: fully on-device, deterministic, no network, model, Supabase or migration. Apple Foundation Models was considered and not used: AGENTS.md keeps it out of the V1 build, and a lexicon covers the common cases without availability checks.
+- Tests: `CuisineInferenceTests` (36 positive names, 8 quiet names, lexicon integrity, user-Cuisine precedence with an unchanged graph snapshot) plus existing `CuisineTests` and `CookingDiscoveryTests`: 23 tests pass on the iPhone 17 Simulator (iOS 27.2).
+- Limits: unknown or very personal names ("Mom's Special") get no suggestion; the lexicon can be extended with more phrases without any data change.

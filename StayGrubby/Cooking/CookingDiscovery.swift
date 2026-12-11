@@ -1,6 +1,7 @@
 import Foundation
 
-/// Presentation state only. Discovery never writes models or invokes inference.
+/// Presentation state only. Discovery never writes models or calls a model/network; an unset
+/// Cuisine falls back to the on-device `CuisineInference` lexicon for filtering only.
 nonisolated struct CookingFilters: Equatable {
     /// Browse-only selections (never stored). Within a group, any selected value matches;
     /// Avoid excludes any selected allergen. Groups combine with AND.
@@ -33,8 +34,14 @@ enum CookingDiscovery {
         }
     }
 
+    /// The user's Dish Cuisine, else a suggestion from the Dish name (never stored).
+    static func filterCuisine(for attempt: CookingAttempt) -> Cuisine? {
+        if let cuisine = attempt.dish?.cuisine { return cuisine }
+        return CuisineInference.suggestion(for: attempt.dish?.name ?? attempt.rankedItem?.name ?? "")
+    }
+
     private static func matches(_ attempt: CookingAttempt, search: String, filters: CookingFilters) -> Bool {
-        if !filters.cuisineIDs.isEmpty && !(attempt.dish?.cuisine.map { filters.cuisineIDs.contains($0.id) } ?? false) { return false }
+        if !filters.cuisineIDs.isEmpty && !(filterCuisine(for: attempt).map { filters.cuisineIDs.contains($0.id) } ?? false) { return false }
         if !filters.categories.isEmpty && !filters.categories.contains(attempt.category) { return false }
         let dietary = attempt.dietaryTags
         let allergies = attempt.allergyTags

@@ -1,0 +1,58 @@
+import Foundation
+import Testing
+@testable import StayGrubby
+
+@MainActor struct CuisineInferenceTests {
+    @Test(arguments: [
+        ("Pasta alla Norma", "italian"), ("Spaghetti Carbonara", "italian"), ("Cacio e Pepe", "italian"),
+        ("Margherita Pizza", "italian"), ("Mushroom Risotto", "italian"), ("Chicken Tikka Masala", "indian"),
+        ("Thai Green Curry", "thai"), ("Pad Thai", "thai"), ("Beef Pho", "vietnamese"), ("Banh Mi", "vietnamese"),
+        ("Fish Tacos", "mexican"), ("Chicken Enchiladas", "mexican"), ("Shakshuka", "israeli"),
+        ("Hummus Bowl", "middle-eastern"), ("Bibimbap", "korean"), ("Korean Fried Chicken", "korean"),
+        ("Tonkotsu Ramen", "japanese"), ("Pork Dumplings", "chinese"), ("Kung Pao Chicken", "chinese"),
+        ("Coq au Vin", "french"), ("French Toast", "american"), ("Smash Burger", "american"),
+        ("Shrimp and Grits", "southern-soul-food"), ("Chicken Gumbo", "cajun-creole"), ("Paella", "spanish"),
+        ("Moussaka", "greek"), ("Lamb Tagine", "moroccan"), ("Jollof Rice", "west-african"), ("Chicken Adobo", "filipino"),
+        ("Nasi Goreng", "indonesian"), ("Laksa", "malaysian"), ("Doro Wat", "ethiopian"), ("Jerk Chicken", "caribbean"),
+        ("Étouffée", "cajun-creole"), ("Za'atar Chicken", "middle-eastern"), ("katsu curry", "japanese")
+    ])
+    func suggestsObviousCuisines(_ name: String, _ id: String) {
+        #expect(CuisineInference.suggestion(for: name)?.id == id)
+    }
+
+    @Test(arguments: ["Dish 0", "Apple Cake", "Lemon Chicken Thighs", "Roast Lamb", "Soup", "", "   ", "Mom's Special"])
+    func staysQuietWithoutEvidence(_ name: String) {
+        #expect(CuisineInference.suggestion(for: name) == nil)
+    }
+
+    @Test func suggestionsAreCatalogCuisinesAndPhrasesAreUnique() {
+        let ids = Set(CuisineCatalog.predefined.map(\.id))
+        #expect(CuisineInference.entries.allSatisfy { ids.contains($0.1) })
+        let phrases = CuisineInference.entries.map(\.0)
+        #expect(Set(phrases).count == phrases.count)
+        #expect(phrases.allSatisfy { CuisineCatalog.key($0).lowercased() == $0 })
+    }
+
+    @Test func filterUsesUserCuisineFirstAndInfersOnlyWhenUnset() throws {
+        let f = try CookingReRankingWorkflowTests().fixture(0)
+        defer { withExtendedLifetime(f) {} }
+        func cook(_ name: String) throws -> CookingAttempt {
+            var draft = CookingDraft(); draft.dishName = name
+            var session = RankingEngine(itemID: UUID(), orderedIDs: f.list.orderedItems.map(\.id), reaction: .fine)
+            while session.nextOpponent != nil { session.answer(.newItem) }
+            return try CookingStore.create(draft: draft, session: session, context: f.context)
+        }
+        let norma = try cook("Pasta alla Norma"), tacos = try cook("Fish Tacos"), plain = try cook("Dish 9")
+        let overridden = try cook("Lasagna")
+        var draft = CookingDraft(attempt: overridden); draft.cuisine = CuisineCatalog.resolve("Greek")
+        try CookingStore.edit(overridden, draft: draft, context: f.context)
+        let before = try CookingGraphExport.snapshot(context: f.context)
+        let all = [norma, tacos, plain, overridden]
+        let italian = CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["italian"]))
+        #expect(italian.map(\.id) == [norma.id])                // User's Greek wins over the inferred Italian.
+        #expect(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["greek"])).map(\.id) == [overridden.id])
+        #expect(norma.dish?.cuisine == nil)                    // Inference is never written.
+        #expect(try CookingGraphExport.snapshot(context: f.context) == before)
+        #expect(CookingDiscovery.entries(in: f.list, attempts: all).count == 4)
+    }
+}

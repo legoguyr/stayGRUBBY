@@ -1,0 +1,152 @@
+import Foundation
+
+/// Suggests a catalog Cuisine from a Dish name when the user has not chosen one.
+///
+/// Fully on-device and deterministic: a small bundled dish/ingredient lexicon, no network,
+/// no model and no storage. A suggestion is presentation only. It is never written to a Dish
+/// automatically; it powers the Grub Rank Cuisine filter for Dishes with no Cuisine and is
+/// offered as a one-tap "Suggested" choice in the editor. A Cuisine the user set always wins.
+nonisolated enum CuisineInference {
+    /// Explicit cuisine/place words outweigh dish words ("Thai curry" is Thai, not Indian).
+    private static let explicitWeight = 3
+
+    /// Returns a predefined catalog Cuisine, or nil when nothing matches or two cuisines tie.
+    /// Phrases match whole words, longest first, and consume their words, so "French toast"
+    /// reads as one American dish rather than the word "French".
+    static func suggestion(for dishName: String) -> Cuisine? {
+        let raw = CuisineCatalog.key(dishName).lowercased().split(separator: " ").map(String.init)
+        guard !raw.isEmpty else { return nil }
+        let singular = raw.map(singularized)
+        var scores: [String: Int] = [:], index = 0
+        while index < raw.count {
+            var matched = 1
+            for length in stride(from: min(longestPhrase, raw.count - index), through: 1, by: -1) {
+                let range = index..<(index + length)
+                let hit = lexicon[raw[range].joined(separator: " ")] ?? lexicon[singular[range].joined(separator: " ")]
+                if let hit { scores[hit.id, default: 0] += hit.weight; matched = length; break }
+            }
+            index += matched
+        }
+        guard let best = scores.values.max() else { return nil }
+        let leaders = scores.filter { $0.value == best }.map(\.key)
+        guard leaders.count == 1, let id = leaders.first else { return nil } // Ambiguous: stay quiet.
+        return CuisineCatalog.predefined.first { $0.id == id }
+    }
+
+    private static func singularized(_ word: String) -> String {
+        guard word.count > 3, word.hasSuffix("s"), !word.hasSuffix("ss"), !word.hasSuffix("us") else { return word }
+        return String(word.dropLast())
+    }
+
+    static let lexicon: [String: (id: String, weight: Int)] = Dictionary(
+        entries.map { ($0.0, (id: $0.1, weight: $0.2)) }, uniquingKeysWith: { first, _ in first })
+    private static let longestPhrase = entries.map { $0.0.split(separator: " ").count }.max() ?? 1
+
+    /// (phrase, cuisine id, weight). Multi-word phrases weigh their word count.
+    static let entries: [(String, String, Int)] = {
+        var result: [(String, String, Int)] = []
+        func add(_ id: String, explicit: [String] = [], dishes: [String]) {
+            for word in explicit { result.append((word, id, explicitWeight)) }
+            for phrase in dishes { result.append((phrase, id, phrase.split(separator: " ").count)) }
+        }
+        add("italian", explicit: ["italian", "italy", "tuscan", "sicilian", "roman", "neapolitan", "milanese", "venetian"], dishes: [
+            "pasta", "spaghetti", "linguine", "fettuccine", "tagliatelle", "pappardelle", "penne", "rigatoni", "orecchiette",
+            "bucatini", "tortellini", "ravioli", "agnolotti", "gnocchi", "lasagna", "lasagne", "risotto", "carbonara",
+            "bolognese", "amatriciana", "cacio e pepe", "alla norma", "alla vodka", "puttanesca", "arrabbiata", "pesto",
+            "aglio e olio", "alfredo", "parmigiana", "parmesan", "osso buco", "saltimbocca", "piccata", "marsala",
+            "pizza", "margherita", "calzone", "focaccia", "bruschetta", "caprese", "arancini", "polenta", "tiramisu",
+            "panna cotta", "cannoli", "gelato", "affogato", "minestrone", "ribollita", "porchetta", "burrata", "prosciutto",
+            "cacciatore", "frittata", "biscotti", "panzanella", "vitello tonnato", "alla", "al forno"])
+        add("french", explicit: ["french", "france", "provencal", "parisian", "lyonnaise"], dishes: [
+            "coq au vin", "boeuf bourguignon", "bourguignon", "ratatouille", "quiche", "croissant", "crepe", "souffle",
+            "cassoulet", "bouillabaisse", "confit", "creme brulee", "tarte tatin", "croque monsieur", "croque madame",
+            "nicoise", "gratin", "dauphinoise", "beurre blanc", "bearnaise", "hollandaise", "vichyssoise", "steak frites",
+            "moules", "madeleine", "macaron", "profiterole", "eclair", "mille feuille", "pot au feu", "blanquette",
+            "au poivre", "meuniere", "galette", "clafoutis", "baguette", "brioche"])
+        add("spanish", explicit: ["spanish", "spain", "catalan", "andalusian", "basque"], dishes: [
+            "paella", "gazpacho", "patatas bravas", "tortilla espanola", "croqueta", "gambas al ajillo", "chorizo",
+            "jamon", "pan con tomate", "salmorejo", "fideua", "crema catalana", "pimientos de padron", "albondigas", "tapas"])
+        add("greek", explicit: ["greek", "greece"], dishes: [
+            "moussaka", "souvlaki", "spanakopita", "tzatziki", "gyro", "gyros", "pastitsio", "dolmades", "avgolemono",
+            "horiatiki", "baklava", "loukoumades", "saganaki", "keftedes", "feta", "kleftiko", "tiropita", "gigantes"])
+        add("mediterranean", explicit: ["mediterranean"], dishes: [])
+        add("israeli", explicit: ["israeli", "israel"], dishes: [
+            "shakshuka", "sabich", "jachnun", "malawach", "bourekas", "challah", "rugelach", "schnitzel in pita", "amba"])
+        add("middle-eastern", explicit: ["middle eastern", "arabic", "persian", "iranian", "levantine"], dishes: [
+            "hummus", "falafel", "shawarma", "baba ganoush", "baba ghanoush", "za atar", "zaatar", "mansaf", "kabsa",
+            "mujadara", "shish tawook", "tahdig", "ghormeh sabzi", "fesenjan", "labneh", "kibbeh", "fattoush", "muhammara"])
+        add("lebanese", explicit: ["lebanese", "lebanon"], dishes: ["tabbouleh", "tabouli", "manakish", "kafta", "toum"])
+        add("turkish", explicit: ["turkish", "ottoman"], dishes: [
+            "doner", "lahmacun", "pide", "iskender", "kofte", "borek", "manti", "menemen", "simit", "kunefe", "adana kebab",
+            "imam bayildi", "cilbir", "turkish delight"])
+        add("moroccan", explicit: ["moroccan", "morocco"], dishes: [
+            "tagine", "tajine", "couscous", "harira", "bastilla", "pastilla", "chermoula", "ras el hanout", "zaalouk", "msemen"])
+        add("mexican", explicit: ["mexican", "mexico", "oaxacan", "yucatan"], dishes: [
+            "taco", "tacos", "burrito", "quesadilla", "enchilada", "tamale", "tamales", "fajita", "nachos", "guacamole",
+            "salsa verde", "pico de gallo", "mole", "pozole", "posole", "carnitas", "al pastor", "barbacoa", "birria",
+            "chilaquiles", "elote", "esquites", "tostada", "chimichanga", "sopes", "huevos rancheros", "carne asada",
+            "churro", "tres leches", "horchata", "flautas", "taquitos", "tortilla soup", "cochinita pibil", "queso fundido",
+            "chile relleno", "chiles rellenos", "tinga", "menudo", "torta"])
+        add("caribbean", explicit: ["caribbean", "jamaican", "jamaica", "cuban", "puerto rican", "trinidadian", "haitian", "dominican"], dishes: [
+            "jerk", "ackee", "saltfish", "oxtail stew", "curry goat", "rice and peas", "mofongo", "ropa vieja", "tostones",
+            "plantain", "plantains", "roti", "doubles", "griot", "pernil", "arroz con pollo", "cubano", "picadillo", "sofrito"])
+        add("indian", explicit: ["indian", "india", "punjabi", "goan", "keralan", "bengali", "gujarati"], dishes: [
+            "curry", "tikka", "tikka masala", "masala", "butter chicken", "korma", "vindaloo", "biryani", "biriyani",
+            "dal", "dhal", "daal", "naan", "chapati", "paratha", "samosa", "pakora", "bhaji", "paneer", "saag", "palak",
+            "chana", "chole", "aloo", "gobi", "tandoori", "rogan josh", "jalfrezi", "madras", "dosa", "idli", "sambar",
+            "raita", "chutney", "pulao", "kheer", "gulab jamun", "lassi", "chai", "rajma", "keema", "kofta", "makhani", "dhansak"])
+        add("chinese", explicit: ["chinese", "china", "sichuan", "szechuan", "cantonese", "hunan", "shanghai", "beijing", "peking", "taiwanese"], dishes: [
+            "kung pao", "mapo tofu", "general tso", "orange chicken", "sweet and sour", "chow mein", "lo mein", "chow fun",
+            "fried rice", "dumpling", "dumplings", "potsticker", "potstickers", "wonton", "wontons", "bao", "char siu",
+            "dim sum", "siu mai", "shumai", "xiao long bao", "hot pot", "dan dan", "egg roll", "spring roll", "egg foo young",
+            "moo shu", "mongolian beef", "beef and broccoli", "hoisin", "scallion pancake", "congee", "jiaozi",
+            "zongzi", "mooncake", "lions head", "twice cooked pork", "cashew chicken", "sesame chicken",
+            "hot and sour soup", "egg drop soup", "kung po"])
+        add("japanese", explicit: ["japanese", "japan", "tokyo", "osaka"], dishes: [
+            "sushi", "sashimi", "maki", "nigiri", "temaki", "ramen", "udon", "soba", "tempura", "teriyaki", "tonkatsu",
+            "katsu", "katsu curry", "karaage", "gyoza", "yakitori", "miso", "okonomiyaki", "takoyaki", "donburi",
+            "katsudon", "oyakodon", "gyudon", "onigiri", "edamame", "matcha", "mochi", "shabu shabu", "sukiyaki",
+            "yakisoba", "chirashi", "unagi", "dashi", "tamagoyaki", "omurice", "furikake", "ponzu"])
+        add("korean", explicit: ["korean", "korea", "seoul"], dishes: [
+            "bibimbap", "bulgogi", "kimchi", "galbi", "kalbi", "japchae", "tteokbokki", "gochujang", "kimbap", "gimbap",
+            "samgyeopsal", "jjigae", "sundubu", "bossam", "pajeon", "mandu", "dakgalbi", "korean fried chicken",
+            "jajangmyeon", "naengmyeon", "doenjang", "banchan", "hotteok"])
+        add("thai", explicit: ["thai", "thailand", "bangkok"], dishes: [
+            "pad thai", "pad see ew", "pad kra pao", "pad krapow", "green curry", "red curry", "yellow curry", "massaman",
+            "panang", "penang curry", "tom yum", "tom kha", "som tam", "larb", "khao soi", "khao pad", "drunken noodles",
+            "mango sticky rice", "satay", "pad prik", "gaeng", "kai jeow"])
+        add("vietnamese", explicit: ["vietnamese", "vietnam", "saigon", "hanoi"], dishes: [
+            "pho", "banh mi", "bun cha", "bun bo hue", "goi cuon", "summer roll", "summer rolls", "banh xeo", "com tam",
+            "bun thit nuong", "cha gio", "nuoc cham", "ca kho", "cao lau", "banh cuon"])
+        add("filipino", explicit: ["filipino", "philippine", "philippines", "pinoy"], dishes: [
+            "adobo", "sinigang", "lumpia", "pancit", "kare kare", "lechon", "sisig", "halo halo", "tocino", "longganisa",
+            "tapsilog", "silog", "bistek", "ube", "bibingka", "puto", "kinilaw", "menudo filipino"])
+        add("indonesian", explicit: ["indonesian", "indonesia", "balinese", "javanese"], dishes: [
+            "nasi goreng", "mie goreng", "rendang", "gado gado", "sambal", "soto ayam", "tempeh", "babi guling", "bakso",
+            "nasi uduk", "ayam penyet", "martabak"])
+        add("malaysian", explicit: ["malaysian", "malaysia", "penang", "singaporean", "singapore"], dishes: [
+            "laksa", "nasi lemak", "char kway teow", "roti canai", "hainanese chicken rice", "rojak",
+            "mee goreng", "kaya toast", "chili crab", "chilli crab", "bak kut teh"])
+        add("ethiopian", explicit: ["ethiopian", "ethiopia", "eritrean"], dishes: [
+            "injera", "doro wat", "wat", "tibs", "kitfo", "shiro", "berbere", "misir", "gomen", "niter kibbeh"])
+        add("west-african", explicit: ["west african", "nigerian", "nigeria", "ghanaian", "ghana", "senegalese", "ivorian"], dishes: [
+            "jollof", "egusi", "fufu", "suya", "puff puff", "waakye", "thieboudienne", "yassa", "kelewele", "moi moi",
+            "banku", "groundnut stew", "peanut stew", "pepper soup", "attieke", "chin chin"])
+        add("southern-soul-food", explicit: ["southern", "soul food"], dishes: [
+            "fried chicken", "chicken and waffles", "biscuits and gravy", "collard greens", "collards", "cornbread",
+            "grits", "shrimp and grits", "chicken fried steak", "country fried steak", "hush puppies", "black eyed peas",
+            "hoppin john", "candied yams", "peach cobbler", "sweet potato pie", "pimento cheese", "fried green tomatoes",
+            "chitlins", "banana pudding", "smothered pork chops", "mac and cheese", "macaroni and cheese", "pecan pie"])
+        add("cajun-creole", explicit: ["cajun", "creole", "louisiana", "new orleans", "nola"], dishes: [
+            "gumbo", "jambalaya", "etouffee", "po boy", "po boys", "beignet", "beignets", "boudin", "andouille",
+            "red beans and rice", "crawfish", "dirty rice", "muffuletta", "remoulade", "maque choux", "blackened"])
+        add("american", explicit: ["american", "usa", "texas", "tex mex", "californian", "new england", "nashville", "buffalo"], dishes: [
+            "burger", "burgers", "cheeseburger", "hamburger", "smash burger", "hot dog", "hot dogs", "bbq", "barbecue",
+            "brisket", "pulled pork", "ribs", "meatloaf", "pot roast", "buffalo wings", "chicken wings", "wings",
+            "clam chowder", "lobster roll", "philly cheesesteak", "cheesesteak", "sloppy joe", "chili con carne",
+            "pancakes", "waffles", "french toast", "apple pie", "brownie", "brownies", "chocolate chip cookies",
+            "cheesecake", "smores", "blt", "club sandwich", "grilled cheese", "corn dog", "tater tots", "casserole",
+            "cobb salad", "caesar salad", "cinnamon rolls", "deviled eggs", "coleslaw", "potato salad", "nachos supreme"])
+        return result
+    }()
+}

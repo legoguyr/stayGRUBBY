@@ -87,6 +87,7 @@ Product priority lives in Roadmap A; this is the implementation view. "Released"
 | App-wide UI consistency / design system v2 | Implemented, Verified (focused UI), iPhone pending | UI_ARCHITECTURE §13; remaining exceptions §13.5 |
 | Separate Cooks; Recipe → Dish details; contextual + | Implemented, Verified (UI) | — |
 | Grub Rank views **Dishes / All Cooks / Grub Folders** (Dec 11, 2026, Claude; replaces All Dishes / Grub Folders) | Implemented, Verified (unit + focused UI); owner iPhone acceptance pending | `GrubRankSection` (`.dishes` default, `.cooks`, `.folders` behind `dish_collections`); Dishes uses `RankingsDisplayMode.topVersion` + `dishPositions`; app-only, no ranking/data/server change |
+| Suggested Cuisine from Dish name (Dec 11, 2026, Claude) | Implemented, Verified (unit: `CuisineInferenceTests`, `CuisineTests`, `CookingDiscoveryTests`, 23 tests); owner iPhone acceptance pending | `CuisineInference.suggestion(for:)` lexicon → `CookingDiscovery.filterCuisine`; `CookingDetailsSheet` "Use suggested". App-only, no schema/sync/server change. Apple Foundation Models deliberately not used (not compiled in V1 per AGENTS.md) |
 | Full-screen photo viewer | Implemented (Dish and post heroes) | Recipe photos and avatars next |
 | Multiple-photo galleries | Planned | Reuse photo infrastructure; no new Storage writes until designed |
 | Shop This Dish | Planned (post-V1) | `DishDetailsSection.shop` + engagement accessory slot; needs privacy/legal review |

@@ -162,4 +162,4 @@ Phase 3B was validated October 8, 2026: complete scheme **94 tests / 120 executi
 
 ## Optional primary Cuisine
 
-Dish owns one optional Cuisine, shared by every CookingAttempt/version. It is separate from Course, tags, allergens, dietary metadata and Source; no value is inferred or backfilled. See [CUISINE_REVIEW.md](CUISINE_REVIEW.md) for catalog/custom identity, normalization, additive migration, sync and display-only global-rank filtering.
+Dish owns one optional Cuisine, shared by every CookingAttempt/version. It is separate from Course, tags, allergens, dietary metadata and Source; no value is backfilled or stored by inference. Since December 11, 2026 an unset Cuisine is suggested from the Dish name by the on-device `CuisineInference` lexicon, used only for Grub Rank filtering and a one-tap editor suggestion ([CUISINE_REVIEW.md](CUISINE_REVIEW.md#suggested-cuisine-from-the-dish-name--december-11-2026)). See [CUISINE_REVIEW.md](CUISINE_REVIEW.md) for catalog/custom identity, normalization, additive migration, sync and display-only global-rank filtering.

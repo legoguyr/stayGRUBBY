@@ -24,6 +24,14 @@ struct CookingDetailsSheet: View {
                         LabeledContent("Source", value: draft.source?.summary ?? "None")
                     } else {
                         row("Cuisine", value: draft.cuisine?.label ?? "None") { cuisine = true }.accessibilityIdentifier("dish-cuisine")
+                        if draft.cuisine == nil, let suggested = CuisineInference.suggestion(for: draft.dishName) {
+                            // Offered, never applied silently; the user's own choice always wins.
+                            Button { draft.cuisine = suggested } label: {
+                                Label("Use suggested: \(suggested.label)", systemImage: "sparkles")
+                                    .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }.accessibilityIdentifier("dish-cuisine-suggestion")
+                        }
                         row("Source", value: draft.source?.summary ?? "None") { source = true }.accessibilityIdentifier("dish-source-type")
                     }
                 } header: { Text("This Dish") } footer: { Text(inherited ? "Shared by every cook of this Dish. Edit them from Edit Cook." : "Shared by every cook of this Dish.") }
