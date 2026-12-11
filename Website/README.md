@@ -35,7 +35,7 @@ Without the app, the website explains beta access and privacy, and keeps Support
 
 ## Branded copy refresh (December 11, 2026)
 
-**On branch `claude/project-thread-eth3df`; not deployed; waiting on owner approval of the preview.** Merging to `main` deploys it. The owner tried an Apple-style V3 redesign and preferred V2, so the V2 layout and styles stay. Owner direction: more branded "___ it." taglines and #stayGRUBBY voice.
+**Owner-approved and deployed December 11, 2026:** merge `d0b5060` ([PR 1](https://github.com/legoguyr/stayGRUBBY/pull/1)); the Workers Build (`deploy-production.sh`, including the live gate) passed as Worker version `98de12c0-3429-4457-96e6-0482012219b8`. The owner tried an Apple-style V3 redesign and preferred V2, so the V2 layout and styles stay. Owner direction: more branded "___ it." taglines and #stayGRUBBY voice.
 
 - Hero eyebrow "Cook it. Rank it. Grub it."; lede ends "Pass the best to your Sous Chefs."
 - How It Works is "How to stay grubby": Cook it. / Rank it. / Save it. / Pass it. ("Want to share your Dish? Post it to The Pass for your Sous Chefs to see.")
