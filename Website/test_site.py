@@ -78,7 +78,7 @@ class SiteTests(unittest.TestCase):
         expected = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", canonical)
         expected = expected.replace("**", "").replace("#", "")
         self.assertEqual(" ".join("".join(doc.article_text).split()), " ".join(expected.split()))
-        self.assertIn("November 24, 2026", " ".join(doc.article_text))
+        self.assertIn("December 11, 2026", " ".join(doc.article_text))
 
     def test_build_refuses_unexpected_files_in_publish_directory(self):
         (self.output / "internal-notes.md").write_text("Synthetic internal fixture")
@@ -140,8 +140,17 @@ class SiteTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out:
             build(Path(out), store)
             index = (Path(out) / "index.html").read_text()
-            self.assertEqual(index.count(f'<a class="button" href="{store}">Download on the App Store</a>'), 2)
-            self.assertIn(f'<a class="pill-button" href="{store}">Download on the App Store</a>', index)
+            # Apple's rules: one badge per layout, outside every animation, with the trademark credit.
+            self.assertEqual(index.count("app-store-badge.svg"), 1)
+            hero = index[index.index('<section class="hero"'):index.index('<section class="how"')]
+            self.assertIn(f'<a class="store-badge" href="{store}"><img src="/assets/brand/app-store-badge.svg" '
+                          'alt="Download on the App Store" width="120" height="40"></a>', hero)
+            self.assertNotIn("reveal", hero)
+            self.assertEqual(index.count(f'<a class="button" href="{store}">Download on the App Store</a>'), 1)
+            self.assertIn(f'<a class="pill-button" href="{store}">Get the app</a>', index)
+            self.assertIn("App Store is a service mark of Apple Inc.", index[index.index('<footer'):])
+            self.assertEqual((Path(out) / "assets/brand/app-store-badge.svg").read_bytes(),
+                             (Path(__file__).parent / "media/brand/app-store-badge.svg").read_bytes())
             self.assertIn('<meta name="apple-itunes-app" content="app-id=1234567890">', index)
             for page_file in Path(out).glob("*.html"):
                 text = page_file.read_text().lower()
@@ -150,6 +159,8 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn("iphone beta", text, page_file.name)
         current = (self.output / "index.html").read_text()
         self.assertNotIn("apple-itunes-app", current)
+        self.assertNotIn("app-store-badge", current)
+        self.assertNotIn("Apple Inc.", current)
 
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()

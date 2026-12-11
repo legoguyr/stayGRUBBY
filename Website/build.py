@@ -39,7 +39,7 @@ def policy_html(text):
 
 DESCRIPTION = "Rank everything you cook, keep the Recipes worth making again and share your best cooks with friends. StayGrubby for iPhone."
 BRAND = ROOT / "Website/media/brand"
-BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png"]
+BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png", "app-store-badge.svg"]
 
 
 def page(title, route, content, extra_class="", action=None, social=None, store_id=None):
@@ -48,6 +48,8 @@ def page(title, route, content, extra_class="", action=None, social=None, store_
     header_end = (f'<a class="pill-button" href="{action[0]}">{action[1]}</a>' if action else
                   '<nav aria-label="Main navigation"><a href="/privacy">Privacy</a><a href="/support">Support</a></nav>')
     banner = f'\n  <meta name="apple-itunes-app" content="app-id={store_id}">' if store_id else ''
+    # Apple's badge rules require the trademark credit wherever the App Store badge appears (store mode only).
+    credit = f'<p class="legal-credit">{home.APPLE_CREDIT}</p>' if store_id else ''
     og = (f'\n  <meta property="og:image" content="https://staygrubby.com/assets/media/{social["file"]}">'
           f'\n  <meta property="og:image:width" content="{social["width"]}"><meta property="og:image:height" content="{social["height"]}">'
           f'\n  <meta property="og:image:alt" content="{html.escape(social["alt"], quote=True)}">'
@@ -78,7 +80,7 @@ def page(title, route, content, extra_class="", action=None, social=None, store_
     {header_end}
   </header>
   <main id="main" class="{extra_class}">{content}</main>
-  <footer class="site-footer"><span>© 2026 StayGrubby</span><a href="/privacy">Privacy Policy</a><a href="/community-guidelines">Community Guidelines</a><a href="/support">Support</a><a href="mailto:support@staygrubby.com">support@staygrubby.com</a></footer>
+  <footer class="site-footer"><span>© 2026 StayGrubby</span><a href="/privacy">Privacy Policy</a><a href="/community-guidelines">Community Guidelines</a><a href="/support">Support</a><a href="mailto:support@staygrubby.com">support@staygrubby.com</a>{credit}</footer>
 </body>
 </html>
 '''
@@ -131,10 +133,13 @@ def build(output, distribution=None):
     association = json.loads((ROOT / 'Website/association.json').read_text())
     (output / ".well-known/apple-app-site-association").write_text(json.dumps(association, separators=(',', ':')), encoding="utf-8")
     text = POLICY.read_text(encoding="utf-8")
-    assert "Effective date: November 24, 2026" in text
+    assert "Effective date: December 11, 2026" in text
     # Website V2 homepage: CTAs come from the same validated Apple destination the Worker uses for /beta.
     home_destination = distribution_url(distribution)
     action = home.cta(home_destination)
+    if home.is_store(home_destination):
+        # The hero holds the page's one App Store badge, so the sticky header pill stays short.
+        action = (action[0], "Get the app")
     social = media["social-card"] if media["social-card"]["present"] else None
     (output / "index.html").write_text(page("StayGrubby — Your food, ranked.", "/", home.home(home_destination), "home", action, social,
                                             app_store_id(home_destination)), encoding="utf-8")

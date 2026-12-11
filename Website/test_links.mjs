@@ -51,15 +51,17 @@ test('referral is bounded, optional and only carried to the same native destinat
  assert.equal(destination(new URL(base+'?ref=Abcd_01234567890&redirect=bad')),null);
 });
 
-test('App Store launch flip: store URL gives download wording and a Smart App Banner, never beta wording',()=>{
+test('App Store launch flip: store URL gives Apple\'s badge, its credit and a Smart App Banner, never beta wording',()=>{
  const store='https://apps.apple.com/us/app/staygrubby/id1234567890';
  assert.deepEqual(acquisition(store),{url:store,store:true,appID:'1234567890'});
  assert.equal(acquisition('https://apps.apple.com/us/app/bad_slug/id1').url,null);
  for(const html of [fallback('staygrubby://open/r/'+id,false,false,store),fallback(null,false,true,store)]){
-  assert(html.includes(`<a class="button" href="${store}">Download on the App Store</a>`));
+  assert(html.includes(`<a class="store-badge" href="${store}"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a>`));
+  assert.equal(html.match(/app-store-badge\.svg/g).length,1);
+  assert(html.includes('App Store is a service mark of Apple Inc.'));
   assert(html.includes('<meta name="apple-itunes-app" content="app-id=1234567890">'));
   assert(!/testflight|in beta|beta access/i.test(html));
  }
  const beta=fallback(null,false,true,'https://testflight.apple.com/join/EXAMPLE1');
- assert(beta.includes('We’re in beta.')&&!beta.includes('apple-itunes-app'));
+ assert(beta.includes('We’re in beta.')&&!beta.includes('apple-itunes-app')&&!beta.includes('app-store-badge')&&!beta.includes('Apple Inc.'));
 });

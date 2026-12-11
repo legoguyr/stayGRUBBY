@@ -33,9 +33,27 @@ def icon(name):
                   r'<svg class="glyph" viewBox="\1" fill="currentColor" aria-hidden="true" focusable="false">', svg, count=1)
 
 
+# Apple's official black "Download on the App Store" badge (US-UK English), byte-for-byte as Apple serves it on
+# developer.apple.com/app-store/marketing/guidelines. Apple's rules: never modify, angle or animate it; at least 40 px
+# tall on screen with clear space of a quarter of its height; one badge per layout; credit Apple's trademarks.
+BADGE_PATH = "/assets/brand/app-store-badge.svg"
+APPLE_CREDIT = ("Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. "
+                "App Store is a service mark of Apple Inc., registered in the U.S. and other countries.")
+
+
+def store_badge(href):
+    """The single App Store badge on a layout. Shown only once distribution.json holds the live App Store URL."""
+    return (f'<a class="store-badge" href="{href}"><img src="{BADGE_PATH}" alt="Download on the App Store" '
+            f'width="120" height="40"></a>')
+
+
+def is_store(destination):
+    return bool(destination and destination.startswith("https://apps.apple.com/"))
+
+
 def cta(destination):
     """Homepage acquisition from Website/distribution.json; /beta stays available for existing links."""
-    if destination and destination.startswith("https://apps.apple.com/"):
+    if is_store(destination):
         return destination, "Download on the App Store", "Free for iPhone"
     if destination:
         return destination, "Join the Beta", "iPhone beta · via Apple TestFlight"
@@ -157,6 +175,9 @@ def home(destination):
     media = slots()
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
     button = f'<a class="button" href="{href}">{label}</a>'
+    # After launch the hero carries Apple's badge (one per layout, outside every animation); the closing section
+    # keeps the text button because it rises in on scroll and Apple's badge must never animate.
+    hero_action = store_badge(href) if is_store(destination) else button
 
     hero_visual = pair(media, "hero-screen", "dish-lamb", versus_card, ("Tap the better cook",), eager=True)
 
@@ -179,7 +200,7 @@ def home(destination):
         <p class="eyebrow">Cook it. Rank it. Grub it.</p>
         <h1 id="hero-title">Your food, <em>ranked.</em></h1>
         <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
-        <div class="cta">{button}<p class="cta-note">{note}</p></div>
+        <div class="cta">{hero_action}<p class="cta-note">{note}</p></div>
       </div>
       <div class="hero-visual">{hero_visual}</div>
     </section>
