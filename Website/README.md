@@ -33,15 +33,14 @@ The handler now returns direct 200 fallbacks retaining the validated destination
 
 Without the app, the website explains beta access and privacy, and keeps Support/Privacy available. `distribution.json` holds the verified Apple acquisition URL. iOS Universal Links depend on installation/provisioning, Apple association caching and the recipient's browser preference. Same-domain Safari navigation may stay in Safari; use the explicit Open button or long-press from Messages/Mail.
 
-## Website V3 Apple-style homepage
+## Branded copy refresh (December 11, 2026)
 
-**Built December 11, 2026 on branch `claude/project-thread-eth3df`; not deployed. Waiting on owner approval of the preview** (owner direction, December 11: "a dynamic Apple-style website, just the one page, with the necessary links at the bottom and Join at the top"). Merging to `main` deploys it, so merge only after Guy approves.
+**On branch `claude/project-thread-eth3df`; not deployed; waiting on owner approval of the preview.** Merging to `main` deploys it. The owner tried an Apple-style V3 redesign and preferred V2, so the V2 layout and styles stay. Owner direction: more branded "___ it." taglines and #stayGRUBBY voice.
 
-- **Page.** One page, no JavaScript, same CSP: a sticky header with the official wordmark and the Join/Download pill, a centred hero ("Your food, ranked.") over a full-width red stage where two tutorial example cards fan apart, a manifesto whose lines light up as they scroll past, oversized Cook. / Rank. / Remember. / Share. rows, three full-bleed feature chapters (Grub Rank on white, My Kitchen · Food Bible on cream, The Pass on charcoal), a full-bleed red Download band, and a footer with Privacy Policy, Community Guidelines, Support and the support address.
-- **Dark mode.** The whole site (Privacy, Support, Community Guidelines and the Worker fallbacks too) follows `prefers-color-scheme`, using the app's dark tokens: background `#171615`, surfaces `#22201E`/`#302C28` and the dark accent `#FF6B63` for red text. Buttons keep `#CB1015` with white text.
-- **Motion.** CSS scroll-driven animations only (`animation-timeline: view()`/`scroll()`), opt-in under `prefers-reduced-motion: no-preference`, and everything is fully visible where the browser lacks support. The headline and CTA never wait on an animation.
-- **Honest media.** Unchanged from V2: missing screenshots fall back to tutorial example cards captioned "Illustrative preview", and owner media slots in `media/media.json` replace them automatically.
-- **Preview.** Local: `python3 Website/build.py && node Website/preview.mjs`. The owner preview is a private claude.ai page built from the same `public/` output with relative paths (it is not a deployment path and does not run the Worker).
+- Hero eyebrow "Cook it. Rank it. Grub it."; lede ends "Pass the best to your Sous Chefs."
+- How It Works is "How to stay grubby": Cook it. / Rank it. / Save it. / Pass it. ("Want to share your Dish? Post it to The Pass for your Sous Chefs to see.")
+- Features title "Your kitchen. Your rank. Your grub."; The Pass feature is "Post it. Pass it. Get Hands." and ends with #stayGRUBBY; the Download band carries a #stayGRUBBY eyebrow.
+- The homepage header (with the Join/Download pill) is sticky, solid white. Footer links are unchanged: Privacy Policy, Community Guidelines, Support.
 
 ## App Store launch switch
 

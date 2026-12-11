@@ -57,9 +57,8 @@ def page(title, route, content, extra_class="", action=None, social=None, store_
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#171615" media="(prefers-color-scheme: dark)">{banner}
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">{banner}
   <meta name="description" content="{DESCRIPTION}">
   <title>{html.escape(title)}</title>
   <link rel="canonical" href="https://staygrubby.com{route}">
@@ -74,12 +73,12 @@ def page(title, route, content, extra_class="", action=None, social=None, store_
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header{' home-header' if action else ''}"><div class="header-inner">
-    <a class="brand" href="/" aria-label="StayGrubby home"><img src="/assets/brand/wordmark-480.png" srcset="/assets/brand/wordmark-240.png 240w, /assets/brand/wordmark-480.png 480w" sizes="(min-width: 641px) 120px, 104px" width="480" height="480" alt="#stayGRUBBY"></a>
+  <header class="site-header{' home-header' if action else ''}">
+    <a class="brand" href="/" aria-label="StayGrubby home"><img src="/assets/brand/wordmark-480.png" srcset="/assets/brand/wordmark-240.png 240w, /assets/brand/wordmark-480.png 480w" sizes="(min-width: 641px) 168px, 128px" width="480" height="480" alt="#stayGRUBBY"></a>
     {header_end}
-  </div></header>
+  </header>
   <main id="main" class="{extra_class}">{content}</main>
-  <footer class="site-footer"><span>© 2026 StayGrubby</span><nav aria-label="Legal and support"><a href="/privacy">Privacy Policy</a><a href="/community-guidelines">Community Guidelines</a><a href="/support">Support</a><a href="mailto:support@staygrubby.com">support@staygrubby.com</a></nav></footer>
+  <footer class="site-footer"><span>© 2026 StayGrubby</span><a href="/privacy">Privacy Policy</a><a href="/community-guidelines">Community Guidelines</a><a href="/support">Support</a><a href="mailto:support@staygrubby.com">support@staygrubby.com</a></footer>
 </body>
 </html>
 '''

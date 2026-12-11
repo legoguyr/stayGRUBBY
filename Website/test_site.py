@@ -127,7 +127,7 @@ class SiteTests(unittest.TestCase):
         self.assertIn(f'<a class="pill-button" href="{DISTRIBUTION}">Join the Beta</a>', html)
         self.assertIn("iPhone beta · via Apple TestFlight", html)
         store = "https://apps.apple.com/us/app/staygrubby/id1234567890"
-        self.assertEqual(home.cta(distribution_url(store)), (store, "Download on the App Store", "Free on iPhone"))
+        self.assertEqual(home.cta(distribution_url(store)), (store, "Download on the App Store", "Free for iPhone"))
         self.assertEqual(home.cta(None), ("/beta", "Join the Beta", "iPhone beta"))
 
     def test_app_store_launch_flip_removes_every_beta_mention(self):
@@ -153,24 +153,20 @@ class SiteTests(unittest.TestCase):
 
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()
-        for section in ['id="hero-title"', 'id="how-title"', 'class="manifesto"', 'aria-label="Grub Rank"',
-                        'aria-label="My Kitchen · Food Bible"', 'aria-label="The Pass"', 'id="download-title"']:
+        for section in ['id="hero-title"', 'id="how-title"', 'id="features-title"', 'id="download-title"']:
             self.assertIn(section, html)
-        # Website V3: Privacy, Community Guidelines and Support stay in the footer; Join/Download stays in the header.
+        # Privacy, Community Guidelines and Support stay in the footer; Join/Download stays in the header.
         footer = html[html.index('<footer'):]
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook", "Rank", "Remember", "Share", "Grub Rank", "My Kitchen · Food Bible", "The Pass"]:
+        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "My Kitchen · Food Bible", "The Pass"]:
             self.assertIn(verb, html)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
         examples = html.count('class="card example')
-        # The hero stage fans two example cards (This or that? and Grub Rank) when no hero screenshot exists.
-        slots = home.slots()
-        expected = 2 * (not slots["hero-screen"]["present"]) + sum(not slots[s]["present"] for s in ["rank-screen", "kitchen-screen", "pass-screen"])
-        self.assertEqual(examples, expected)
+        self.assertEqual(examples, sum(not home.slots()[s]["present"] for s in ["hero-screen", "rank-screen", "kitchen-screen", "pass-screen"]))
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)
         self.assertEqual(html.count('<figcaption>Illustrative preview</figcaption>'), examples)
         self.assertNotIn('<script', html)
