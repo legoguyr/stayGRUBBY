@@ -117,26 +117,6 @@
    "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
   },
   {
-   "name": "dish-radiatore",
-   "kind": "photo",
-   "file": "dish-radiatore.jpg",
-   "width": 720,
-   "height": 900,
-   "alt": "Kale Radiatore, cooked and ranked in StayGrubby",
-   "title": "Kale Radiatore",
-   "need": "Owner's own photo of Kale Radiatore (any iPhone photo; centre-cropped to 4:5)"
-  },
-  {
-   "name": "dish-mushroom-risotto",
-   "kind": "photo",
-   "file": "dish-mushroom-risotto.jpg",
-   "width": 720,
-   "height": 900,
-   "alt": "Mushroom Risotto, cooked and ranked in StayGrubby",
-   "title": "Mushroom Risotto",
-   "need": "Owner's own photo of Mushroom Risotto (any iPhone photo; centre-cropped to 4:5)"
-  },
-  {
    "name": "social-card",
    "kind": "social",
    "file": "social-card.jpg",

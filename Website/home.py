@@ -53,62 +53,61 @@ def preview(card):
     return f'<figure class="preview">{card}<figcaption>Illustrative preview</figcaption></figure>'
 
 
-# Tutorial examples (illustrative names/scores; shown as labelled example cards, never as screenshots).
+# Illustrative app cards. They use the owner's real Dish names (December 11, 2026) but invent no scores, dates or
+# activity, and are always captioned "Illustrative preview"; a supplied screenshot replaces each one.
 def rank_card():
-    rows = [("Rack of Lamb", "9.4"), ("Mushroom Risotto", "8.8"), ("Pan-Seared Duck Breast", "8.1"), ("Chicken Piccata", "6.9")]
+    rows = ["Herb-Crusted Lamb Chops", "Honey-Chili Duck Breast", "Chimichurri Ribeye Sandwich", "Pasta alla Norma"]
     items = "".join(
         f'<li><span class="rank-no">{i}</span><span class="rank-name">{name}'
-        + ('<small>Signature Dish</small>' if i <= 3 else '') + f'</span><span class="score">{score}</span></li>'
-        for i, (name, score) in enumerate(rows, 1))
-    return (f'<div class="card example" role="img" aria-label="Illustrative example of a Grub Rank: Rack of Lamb 9.4, Mushroom Risotto 8.8, '
-            f'Pan-Seared Duck Breast 8.1 and Chicken Piccata 6.9; the top three are Signature Dishes.">'
+        + ('<small>Signature Dish</small>' if i <= 3 else '') + '</span></li>'
+        for i, name in enumerate(rows, 1))
+    return (f'<div class="card example" role="img" aria-label="Illustrative example of a Grub Rank: Herb-Crusted Lamb Chops first, then '
+            f'Honey-Chili Duck Breast, Chimichurri Ribeye Sandwich and Pasta alla Norma; the top three are Signature Dishes.">'
             f'<p class="card-head">{icon("TabRankFill")}Grub Rank</p><ol class="rank-list">{items}</ol></div>')
 
 
-def kitchen_card():
-    cooks = [("Grilled Rack of Lamb", "Oct 2"), ("Sous Vide Rack of Lamb", "Oct 19"), ("Herb-Crusted Rack of Lamb", "Nov 8")]
-    rows = "".join(f'<li><span>{name}</span><time>{date}</time></li>' for name, date in cooks)
-    return ('<div class="card example" role="img" aria-label="Illustrative example of a Dish: Rack of Lamb with three cooks: Grilled, Sous Vide and '
-            'Herb-Crusted; the Herb-Crusted Rack of Lamb Recipe is saved in Food Bible.">'
-            '<p class="eyebrow">Dish</p><p class="card-title">Rack of Lamb</p><p class="muted">3 cooks</p>'
-            f'<ul class="cook-list">{rows}</ul>'
-            '<div class="recipe-chip"><p class="eyebrow">Food Bible</p><p class="card-title small">Herb-Crusted Rack of Lamb</p>'
-            '<p class="muted">Serves 4 · 1 hr</p></div></div>')
-
-
-def pass_card():
-    return ('<div class="card example" role="img" aria-label="Illustrative example of a post on The Pass: Herb-Crusted Rack of Lamb, scored 9.4, '
-            'with 4 Hands from Sous Chefs.">'
-            f'<p class="card-head">{icon("TabPassFill")}The Pass<span class="pill">9.4</span></p>'
-            '<p class="card-title">Herb-Crusted Rack of Lamb</p><p>Herb-crusted rack of lamb for Sunday dinner.</p>'
-            '<p class="hands"><span aria-hidden="true">🙌</span> 4 Hands</p></div>')
-
-
 def versus_card():
-    return ('<div class="card example versus" role="img" aria-label="Illustrative example of a comparison: Mushroom Risotto or Pan-Seared Duck Breast. '
-            'Mushroom Risotto is chosen."><p class="card-title">This or that?</p>'
-            '<div class="picks"><p class="pick chosen">Mushroom Risotto<span class="check" aria-hidden="true">✓</span></p>'
-            '<p class="or" aria-hidden="true">or</p><p class="pick">Pan-Seared Duck Breast</p></div></div>')
+    return ('<div class="card example versus" role="img" aria-label="Illustrative example of a comparison: Herb-Crusted Lamb Chops or '
+            'Honey-Chili Duck Breast. The lamb chops are chosen."><p class="card-title">This or that?</p>'
+            '<div class="picks"><p class="pick chosen">Herb-Crusted Lamb Chops<span class="check" aria-hidden="true">✓</span></p>'
+            '<p class="or" aria-hidden="true">or</p><p class="pick">Honey-Chili Duck Breast</p></div></div>')
 
 
-# Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
+def kitchen_card():
+    cooks = ["Butternut Squash Risotto", "Mushroom Risotto"]
+    rows = "".join(f'<li><span>{name}</span><span class="cook-tag">Cook {n}</span></li>' for n, name in enumerate(cooks, 1))
+    return ('<div class="card example" role="img" aria-label="Illustrative example of a Dish: Risotto with two cooks, Butternut Squash Risotto '
+            'and Mushroom Risotto, and a Cook Again button.">'
+            '<p class="eyebrow">Dish</p><p class="card-title">Risotto</p><p class="muted">2 cooks</p>'
+            f'<ul class="cook-list">{rows}</ul><p class="chip-button">Cook Again</p></div>')
+
+
 def recipe_card():
-    rows = ["2 racks of lamb, frenched", "3 tbsp Dijon mustard", "1 cup panko", "2 tbsp chopped rosemary and thyme"]
+    rows = ["1 large eggplant, cubed", "1 lb rigatoni", "28 oz San Marzano tomatoes", "Ricotta salata and basil"]
     items = "".join(f"<li>{row}</li>" for row in rows)
-    return ('<div class="card example" role="img" aria-label="Illustrative example of a Recipe in Food Bible: Herb-Crusted Rack of Lamb, '
-            'serves 4, 1 hour, with its ingredients.">'
-            f'<p class="card-head">{icon("TabKitchenFill")}Food Bible</p><p class="card-title">Herb-Crusted Rack of Lamb</p>'
-            '<p class="muted">Serves 4 · 1 hr</p><ul class="cook-list ingredients">' + items + '</ul></div>')
+    return ('<div class="card example" role="img" aria-label="Illustrative example of a Recipe in Food Bible: Pasta alla Norma with its '
+            'ingredients and a servings control.">'
+            f'<p class="card-head">{icon("TabKitchenFill")}Food Bible</p><p class="card-title">Pasta alla Norma</p>'
+            '<p class="servings"><span aria-hidden="true">−</span>Serves 4<span aria-hidden="true">+</span></p>'
+            '<ul class="cook-list ingredients">' + items + '</ul></div>')
 
 
 def paste_card():
     return ('<div class="card example paste" role="img" aria-label="Illustrative example of Paste Recipe: pasted recipe text becomes an editable '
-            'Recipe draft with a title, servings and ingredients.">'
-            '<p class="card-title">Paste Recipe</p><p class="pasted">french onion soup — 6 onions sliced thin, 4 tbsp butter, '
+            'French Onion Soup draft to review before saving.">'
+            '<p class="card-title">Paste Recipe</p><p class="pasted">french onion soup: 6 onions sliced thin, 4 tbsp butter, '
             'cook low 45 min till jammy, splash of sherry, 6 cups beef stock…</p>'
             '<p class="arrow" aria-hidden="true">↓</p>'
             '<div class="recipe-chip"><p class="eyebrow">Draft · review before saving</p><p class="card-title small">French Onion Soup</p>'
-            '<p class="muted">Serves 6 · 6 ingredients · 5 steps</p></div></div>')
+            '<p class="muted">Ingredients and steps, ready to edit</p></div></div>')
+
+
+def pass_card():
+    return ('<div class="card example" role="img" aria-label="Illustrative example of a post on The Pass: Chimichurri Ribeye Sandwich with '
+            'Give Hands and Make My Version.">'
+            f'<p class="card-head">{icon("TabPassFill")}The Pass</p>'
+            '<p class="card-title">Chimichurri Ribeye Sandwich</p><p class="muted">Posted to The Pass</p>'
+            '<p class="post-actions"><span class="chip-button ghost">🙌 Give Hands</span><span class="chip-button">Make My Version</span></p></div>')
 
 
 # Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
@@ -120,19 +119,35 @@ STEPS = [
     ("Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see."),
 ]
 
+# (screenshot slot, owner photo slot, fallback card, glyph, name, title, line)
 FEATURES = [
-    ("rank-screen", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
+    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
      "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes. "
      "You'll find out what you really cook best."),
-    ("kitchen-screen", kitchen_card, "TabKitchenFill", "My Kitchen", "One Dish. Every cook.",
+    ("kitchen-screen", "dish-risotto", kitchen_card, "TabKitchenFill", "My Kitchen", "One Dish. Every cook.",
      "Every time you make a Dish lands in one place, so you can see which cook was the best and Cook Again."),
-    ("recipe-screen", recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
+    ("recipe-screen", "dish-norma", recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
      "Keep every Recipe worth making again, scale servings on the fly and see each change in Recipe History."),
-    ("paste-screen", paste_card, "TabKitchenFill", "Paste Recipe", "Paste it. Cook it.",
+    ("paste-screen", "dish-onion-soup", paste_card, "TabKitchenFill", "Paste Recipe", "Paste it. Cook it.",
      "Paste a Recipe from anywhere and StayGrubby turns it into a clean draft. You review it, tweak it and save."),
-    ("pass-screen", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
+    ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
      "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌, grab your Recipe and Make My Version. #stayGRUBBY"),
 ]
+
+
+def photo(spec, eager=False):
+    loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
+    return (f'<img class="dish-photo" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
+            f'alt="{html.escape(spec["alt"], quote=True)}" {loading}>')
+
+
+def composite(media, shot, dish, card, eager=False):
+    """Owner food photo with the app (screenshot, or the captioned example card) floating over it.
+    Without the photo it degrades to the plain V2 tinted panel."""
+    app = phone(media[shot], eager) if media[shot]["present"] else preview(card())
+    if not media[dish]["present"]:
+        return f'<div class="feature-visual">{app}</div>'
+    return f'<div class="feature-visual has-photo"><div class="photo-frame">{photo(media[dish], eager)}</div><div class="float">{app}</div></div>'
 
 
 def home(destination):
@@ -141,38 +156,21 @@ def home(destination):
     button = f'<a class="button" href="{href}">{label}</a>'
 
     lead = media["dish-lamb"]
-    if media["hero-screen"]["present"]:
-        hero_visual = phone(media["hero-screen"], eager=True)
-    elif lead["present"]:
-        # Food first: the owner's #1 Dish fills the red stage.
-        hero_visual = (f'<figure class="hero-photo"><img src="/assets/media/{lead["file"]}" width="{lead["width"]}" height="{lead["height"]}" '
-                       f'alt="{html.escape(lead["alt"], quote=True)}" fetchpriority="high"><figcaption><span>{html.escape(lead["badge"])}</span>'
-                       f'{html.escape(lead["title"])}</figcaption></figure>')
+    if lead["present"]:
+        hero_visual = (f'<div class="hero-visual has-photo"><div class="photo-frame">{photo(lead, eager=True)}'
+                       f'<p class="tag"><span>{html.escape(lead["badge"])}</span>{html.escape(lead["title"])}</p></div>'
+                       f'<div class="float">' + (phone(media["hero-screen"]) if media["hero-screen"]["present"] else preview(versus_card()))
+                       + '</div></div>')
     else:
-        hero_visual = '<div class="stack">' + preview(versus_card()) + '</div>'
-
+        hero_visual = '<div class="hero-visual">' + (phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"]
+                                                      else '<div class="stack">' + preview(versus_card()) + '</div>') + '</div>'
 
     steps = "".join(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span><h3>{verb}</h3><p>{line}</p></li>'
                     for n, (verb, line) in enumerate(STEPS, 1))
 
-    # The owner's own Dishes, only the photos that were supplied; no section at all without them.
-    hero_is_lead = lead["present"] and not media["hero-screen"]["present"]
-    dishes = [spec for spec in media.values() if spec["kind"] == "photo" and spec["present"] and not (hero_is_lead and spec is lead)]
-    gallery = ''
-    if dishes:
-        tiles = "".join(
-            f'<li class="dish-tile"><img src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
-            f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async"><p>'
-            + (f'<small>{html.escape(spec["badge"])}</small>' if spec.get("badge") else '') + f'{html.escape(spec["title"])}</p></li>'
-            for spec in dishes)
-        gallery = (f'<section class="dishes" aria-labelledby="dishes-title"><h2 id="dishes-title" class="section-title reveal">'
-                   f'Cooked, ranked and Passed.</h2><p class="section-lede">Real Dishes from the kitchen behind #stayGRUBBY.</p>'
-                   f'<ul class="dish-strip">{tiles}</ul></section>')
-
     features = []
-    for slot, card, glyph, name, title, line in FEATURES:
-        visual = phone(media[slot]) if media[slot]["present"] else preview(card())
-        features.append(f'<article class="feature reveal"><div class="feature-visual">{visual}</div><div class="feature-copy">'
+    for shot, dish, card, glyph, name, title, line in FEATURES:
+        features.append(f'<article class="feature">{composite(media, shot, dish, card)}<div class="feature-copy reveal">'
                         f'<p class="feature-name">{icon(glyph)}{name}</p><h3>{title}</h3><p>{line}</p></div></article>')
 
     return f'''<section class="hero" aria-labelledby="hero-title">
@@ -182,9 +180,8 @@ def home(destination):
         <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
-      <div class="hero-visual">{hero_visual}</div>
+      {hero_visual}
     </section>
-    {gallery}
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
       <ol class="steps">{steps}</ol>
