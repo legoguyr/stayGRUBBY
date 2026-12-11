@@ -76,11 +76,11 @@ final class CuisineUITests: StayGrubbyUITestCase {
         select("Basque", id: "cuisine-option-custom:basque home cooking", in: app); app.closeRankingFilters()
         XCTAssertTrue(row.waitForExistence(timeout: 5)); XCTAssertEqual(row.label, globalLabel)
         app.buttons["clear-filters"].tap()
+        // The filter lists only cuisines the user's cooked Dishes have (Dec 11): Italian is gone.
         app.openRankingFilterGroup("cuisine")
-        select("Italian", id: "cuisine-option-italian", in: app); app.closeRankingFilters()
-        XCTAssertTrue(app.staticTexts["No filter matches"].waitForExistence(timeout: 5))
-        XCTAssertFalse(row.exists)
-        app.buttons["clear-filters"].tap()
+        XCTAssertTrue(app.buttons["cuisine-option-custom:basque home cooking"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["cuisine-option-italian"].exists)
+        app.closeRankingFilters()
         openDish(row, app); app.cookAction("detail-edit-cook").tap()
         tap(app.buttons["dish-cuisine"], in: app)
         let search = app.textFields["cuisine-search"]

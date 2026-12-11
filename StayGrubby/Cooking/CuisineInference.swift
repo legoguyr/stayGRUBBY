@@ -1,53 +1,71 @@
 import Foundation
 
-/// Suggests a catalog Cuisine from a Dish name when the user has not chosen one.
+/// Suggests catalog Cuisines from a Dish name when the user has not chosen one.
 ///
-/// Fully on-device and deterministic: a small bundled dish/ingredient lexicon, no network,
-/// no model and no storage. A suggestion is presentation only. It is never written to a Dish
-/// automatically; it powers the Grub Rank Cuisine filter for Dishes with no Cuisine and is
-/// offered as a one-tap "Suggested" choice in the editor. A Cuisine the user set always wins.
+/// Fully on-device and deterministic: a bundled dish/ingredient lexicon, no network, model or
+/// storage. Suggestions are presentation only. They are never written to a Dish automatically;
+/// they power the Grub Rank Cuisine filter for Dishes with no Cuisine and are offered as one-tap
+/// "Use suggested" choices in the editor. A Cuisine the user set always wins.
+///
+/// Fusion names match every cuisine they clearly name ("Korean Tacos" → Korean and Mexican).
+/// Weak, widely shared words ("curry", "BBQ", "dumplings") count only when nothing stronger
+/// matched, so "Japanese Curry" is Japanese and plain "Curry" is Indian.
 nonisolated enum CuisineInference {
-    /// Explicit cuisine/place words outweigh dish words ("Thai curry" is Thai, not Indian).
-    private static let explicitWeight = 3
-
-    /// Returns a predefined catalog Cuisine, or nil when nothing matches or two cuisines tie.
-    /// Phrases match whole words, longest first, and consume their words, so "French toast"
-    /// reads as one American dish rather than the word "French".
-    static func suggestion(for dishName: String) -> Cuisine? {
+    /// Every suggested catalog Cuisine, strongest first; empty when nothing matches.
+    /// Phrases match whole words, longest first, and consume their words, so "French Onion
+    /// Soup" is one French phrase and "Korean Fried Chicken" is not Southern fried chicken.
+    static func suggestions(for dishName: String) -> [Cuisine] {
         let raw = CuisineCatalog.key(dishName).lowercased().split(separator: " ").map(String.init)
-        guard !raw.isEmpty else { return nil }
+        guard !raw.isEmpty else { return [] }
         let singular = raw.map(singularized)
-        var scores: [String: Int] = [:], index = 0
+        var strong: [String: Int] = [:], weak: [String: Int] = [:], index = 0
         while index < raw.count {
             var matched = 1
             for length in stride(from: min(longestPhrase, raw.count - index), through: 1, by: -1) {
                 let range = index..<(index + length)
-                let hit = lexicon[raw[range].joined(separator: " ")] ?? lexicon[singular[range].joined(separator: " ")]
-                if let hit { scores[hit.id, default: 0] += hit.weight; matched = length; break }
+                let phrase = raw[range].joined(separator: " "), singularPhrase = singular[range].joined(separator: " ")
+                guard let id = lexicon[phrase] ?? lexicon[singularPhrase] else { continue }
+                if weakPhrases.contains(phrase) || weakPhrases.contains(singularPhrase) { weak[id, default: 0] += length }
+                else { strong[id, default: 0] += length }
+                matched = length; break
             }
             index += matched
         }
-        guard let best = scores.values.max() else { return nil }
-        let leaders = scores.filter { $0.value == best }.map(\.key)
-        guard leaders.count == 1, let id = leaders.first else { return nil } // Ambiguous: stay quiet.
-        return CuisineCatalog.predefined.first { $0.id == id }
+        let scores = strong.isEmpty ? weak : strong
+        return CuisineCatalog.predefined.filter { scores[$0.id] != nil }
+            .sorted { scores[$0.id]! > scores[$1.id]! }
     }
+
+    /// The strongest suggestion, if any.
+    static func suggestion(for dishName: String) -> Cuisine? { suggestions(for: dishName).first }
 
     private static func singularized(_ word: String) -> String {
         guard word.count > 3, word.hasSuffix("s"), !word.hasSuffix("ss"), !word.hasSuffix("us") else { return word }
         return String(word.dropLast())
     }
 
-    static let lexicon: [String: (id: String, weight: Int)] = Dictionary(
-        entries.map { ($0.0, (id: $0.1, weight: $0.2)) }, uniquingKeysWith: { first, _ in first })
+    static let lexicon: [String: String] = Dictionary(entries.map { ($0.0, $0.1) }, uniquingKeysWith: { first, _ in first })
     private static let longestPhrase = entries.map { $0.0.split(separator: " ").count }.max() ?? 1
 
-    /// (phrase, cuisine id, weight). Multi-word phrases weigh their word count.
-    static let entries: [(String, String, Int)] = {
-        var result: [(String, String, Int)] = []
+    /// Shared across many cuisines; used only when nothing stronger is in the name.
+    static let weakPhrases: Set<String> = [
+        "curry", "masala", "bbq", "barbecue", "wings", "chicken wings", "ribs", "chorizo", "feta", "satay", "pesto",
+        "plantain", "plantains", "casserole", "alla", "parmesan", "dumpling", "dumplings", "spring roll", "egg roll",
+        "fried rice", "roti", "kofta", "chai", "chutney", "torta", "pancakes", "waffles", "cheesecake", "brownie",
+        "brownies", "buffalo", "gratin", "confit", "hoisin", "sambal", "miso", "salsa verde",
+        "croissant", "baguette", "brioche", "galette", "gelato", "fried chicken", "cornbread", "tempeh", "tapas"]
+
+    /// Cuisines a Dish counts under in Grub Rank: the user's own Cuisine, else every suggestion.
+    static func filterCuisines(name: String, saved: Cuisine?) -> [Cuisine] {
+        saved.map { [$0] } ?? suggestions(for: name)
+    }
+
+    /// (phrase, cuisine id). Explicit cuisine/place words and dish phrases are both strong
+    /// unless listed in `weakPhrases`.
+    static let entries: [(String, String)] = {
+        var result: [(String, String)] = []
         func add(_ id: String, explicit: [String] = [], dishes: [String]) {
-            for word in explicit { result.append((word, id, explicitWeight)) }
-            for phrase in dishes { result.append((phrase, id, phrase.split(separator: " ").count)) }
+            for phrase in explicit + dishes { result.append((phrase, id)) }
         }
         add("italian", explicit: ["italian", "italy", "tuscan", "sicilian", "roman", "neapolitan", "milanese", "venetian"], dishes: [
             "pasta", "spaghetti", "linguine", "fettuccine", "tagliatelle", "pappardelle", "penne", "rigatoni", "orecchiette",
@@ -59,7 +77,7 @@ nonisolated enum CuisineInference {
             "cacciatore", "frittata", "biscotti", "panzanella", "vitello tonnato", "alla", "al forno"])
         add("french", explicit: ["french", "france", "provencal", "parisian", "lyonnaise"], dishes: [
             "coq au vin", "boeuf bourguignon", "bourguignon", "ratatouille", "quiche", "croissant", "crepe", "souffle",
-            "cassoulet", "bouillabaisse", "confit", "creme brulee", "tarte tatin", "croque monsieur", "croque madame",
+            "cassoulet", "bouillabaisse", "confit", "creme brulee", "tarte tatin", "croque monsieur", "croque madame", "french toast", "pain perdu", "french onion soup", "onion soup",
             "nicoise", "gratin", "dauphinoise", "beurre blanc", "bearnaise", "hollandaise", "vichyssoise", "steak frites",
             "moules", "madeleine", "macaron", "profiterole", "eclair", "mille feuille", "pot au feu", "blanquette",
             "au poivre", "meuniere", "galette", "clafoutis", "baguette", "brioche"])
@@ -108,7 +126,7 @@ nonisolated enum CuisineInference {
             "katsudon", "oyakodon", "gyudon", "onigiri", "edamame", "matcha", "mochi", "shabu shabu", "sukiyaki",
             "yakisoba", "chirashi", "unagi", "dashi", "tamagoyaki", "omurice", "furikake", "ponzu"])
         add("korean", explicit: ["korean", "korea", "seoul"], dishes: [
-            "bibimbap", "bulgogi", "kimchi", "galbi", "kalbi", "japchae", "tteokbokki", "gochujang", "kimbap", "gimbap",
+            "bibimbap", "bulgogi", "kimchi", "kimchi fried rice", "korean bbq", "korean barbecue", "galbi", "kalbi", "japchae", "tteokbokki", "gochujang", "kimbap", "gimbap",
             "samgyeopsal", "jjigae", "sundubu", "bossam", "pajeon", "mandu", "dakgalbi", "korean fried chicken",
             "jajangmyeon", "naengmyeon", "doenjang", "banchan", "hotteok"])
         add("thai", explicit: ["thai", "thailand", "bangkok"], dishes: [
@@ -144,8 +162,8 @@ nonisolated enum CuisineInference {
             "burger", "burgers", "cheeseburger", "hamburger", "smash burger", "hot dog", "hot dogs", "bbq", "barbecue",
             "brisket", "pulled pork", "ribs", "meatloaf", "pot roast", "buffalo wings", "chicken wings", "wings",
             "clam chowder", "lobster roll", "philly cheesesteak", "cheesesteak", "sloppy joe", "chili con carne",
-            "pancakes", "waffles", "french toast", "apple pie", "brownie", "brownies", "chocolate chip cookies",
-            "cheesecake", "smores", "blt", "club sandwich", "grilled cheese", "corn dog", "tater tots", "casserole",
+            "pancakes", "waffles", "french dip", "apple pie", "brownie", "brownies", "chocolate chip cookies",
+            "cheesecake", "new york cheesecake", "smores", "blt", "club sandwich", "grilled cheese", "corn dog", "tater tots", "casserole",
             "cobb salad", "caesar salad", "cinnamon rolls", "deviled eggs", "coleslaw", "potato salad", "nachos supreme"])
         return result
     }()

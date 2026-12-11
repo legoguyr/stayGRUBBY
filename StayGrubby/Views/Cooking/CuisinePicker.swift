@@ -37,8 +37,18 @@ struct CuisineOptions: View {
     }
 
     private var saved: [Cuisine] { dishes.compactMap(\.cuisine) }
-    private var options: [Cuisine] {
+    /// Filtering lists only cuisines the user's cooked Dishes count under (set or suggested),
+    /// plus anything already selected; editors list the full catalog.
+    private var available: [Cuisine] {
         let all = CuisineCatalog.options(saved: saved + [selection].compactMap { $0 })
+        guard let filterSelection else { return all }
+        let present = Set(dishes.filter { !$0.attempts.isEmpty }
+            .flatMap { CuisineInference.filterCuisines(name: $0.name, saved: $0.cuisine) }.map(\.id))
+            .union(filterSelection.wrappedValue)
+        return all.filter { present.contains($0.id) }
+    }
+    private var options: [Cuisine] {
+        let all = available
         let key = CuisineCatalog.key(search)
         if key.isEmpty { return all }
         let exact = CuisineCatalog.existing(search, saved: saved)
@@ -49,6 +59,9 @@ struct CuisineOptions: View {
                 if filterSelection == nil {
                     Button(allowsCreation ? "No cuisine" : "All cuisines") { choose(nil) }
                         .accessibilityIdentifier("cuisine-clear")
+                }
+                if filterSelection != nil, available.isEmpty {
+                    Text("No cuisines in your Grub Rank yet.").foregroundStyle(.secondary)
                 }
                 Section(search.isEmpty ? "Cuisines" : "Results") {
                     ForEach(options) { cuisine in

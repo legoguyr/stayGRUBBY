@@ -24,13 +24,15 @@ struct CookingDetailsSheet: View {
                         LabeledContent("Source", value: draft.source?.summary ?? "None")
                     } else {
                         row("Cuisine", value: draft.cuisine?.label ?? "None") { cuisine = true }.accessibilityIdentifier("dish-cuisine")
-                        if draft.cuisine == nil, let suggested = CuisineInference.suggestion(for: draft.dishName) {
+                        if draft.cuisine == nil {
                             // Offered, never applied silently; the user's own choice always wins.
-                            Button { draft.cuisine = suggested } label: {
-                                Label("Use suggested: \(suggested.label)", systemImage: "sparkles")
-                                    .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
-                                    .contentShape(Rectangle())
-                            }.accessibilityIdentifier("dish-cuisine-suggestion")
+                            ForEach(CuisineInference.suggestions(for: draft.dishName).prefix(3)) { suggested in
+                                Button { draft.cuisine = suggested } label: {
+                                    Label("Use suggested: \(suggested.label)", systemImage: "sparkles")
+                                        .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+                                        .contentShape(Rectangle())
+                                }.accessibilityIdentifier("dish-cuisine-suggestion-\(suggested.id)")
+                            }
                         }
                         row("Source", value: draft.source?.summary ?? "None") { source = true }.accessibilityIdentifier("dish-source-type")
                     }

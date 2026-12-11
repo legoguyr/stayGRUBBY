@@ -10,7 +10,7 @@ import Testing
         ("Fish Tacos", "mexican"), ("Chicken Enchiladas", "mexican"), ("Shakshuka", "israeli"),
         ("Hummus Bowl", "middle-eastern"), ("Bibimbap", "korean"), ("Korean Fried Chicken", "korean"),
         ("Tonkotsu Ramen", "japanese"), ("Pork Dumplings", "chinese"), ("Kung Pao Chicken", "chinese"),
-        ("Coq au Vin", "french"), ("French Toast", "american"), ("Smash Burger", "american"),
+        ("Coq au Vin", "french"), ("French Toast", "french"), ("French Dip", "american"), ("Japanese Curry", "japanese"), ("Kimchi Fried Rice", "korean"), ("Fried Rice", "chinese"), ("Curry", "indian"), ("Smash Burger", "american"),
         ("Shrimp and Grits", "southern-soul-food"), ("Chicken Gumbo", "cajun-creole"), ("Paella", "spanish"),
         ("Moussaka", "greek"), ("Lamb Tagine", "moroccan"), ("Jollof Rice", "west-african"), ("Chicken Adobo", "filipino"),
         ("Nasi Goreng", "indonesian"), ("Laksa", "malaysian"), ("Doro Wat", "ethiopian"), ("Jerk Chicken", "caribbean"),
@@ -23,6 +23,19 @@ import Testing
     @Test(arguments: ["Dish 0", "Apple Cake", "Lemon Chicken Thighs", "Roast Lamb", "Soup", "", "   ", "Mom's Special"])
     func staysQuietWithoutEvidence(_ name: String) {
         #expect(CuisineInference.suggestion(for: name) == nil)
+    }
+
+    @Test(arguments: [
+        ("Korean Tacos", ["korean", "mexican"]), ("Korean BBQ Tacos", ["korean", "mexican"]), ("Birria Ramen", ["mexican", "japanese"]),
+        ("Thai Green Curry", ["thai"]), ("Japanese Curry", ["japanese"]), ("Kimchi Fried Rice", ["korean"]),
+        ("Sushi Burrito", ["mexican", "japanese"]), ("Butter Chicken Pizza", ["italian", "indian"])
+    ])
+    func fusionNamesCountUnderEveryNamedCuisine(_ name: String, _ ids: [String]) {
+        #expect(Set(CuisineInference.suggestions(for: name).map(\.id)) == Set(ids))
+    }
+
+    @Test func weakWordsAreLexiconPhrases() {
+        #expect(CuisineInference.weakPhrases.allSatisfy { CuisineInference.lexicon[$0] != nil })
     }
 
     @Test func suggestionsAreCatalogCuisinesAndPhrasesAreUnique() {
@@ -43,16 +56,19 @@ import Testing
             return try CookingStore.create(draft: draft, session: session, context: f.context)
         }
         let norma = try cook("Pasta alla Norma"), tacos = try cook("Fish Tacos"), plain = try cook("Dish 9")
+        let fusion = try cook("Korean Tacos")
         let overridden = try cook("Lasagna")
         var draft = CookingDraft(attempt: overridden); draft.cuisine = CuisineCatalog.resolve("Greek")
         try CookingStore.edit(overridden, draft: draft, context: f.context)
         let before = try CookingGraphExport.snapshot(context: f.context)
-        let all = [norma, tacos, plain, overridden]
+        let all = [norma, tacos, plain, overridden, fusion]
         let italian = CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["italian"]))
         #expect(italian.map(\.id) == [norma.id])                // User's Greek wins over the inferred Italian.
         #expect(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["greek"])).map(\.id) == [overridden.id])
         #expect(norma.dish?.cuisine == nil)                    // Inference is never written.
         #expect(try CookingGraphExport.snapshot(context: f.context) == before)
-        #expect(CookingDiscovery.entries(in: f.list, attempts: all).count == 4)
+        #expect(CookingDiscovery.entries(in: f.list, attempts: all).count == 5)
+        #expect(Set(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["mexican"])).map(\.id)) == [tacos.id, fusion.id])
+        #expect(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["korean"])).map(\.id) == [fusion.id])
     }
 }

@@ -34,14 +34,13 @@ enum CookingDiscovery {
         }
     }
 
-    /// The user's Dish Cuisine, else a suggestion from the Dish name (never stored).
-    static func filterCuisine(for attempt: CookingAttempt) -> Cuisine? {
-        if let cuisine = attempt.dish?.cuisine { return cuisine }
-        return CuisineInference.suggestion(for: attempt.dish?.name ?? attempt.rankedItem?.name ?? "")
+    /// The user's Dish Cuisine, else every suggestion from the Dish name (never stored).
+    static func filterCuisines(for attempt: CookingAttempt) -> [Cuisine] {
+        CuisineInference.filterCuisines(name: attempt.dish?.name ?? attempt.rankedItem?.name ?? "", saved: attempt.dish?.cuisine)
     }
 
     private static func matches(_ attempt: CookingAttempt, search: String, filters: CookingFilters) -> Bool {
-        if !filters.cuisineIDs.isEmpty && !(filterCuisine(for: attempt).map { filters.cuisineIDs.contains($0.id) } ?? false) { return false }
+        if !filters.cuisineIDs.isEmpty && !filterCuisines(for: attempt).contains(where: { filters.cuisineIDs.contains($0.id) }) { return false }
         if !filters.categories.isEmpty && !filters.categories.contains(attempt.category) { return false }
         let dietary = attempt.dietaryTags
         let allergies = attempt.allergyTags
