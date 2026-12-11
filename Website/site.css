@@ -133,14 +133,13 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .paste .pasted { font-size: .88rem; color: var(--muted); background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-top: 10px; font-style: italic; }
 .paste .arrow { text-align: center; color: var(--accent); font-weight: 800; margin: 6px 0; }
 
-/* A few of the owner's own Dish photos: small rounded rectangles peeking out behind the app card. */
-.with-snap { position: relative; }
-.with-snap > :not(.snap) { position: relative; z-index: 1; }
-.snap { position: absolute; z-index: 0; width: 112px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 18px; border: 4px solid var(--white); box-shadow: var(--shadow); }
-.hero-snap { top: 18px; right: 18px; rotate: 5deg; }
-.hero-visual.with-snap { padding-top: 104px; }
-.feature-snap { top: 16px; right: 16px; rotate: -4deg; }
-.feature-visual.with-snap { padding-top: 96px; }
+/* The owner's Dish photo and the app work as a pair: a large photo with the app card overlapping it.
+   Mobile: photo on top, card overlapping its lower edge. Desktop: photo on one side, card on the other. */
+.with-snap { position: relative; display: block; padding: 20px 18px 28px; }
+.with-snap .snap { position: relative; z-index: 0; display: block; width: 80%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 26px; box-shadow: var(--shadow); rotate: -2deg; }
+.with-snap > :not(.snap) { position: relative; z-index: 1; width: min(300px, 84%); margin: -130px 0 0 auto; }
+.hero-visual.with-snap .snap { border: 5px solid var(--white); }
+.hero-visual.with-snap .preview figcaption { color: var(--white); }
 
 @media (min-width: 641px) {
   :root { --gutter: 32px; }
@@ -163,13 +162,15 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .feature:nth-of-type(even) .feature-visual { order: 2; }
   .feature-visual { padding: 64px 40px; min-height: 480px; }
   .download-inner { padding: 96px 40px; }
-  .snap { width: 168px; border-radius: 24px; }
-  .hero-snap { top: 32px; right: 32px; }
-  .hero-visual.with-snap { padding-top: 64px; }
-  .feature-snap { top: 28px; right: 28px; }
-  .feature:nth-of-type(even) .feature-snap { right: auto; left: 28px; rotate: 4deg; }
-  .feature-visual.with-snap { padding-top: 64px; }
-  .with-snap .card { margin-top: 70px; }
+  .with-snap { padding: 40px; min-height: 620px; }
+  .with-snap .snap { width: 72%; border-radius: 30px; }
+  .with-snap > :not(.snap) { position: absolute; right: 28px; bottom: 40px; margin: 0; }
+  .hero-visual.with-snap > .preview, .feature-visual.with-snap > .preview, .with-snap > .phone, .with-snap > .stack { width: 300px; }
+  .with-snap > .stack .preview, .with-snap > .stack .card { width: 100%; }
+  .with-snap > .stack .card { padding: 20px; font-size: 1rem; rotate: -1.5deg; }
+  .hero-visual.with-snap > .preview .card, .feature-visual.with-snap > .preview .card { width: 100%; padding: 20px; font-size: 1rem; }
+  .feature:nth-of-type(even) .with-snap .snap { margin-left: auto; rotate: 2deg; }
+  .feature:nth-of-type(even) .with-snap > :not(.snap) { right: auto; left: 28px; }
 }
 
 /* Motion: opt-in only. Content is fully visible without support or with Reduce Motion. */
@@ -180,12 +181,14 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   @supports (animation-timeline: view()) {
     .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     /* A little drama: photos tilt in, and the hero photo lifts away as you scroll past. */
-    .feature-snap { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    .feature-snap { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+    .feature-visual.with-snap > :not(.snap) { animation: card-up linear both; animation-timeline: view(); animation-range: entry 20% cover 50%; }
     .hero-snap { animation: lift-away linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
   }
 }
-@keyframes snap-in { from { opacity: 0; transform: translateY(60px) rotate(12deg) scale(.85); } to { opacity: 1; transform: none; } }
-@keyframes lift-away { to { transform: translateY(-50%) rotate(10deg); } }
+@keyframes snap-in { from { opacity: 0; transform: translateY(50px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes card-up { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
+@keyframes lift-away { to { transform: translateY(-12%) scale(1.04); } }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
