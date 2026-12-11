@@ -160,13 +160,15 @@ class SiteTests(unittest.TestCase):
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "My Kitchen · Food Bible", "The Pass"]:
+        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "My Kitchen", "Food Bible", "Paste Recipe", "The Pass", "Make My Version"]:
             self.assertIn(verb, html)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
         examples = html.count('class="card example')
-        self.assertEqual(examples, sum(not home.slots()[s]["present"] for s in ["hero-screen", "rank-screen", "kitchen-screen", "pass-screen"]))
+        self.assertEqual(examples, sum(not home.slots()[s]["present"] for s in ["hero-screen", "rank-screen", "kitchen-screen", "recipe-screen", "paste-screen", "pass-screen"]))
+        # The Dish photo strip only exists when the owner supplied photos.
+        self.assertEqual('class="dish-strip"' in html, any(sp["present"] for sp in home.slots().values() if sp["kind"] == "photo"))
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)
         self.assertEqual(html.count('<figcaption>Illustrative preview</figcaption>'), examples)
         self.assertNotIn('<script', html)
@@ -188,6 +190,8 @@ class SiteTests(unittest.TestCase):
             self.assertIn('<img src="/assets/media/rank-screen.jpg" width="590" height="1279" alt="Grub Rank on iPhone" loading="lazy"', page_html)
             for spec in manifest["slots"]:
                 if spec["kind"] == "photo":
+                    spec["alt"] = ""
+                    (media / "media.json").write_text(json.dumps(manifest))
                     (media / spec["file"]).write_bytes(b"fixture without alt text")
                     with self.assertRaises(ValueError):
                         home.MEDIA = media

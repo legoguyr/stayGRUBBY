@@ -92,20 +92,46 @@ def versus_card():
 
 
 # Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
+def recipe_card():
+    rows = ["2 racks of lamb, frenched", "3 tbsp Dijon mustard", "1 cup panko", "2 tbsp chopped rosemary and thyme"]
+    items = "".join(f"<li>{row}</li>" for row in rows)
+    return ('<div class="card example" role="img" aria-label="Illustrative example of a Recipe in Food Bible: Herb-Crusted Rack of Lamb, '
+            'serves 4, 1 hour, with its ingredients.">'
+            f'<p class="card-head">{icon("TabKitchenFill")}Food Bible</p><p class="card-title">Herb-Crusted Rack of Lamb</p>'
+            '<p class="muted">Serves 4 · 1 hr</p><ul class="cook-list ingredients">' + items + '</ul></div>')
+
+
+def paste_card():
+    return ('<div class="card example paste" role="img" aria-label="Illustrative example of Paste Recipe: pasted recipe text becomes an editable '
+            'Recipe draft with a title, servings and ingredients.">'
+            '<p class="card-title">Paste Recipe</p><p class="pasted">french onion soup — 6 onions sliced thin, 4 tbsp butter, '
+            'cook low 45 min till jammy, splash of sherry, 6 cups beef stock…</p>'
+            '<p class="arrow" aria-hidden="true">↓</p>'
+            '<div class="recipe-chip"><p class="eyebrow">Draft · review before saving</p><p class="card-title small">French Onion Soup</p>'
+            '<p class="muted">Serves 6 · 6 ingredients · 5 steps</p></div></div>')
+
+
+# Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
+# The story: rank your food, find out what you cook best, share it with your Sous Chefs.
 STEPS = [
-    ("cook", "Cook it.", "One Dish. Every cook, with photos."),
-    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself."),
-    ("remember", "Save it.", "Save the Recipes worth making again in your Food Bible."),
-    ("share", "Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see."),
+    ("Cook it.", "Log every cook of a Dish, with photos."),
+    ("Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself."),
+    ("Save it.", "Keep the Recipes worth making again in your Food Bible."),
+    ("Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see."),
 ]
 
 FEATURES = [
-    ("rank-screen", versus_card, "TabRankFill", "Grub Rank", "This or that?",
-     "No stars, no sliders. Quick picks build your Grub Rank, and your top three are your Signature Dishes. Rank it and settle it."),
-    ("kitchen-screen", kitchen_card, "TabKitchenFill", "My Kitchen · Food Bible", "One Dish. Every cook.",
-     "Every cook of a Dish in one place. Recipes worth making again live in Food Bible."),
+    ("rank-screen", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
+     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes. "
+     "You'll find out what you really cook best."),
+    ("kitchen-screen", kitchen_card, "TabKitchenFill", "My Kitchen", "One Dish. Every cook.",
+     "Every time you make a Dish lands in one place, so you can see which cook was the best and Cook Again."),
+    ("recipe-screen", recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
+     "Keep every Recipe worth making again, scale servings on the fly and see each change in Recipe History."),
+    ("paste-screen", paste_card, "TabKitchenFill", "Paste Recipe", "Paste it. Cook it.",
+     "Paste a Recipe from anywhere and StayGrubby turns it into a clean draft. You review it, tweak it and save."),
     ("pass-screen", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
-     "Cooked something worth bragging about? Post it to The Pass and your Sous Chefs Give Hands 🙌. #stayGRUBBY"),
+     "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌, grab your Recipe and Make My Version. #stayGRUBBY"),
 ]
 
 
@@ -115,15 +141,22 @@ def home(destination):
     button = f'<a class="button" href="{href}">{label}</a>'
 
     hero_visual = phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"] else (
-        '<div class="stack">' + preview(rank_card()) + '</div>')
+        '<div class="stack">' + preview(versus_card()) + '</div>')
 
-    steps = []
-    for n, (slot, verb, line) in enumerate(STEPS, 1):
-        spec = media["photo-" + slot]
-        photo = (f'<img class="step-photo" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
-                 f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async">') if spec["present"] else ''
-        steps.append(f'<li class="step reveal{" has-photo" if photo else ""}">{photo}<span class="step-no" aria-hidden="true">0{n}</span>'
-                     f'<h3>{verb}</h3><p>{line}</p></li>')
+    steps = "".join(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span><h3>{verb}</h3><p>{line}</p></li>'
+                    for n, (verb, line) in enumerate(STEPS, 1))
+
+    # The owner's own Dishes, only the photos that were supplied; no section at all without them.
+    dishes = [spec for spec in media.values() if spec["kind"] == "photo" and spec["present"]]
+    gallery = ''
+    if dishes:
+        tiles = "".join(
+            f'<li class="dish-tile"><img src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
+            f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async"><p>{html.escape(spec["title"])}</p></li>'
+            for spec in dishes)
+        gallery = (f'<section class="dishes" aria-labelledby="dishes-title"><h2 id="dishes-title" class="section-title reveal">'
+                   f'Cooked, ranked and Passed.</h2><p class="section-lede">Real Dishes from the kitchen behind #stayGRUBBY.</p>'
+                   f'<ul class="dish-strip">{tiles}</ul></section>')
 
     features = []
     for slot, card, glyph, name, title, line in FEATURES:
@@ -135,14 +168,15 @@ def home(destination):
       <div class="hero-copy">
         <p class="eyebrow">Cook it. Rank it. Grub it.</p>
         <h1 id="hero-title">Your food, <em>ranked.</em></h1>
-        <p class="lede">Rank everything you cook. Keep the Recipes worth making again. Pass the best to your Sous Chefs.</p>
+        <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
       <div class="hero-visual">{hero_visual}</div>
     </section>
+    {gallery}
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
-      <ol class="steps">{"".join(steps)}</ol>
+      <ol class="steps">{steps}</ol>
     </section>
     <section class="features" aria-labelledby="features-title">
       <h2 id="features-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>

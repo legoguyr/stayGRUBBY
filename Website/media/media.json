@@ -1,23 +1,138 @@
 {
-  "note": "Owner-supplied public media slots. Add a file with `python3 Website/prepare_media.py slot <name> <source>`; build.py publishes only slots whose file exists and lists the rest as missing. Never use private libraries, debug fixtures or invented screens.",
-  "slots": [
-    {"name": "hero-screen", "kind": "screenshot", "file": "hero-screen.jpg", "width": 590, "height": 1279,
-     "alt": "StayGrubby on iPhone", "need": "Current iPhone screenshot for the hero (Grub Rank or a This-or-that comparison), safe demo account, portrait 1179x2556 or 1290x2796"},
-    {"name": "rank-screen", "kind": "screenshot", "file": "rank-screen.jpg", "width": 590, "height": 1279,
-     "alt": "Grub Rank on iPhone", "need": "Grub Rank screen with Signature Dishes"},
-    {"name": "kitchen-screen", "kind": "screenshot", "file": "kitchen-screen.jpg", "width": 590, "height": 1279,
-     "alt": "My Kitchen on iPhone", "need": "My Kitchen or a Dish page showing every cook, or Food Bible"},
-    {"name": "pass-screen", "kind": "screenshot", "file": "pass-screen.jpg", "width": 590, "height": 1279,
-     "alt": "The Pass on iPhone", "need": "The Pass with a posted cook and Hands, demo Sous Chefs only"},
-    {"name": "photo-cook", "kind": "photo", "file": "photo-cook.jpg", "width": 720, "height": 900,
-     "alt": "", "need": "Owned/licensed food photo for Cook, 4:5 portrait"},
-    {"name": "photo-rank", "kind": "photo", "file": "photo-rank.jpg", "width": 720, "height": 900,
-     "alt": "", "need": "Owned/licensed food photo for Rank, 4:5 portrait"},
-    {"name": "photo-remember", "kind": "photo", "file": "photo-remember.jpg", "width": 720, "height": 900,
-     "alt": "", "need": "Owned/licensed food photo for Remember, 4:5 portrait"},
-    {"name": "photo-share", "kind": "photo", "file": "photo-share.jpg", "width": 720, "height": 900,
-     "alt": "", "need": "Owned/licensed food photo for Share, 4:5 portrait"},
-    {"name": "social-card", "kind": "social", "file": "social-card.jpg", "width": 1200, "height": 630,
-     "alt": "StayGrubby", "need": "Open Graph / link-preview image, 1200x630, official wordmark plus real food or app imagery"}
-  ]
+ "note": "Owner-supplied public media slots. Add a file with `python3 Website/prepare_media.py slot <name> <source>`; build.py publishes only slots whose file exists and lists the rest as missing. Never use private libraries, debug fixtures or invented screens.",
+ "slots": [
+  {
+   "name": "hero-screen",
+   "kind": "screenshot",
+   "file": "hero-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "A This or that? comparison in StayGrubby on iPhone",
+   "need": "Hero: a This-or-that comparison while ranking"
+  },
+  {
+   "name": "rank-screen",
+   "kind": "screenshot",
+   "file": "rank-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "Grub Rank on iPhone",
+   "need": "Grub Rank list with Signature Dishes"
+  },
+  {
+   "name": "kitchen-screen",
+   "kind": "screenshot",
+   "file": "kitchen-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "A Dish page with every cook on iPhone",
+   "need": "A Dish page showing every cook"
+  },
+  {
+   "name": "recipe-screen",
+   "kind": "screenshot",
+   "file": "recipe-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "A Recipe in Food Bible on iPhone",
+   "need": "A Recipe open in Food Bible"
+  },
+  {
+   "name": "paste-screen",
+   "kind": "screenshot",
+   "file": "paste-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "Paste Recipe turning pasted text into a Recipe draft on iPhone",
+   "need": "Paste Recipe with a draft on screen"
+  },
+  {
+   "name": "pass-screen",
+   "kind": "screenshot",
+   "file": "pass-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "The Pass on iPhone",
+   "need": "The Pass with one of the owner's posts; keep other people's names and photos out of frame"
+  },
+  {
+   "name": "dish-lamb",
+   "kind": "photo",
+   "file": "dish-lamb.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Herb-Crusted Lamb Chops, cooked and ranked in StayGrubby",
+   "title": "Herb-Crusted Lamb Chops",
+   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-duck",
+   "kind": "photo",
+   "file": "dish-duck.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Honey-Chili Duck Breast, cooked and ranked in StayGrubby",
+   "title": "Honey-Chili Duck Breast",
+   "need": "Owner's own photo of Honey-Chili Duck Breast (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-risotto",
+   "kind": "photo",
+   "file": "dish-risotto.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Butternut Squash Risotto, cooked and ranked in StayGrubby",
+   "title": "Butternut Squash Risotto",
+   "need": "Owner's own photo of Butternut Squash Risotto (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-onion-soup",
+   "kind": "photo",
+   "file": "dish-onion-soup.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "French Onion Soup, cooked and ranked in StayGrubby",
+   "title": "French Onion Soup",
+   "need": "Owner's own photo of French Onion Soup (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-ribeye",
+   "kind": "photo",
+   "file": "dish-ribeye.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Chimichurri Ribeye Sandwich, cooked and ranked in StayGrubby",
+   "title": "Chimichurri Ribeye Sandwich",
+   "need": "Owner's own photo of Chimichurri Ribeye Sandwich (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-norma",
+   "kind": "photo",
+   "file": "dish-norma.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Pasta alla Norma, cooked and ranked in StayGrubby",
+   "title": "Pasta alla Norma",
+   "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-radiatore",
+   "kind": "photo",
+   "file": "dish-radiatore.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Kale Radiatore, cooked and ranked in StayGrubby",
+   "title": "Kale Radiatore",
+   "need": "Owner's own photo of Kale Radiatore (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "social-card",
+   "kind": "social",
+   "file": "social-card.jpg",
+   "width": 1200,
+   "height": 630,
+   "alt": "StayGrubby",
+   "need": "Open Graph / link-preview image, 1200x630, official wordmark plus real food or app imagery"
+  }
+ ]
 }

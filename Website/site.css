@@ -118,6 +118,17 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .download .cta-note { color: var(--white); font-weight: 600; }
 .download .eyebrow.on-red { color: var(--white); margin-bottom: -12px; text-transform: none; letter-spacing: .02em; font-size: 1rem; }
 .hero .eyebrow { margin-bottom: 14px; }
+/* The owner's Dishes: a native horizontal scroller (scroll-snap, no JavaScript). */
+.dishes { padding: 16px 0 40px; }
+.section-lede { color: var(--muted); font-size: 1.15rem; margin: -14px 0 24px; }
+.dish-strip { list-style: none; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter) 12px; display: grid; grid-auto-flow: column;
+  grid-auto-columns: min(72vw, 300px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); }
+.dish-tile { scroll-snap-align: start; margin: 0; }
+.dish-tile img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+.dish-tile p { font-weight: 750; margin-top: 10px; letter-spacing: -.01em; }
+.ingredients li { font-weight: 550; }
+.paste .pasted { font-size: .88rem; color: var(--muted); background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-top: 10px; font-style: italic; }
+.paste .arrow { text-align: center; color: var(--accent); font-weight: 800; margin: 6px 0; }
 /* Join/Download stays reachable: the homepage header sticks to the top (solid, no glass). */
 .home-header { position: sticky; top: 0; z-index: 20; background: var(--white); width: 100%; padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2)); }
 
