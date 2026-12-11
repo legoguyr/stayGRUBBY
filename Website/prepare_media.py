@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 MEDIA = ROOT / "Website/media"
@@ -41,7 +41,11 @@ def brand():
 def slot(name, source):
     slots = {s["name"]: s for s in json.loads((MEDIA / "media.json").read_text())["slots"]}
     spec = slots[name]
-    image = Image.open(source).convert("RGB")
+    # Respect the camera's rotation, then drop all metadata (EXIF/GPS) by re-encoding without it.
+    image = ImageOps.exif_transpose(Image.open(source)).convert("RGB")
+    if spec["kind"] == "photo":
+        # Food photos are centre-cropped to the slot's aspect (4:5) so any iPhone photo fits.
+        image = ImageOps.fit(image, (spec["width"], spec["height"]), Image.LANCZOS, centering=(0.5, 0.5))
     width = spec["width"]
     height = round(image.height * width / image.width)
     if spec.get("height") and height != spec["height"]:

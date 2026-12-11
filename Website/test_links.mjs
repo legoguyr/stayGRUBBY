@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import worker,{destination} from './link-worker.mjs';
+import worker,{destination,fallback,acquisition} from './link-worker.mjs';
 const id='20000000-0000-0000-0000-000000000001';
 for(const path of ['/@friendly_cook','/%40friendly_cook','/p/'+id,'/p/'+id+'/recipe','/r/'+id])test('valid private pointer retains destination: '+path,async()=>{
  let reads=0;const response=await worker.fetch(new Request('https://staygrubby.com'+path),{ASSETS:{fetch:()=>{reads++;throw Error('Private fallback must not fetch any data')}}});
@@ -49,4 +49,17 @@ test('referral is bounded, optional and only carried to the same native destinat
  assert.equal(destination(new URL(base+'?ref=%22%3Ebad')),native);
  assert.equal(destination(new URL(base+'?ref=Abcd_01234567890&ref=Abcd_01234567890')),native);
  assert.equal(destination(new URL(base+'?ref=Abcd_01234567890&redirect=bad')),null);
+});
+
+test('App Store launch flip: store URL gives download wording and a Smart App Banner, never beta wording',()=>{
+ const store='https://apps.apple.com/us/app/staygrubby/id1234567890';
+ assert.deepEqual(acquisition(store),{url:store,store:true,appID:'1234567890'});
+ assert.equal(acquisition('https://apps.apple.com/us/app/bad_slug/id1').url,null);
+ for(const html of [fallback('staygrubby://open/r/'+id,false,false,store),fallback(null,false,true,store)]){
+  assert(html.includes(`<a class="button" href="${store}">Download on the App Store</a>`));
+  assert(html.includes('<meta name="apple-itunes-app" content="app-id=1234567890">'));
+  assert(!/testflight|in beta|beta access/i.test(html));
+ }
+ const beta=fallback(null,false,true,'https://testflight.apple.com/join/EXAMPLE1');
+ assert(beta.includes('We’re in beta.')&&!beta.includes('apple-itunes-app'));
 });

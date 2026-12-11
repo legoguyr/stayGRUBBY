@@ -42,10 +42,12 @@ BRAND = ROOT / "Website/media/brand"
 BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png"]
 
 
-def page(title, route, content, extra_class="", action=None, social=None):
-    """Shared semantic shell. `action` adds the homepage download pill; `social` adds a supplied link-preview image."""
+def page(title, route, content, extra_class="", action=None, social=None, store_id=None):
+    """Shared semantic shell. `action` adds the homepage Join/Download pill; `social` adds a supplied link-preview
+    image; `store_id` (only once distribution.json holds the App Store URL) adds Safari's Smart App Banner."""
     header_end = (f'<a class="pill-button" href="{action[0]}">{action[1]}</a>' if action else
                   '<nav aria-label="Main navigation"><a href="/privacy">Privacy</a><a href="/support">Support</a></nav>')
+    banner = f'\n  <meta name="apple-itunes-app" content="app-id={store_id}">' if store_id else ''
     og = (f'\n  <meta property="og:image" content="https://staygrubby.com/assets/media/{social["file"]}">'
           f'\n  <meta property="og:image:width" content="{social["width"]}"><meta property="og:image:height" content="{social["height"]}">'
           f'\n  <meta property="og:image:alt" content="{html.escape(social["alt"], quote=True)}">'
@@ -56,7 +58,7 @@ def page(title, route, content, extra_class="", action=None, social=None):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#ffffff">{banner}
   <meta name="description" content="{DESCRIPTION}">
   <title>{html.escape(title)}</title>
   <link rel="canonical" href="https://staygrubby.com{route}">
@@ -82,18 +84,33 @@ def page(title, route, content, extra_class="", action=None, social=None):
 '''
 
 
+# Same pattern as link-worker.mjs, so a URL the build accepts can never silently drop the Worker's CTA.
+STORE_PATH = r'/[A-Za-z]{2}/app/[A-Za-z0-9-]+/id([0-9]+)'
+
+
+def configured_distribution():
+    """The single launch switch: Website/distribution.json (TestFlight invite now, App Store listing at launch)."""
+    return json.loads((ROOT / "Website/distribution.json").read_text()).get("url")
+
+
+def app_store_id(destination):
+    match = destination and re.fullmatch(r'https://apps\.apple\.com' + STORE_PATH, destination)
+    return match.group(1) if match else None
+
+
 def distribution_url(value):
     if not value:
         return None
     parsed = urlparse(value)
     if (parsed.scheme != 'https' or parsed.username or parsed.password or parsed.port or parsed.query or parsed.fragment
         or not ((parsed.netloc == 'testflight.apple.com' and re.fullmatch(r'/join/[A-Za-z0-9]+', parsed.path))
-                or (parsed.netloc == 'apps.apple.com' and re.fullmatch(r'/[A-Za-z]{2}/app/[^/]+/id[0-9]+', parsed.path)))):
+                or (parsed.netloc == 'apps.apple.com' and re.fullmatch(STORE_PATH, parsed.path)))):
         raise ValueError('Use the actual Apple External TestFlight or App Store URL')
     return value
 
 
 def build(output, distribution=None):
+    distribution = configured_distribution() if distribution is None else distribution
     output.mkdir(parents=True, exist_ok=True)
     media = home.slots()
     allowed = {"index.html", "privacy.html", "support.html", "404.html", "_headers", "community-guidelines.html",
@@ -104,9 +121,9 @@ def build(output, distribution=None):
     if unexpected:
         raise ValueError("Refusing to publish unexpected files: " + ", ".join(sorted(unexpected)))
     (output / "assets").mkdir(exist_ok=True)
-    # The Worker owns acquisition configuration for canonical links and /beta.
-    destination = distribution_url(distribution)
-    cta = ('<a class="button" href="' + html.escape(destination, quote=True) + '">Get StayGrubby</a>') if destination else '<p>External beta access is not open yet. Ask the person who shared this link for access.</p>'
+    # The Worker owns acquisition for canonical links and /beta; this static copy stays store-neutral so it is
+    # correct before and after the App Store launch.
+    cta = '<p>New to StayGrubby? <a href="/">Get the app</a>.</p>'
     kitchen = '<article class="policy"><p class="eyebrow">#stayGRUBBY</p><h1>A Kitchen is waiting in StayGrubby.</h1><p>Open this link on your iPhone with StayGrubby installed. Profiles are viewed only inside the app, after sign-in and privacy checks.</p>' + cta + '<p>If the app is already installed, open the original shared link from Messages or Mail. You can also press and hold it and choose Open in StayGrubby when iOS offers that action.</p></article>'
     (output / "kitchen.html").write_text(page("Open a Kitchen — StayGrubby", "/kitchen", kitchen, "reading").replace("<title>", '<meta name="robots" content="noindex,nofollow"><title>', 1), encoding="utf-8")
     (output / "_redirects").write_text('', encoding="utf-8")
@@ -116,10 +133,11 @@ def build(output, distribution=None):
     text = POLICY.read_text(encoding="utf-8")
     assert "Effective date: November 24, 2026" in text
     # Website V2 homepage: CTAs come from the same validated Apple destination the Worker uses for /beta.
-    home_destination = distribution_url(json.loads((ROOT / "Website/distribution.json").read_text()).get("url"))
+    home_destination = distribution_url(distribution)
     action = home.cta(home_destination)
     social = media["social-card"] if media["social-card"]["present"] else None
-    (output / "index.html").write_text(page("StayGrubby — Your food, ranked.", "/", home.home(home_destination), "home", action, social), encoding="utf-8")
+    (output / "index.html").write_text(page("StayGrubby — Your food, ranked.", "/", home.home(home_destination), "home", action, social,
+                                            app_store_id(home_destination)), encoding="utf-8")
     (output / "privacy.html").write_text(page("Privacy Policy — StayGrubby", "/privacy",
         '<article class="policy">\n' + policy_html(text) + '\n</article>', "reading"), encoding="utf-8")
     support = '''<article class="policy"><p class="eyebrow">Here to help</p><h1>Support</h1>

@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from urllib.parse import urlparse
 
-from build import build, POLICY, LOGO, BRAND_FILES, distribution_url
+from build import build, POLICY, LOGO, BRAND_FILES, distribution_url, app_store_id
 import home
 
 DISTRIBUTION = __import__("json").loads((Path(__file__).parent / "distribution.json").read_text())["url"]
@@ -130,19 +130,54 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(home.cta(distribution_url(store)), (store, "Download on the App Store", "Free for iPhone"))
         self.assertEqual(home.cta(None), ("/beta", "Join the Beta", "iPhone beta"))
 
+    def test_app_store_launch_flip_removes_every_beta_mention(self):
+        """Launch day: the only change is the App Store URL in distribution.json. Build that state and prove it."""
+        store = "https://apps.apple.com/us/app/staygrubby/id1234567890"
+        self.assertEqual(app_store_id(store), "1234567890")
+        self.assertIsNone(app_store_id(DISTRIBUTION))
+        with self.assertRaises(ValueError):
+            distribution_url("https://apps.apple.com/us/app/stay_grubby!/id1")  # the Worker would reject this slug
+        with tempfile.TemporaryDirectory() as out:
+            build(Path(out), store)
+            index = (Path(out) / "index.html").read_text()
+            self.assertEqual(index.count(f'<a class="button" href="{store}">Download on the App Store</a>'), 2)
+            self.assertIn(f'<a class="pill-button" href="{store}">Download on the App Store</a>', index)
+            self.assertIn('<meta name="apple-itunes-app" content="app-id=1234567890">', index)
+            for page_file in Path(out).glob("*.html"):
+                text = page_file.read_text().lower()
+                self.assertNotIn("testflight", text, page_file.name)
+                self.assertNotIn("join the beta", text, page_file.name)
+                self.assertNotIn("iphone beta", text, page_file.name)
+        current = (self.output / "index.html").read_text()
+        self.assertNotIn("apple-itunes-app", current)
+
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()
         for section in ['id="hero-title"', 'id="how-title"', 'id="features-title"', 'id="download-title"']:
             self.assertIn(section, html)
-        for verb in ["Cook", "Rank", "Remember", "Share", "Grub Rank", "My Kitchen · Food Bible", "The Pass"]:
+        # Privacy, Community Guidelines and Support stay in the footer; Join/Download stays in the header.
+        footer = html[html.index('<footer'):]
+        for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
+            self.assertIn(link, footer)
+        self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
+        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "Food Bible", "Paste Recipe", "The Pass", "Make My Version"]:
             self.assertIn(verb, html)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
         examples = html.count('class="card example')
-        self.assertEqual(examples, sum(not home.slots()[s]["present"] for s in ["hero-screen", "rank-screen", "kitchen-screen", "pass-screen"]))
+        slots = home.slots()
+        hero_card = not slots["hero-screen"]["present"]
+        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "recipe-screen", "paste-screen", "pass-screen"]))
+        # A few owner Dish photos, each used once as a small rounded snapshot.
+        for spec in home.slots().values():
+            if spec["kind"] == "photo":
+                self.assertEqual(html.count(f'src="/assets/media/{spec["file"]}"'), int(spec["present"]), spec["name"])
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)
-        self.assertEqual(html.count('<figcaption>Illustrative preview</figcaption>'), examples)
+        # One page-level note instead of a caption per card (owner direction, December 11, 2026).
+        self.assertNotIn('<figcaption>Illustrative preview</figcaption>', html)
+        self.assertEqual(html.count('class="illustration-note"'), 1 if examples else 0)
+        self.assertNotIn('<script', html)
 
     def test_supplied_media_slot_is_published_and_allowlisted(self):
         import json, shutil
@@ -161,6 +196,8 @@ class SiteTests(unittest.TestCase):
             self.assertIn('<img src="/assets/media/rank-screen.jpg" width="590" height="1279" alt="Grub Rank on iPhone" loading="lazy"', page_html)
             for spec in manifest["slots"]:
                 if spec["kind"] == "photo":
+                    spec["alt"] = ""
+                    (media / "media.json").write_text(json.dumps(manifest))
                     (media / spec["file"]).write_bytes(b"fixture without alt text")
                     with self.assertRaises(ValueError):
                         home.MEDIA = media
@@ -179,7 +216,9 @@ class SiteTests(unittest.TestCase):
         for forbidden in ['supabase', '<script', '<form', 'testflight.apple.com/join/', 'apps.apple.com']:
             self.assertNotIn(forbidden, landing)
         self.assertIn('after sign-in and privacy checks', landing)
-        self.assertIn('not open yet', landing)
+        # Store-neutral, so it stays correct before and after the App Store launch.
+        self.assertIn('<a href="/">Get the app</a>', landing)
+        self.assertNotIn('beta', landing.lower())
         self.assertIn('name="robots" content="noindex,nofollow"', landing)
         self.assertEqual(distribution_url('https://testflight.apple.com/join/EXAMPLE1'), 'https://testflight.apple.com/join/EXAMPLE1')
         for bad in ['http://testflight.apple.com/join/A', 'https://testflight.apple.com.evil/join/A', 'https://user@testflight.apple.com/join/A', 'javascript:bad', 'https://example.com']:

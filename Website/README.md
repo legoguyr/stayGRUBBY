@@ -33,6 +33,27 @@ The handler now returns direct 200 fallbacks retaining the validated destination
 
 Without the app, the website explains beta access and privacy, and keeps Support/Privacy available. `distribution.json` holds the verified Apple acquisition URL. iOS Universal Links depend on installation/provisioning, Apple association caching and the recipient's browser preference. Same-domain Safari navigation may stay in Safari; use the explicit Open button or long-press from Messages/Mail.
 
+## Branded copy refresh (December 11, 2026)
+
+**Owner-approved and deployed December 11, 2026:** merge `d0b5060` ([PR 1](https://github.com/legoguyr/stayGRUBBY/pull/1)); the Workers Build (`deploy-production.sh`, including the live gate) passed as Worker version `98de12c0-3429-4457-96e6-0482012219b8`. The owner tried an Apple-style V3 redesign and preferred V2, so the V2 layout and styles stay. Owner direction: more branded "___ it." taglines and #stayGRUBBY voice.
+
+- Hero eyebrow "Cook it. Rank it. Grub it."; lede ends "Pass the best to your Sous Chefs."
+- How It Works is "How to stay grubby": Cook it. / Rank it. / Save it. / Pass it. ("Want to share your Dish? Post it to The Pass for your Sous Chefs to see.")
+- Features title "Your kitchen. Your rank. Your grub."; The Pass feature is "Post it. Pass it. Get Hands." and ends with #stayGRUBBY; the Download band carries a #stayGRUBBY eyebrow.
+- The homepage header (with the Join/Download pill) is sticky, solid white. Footer links are unchanged: Privacy Policy, Community Guidelines, Support.
+- **Real media and layout (owner direction, December 11: base it on the live V2 page, normal-size photos side by side with the app, half the row visuals and half text, no callouts, one illustration note).** The story is: rank your food, find out what you cook best, share it with your Sous Chefs (never "palate" or "specialty"). Features: Grub Rank, Food Bible, Paste Recipe and The Pass (no My Kitchen section, owner decision). Each feature row is half text, half a cream panel holding an owner Dish photo beside the app, mirrored on alternate rows; phones keep the pair side by side. Pairs: lamb chops + This-or-that (hero, on red), duck + Grub Rank, pasta alla Norma + Food Bible, French onion soup + Paste Recipe, chimichurri ribeye sandwich + The Pass. App cards use his real Dish names but invent no scores or dates. There are no per-card captions: one note under the features says the app screens are illustrative previews and the photos are real cooks, and it disappears once every screenshot slot (`hero-screen`, `rank-screen`, `recipe-screen`, `paste-screen`, `pass-screen`) is supplied. Motion (supported browsers, off under Reduce Motion): photo rises, then the app lifts in. `prepare_media.py slot` applies camera rotation, centre-crops photos to 4:5 and drops all EXIF/GPS. The photos live in private app Storage, so the owner supplies them; never pull them with a privileged key.
+
+## App Store launch switch
+
+`Website/distribution.json` is the single launch switch. It holds the TestFlight invite until launch. On launch day replace it with the live App Store listing, for example `{"url": "https://apps.apple.com/us/app/staygrubby/id1234567890"}`, then merge to `main` (the Workers Build runs `deploy-production.sh` and its live gate). That one edit:
+
+- changes the header pill and both homepage buttons to "Download on the App Store" with the note "Free on iPhone";
+- changes `/beta` and every shared-link fallback to "Your cooking. Your taste." with a Download on the App Store button;
+- adds Safari's Smart App Banner (`<meta name="apple-itunes-app" content="app-id=…">`) to the homepage and the fallbacks;
+- removes every TestFlight and beta mention. `test_app_store_launch_flip_removes_every_beta_mention` and the matching Worker test build that state and prove it, and the live gate fails if beta wording survives the flip.
+
+`build.py` and `link-worker.mjs` accept the same URL patterns, so a URL the build accepts can never silently drop the Worker's button. Do not put the App Store URL in before the listing is live: the site would send people to a missing page. The static `kitchen.html` copy is store-neutral ("Get the app" links home) and needs no change.
+
 ## Website V2 single-page homepage
 
 **Deployed November 22, 2026** (owner-approved, with illustrative feature previews): commit `5395686` via the Workers Builds trigger running `deploy-production.sh` (build `61b8b067`), Worker version `e60de22b-da8d-4909-b4cd-dc45d2569ab2` at 100% with the ASSETS binding; workers.dev and previews stay disabled. The live gate passed (30 GET/HEAD checks), and desktop and 375 px mobile were verified in a browser. The previous full version, `410e31bd-c112-4b62-8d5b-cb92fa19fd28`, is the recovery target; never recover with an assets-only deploy. Known: Cloudflare Web Analytics still injects its beacon on the homepage and the CSP blocks it (no analytics data, no functional impact). `home.py` renders one page: Hero ("Your food, ranked.") → How It Works (Cook / Rank / Remember / Share) → Grub Rank, My Kitchen · Food Bible and The Pass → Download → a minimal footer. The copy and examples come from the owner-approved first-run tutorial (`StayGrubby/Tutorial/`). The shared shell in `build.py` keeps Privacy, Support, `/kitchen` and the Worker fallbacks on the same stylesheet.
@@ -46,7 +67,7 @@ Without the app, the website explains beta access and privacy, and keeps Support
 
 ## Beta acquisition and referral metadata
 
-The homepage's Join the Beta buttons link directly to the Apple destination in `distribution.json` (Website V2). The Worker still serves the branded beta page and uses the same acquisition action on generic profile, post and Recipe fallbacks. `distribution.json` controls the Apple destination. At App Store release, switch the destination to the verified listing; the homepage changes its wording to Download on the App Store automatically. AASA and canonical paths stay unchanged. No public content is fetched.
+See the [App Store launch switch](#app-store-launch-switch) for launch day. The homepage's Join the Beta buttons link directly to the Apple destination in `distribution.json` (Website V2). The Worker still serves the branded beta page and uses the same acquisition action on generic profile, post and Recipe fallbacks. `distribution.json` controls the Apple destination. At App Store release, switch the destination to the verified listing; the homepage changes its wording to Download on the App Store automatically. AASA and canonical paths stay unchanged. No public content is fetched.
 
 The optional `?ref=<opaque token>` is 16–64 ASCII letters, digits, underscores or hyphens. A single valid value travels in the explicit Open StayGrubby URL; invalid or duplicate values are ignored. TestFlight receives the verified invitation URL alone. After installation, reopen the original shared link to recover the intended destination and any referral metadata. Attribution at signup requires future work.
 
