@@ -120,23 +120,37 @@ STEPS = [
 ]
 
 # (screenshot slot, optional owner photo, fallback card, glyph, name, title, line). Only some sections get a photo.
+# (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts)
 FEATURES = [
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
-     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes."),
-    ("recipe-screen", None, recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
-     "Keep every Recipe worth making again, scale servings on the fly and see each change in Recipe History."),
+     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes.",
+     ("Quick this-or-that picks", "Top 3 = Signature Dishes")),
+    ("recipe-screen", "dish-norma", recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
+     "Keep every Recipe worth making again, scale servings on the fly and see each change in Recipe History.",
+     ("Scale servings on the fly", "Every change in Recipe History")),
     ("paste-screen", "dish-onion-soup", paste_card, "TabKitchenFill", "Paste Recipe", "Paste it. Cook it.",
-     "Paste a Recipe from anywhere and StayGrubby turns it into a clean draft. You review it, tweak it and save."),
+     "Paste a Recipe from anywhere and StayGrubby turns it into a clean draft. You review it, tweak it and save.",
+     ("Paste from anywhere", "You review before saving")),
     ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
-     "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌 and can Make My Version. #stayGRUBBY"),
+     "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌 and can Make My Version. #stayGRUBBY",
+     ("Sous Chefs Give Hands 🙌", "Make My Version")),
 ]
 
 
-def snapshot(spec, cls, eager=False):
-    """An owner Dish photo as a small rounded rectangle tucked beside the app card."""
+def dish_photo(spec, eager=False):
+    """An owner Dish photo, the same size as its app card's column (symmetric pair)."""
     loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    return (f'<img class="snap {cls}" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
+    return (f'<img class="pair-photo" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
             f'alt="{html.escape(spec["alt"], quote=True)}" {loading}>')
+
+
+def pair(media, shot, dish, card, callouts, eager=False):
+    """Owner photo and app screenshot (or captioned example card) side by side, with callout labels on the app."""
+    app = phone(media[shot], eager) if media[shot]["present"] else preview(card())
+    notes = "".join(f'<li class="callout c{n}">{html.escape(text)}</li>' for n, text in enumerate(callouts, 1))
+    photo = dish_photo(media[dish], eager) if dish and media[dish]["present"] else ''
+    return (f'<div class="pair{" no-photo" if not photo else ""}">{photo}'
+            f'<div class="shot">{app}<ul class="callouts" aria-label="Highlights">{notes}</ul></div></div>')
 
 
 def home(destination):
@@ -144,10 +158,7 @@ def home(destination):
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
     button = f'<a class="button" href="{href}">{label}</a>'
 
-    lamb = media.get("dish-lamb")
-    hero_photo = snapshot(lamb, "hero-snap", eager=True) if lamb and lamb["present"] else ''
-    hero_visual = phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"] else (
-        '<div class="stack">' + preview(versus_card()) + '</div>')
+    hero_visual = pair(media, "hero-screen", "dish-lamb", versus_card, ("Tap the better cook",), eager=True)
 
     steps = []
     for n, (slot, verb, line) in enumerate(STEPS, 1):
@@ -155,11 +166,9 @@ def home(destination):
                      f'<h3>{verb}</h3><p>{line}</p></li>')
 
     features = []
-    for shot, dish, card, glyph, name, title, line in FEATURES:
-        visual = phone(media[shot]) if media[shot]["present"] else preview(card())
-        extra = snapshot(media[dish], "feature-snap") if dish and media[dish]["present"] else ''
-        features.append(f'<article class="feature reveal"><div class="feature-visual{" with-snap" if extra else ""}">{extra}{visual}</div>'
-                        f'<div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p><h3>{title}</h3><p>{line}</p></div></article>')
+    for shot, dish, card, glyph, name, title, line, callouts in FEATURES:
+        features.append(f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
+                        f'<h3>{title}</h3><p>{line}</p></div><div class="feature-visual">{pair(media, shot, dish, card, callouts)}</div></article>')
 
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -168,7 +177,7 @@ def home(destination):
         <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
-      <div class="hero-visual{" with-snap" if hero_photo else ""}">{hero_photo}{hero_visual}</div>
+      <div class="hero-visual">{hero_visual}</div>
     </section>
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>

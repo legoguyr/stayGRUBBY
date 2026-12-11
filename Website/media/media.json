@@ -88,6 +88,16 @@
    "need": "Owner's own photo of Chimichurri Ribeye Sandwich (any iPhone photo; centre-cropped to 4:5)"
   },
   {
+   "name": "dish-norma",
+   "kind": "photo",
+   "file": "dish-norma.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Pasta alla Norma, cooked and ranked in StayGrubby",
+   "title": "Pasta alla Norma",
+   "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
    "name": "social-card",
    "kind": "social",
    "file": "social-card.jpg",
