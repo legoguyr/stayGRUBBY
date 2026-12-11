@@ -166,7 +166,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
         examples = html.count('class="card example')
-        self.assertEqual(examples, sum(not home.slots()[s]["present"] for s in ["hero-screen", "rank-screen", "kitchen-screen", "recipe-screen", "paste-screen", "pass-screen"]))
+        slots = home.slots()
+        hero_card = not slots["hero-screen"]["present"] and not slots["dish-lamb"]["present"]
+        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "kitchen-screen", "recipe-screen", "paste-screen", "pass-screen"]))
         # The Dish photo strip only exists when the owner supplied photos.
         self.assertEqual('class="dish-strip"' in html, any(sp["present"] for sp in home.slots().values() if sp["kind"] == "photo"))
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)

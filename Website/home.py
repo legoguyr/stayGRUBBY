@@ -140,19 +140,30 @@ def home(destination):
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
     button = f'<a class="button" href="{href}">{label}</a>'
 
-    hero_visual = phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"] else (
-        '<div class="stack">' + preview(versus_card()) + '</div>')
+    lead = media["dish-lamb"]
+    if media["hero-screen"]["present"]:
+        hero_visual = phone(media["hero-screen"], eager=True)
+    elif lead["present"]:
+        # Food first: the owner's #1 Dish fills the red stage.
+        hero_visual = (f'<figure class="hero-photo"><img src="/assets/media/{lead["file"]}" width="{lead["width"]}" height="{lead["height"]}" '
+                       f'alt="{html.escape(lead["alt"], quote=True)}" fetchpriority="high"><figcaption><span>{html.escape(lead["badge"])}</span>'
+                       f'{html.escape(lead["title"])}</figcaption></figure>')
+    else:
+        hero_visual = '<div class="stack">' + preview(versus_card()) + '</div>'
+
 
     steps = "".join(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span><h3>{verb}</h3><p>{line}</p></li>'
                     for n, (verb, line) in enumerate(STEPS, 1))
 
     # The owner's own Dishes, only the photos that were supplied; no section at all without them.
-    dishes = [spec for spec in media.values() if spec["kind"] == "photo" and spec["present"]]
+    hero_is_lead = lead["present"] and not media["hero-screen"]["present"]
+    dishes = [spec for spec in media.values() if spec["kind"] == "photo" and spec["present"] and not (hero_is_lead and spec is lead)]
     gallery = ''
     if dishes:
         tiles = "".join(
             f'<li class="dish-tile"><img src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
-            f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async"><p>{html.escape(spec["title"])}</p></li>'
+            f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async"><p>'
+            + (f'<small>{html.escape(spec["badge"])}</small>' if spec.get("badge") else '') + f'{html.escape(spec["title"])}</p></li>'
             for spec in dishes)
         gallery = (f'<section class="dishes" aria-labelledby="dishes-title"><h2 id="dishes-title" class="section-title reveal">'
                    f'Cooked, ranked and Passed.</h2><p class="section-lede">Real Dishes from the kitchen behind #stayGRUBBY.</p>'

@@ -63,7 +63,8 @@
    "height": 900,
    "alt": "Herb-Crusted Lamb Chops, cooked and ranked in StayGrubby",
    "title": "Herb-Crusted Lamb Chops",
-   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped to 4:5)"
+   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped to 4:5)",
+   "badge": "#1 Signature Dish"
   },
   {
    "name": "dish-duck",
@@ -124,6 +125,16 @@
    "alt": "Kale Radiatore, cooked and ranked in StayGrubby",
    "title": "Kale Radiatore",
    "need": "Owner's own photo of Kale Radiatore (any iPhone photo; centre-cropped to 4:5)"
+  },
+  {
+   "name": "dish-mushroom-risotto",
+   "kind": "photo",
+   "file": "dish-mushroom-risotto.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Mushroom Risotto, cooked and ranked in StayGrubby",
+   "title": "Mushroom Risotto",
+   "need": "Owner's own photo of Mushroom Risotto (any iPhone photo; centre-cropped to 4:5)"
   },
   {
    "name": "social-card",

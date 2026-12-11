@@ -126,6 +126,10 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .dish-tile { scroll-snap-align: start; margin: 0; }
 .dish-tile img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
 .dish-tile p { font-weight: 750; margin-top: 10px; letter-spacing: -.01em; }
+.dish-tile small, .hero-photo figcaption span { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 750; }
+.hero-photo { position: relative; margin: 0; width: min(340px, 100%); rotate: -1.5deg; }
+.hero-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); box-shadow: var(--shadow); }
+.hero-photo figcaption { position: absolute; left: 14px; bottom: 14px; background: var(--white); border-radius: 14px; padding: 10px 14px; font-weight: 800; letter-spacing: -.01em; box-shadow: var(--shadow); }
 .ingredients li { font-weight: 550; }
 .paste .pasted { font-size: .88rem; color: var(--muted); background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-top: 10px; font-style: italic; }
 .paste .arrow { text-align: center; color: var(--accent); font-weight: 800; margin: 6px 0; }
@@ -148,6 +152,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .hero-visual .preview, .feature-visual .preview, .hero-visual .card, .feature-visual .card { width: 390px; }
   .hero-visual .card, .feature-visual .card { padding: 24px; font-size: 1.06rem; }
   .stack .card { rotate: -2.5deg; }
+  .hero-visual .hero-photo { width: 390px; }
   .steps { grid-template-columns: repeat(4, 1fr); }
   .feature { grid-template-columns: 1fr 1fr; gap: 72px; padding: 40px 0 72px; }
   .feature:nth-of-type(even) .feature-visual { order: 2; }
