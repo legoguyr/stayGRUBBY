@@ -47,7 +47,7 @@ final class Stage2ProductUITests: StayGrubbyUITestCase {
         // Same Details-sheet steps as Stage2OwnerCorrectionUITests: search the long Cuisine list, press (not tap) rows.
         let cuisine = app.buttons["dish-cuisine"]; reach(cuisine, app)
         XCTAssertTrue(cuisine.waitForExistence(timeout: 5), app.debugDescription); cuisine.press(forDuration: 0.2)
-        let search = app.textFields["cuisine-search"]; XCTAssertTrue(search.waitForExistence(timeout: 5)); search.tap(); search.typeText("Italian")
+        let cuisineSearch = app.textFields["cuisine-search"]; XCTAssertTrue(cuisineSearch.waitForExistence(timeout: 5)); cuisineSearch.tap(); cuisineSearch.typeText("Italian")
         XCTAssertTrue(app.buttons["cuisine-option-italian"].waitForExistence(timeout: 5)); app.buttons["cuisine-option-italian"].press(forDuration: 0.2)
         let source = app.buttons["dish-source-type"]; reach(source, app)
         XCTAssertTrue(source.waitForExistence(timeout: 5)); source.press(forDuration: 0.2)
