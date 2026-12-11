@@ -37,6 +37,9 @@ class NavigationLinks(HTMLParser):
             self.href = attrs.get("href")
             self.label = []
 
+        if tag == "img" and self.href:
+            self.label.append(attrs.get("alt") or "")  # Apple's App Store badge is an image link
+
     def handle_data(self, text):
         if self.href:
             self.label.append(text)
@@ -97,6 +100,8 @@ def verify():
                             # After the App Store flip no acquisition page may still mention the beta.
                             assert "testflight" not in html.lower() and "in beta" not in html.lower(), (path, "beta wording after launch")
                             assert 'name="apple-itunes-app"' in html, (path, "missing Smart App Banner")
+                            assert html.count("/assets/brand/app-store-badge.svg") == 1, (path, "expected one App Store badge")
+                            assert "App Store is a service mark of Apple Inc." in html, (path, "missing Apple trademark credit")
                         if path in paths or path == "/beta":
                             verify_link(html, beta, acquisition_label)
                             if path in paths: assert "Open StayGrubby" in html and "staygrubby://open" in html

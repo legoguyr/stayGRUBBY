@@ -30,15 +30,18 @@ export function destination(url){
  if(new RegExp('^/(?:p/'+uuid+'(?:/recipe)?|r/'+uuid+')$').test(path))return 'staygrubby://open'+path.toLowerCase()+suffix;
  return null;
 }
+const APPLE_CREDIT='Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc., registered in the U.S. and other countries.';
 export function fallback(appURL,unavailable=false,direct=false,configured=distribution.url){
  const {url:acquire,store,appID}=acquisition(configured);
  const heading=unavailable ? 'Link unavailable' : store ? 'Your cooking. Your taste.' : 'We’re in beta.';
- const cta=acquire ? `<p><a class="button" href="${acquire}">${store ? 'Download on the App Store' : 'Join StayGrubby Beta'}</a></p>`
+ // After launch: Apple's official badge (unmodified, never animated, one per page) plus its trademark credit.
+ const cta=acquire ? (store ? `<p><a class="store-badge" href="${acquire}"><img src="/assets/brand/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a></p>`
+   : `<p><a class="button" href="${acquire}">Join StayGrubby Beta</a></p>`)
   : '<p>Ask the person who invited you for beta access.</p>';
  const banner=appID ? `<meta name="apple-itunes-app" content="app-id=${appID}">` : '';
  const open=appURL ? `<p><a href="${appURL}">Open StayGrubby</a></p><p>After installing, reopen the original link to see what was shared. Sign in and the owner’s sharing settings still apply.</p>` : '';
  // Only validated pointers and the configured Apple acquisition URL enter HTML.
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">${banner}<title>${direct ? (store ? 'Get StayGrubby' : 'Join StayGrubby') : 'Open in StayGrubby'}</title><link rel="stylesheet" href="/assets/site.css"></head><body><header class="site-header"><a class="brand" href="/"><img src="/assets/wordmark.png" alt="#stayGRUBBY" width="1254" height="1254"></a></header><main class="reading"><article class="policy"><h1>${heading}</h1><p class="intro">Rank what you cook, save the recipes worth making again, and share them with friends.</p>${cta}${open}<p><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/community-guidelines">Community Guidelines</a></p></article></main></body></html>`;
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">${banner}<title>${direct ? (store ? 'Get StayGrubby' : 'Join StayGrubby') : 'Open in StayGrubby'}</title><link rel="stylesheet" href="/assets/site.css"></head><body><header class="site-header"><a class="brand" href="/"><img src="/assets/wordmark.png" alt="#stayGRUBBY" width="1254" height="1254"></a></header><main class="reading"><article class="policy"><h1>${heading}</h1><p class="intro">Rank what you cook, save the recipes worth making again, and share them with your Sous Chefs.</p>${cta}${open}<p><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/community-guidelines">Community Guidelines</a></p>${store ? `<p class="legal-credit">${APPLE_CREDIT}</p>` : ''}</article></main></body></html>`;
 }
 export default {
  async fetch(request,env){

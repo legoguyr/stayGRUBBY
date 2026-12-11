@@ -56,6 +56,11 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .lede { font-size: clamp(1.15rem, 4.2vw, 1.4rem); color: var(--muted); max-width: 30ch; margin: 22px 0 30px; line-height: 1.45; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
 .cta-note { color: var(--muted); font-size: .92rem; }
+/* Apple's official badge, unmodified: 48 px tall (minimum 40), clear space a quarter of its height (the .cta gap). */
+.store-badge { display: inline-block; border-radius: 8px; }
+.store-badge img { display: block; height: 48px; width: auto; }
+.store-badge:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.legal-credit { flex-basis: 100%; margin: 0; padding-top: 4px; font-size: .78rem; }
 .hero-visual { position: relative; display: grid; place-items: center; padding: 40px 18px; border-radius: 32px; background: var(--red); overflow: hidden; }
 
 /* Real screenshots (when supplied) sit in a plain device outline; nothing inside it is drawn by the website. */
