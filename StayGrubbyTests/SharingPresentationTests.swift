@@ -57,7 +57,9 @@ import Vision
         #expect(outcome.notice == .imageSaved)
         #expect(outcome.notice?.message.contains("#stayGRUBBY") == true)
         let items = NativeDishShareSheet.activityItems(for: rendered)
-        #expect(items.count == 1 && (items[0] as? UIImage) === rendered.image)
+        // Image plus a copyable caption made from export-safe facts (Share button, November 28, 2026).
+        #expect(items.count == 2 && (items[0] as? UIImage) === rendered.image)
+        #expect((items[1] as? String) == NativeDishShareSheet.caption(for: rendered))
     }
 
     @Test func saveFailureWinsOverCompletedAndNeverReportsSuccess() async throws {

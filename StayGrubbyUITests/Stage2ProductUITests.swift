@@ -44,10 +44,14 @@ final class Stage2ProductUITests: StayGrubbyUITestCase {
         fill("cook-dish-description", "Bright lemon soup", app)
         fill("cook-dish-private-notes", "Only my Dish technique", app)
         app.openCookingDetails() // Cuisine and Source live in Details (Stage F).
-        let cuisine = app.buttons["dish-cuisine"]; reach(cuisine, app); cuisine.tap()
-        XCTAssertTrue(app.buttons["cuisine-option-italian"].waitForExistence(timeout: 5)); app.buttons["cuisine-option-italian"].tap()
-        let source = app.buttons["dish-source-type"]; reach(source, app); source.tap()
-        XCTAssertTrue(app.buttons["source-choice-myOwn"].waitForExistence(timeout: 5)); app.buttons["source-choice-myOwn"].tap()
+        // Same Details-sheet steps as Stage2OwnerCorrectionUITests: search the long Cuisine list, press (not tap) rows.
+        let cuisine = app.buttons["dish-cuisine"]; reach(cuisine, app)
+        XCTAssertTrue(cuisine.waitForExistence(timeout: 5), app.debugDescription); cuisine.press(forDuration: 0.2)
+        let search = app.textFields["cuisine-search"]; XCTAssertTrue(search.waitForExistence(timeout: 5)); search.tap(); search.typeText("Italian")
+        XCTAssertTrue(app.buttons["cuisine-option-italian"].waitForExistence(timeout: 5)); app.buttons["cuisine-option-italian"].press(forDuration: 0.2)
+        let source = app.buttons["dish-source-type"]; reach(source, app)
+        XCTAssertTrue(source.waitForExistence(timeout: 5)); source.press(forDuration: 0.2)
+        XCTAssertTrue(app.buttons["source-choice-myOwn"].waitForExistence(timeout: 5)); app.buttons["source-choice-myOwn"].press(forDuration: 0.2)
         app.closeCookingDetails()
         let tag = app.buttons["cooked-with-open"]; reach(tag, app); tag.tap()
         XCTAssertTrue(app.navigationBars["Tag a Sous Chef"].waitForExistence(timeout: 8))

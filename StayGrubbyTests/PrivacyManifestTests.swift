@@ -17,4 +17,24 @@ import Testing
         #expect(declared["NSPrivacyAccessedAPICategoryDiskSpace"] == ["E174.1"], "AccountContentCache.adaptiveDiskLimit")
         #expect(declared["NSPrivacyAccessedAPICategoryFileTimestamp"] == ["C617.1"], "AccountContentCache.rebuildIndex")
     }
+
+    /// Collected data matches the App Store privacy labels (APP_STORE_SUBMISSION.md §3): linked to the account,
+    /// never used for tracking. Other User Content also lists Other while Paste Recipe uses the unpaid Gemini tier.
+    @Test func collectedDataTypesMatchThePrivacyLabels() throws {
+        let url = try #require(Bundle(for: AccountContentCache.self).url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let manifest = try #require(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let entries = try #require(manifest["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        #expect(entries.allSatisfy { $0["NSPrivacyCollectedDataTypeLinked"] as? Bool == true && $0["NSPrivacyCollectedDataTypeTracking"] as? Bool == false })
+        let purposes = Dictionary(uniqueKeysWithValues: entries.compactMap { entry in
+            (entry["NSPrivacyCollectedDataType"] as? String).map { ($0, Set(entry["NSPrivacyCollectedDataTypePurposes"] as? [String] ?? [])) }
+        })
+        let app: Set = ["NSPrivacyCollectedDataTypePurposeAppFunctionality"]
+        #expect(purposes == [
+            "NSPrivacyCollectedDataTypeEmailAddress": app,
+            "NSPrivacyCollectedDataTypeName": app,
+            "NSPrivacyCollectedDataTypeUserID": app,
+            "NSPrivacyCollectedDataTypePhotosorVideos": app,
+            "NSPrivacyCollectedDataTypeOtherUserContent": app.union(["NSPrivacyCollectedDataTypePurposeOther"]),
+        ])
+    }
 }
