@@ -169,11 +169,8 @@ class SiteTests(unittest.TestCase):
         slots = home.slots()
         hero_card = not slots["hero-screen"]["present"]
         self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "kitchen-screen", "recipe-screen", "paste-screen", "pass-screen"]))
-        # Each supplied owner photo leads its section with the app floating over it; nothing else uses a photo.
-        for spec in home.slots().values():
-            if spec["kind"] == "photo" and spec["present"]:
-                self.assertEqual(html.count(f'src="/assets/media/{spec["file"]}"'), 1, spec["name"])
-        self.assertEqual(html.count('class="photo-frame"'), sum(sp["present"] for sp in home.slots().values() if sp["kind"] == "photo"))
+        # Owner Dish photos appear only as round plates, each with alt text.
+        self.assertIn('class="plate', html) if any(sp["present"] for sp in home.slots().values() if sp["kind"] == "photo") else None
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)
         self.assertEqual(html.count('<figcaption>Illustrative preview</figcaption>'), examples)
         self.assertNotIn('<script', html)

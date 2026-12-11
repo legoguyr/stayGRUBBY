@@ -113,10 +113,10 @@ def pass_card():
 # Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
 # The story: rank your food, find out what you cook best, share it with your Sous Chefs.
 STEPS = [
-    ("Cook it.", "Log every cook of a Dish, with photos."),
-    ("Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself."),
-    ("Save it.", "Keep the Recipes worth making again in your Food Bible."),
-    ("Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see."),
+    ("Cook it.", "Log every cook of a Dish, with photos.", "dish-radiatore"),
+    ("Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "dish-mushroom-risotto"),
+    ("Save it.", "Keep the Recipes worth making again in your Food Bible.", "dish-norma"),
+    ("Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see.", "dish-ribeye"),
 ]
 
 # (screenshot slot, owner photo slot, fallback card, glyph, name, title, line)
@@ -135,43 +135,44 @@ FEATURES = [
 ]
 
 
-def photo(spec, eager=False):
+def plate(spec, cls="", eager=False):
+    """An owner Dish photo as a round plate: small, food-first accents used throughout the page."""
     loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    return (f'<img class="dish-photo" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
+    return (f'<img class="plate {cls}" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
             f'alt="{html.escape(spec["alt"], quote=True)}" {loading}>')
-
-
-def composite(media, shot, dish, card, eager=False):
-    """Owner food photo with the app (screenshot, or the captioned example card) floating over it.
-    Without the photo it degrades to the plain V2 tinted panel."""
-    app = phone(media[shot], eager) if media[shot]["present"] else preview(card())
-    if not media[dish]["present"]:
-        return f'<div class="feature-visual">{app}</div>'
-    return f'<div class="feature-visual has-photo"><div class="photo-frame">{photo(media[dish], eager)}</div><div class="float">{app}</div></div>'
 
 
 def home(destination):
     media = slots()
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
     button = f'<a class="button" href="{href}">{label}</a>'
+    have = lambda name: media[name]["present"]
 
-    lead = media["dish-lamb"]
-    if lead["present"]:
-        hero_visual = (f'<div class="hero-visual has-photo"><div class="photo-frame">{photo(lead, eager=True)}'
-                       f'<p class="tag"><span>{html.escape(lead["badge"])}</span>{html.escape(lead["title"])}</p></div>'
-                       f'<div class="float">' + (phone(media["hero-screen"]) if media["hero-screen"]["present"] else preview(versus_card()))
-                       + '</div></div>')
-    else:
-        hero_visual = '<div class="hero-visual">' + (phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"]
-                                                      else '<div class="stack">' + preview(versus_card()) + '</div>') + '</div>'
+    # Hero: the red stage keeps the app as the centrepiece; the #1 Dish and a runner-up sit on it as plates.
+    app = phone(media["hero-screen"], eager=True) if have("hero-screen") else '<div class="stack">' + preview(versus_card()) + '</div>'
+    plates = ''
+    if have("dish-lamb"):
+        lead = media["dish-lamb"]
+        plates += (f'<figure class="plate-tag lead">{plate(lead, eager=True)}<figcaption><span>{html.escape(lead["badge"])}</span>'
+                   f'{html.escape(lead["title"])}</figcaption></figure>')
+    if have("dish-duck"):
+        plates += plate(media["dish-duck"], "runner")
+    hero_visual = f'<div class="hero-visual">{plates}{app}</div>'
 
-    steps = "".join(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span><h3>{verb}</h3><p>{line}</p></li>'
-                    for n, (verb, line) in enumerate(STEPS, 1))
+    steps = "".join(
+        f'<li class="step reveal">' + (plate(media[dish], "step-plate") if have(dish) else '')
+        + f'<span class="step-no" aria-hidden="true">0{n}</span><h3>{verb}</h3><p>{line}</p></li>'
+        for n, (verb, line, dish) in enumerate(STEPS, 1))
 
     features = []
     for shot, dish, card, glyph, name, title, line in FEATURES:
-        features.append(f'<article class="feature">{composite(media, shot, dish, card)}<div class="feature-copy reveal">'
+        visual = phone(media[shot]) if have(shot) else preview(card())
+        accent = plate(media[dish], "corner") if have(dish) else ''
+        features.append(f'<article class="feature reveal"><div class="feature-visual">{accent}{visual}</div><div class="feature-copy">'
                         f'<p class="feature-name">{icon(glyph)}{name}</p><h3>{title}</h3><p>{line}</p></div></article>')
+
+    row = [n for n in ["dish-lamb", "dish-duck", "dish-risotto", "dish-onion-soup", "dish-norma", "dish-radiatore"] if have(n)]
+    table = ('<div class="plate-row" aria-hidden="true">' + "".join(plate(media[n], "row") for n in row) + '</div>') if row else ''
 
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -192,6 +193,7 @@ def home(destination):
     </section>
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
+        {table}
         <p class="eyebrow on-red">#stayGRUBBY</p>
         <h2 id="download-title">Start your Grub Rank.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
