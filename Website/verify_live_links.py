@@ -58,7 +58,7 @@ def verify():
     not_found = {"/r/bad": "Link unavailable", unknown: "Page not found"}
     beta = json.loads(Path(__file__).with_name("distribution.json").read_text())["url"]
     is_testflight = beta.startswith("https://testflight.apple.com/")
-    acquisition_label = "Join StayGrubby Beta" if is_testflight else "Download StayGrubby"
+    acquisition_label = "Join StayGrubby Beta" if is_testflight else "Download on the App Store"
     evidence = []
     with tempfile.TemporaryDirectory(prefix="staygrubby-public-http-") as tmp:
         for path in paths + ["/beta", *not_found, "/", "/privacy", "/support", "/community-guidelines", "/.well-known/apple-app-site-association", "/apple-app-site-association"]:
@@ -93,6 +93,10 @@ def verify():
                             verify_link(html, beta, "Join the Beta" if is_testflight else "Download on the App Store")
                         if path == "/beta" and is_testflight:
                             assert "<h1>We’re in beta.</h1>" in html, (path, "missing beta heading")
+                        if not is_testflight and (path == "/" or path in paths or path == "/beta"):
+                            # After the App Store flip no acquisition page may still mention the beta.
+                            assert "testflight" not in html.lower() and "in beta" not in html.lower(), (path, "beta wording after launch")
+                            assert 'name="apple-itunes-app"' in html, (path, "missing Smart App Banner")
                         if path in paths or path == "/beta":
                             verify_link(html, beta, acquisition_label)
                             if path in paths: assert "Open StayGrubby" in html and "staygrubby://open" in html

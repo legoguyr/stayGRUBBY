@@ -33,6 +33,27 @@ The handler now returns direct 200 fallbacks retaining the validated destination
 
 Without the app, the website explains beta access and privacy, and keeps Support/Privacy available. `distribution.json` holds the verified Apple acquisition URL. iOS Universal Links depend on installation/provisioning, Apple association caching and the recipient's browser preference. Same-domain Safari navigation may stay in Safari; use the explicit Open button or long-press from Messages/Mail.
 
+## Website V3 Apple-style homepage
+
+**Built December 11, 2026 on branch `claude/project-thread-eth3df`; not deployed. Waiting on owner approval of the preview** (owner direction, December 11: "a dynamic Apple-style website, just the one page, with the necessary links at the bottom and Join at the top"). Merging to `main` deploys it, so merge only after Guy approves.
+
+- **Page.** One page, no JavaScript, same CSP: a sticky header with the official wordmark and the Join/Download pill, a centred hero ("Your food, ranked.") over a full-width red stage where two tutorial example cards fan apart, a manifesto whose lines light up as they scroll past, oversized Cook. / Rank. / Remember. / Share. rows, three full-bleed feature chapters (Grub Rank on white, My Kitchen · Food Bible on cream, The Pass on charcoal), a full-bleed red Download band, and a footer with Privacy Policy, Community Guidelines, Support and the support address.
+- **Dark mode.** The whole site (Privacy, Support, Community Guidelines and the Worker fallbacks too) follows `prefers-color-scheme`, using the app's dark tokens: background `#171615`, surfaces `#22201E`/`#302C28` and the dark accent `#FF6B63` for red text. Buttons keep `#CB1015` with white text.
+- **Motion.** CSS scroll-driven animations only (`animation-timeline: view()`/`scroll()`), opt-in under `prefers-reduced-motion: no-preference`, and everything is fully visible where the browser lacks support. The headline and CTA never wait on an animation.
+- **Honest media.** Unchanged from V2: missing screenshots fall back to tutorial example cards captioned "Illustrative preview", and owner media slots in `media/media.json` replace them automatically.
+- **Preview.** Local: `python3 Website/build.py && node Website/preview.mjs`. The owner preview is a private claude.ai page built from the same `public/` output with relative paths (it is not a deployment path and does not run the Worker).
+
+## App Store launch switch
+
+`Website/distribution.json` is the single launch switch. It holds the TestFlight invite until launch. On launch day replace it with the live App Store listing, for example `{"url": "https://apps.apple.com/us/app/staygrubby/id1234567890"}`, then merge to `main` (the Workers Build runs `deploy-production.sh` and its live gate). That one edit:
+
+- changes the header pill and both homepage buttons to "Download on the App Store" with the note "Free on iPhone";
+- changes `/beta` and every shared-link fallback to "Your cooking. Your taste." with a Download on the App Store button;
+- adds Safari's Smart App Banner (`<meta name="apple-itunes-app" content="app-id=…">`) to the homepage and the fallbacks;
+- removes every TestFlight and beta mention. `test_app_store_launch_flip_removes_every_beta_mention` and the matching Worker test build that state and prove it, and the live gate fails if beta wording survives the flip.
+
+`build.py` and `link-worker.mjs` accept the same URL patterns, so a URL the build accepts can never silently drop the Worker's button. Do not put the App Store URL in before the listing is live: the site would send people to a missing page. The static `kitchen.html` copy is store-neutral ("Get the app" links home) and needs no change.
+
 ## Website V2 single-page homepage
 
 **Deployed November 22, 2026** (owner-approved, with illustrative feature previews): commit `5395686` via the Workers Builds trigger running `deploy-production.sh` (build `61b8b067`), Worker version `e60de22b-da8d-4909-b4cd-dc45d2569ab2` at 100% with the ASSETS binding; workers.dev and previews stay disabled. The live gate passed (30 GET/HEAD checks), and desktop and 375 px mobile were verified in a browser. The previous full version, `410e31bd-c112-4b62-8d5b-cb92fa19fd28`, is the recovery target; never recover with an assets-only deploy. Known: Cloudflare Web Analytics still injects its beacon on the homepage and the CSP blocks it (no analytics data, no functional impact). `home.py` renders one page: Hero ("Your food, ranked.") → How It Works (Cook / Rank / Remember / Share) → Grub Rank, My Kitchen · Food Bible and The Pass → Download → a minimal footer. The copy and examples come from the owner-approved first-run tutorial (`StayGrubby/Tutorial/`). The shared shell in `build.py` keeps Privacy, Support, `/kitchen` and the Worker fallbacks on the same stylesheet.
@@ -46,7 +67,7 @@ Without the app, the website explains beta access and privacy, and keeps Support
 
 ## Beta acquisition and referral metadata
 
-The homepage's Join the Beta buttons link directly to the Apple destination in `distribution.json` (Website V2). The Worker still serves the branded beta page and uses the same acquisition action on generic profile, post and Recipe fallbacks. `distribution.json` controls the Apple destination. At App Store release, switch the destination to the verified listing; the homepage changes its wording to Download on the App Store automatically. AASA and canonical paths stay unchanged. No public content is fetched.
+See the [App Store launch switch](#app-store-launch-switch) for launch day. The homepage's Join the Beta buttons link directly to the Apple destination in `distribution.json` (Website V2). The Worker still serves the branded beta page and uses the same acquisition action on generic profile, post and Recipe fallbacks. `distribution.json` controls the Apple destination. At App Store release, switch the destination to the verified listing; the homepage changes its wording to Download on the App Store automatically. AASA and canonical paths stay unchanged. No public content is fetched.
 
 The optional `?ref=<opaque token>` is 16–64 ASCII letters, digits, underscores or hyphens. A single valid value travels in the explicit Open StayGrubby URL; invalid or duplicate values are ignored. TestFlight receives the verified invitation URL alone. After installation, reopen the original shared link to recover the intended destination and any referral metadata. Attribution at signup requires future work.
 

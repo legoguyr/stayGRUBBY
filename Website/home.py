@@ -1,4 +1,5 @@
-"""Website V2 single-page home: Hero → How It Works → Features → Download → footer.
+"""Website V3 single-page home (Apple-style scroll story): Hero stage → Manifesto → Cook/Rank/Remember/Share →
+three feature chapters → Download → footer. The Join/Download pill stays pinned in the header.
 
 Copy and examples reuse the owner-approved first-run tutorial (StayGrubby/Tutorial/TutorialContent.swift,
 TutorialIllustration.swift). Screenshot/photo slots come from media/media.json; a missing slot falls back to
@@ -36,7 +37,7 @@ def icon(name):
 def cta(destination):
     """Homepage acquisition from Website/distribution.json; /beta stays available for existing links."""
     if destination and destination.startswith("https://apps.apple.com/"):
-        return destination, "Download on the App Store", "Free for iPhone"
+        return destination, "Download on the App Store", "Free on iPhone"
     if destination:
         return destination, "Join the Beta", "iPhone beta · via Apple TestFlight"
     return "/beta", "Join the Beta", "iPhone beta"
@@ -92,19 +93,28 @@ def versus_card():
 
 
 STEPS = [
-    ("cook", "Cook", "One Dish. Every cook, with photos."),
-    ("rank", "Rank", "This or that? Pick between two things you made."),
-    ("remember", "Remember", "Your Grub Rank and Recipes, always with you."),
-    ("share", "Share", "Post your best cooks to The Pass."),
+    ("cook", "Cook.", "One Dish. Every cook, with photos."),
+    ("rank", "Rank.", "This or that? Pick between two things you made."),
+    ("remember", "Remember.", "Your Grub Rank and Recipes, always with you."),
+    ("share", "Share.", "Post your best cooks to The Pass."),
+]
+
+# Each manifesto line lights up as it scrolls through the viewport (CSS scroll-driven, no JavaScript).
+MANIFESTO = [
+    "Every cook gets a place.",
+    "Pick between two things you made,",
+    "and your Grub Rank builds itself.",
+    "No stars. No sliders.",
+    "Just your taste.",
 ]
 
 FEATURES = [
     ("rank-screen", versus_card, "TabRankFill", "Grub Rank", "This or that?",
-     "No stars, no sliders. Quick picks build your Grub Rank, and your top three are your Signature Dishes."),
+     "No stars, no sliders. Quick picks build your Grub Rank, and your top three are your Signature Dishes.", "light"),
     ("kitchen-screen", kitchen_card, "TabKitchenFill", "My Kitchen · Food Bible", "One Dish. Every cook.",
-     "Every cook of a Dish in one place. Recipes worth making again live in Food Bible."),
+     "Every cook of a Dish in one place. Recipes worth making again live in Food Bible.", "cream"),
     ("pass-screen", pass_card, "TabPassFill", "The Pass", "Save it. Show it off.",
-     "Post a cook to The Pass and your Sous Chefs Give Hands 🙌."),
+     "Post a cook to The Pass and your Sous Chefs Give Hands 🙌.", "ink"),
 ]
 
 
@@ -113,42 +123,48 @@ def home(destination):
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
     button = f'<a class="button" href="{href}">{label}</a>'
 
-    hero_visual = phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"] else (
-        '<div class="stack">' + preview(rank_card()) + '</div>')
+    if media["hero-screen"]["present"]:
+        stage = phone(media["hero-screen"], eager=True)
+    else:
+        stage = ('<div class="stage-cards">' + preview(versus_card()).replace('class="preview"', 'class="preview front"', 1)
+                 + preview(rank_card()).replace('class="preview"', 'class="preview back"', 1) + '</div>')
+
+    lines = "".join(f'<span class="line">{line}</span> ' for line in MANIFESTO).strip()
 
     steps = []
-    for n, (slot, verb, line) in enumerate(STEPS, 1):
+    for slot, verb, line in STEPS:
         spec = media["photo-" + slot]
         photo = (f'<img class="step-photo" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
                  f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async">') if spec["present"] else ''
-        steps.append(f'<li class="step reveal{" has-photo" if photo else ""}">{photo}<span class="step-no" aria-hidden="true">0{n}</span>'
-                     f'<h3>{verb}</h3><p>{line}</p></li>')
+        steps.append(f'<li class="step{" has-photo" if photo else ""}">{photo}<h3>{verb}</h3><p>{line}</p></li>')
 
-    features = []
-    for slot, card, glyph, name, title, line in FEATURES:
+    chapters = []
+    for slot, card, glyph, name, title, line, tone in FEATURES:
         visual = phone(media[slot]) if media[slot]["present"] else preview(card())
-        features.append(f'<article class="feature reveal"><div class="feature-visual">{visual}</div><div class="feature-copy">'
-                        f'<p class="feature-name">{icon(glyph)}{name}</p><h3>{title}</h3><p>{line}</p></div></article>')
+        chapters.append(f'<section class="chapter tone-{tone}" aria-label="{html.escape(name, quote=True)}"><div class="chapter-inner">'
+                        f'<div class="chapter-copy reveal"><p class="feature-name">{icon(glyph)}{name}</p><h2>{title}</h2><p>{line}</p></div>'
+                        f'<div class="chapter-visual">{visual}</div></div></section>')
 
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
+        <p class="eyebrow">StayGrubby for iPhone</p>
         <h1 id="hero-title">Your food, <em>ranked.</em></h1>
         <p class="lede">Rank everything you cook. Keep the Recipes worth making again. Share the best with friends.</p>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
-      <div class="hero-visual">{hero_visual}</div>
+      <div class="stage">{stage}</div>
+    </section>
+    <section class="manifesto" aria-label="Why StayGrubby">
+      <p>{lines}</p>
     </section>
     <section class="how" aria-labelledby="how-title">
-      <h2 id="how-title" class="section-title reveal">How it works</h2>
+      <h2 id="how-title" class="visually-hidden">How it works</h2>
       <ol class="steps">{"".join(steps)}</ol>
     </section>
-    <section class="features" aria-labelledby="features-title">
-      <h2 id="features-title" class="section-title reveal">Everything you cook, in one place.</h2>
-      {"".join(features)}
-    </section>
+    {"".join(chapters)}
     <section class="download" aria-labelledby="download-title">
-      <div class="download-inner reveal">
-        <h2 id="download-title">Start your Grub Rank.</h2>
+      <div class="download-inner">
+        <h2 id="download-title" class="reveal">Start your Grub Rank.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
     </section>'''
