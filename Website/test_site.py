@@ -174,7 +174,9 @@ class SiteTests(unittest.TestCase):
             if spec["kind"] == "photo":
                 self.assertEqual(html.count(f'src="/assets/media/{spec["file"]}"'), int(spec["present"]), spec["name"])
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)
-        self.assertEqual(html.count('<figcaption>Illustrative preview</figcaption>'), examples)
+        # One page-level note instead of a caption per card (owner direction, December 11, 2026).
+        self.assertNotIn('<figcaption>Illustrative preview</figcaption>', html)
+        self.assertEqual(html.count('class="illustration-note"'), 1 if examples else 0)
         self.assertNotIn('<script', html)
 
     def test_supplied_media_slot_is_published_and_allowlisted(self):

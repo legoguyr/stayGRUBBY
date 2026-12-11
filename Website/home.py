@@ -49,12 +49,13 @@ def phone(spec, eager=False):
 
 
 def preview(card):
-    """Tutorial example shown as a clearly captioned illustration, never as a screenshot or a real user's data."""
-    return f'<figure class="preview">{card}<figcaption>Illustrative preview</figcaption></figure>'
+    """Illustrative app card, never a screenshot or a real user's data. One page-level note says so (owner direction,
+    December 11, 2026: a single note at the bottom instead of a caption on every card); each card's aria-label says it too."""
+    return f'<div class="preview">{card}</div>'
 
 
 # Illustrative app cards. They use the owner's real Dish names (December 11, 2026) but invent no scores, dates or
-# activity, and are always captioned "Illustrative preview"; a supplied screenshot replaces each one.
+# activity; the page's single illustration note covers them, and a supplied screenshot replaces each one.
 def rank_card():
     rows = ["Herb-Crusted Lamb Chops", "Honey-Chili Duck Breast", "Chimichurri Ribeye Sandwich", "Pasta alla Norma"]
     items = "".join(
@@ -147,10 +148,9 @@ def dish_photo(spec, eager=False):
 def pair(media, shot, dish, card, callouts, eager=False):
     """Owner photo and app screenshot (or captioned example card) side by side, with callout labels on the app."""
     app = phone(media[shot], eager) if media[shot]["present"] else preview(card())
-    notes = "".join(f'<li class="callout c{n}">{html.escape(text)}</li>' for n, text in enumerate(callouts, 1))
     photo = dish_photo(media[dish], eager) if dish and media[dish]["present"] else ''
     return (f'<div class="pair{" no-photo" if not photo else ""}">{photo}'
-            f'<div class="shot">{app}<ul class="callouts" aria-label="Highlights">{notes}</ul></div></div>')
+            f'<div class="shot">{app}</div></div>')
 
 
 def home(destination):
@@ -170,6 +170,10 @@ def home(destination):
         features.append(f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
                         f'<h3>{title}</h3><p>{line}</p></div><div class="feature-visual">{pair(media, shot, dish, card, callouts)}</div></article>')
 
+    illustrated = not all(media[n]["present"] for n in ["hero-screen", "rank-screen", "recipe-screen", "paste-screen", "pass-screen"])
+    note_html = ('<p class="illustration-note">App screens shown are illustrative previews. Dish photos are real cooks from the '
+                 '#stayGRUBBY kitchen.</p>') if illustrated else ''
+
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">Cook it. Rank it. Grub it.</p>
@@ -187,6 +191,7 @@ def home(destination):
       <h2 id="features-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>
       {"".join(features)}
     </section>
+    {note_html}
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
         <p class="eyebrow on-red">#stayGRUBBY</p>
