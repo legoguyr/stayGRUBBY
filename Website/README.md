@@ -47,12 +47,15 @@ Without the app, the website explains beta access and privacy, and keeps Support
 
 `Website/distribution.json` is the single launch switch. It holds the TestFlight invite until launch. On launch day replace it with the live App Store listing, for example `{"url": "https://apps.apple.com/us/app/staygrubby/id1234567890"}`, then merge to `main` (the Workers Build runs `deploy-production.sh` and its live gate). That one edit:
 
-- changes the header pill and both homepage buttons to "Download on the App Store" with the note "Free on iPhone";
-- changes `/beta` and every shared-link fallback to "Your cooking. Your taste." with a Download on the App Store button;
+- puts Apple's official **Download on the App Store** badge in the hero, changes the closing red button to "Download on the App Store" (note "Free for iPhone") and the sticky header pill to "Get the app";
+- changes `/beta` and every shared-link fallback to "Your cooking. Your taste." with the same badge;
+- adds Apple's trademark credit line to the footer of every page that shows the badge;
 - adds Safari's Smart App Banner (`<meta name="apple-itunes-app" content="app-id=…">`) to the homepage and the fallbacks;
 - removes every TestFlight and beta mention. `test_app_store_launch_flip_removes_every_beta_mention` and the matching Worker test build that state and prove it, and the live gate fails if beta wording survives the flip.
 
 `build.py` and `link-worker.mjs` accept the same URL patterns, so a URL the build accepts can never silently drop the Worker's button. Do not put the App Store URL in before the listing is live: the site would send people to a missing page. The static `kitchen.html` copy is store-neutral ("Get the app" links home) and needs no change.
+
+**Apple badge rules (owner request, December 11, 2026).** `Website/media/brand/app-store-badge.svg` is Apple's black US-UK badge, byte-for-byte as served from Apple's [marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/) (SHA-256 `a26fc5b3…fb99f`); the build copies it unchanged and a test compares the bytes. It is published before launch but linked only in store mode. Apple requires: never modify, angle or animate the badge; at least 40 px tall on screen (we use 48 px); clear space of a quarter of its height (the `.cta` gap); one badge per layout; and the Apple/App Store trademark credit. That is why only the hero (which never animates) carries it, and the closing section, which rises in on scroll, keeps a text button. The store-mode tests and the live gate check one badge per page plus the credit.
 
 ## Website V2 single-page homepage
 
@@ -77,7 +80,7 @@ Worker version `f5164ec8-90ca-44b9-b567-697963dc1f09` shipped beta acquisition w
 
 **Community Guidelines (published November 24, `889d131`; no custom Terms of Use, owner decision).** Source text is `Legal/CommunityGuidelines.md` (outside the app bundle and outside the build allowlist). Preview locally with `python3 Website/preview_legal.py <folder outside Website/public>`. Publishing is the separate branch `claude/legal-minimum`: it adds `/community-guidelines` to the Worker routes, `run_worker_first`, the allowlist, the footer and the live-link gate, refuses Legal text marked DRAFT or containing `[placeholders]`, and carries the Privacy Policy accuracy corrections. Merge only after owner approval; the merge push deploys. `/terms` is not published, so the `legal_terms` flag stays off.
 
-The canonical policy is `StayGrubby/Legal/PrivacyPolicy.md`, effective November 11, 2026 (Recipes never post to The Pass). The hosted HTML matched a fresh canonical build byte-for-byte on November 12. The policy is bundled offline and rendered completely by `build.py`. Official artwork comes from the app asset catalog.
+The canonical policy is `StayGrubby/Legal/PrivacyPolicy.md`, effective December 11, 2026. The December 11 revision (owner-approved) only brings the wording up to current product vocabulary (Sous Chefs, The Pass, Hands, Tickets as in-app notifications, Saved Recipes, Make My Version, Tag a Sous Chef, Sous Remakes, Grub Folders, the Public profile setting); it changes no data practice. `build.py` asserts the effective date, so the hosted page and the app's bundled copy move together; the app picks up the bundled copy in its next build. The policy is bundled offline and rendered completely by `build.py`. Official artwork comes from the app asset catalog.
 
 Run the production entry point from the repository root with an authenticated Wrangler:
 
