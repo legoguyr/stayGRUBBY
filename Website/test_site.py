@@ -160,7 +160,7 @@ class SiteTests(unittest.TestCase):
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "My Kitchen", "Food Bible", "Paste Recipe", "The Pass", "Make My Version"]:
+        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "Food Bible", "Paste Recipe", "The Pass", "Make My Version"]:
             self.assertIn(verb, html)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
@@ -168,9 +168,11 @@ class SiteTests(unittest.TestCase):
         examples = html.count('class="card example')
         slots = home.slots()
         hero_card = not slots["hero-screen"]["present"]
-        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "kitchen-screen", "recipe-screen", "paste-screen", "pass-screen"]))
-        # Owner Dish photos appear only as round plates, each with alt text.
-        self.assertIn('class="plate', html) if any(sp["present"] for sp in home.slots().values() if sp["kind"] == "photo") else None
+        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "recipe-screen", "paste-screen", "pass-screen"]))
+        # A few owner Dish photos, each used once as a small rounded snapshot.
+        for spec in home.slots().values():
+            if spec["kind"] == "photo":
+                self.assertEqual(html.count(f'src="/assets/media/{spec["file"]}"'), int(spec["present"]), spec["name"])
         self.assertEqual(html.count('aria-label="Illustrative example'), examples)
         self.assertEqual(html.count('<figcaption>Illustrative preview</figcaption>'), examples)
         self.assertNotIn('<script', html)

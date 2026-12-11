@@ -113,32 +113,29 @@ def pass_card():
 # Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
 # The story: rank your food, find out what you cook best, share it with your Sous Chefs.
 STEPS = [
-    ("Cook it.", "Log every cook of a Dish, with photos.", "dish-radiatore"),
-    ("Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "dish-mushroom-risotto"),
-    ("Save it.", "Keep the Recipes worth making again in your Food Bible.", "dish-norma"),
-    ("Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see.", "dish-ribeye"),
+    ("cook", "Cook it.", "Log every cook of a Dish, with photos."),
+    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself."),
+    ("remember", "Save it.", "Keep the Recipes worth making again in your Food Bible."),
+    ("share", "Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see."),
 ]
 
-# (screenshot slot, owner photo slot, fallback card, glyph, name, title, line)
+# (screenshot slot, optional owner photo, fallback card, glyph, name, title, line). Only some sections get a photo.
 FEATURES = [
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
-     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes. "
-     "You'll find out what you really cook best."),
-    ("kitchen-screen", "dish-risotto", kitchen_card, "TabKitchenFill", "My Kitchen", "One Dish. Every cook.",
-     "Every time you make a Dish lands in one place, so you can see which cook was the best and Cook Again."),
-    ("recipe-screen", "dish-norma", recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
+     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes."),
+    ("recipe-screen", None, recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
      "Keep every Recipe worth making again, scale servings on the fly and see each change in Recipe History."),
     ("paste-screen", "dish-onion-soup", paste_card, "TabKitchenFill", "Paste Recipe", "Paste it. Cook it.",
      "Paste a Recipe from anywhere and StayGrubby turns it into a clean draft. You review it, tweak it and save."),
     ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
-     "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌, grab your Recipe and Make My Version. #stayGRUBBY"),
+     "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌 and can Make My Version. #stayGRUBBY"),
 ]
 
 
-def plate(spec, cls="", eager=False):
-    """An owner Dish photo as a round plate: small, food-first accents used throughout the page."""
+def snapshot(spec, cls, eager=False):
+    """An owner Dish photo as a small rounded rectangle tucked beside the app card."""
     loading = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    return (f'<img class="plate {cls}" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
+    return (f'<img class="snap {cls}" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
             f'alt="{html.escape(spec["alt"], quote=True)}" {loading}>')
 
 
@@ -146,33 +143,23 @@ def home(destination):
     media = slots()
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
     button = f'<a class="button" href="{href}">{label}</a>'
-    have = lambda name: media[name]["present"]
 
-    # Hero: the red stage keeps the app as the centrepiece; the #1 Dish and a runner-up sit on it as plates.
-    app = phone(media["hero-screen"], eager=True) if have("hero-screen") else '<div class="stack">' + preview(versus_card()) + '</div>'
-    plates = ''
-    if have("dish-lamb"):
-        lead = media["dish-lamb"]
-        plates += (f'<figure class="plate-tag lead">{plate(lead, eager=True)}<figcaption><span>{html.escape(lead["badge"])}</span>'
-                   f'{html.escape(lead["title"])}</figcaption></figure>')
-    if have("dish-duck"):
-        plates += plate(media["dish-duck"], "runner")
-    hero_visual = f'<div class="hero-visual">{plates}{app}</div>'
+    lamb = media.get("dish-lamb")
+    hero_photo = snapshot(lamb, "hero-snap", eager=True) if lamb and lamb["present"] else ''
+    hero_visual = phone(media["hero-screen"], eager=True) if media["hero-screen"]["present"] else (
+        '<div class="stack">' + preview(versus_card()) + '</div>')
 
-    steps = "".join(
-        f'<li class="step reveal">' + (plate(media[dish], "step-plate") if have(dish) else '')
-        + f'<span class="step-no" aria-hidden="true">0{n}</span><h3>{verb}</h3><p>{line}</p></li>'
-        for n, (verb, line, dish) in enumerate(STEPS, 1))
+    steps = []
+    for n, (slot, verb, line) in enumerate(STEPS, 1):
+        steps.append(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span>'
+                     f'<h3>{verb}</h3><p>{line}</p></li>')
 
     features = []
     for shot, dish, card, glyph, name, title, line in FEATURES:
-        visual = phone(media[shot]) if have(shot) else preview(card())
-        accent = plate(media[dish], "corner") if have(dish) else ''
-        features.append(f'<article class="feature reveal"><div class="feature-visual">{accent}{visual}</div><div class="feature-copy">'
-                        f'<p class="feature-name">{icon(glyph)}{name}</p><h3>{title}</h3><p>{line}</p></div></article>')
-
-    row = [n for n in ["dish-lamb", "dish-duck", "dish-risotto", "dish-onion-soup", "dish-norma", "dish-radiatore"] if have(n)]
-    table = ('<div class="plate-row" aria-hidden="true">' + "".join(plate(media[n], "row") for n in row) + '</div>') if row else ''
+        visual = phone(media[shot]) if media[shot]["present"] else preview(card())
+        extra = snapshot(media[dish], "feature-snap") if dish and media[dish]["present"] else ''
+        features.append(f'<article class="feature reveal"><div class="feature-visual{" with-snap" if extra else ""}">{extra}{visual}</div>'
+                        f'<div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p><h3>{title}</h3><p>{line}</p></div></article>')
 
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -181,11 +168,11 @@ def home(destination):
         <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
-      {hero_visual}
+      <div class="hero-visual{" with-snap" if hero_photo else ""}">{hero_photo}{hero_visual}</div>
     </section>
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
-      <ol class="steps">{steps}</ol>
+      <ol class="steps">{"".join(steps)}</ol>
     </section>
     <section class="features" aria-labelledby="features-title">
       <h2 id="features-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>
@@ -193,7 +180,6 @@ def home(destination):
     </section>
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
-        {table}
         <p class="eyebrow on-red">#stayGRUBBY</p>
         <h2 id="download-title">Start your Grub Rank.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
