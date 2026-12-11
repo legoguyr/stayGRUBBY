@@ -111,7 +111,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         XCTAssertTrue(weeknight.waitForExistence(timeout: 8)); XCTAssertTrue(weeknight.label.contains("2 Dishes"), weeknight.label)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "folder-Risotto").firstMatch.label.contains("1 Dish"))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'")).count == 0, "Variations tab shows cards, not rows")
-        app.segmentedControls["grub-rank-sections"].buttons["All Dishes"].tap()
+        app.segmentedControls["grub-rank-sections"].buttons["Dishes"].tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Mushroom Risotto'")).firstMatch.waitForExistence(timeout: 8), "The removed Dish still exists")
         let grid = XCTAttachment(screenshot: app.screenshot()); grid.name = "All Dishes after variations"; grid.lifetime = .keepAlways; add(grid)
 

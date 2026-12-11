@@ -112,7 +112,7 @@ Flexible roles size a clear aspect box first, so loading never shifts layout. **
 
 **Library screens keep browse chrome compact and even; common filters are one tap away.**
 
-- **Grub Rank** (three short rows): (1) wordmark · search · + (search swaps the row for `SGSearchField` + Done); (2) one even row of `SGFilterChip`s — **Course · Cuisine** (Nov 9: Dietary and Avoid moved to Food Bible); (3) Sort · All Cooks · one clear X (shown while search or a filter is active; clears both). *(Nov 18, 2026: the All Cooks toggle is removed; Grub Rank always lists every ranked cook. Row 3 is Sort · clear X.)*
+- **Grub Rank** (three short rows): (1) wordmark · search · + (search swaps the row for `SGSearchField` + Done); (2) one even row of `SGFilterChip`s — **Course · Cuisine** (Nov 9: Dietary and Avoid moved to Food Bible); (3) Sort · All Cooks · one clear X (shown while search or a filter is active; clears both). *(Nov 18, 2026: the All Cooks toggle is removed. December 11, 2026 (owner): a segmented control under search picks **Dishes** (default; one row per Dish at its best cook, Dish numbering) · **All Cooks** (every ranked cook, global rank) · **Grub Folders**. My Kitchen *Dishes Ranked* opens Dishes; *Cooks Ranked* opens All Cooks. Row 3 is Sort · clear X.)*
 - **Food Bible** (search-led): always-visible `SGSearchField`, then the same direct `SGFilterChip`s as Grub Rank in two even rows — Course · Cuisine · Diet · Cooked / Contains · Avoid · Source — each opening its group in `SGFilterGroupSheet`; then Sort and the same clear X.
 - **Rule (Nov 9):** every library lens uses direct chips → one group sheet (`SGFilterGroupSheet` + `SGFilterGroupPage`: options, group Clear, Done), `SGBrowseSortMenu`, and one `SGIconButton` X for search + filters. Lenses differ only in which groups they offer. The old Filters root sheet (`SGFilterSheet` / `SGFilterButton`) is no longer used by library screens.
 
@@ -322,7 +322,7 @@ Owner direction: one recognizable visual language and interaction convention acr
 | `SGCreateButton` / `SGCreateMenu` | Grub Rank + menu, Food Bible toolbar + | Grub Rank (New Dish / New Cook menu; New Dish alone with no Dish), Food Bible (New Recipe) |
 | `SGSearchField` (always visible, below the header) | Grub Rank search behind a header button with *Done* | Grub Rank, Food Bible (and in-sheet lists) |
 | `SGFilterRail` + `SGBrowseSortMenu(circular:)` | Fixed chip rows, full-width text Sort, All Cooks switch | Grub Rank, Food Bible |
-| Segmented views under search | — | Grub Rank *All Dishes / Grub Folders*, Food Bible *My Recipes / Saved Recipes* |
+| Segmented views under search | — | Grub Rank *Dishes / All Cooks / Grub Folders* (December 11, 2026; Folders while `dish_collections` is on), Food Bible *My Recipes / Saved Recipes* |
 | `SGContentState` / `SGLoadingState` | 7 bespoke empty views and 15 page spinners | Social screens, The Pass, Food Bible, folders |
 | `SGPhotoViewer` (`sgOpensPhotoViewer`) | — | Dish page hero, post Dish Details hero |
 | `FolderGrid` / `FolderCard` / `DishVariationsSection` | — | Grub Rank Dish Variations, Dish page *Variations* section (*Explore Risotto*) |
@@ -344,7 +344,7 @@ Owner direction: one recognizable visual language and interaction convention acr
 | --- | --- | --- |
 | Shell | Tab bar, tab headers | Unified (§13.2) |
 | Launch | System launch screen, restore, opening story, sign-in | **Nov 21:** the system launch screen (`UILaunchScreen`: `LaunchBackground` white / #171615, `LaunchWordmark` 160 pt) and `SGLaunchView` draw the same centred wordmark, so launch, session restore and library opening read as one screen with a quiet three-dot pulse (fades in after ~0.35 s; still with Reduce Motion; label is VoiceOver-only). Until this launch's restore finishes the gate shows that screen, so signed-in owners never see the sign-up story; signed-out, failed and offline launches then show the gate once. No artificial delay, no network request of its own. Opening story and Sign in with Apple unchanged |
-| Grub Rank | List, filters, Grub Folders, folder page | Unified; All Dishes numbers Dishes 1, 2, 3… by best cook |
+| Grub Rank | Dishes / All Cooks / Grub Folders, filters, folder page | Unified; Dishes (default) shows one row per Dish at its best cook, numbered 1, 2, 3… among Dishes; All Cooks lists every ranked cook at its global rank |
 | Grub Rank | Rank a Dish form, comparison, result | Form gained existing-Dish prompt and folders; comparison/result preserved (frozen) |
 | Dish | Dish page, Cooks, Separate Cooks, Folders | Unified header position (#N in Grub Rank), Explore folder, Separate Cooks, photo viewer |
 | Food Bible | Library, Saved, filters, + | Unified; Recipe tab links to Dish details by ID |

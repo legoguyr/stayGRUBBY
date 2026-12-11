@@ -49,6 +49,10 @@ final class CombineDishesUITests: StayGrubbyUITestCase {
 
         // One Dish, two cooks named after their old Dishes, in the same order; Undo is offered.
         XCTAssertTrue(app.buttons["toast-undo"].waitForExistence(timeout: 10))
+        // Dishes view: the combined Dish is one row at its best cook; All Cooks keeps both cooks' ranks.
+        XCTAssertTrue(row("Rank 1, Risotto — Mushroom Risotto", app).waitForExistence(timeout: 8))
+        XCTAssertFalse(row("Pea Risotto", app).exists, "Dishes lists the combined Dish once")
+        app.showAllVersions()
         let mushroom = row("Rank 1, Risotto — Mushroom Risotto", app), pea = row("Rank 2, Risotto — Pea Risotto", app)
         XCTAssertTrue(mushroom.waitForExistence(timeout: 8) && pea.exists, "Both cooks keep their rank under the combined Dish")
         let combined = XCTAttachment(screenshot: app.screenshot()); combined.name = "Combined with Undo"; combined.lifetime = .keepAlways; add(combined)

@@ -4,6 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Grub Rank views: Dishes | All Cooks | Grub Folders — December 11, 2026
+
+- [x] Unit `DishOrganizationTests` 6/6. UI: CombineDishes, CookingDiscovery (4, one keyboard-focus flake passed on rerun), DishOrganization 3, Profile 6, V1Revision 6, ScoreUnlock 3/4. The UI helper `showAllVersions()` now selects All Cooks; tests that need every cook use it.
+- [ ] `ScoreUnlockUITests.testLockedDetailAndCompletionExposePositionsWithoutScoresOrSharePreviews` line 84 fails identically with the previous app code (checked by building the untouched sources), so this change did not cause it. Likely stale: the locked "Score locked" label matches its `BEGINSWITH 'Score '` check. Not triaged yet.
+- [ ] Owner physical acceptance on iPhone.
+
 ## Baseline UI test triage — December 10, 2026
 
 Current state of the "older test debt" named in the sections below (those claims are superseded). Run on `agent/claude` from `8b2893b`, one Simulator lane (iPhone 17, iOS 27.2).

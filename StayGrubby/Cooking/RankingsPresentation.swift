@@ -44,9 +44,10 @@ struct GrubRankRequest: Equatable {
     }
 }
 
-/// Grub Rank’s two views: every Dish (one row each) or Dish Variations (Smart Collections, gated).
+/// Grub Rank’s three views (owner, December 11, 2026): Dishes (one row per Dish, its best cook), All Cooks
+/// (every ranked cook) and Grub Folders (Smart Collections, gated).
 nonisolated enum GrubRankSection: String, CaseIterable, Identifiable {
-    case dishes, folders
+    case dishes, cooks, folders
     var id: String { rawValue }
-    var title: String { switch self { case .dishes: "All Dishes"; case .folders: DishVariationCopy.plural } }
+    var title: String { switch self { case .dishes: "Dishes"; case .cooks: "All Cooks"; case .folders: DishVariationCopy.plural } }
 }

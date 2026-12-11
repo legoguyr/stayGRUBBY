@@ -20,7 +20,8 @@ struct CookingRankingView: View {
     /// Combine Dishes (December 10, 2026), from the + menu once there are two Dishes.
     @State private var combining: CombineDishesRequest?
     @Environment(\.featureFlags) private var flags
-    /// All Dishes | Folders (Folders only while the `dish_collections` gate is on).
+    /// Dishes | All Cooks | Grub Folders (owner, December 11, 2026). Dishes is the default; Folders appears
+    /// only while the `dish_collections` gate is on.
     @State private var section = GrubRankSection.dishes
     @State private var searchText = ""
     @State private var sort = CookingBrowseSort.grubRank
@@ -48,13 +49,16 @@ struct CookingRankingView: View {
     var body: some View {
         let eligible = ScoreUnlockPolicy.entries(in: context, list: list).filter(inScope)
         let matching = CookingDiscovery.entries(in: list, attempts: attempts, query: searchText, filters: filters).filter(inScope)
-        // Every ranked cook is its own row with its own global rank (owner, November 28, 2026; replaces the
-        // November 18 one-row-per-Dish view, which hid repeat cooks ranked below their Dish's best cook).
+        // Dishes (default, December 11, 2026): one row per Dish, its best-ranked cook, numbered 1, 2, 3… among
+        // Dishes. All Cooks: every ranked cook is its own row with its own global rank (November 28, 2026).
+        // Both are views of the same frozen Grub Rank order; nothing is re-ranked.
+        let showsDishes = section == .dishes
         let entries = CookingBrowseOrder.entries(RankingsPresentation.entries(eligible, matching: matching,
-            mode: .allVersions), order: sort, scores: scores)
-        // Dish positions (1, 2, 3…) from the unfiltered All Dishes order, so a Dish keeps its number while
-        // filtering and a hidden second cook never leaves a gap. Ranking evidence is untouched.
+            mode: showsDishes ? .topVersion : .allVersions), order: sort, scores: scores)
+        // Dish positions (1, 2, 3…) from the unfiltered order, so a Dish keeps its number while filtering and
+        // a hidden second cook never leaves a gap. Ranking evidence is untouched.
         let dishRank = RankingsPresentation.dishPositions(eligible)
+        let dishCount = Set(eligible.compactMap { $0.attempt.dish?.id }).count
         ScrollView {
             if variation != nil {
                 // Dish Variation pages group Dishes, so they stay one row per Dish with Dish numbering.
@@ -68,7 +72,7 @@ struct CookingRankingView: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if !scores.isUnlocked { ScoreUnlockProgressBanner(state: scores) }
                 if !list.items.isEmpty && (hasSearch || filters.isActive) {
-                    Text("\(entries.count) of \(eligible.count) cooks · Global ranks")
+                    Text(showsDishes ? "\(entries.count) of \(dishCount) Dishes" : "\(entries.count) of \(eligible.count) cooks · Global ranks")
                         .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, SGTheme.Space.xSmall)
@@ -78,15 +82,17 @@ struct CookingRankingView: View {
                     GrubRankEmptyState { newDish = true }
                 } else if entries.isEmpty { noResults }
                 ForEach(entries) { entry in
+                    let rank = showsDishes ? dishRank[entry.attempt.id] ?? entry.globalRank : entry.globalRank
                     NavigationLink(value: entry.attempt.id) {
                         if entry.globalRank == 1 && sort == .grubRank && !hasSearch && !filters.isActive {
                             SignatureRankHero(attempt: entry.attempt)
-                        } else { RankedDishRow(attempt: entry.attempt, rank: entry.globalRank) }
+                        } else { RankedDishRow(attempt: entry.attempt, rank: rank) }
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("cook-row-\(entry.attempt.rankedItemID)")
-                    .accessibilityLabel(rowLabel(entry, rank: entry.globalRank))
-                    .accessibilityHint("Course \(entry.attempt.category.label). Opens this cook.")
+                    .accessibilityLabel(rowLabel(entry, rank: rank))
+                    .accessibilityHint(showsDishes ? "Course \(entry.attempt.category.label). Ranked by its best cook. Opens this Dish."
+                                                   : "Course \(entry.attempt.category.label). Opens this cook.")
                     Divider().overlay(SGTheme.ColorToken.border).accessibilityHidden(true)
                 }
             }
@@ -104,7 +110,8 @@ struct CookingRankingView: View {
         .task(id: grubRankRequest?.id) {
             guard let request = grubRankRequest, appliedRequest != request.id else { return }
             appliedRequest = request.id
-            filters = CookingFilters(); searchText = ""; sort = .grubRank; section = .dishes
+            filters = CookingFilters(); searchText = ""; sort = .grubRank
+            section = request.mode == .topVersion ? .dishes : .cooks
         }
         .modifier(GrubRankChrome(isVariation: variation != nil))
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -131,11 +138,9 @@ struct CookingRankingView: View {
                 } else if variation == nil, !list.items.isEmpty {
                     SGSearchField(placeholder: "Search dishes and cooks", text: $searchText,
                                   identifier: "ranking-search-field", clearIdentifier: "header-clear-search")
-                    if flags.isOn(.dishCollections) {
-                        Picker("Grub Rank view", selection: $section) {
-                            ForEach(GrubRankSection.allCases) { Text($0.title).tag($0) }
-                        }.pickerStyle(.segmented).accessibilityIdentifier("grub-rank-sections")
-                    }
+                    Picker("Grub Rank view", selection: $section) {
+                        ForEach(GrubRankSection.allCases.filter { $0 != .folders || flags.isOn(.dishCollections) }) { Text($0.title).tag($0) }
+                    }.pickerStyle(.segmented).accessibilityIdentifier("grub-rank-sections")
                     if !showsFolders { browseControls }
                 }
             }

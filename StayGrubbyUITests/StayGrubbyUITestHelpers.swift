@@ -62,7 +62,14 @@ extension XCUIApplication {
     /// D1: the All Cooks switch (stored raw values still "Top Version" / "All Versions").
     /// Grub Rank always lists every ranked cook (Nov 18, 2026: the Top / All Cooks toggle was removed).
     /// Kept so older tests read the same; there is nothing to switch.
-    @MainActor func showAllVersions() { XCTAssertFalse(switches["rankings-show-all-versions"].exists, "No view toggle") }
+    /// Grub Rank → All Cooks (December 11, 2026: Dishes is the default view; All Cooks lists every ranked cook).
+    @MainActor func showAllVersions() {
+        XCTAssertFalse(switches["rankings-show-all-versions"].exists, "No old view toggle")
+        let sections = segmentedControls["grub-rank-sections"]
+        guard sections.waitForExistence(timeout: 5) else { return } // an empty Grub Rank has no views
+        let cooks = sections.buttons["All Cooks"]
+        if !cooks.isSelected { cooks.tap() }
+    }
     @MainActor var showsAllVersions: Bool { true }
     /// Grub Rank: each filter group has its own chip that opens that group directly.
     @MainActor func openRankingFilterGroup(_ group: String) {

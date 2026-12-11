@@ -22,7 +22,7 @@ struct ProfileCookingContent: View {
     private var cookingSnapshot: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             HStack(alignment: .top, spacing: 0) {
-                statistic(snapshot.dishCount, title: "Dishes Ranked", identifier: "profile-dish-count", hint: "Opens Grub Rank") { openGrubRank(.allVersions) }
+                statistic(snapshot.dishCount, title: "Dishes Ranked", identifier: "profile-dish-count", hint: "Opens Grub Rank") { openGrubRank(.topVersion) }
                     .frame(maxWidth: .infinity).padding(.trailing, SGTheme.Space.small)
                 statistic(snapshot.rankedEntryCount, title: "Cooks Ranked", identifier: "profile-entry-count", hint: "Opens Grub Rank") { openGrubRank(.allVersions) }
                     .frame(maxWidth: .infinity)

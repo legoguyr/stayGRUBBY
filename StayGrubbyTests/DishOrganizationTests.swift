@@ -121,6 +121,8 @@ import Testing
         #expect(try s.operations() == settled)
         #expect(throws: (any Error).self) { try DishCollectionStore.setMembers(of: nil, name: "  ", members: [pea.id], dishes: all, context: s.context) }
         #expect(DishVariationCopy.plural == "Grub Folders" && GrubRankSection.folders.title == DishVariationCopy.plural)
+        // Grub Rank views (December 11, 2026): Dishes first (the default), then All Cooks, then Grub Folders.
+        #expect(GrubRankSection.allCases.map(\.title) == ["Dishes", "All Cooks", "Grub Folders"])
     }
 
     /// Dish Variations V2: a variation's average is the mean of each Dish's best-cook score, each Dish counted
