@@ -135,9 +135,9 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 
 /* The owner's Dish photo and the app work as a pair: a large photo with the app card overlapping it.
    Mobile: photo on top, card overlapping its lower edge. Desktop: photo on one side, card on the other. */
-.with-snap { position: relative; display: block; padding: 20px 18px 28px; }
-.with-snap .snap { position: relative; z-index: 0; display: block; width: 80%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 26px; box-shadow: var(--shadow); rotate: -2deg; }
-.with-snap > :not(.snap) { position: relative; z-index: 1; width: min(300px, 84%); margin: -130px 0 0 auto; }
+.hero-visual.with-snap, .feature-visual.with-snap { position: relative; display: block; padding: 20px 18px 28px; }
+.with-snap .snap { position: relative; z-index: 0; display: block; width: 48%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 26px; box-shadow: var(--shadow); rotate: -2deg; }
+.with-snap > :not(.snap) { position: relative; z-index: 1; width: min(300px, 84%); margin: -64px 0 0 auto; }
 .hero-visual.with-snap .snap { border: 5px solid var(--white); }
 .hero-visual.with-snap .preview figcaption { color: var(--white); }
 
@@ -162,8 +162,11 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .feature:nth-of-type(even) .feature-visual { order: 2; }
   .feature-visual { padding: 64px 40px; min-height: 480px; }
   .download-inner { padding: 96px 40px; }
-  .with-snap { padding: 40px; min-height: 620px; }
-  .with-snap .snap { width: 72%; border-radius: 30px; }
+  .hero-visual.with-snap, .feature-visual.with-snap { padding: 40px; min-height: 460px; }
+  .with-snap > .preview, .with-snap > .stack { width: 290px !important; }
+  .with-snap .snap { position: absolute; left: 40px; top: 40px; margin: 0 !important; }
+  .feature:nth-of-type(even) .with-snap .snap { left: auto; right: 40px; }
+  .with-snap .snap { width: 210px; border-radius: 24px; }
   .with-snap > :not(.snap) { position: absolute; right: 28px; bottom: 40px; margin: 0; }
   .hero-visual.with-snap > .preview, .feature-visual.with-snap > .preview, .with-snap > .phone, .with-snap > .stack { width: 300px; }
   .with-snap > .stack .preview, .with-snap > .stack .card { width: 100%; }
