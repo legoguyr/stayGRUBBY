@@ -4,6 +4,16 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## App Store readiness audit — December 11, 2026
+
+Owner decision (December 11): no more TestFlight rounds; the next uploaded build goes to App Store review (submission still needs explicit approval). Requirement-by-requirement audit and the owner's App Store Connect steps: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#readiness-audit--december-11-2026-owner-no-more-testflight-next-build-goes-to-app-store-review).
+
+- [x] Account deletion with Apple token revocation, Sign in with Apple only, Report/Block/text screening/staff moderation, live Privacy/Support/Community Guidelines pages, export compliance and permissions: already built and verified present.
+- [x] Privacy manifest declares collected data types (`NSPrivacyCollectedDataTypes`) matching the privacy labels; new `PrivacyManifestTests.collectedDataTypesMatchThePrivacyLabels`.
+- [x] Stale baseline UI tests updated to the current UI (no app change): `Stage5PolishUITests.testDishToolbarEditAndRerankUseNativeActionsMenu` (Share sits in the page beside Cook Again, the toolbar keeps the ⋯ menu), `…testNewRecipeDefaultAndThePassShowsNoRecipeOnlyActivity` (Add Recipe closes with Cancel, `add-recipe-done`), `ReviewEnvironmentUITests` (measures a Course filter row; Grub Rank no longer offers Avoid).
+- [ ] Run on the Mac Simulator lane once it is free: the three tests above, `SocialUXUITests.testDefaultOnOverrideOff…`, `Stage2ProductUITests.testCookEntryDishTextMetadata…`, unit `RankingsPresentationTests`, `SharingPresentationTests`, `Stage2OwnerCorrectionTests` and `PrivacyManifestTests`; fix any remaining stale assertions.
+- [ ] Owner iPhone check, then App Store Connect entries and submission approval.
+
 ## Baseline UI test triage — December 10, 2026
 
 Current state of the "older test debt" named in the sections below (those claims are superseded). Run on `agent/claude` from `8b2893b`, one Simulator lane (iPhone 17, iOS 27.2).

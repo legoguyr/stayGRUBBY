@@ -126,7 +126,7 @@ final class SocialUXUITests: StayGrubbyUITestCase {
     }
     @MainActor private func setToggle(_ toggle: XCUIElement, value: String) {
         let control = toggle.switches.firstMatch
-        XCTAssertTrue(control.exists); XCTAssertTrue(control.isHittable); control.tap(); waitToggle(toggle, value: value)
+        XCTAssertTrue(control.exists); XCTAssertTrue(control.isHittable); toggle.turnSwitch(to: value)
     }
     @MainActor private func waitToggle(_ toggle: XCUIElement, value: String) {
         let chosen = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: toggle)

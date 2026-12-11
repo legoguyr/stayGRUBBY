@@ -223,11 +223,15 @@ extension XCUIElement {
     /// Turns a switch on by tapping the switch element itself, retrying the gesture (never the assertion)
     /// while it is still off: a synthesized tap is occasionally swallowed (December 10, 2026).
     @MainActor func turnSwitchOn(file: StaticString = #filePath, line: UInt = #line) {
-        for _ in 0..<3 where value as? String != "1" {
+        turnSwitch(to: "1", file: file, line: line)
+    }
+    /// Synthesized switch taps are sometimes swallowed: retry the gesture (up to 3 times) while the value is wrong.
+    @MainActor func turnSwitch(to target: String, file: StaticString = #filePath, line: UInt = #line) {
+        for _ in 0..<3 where value as? String != target {
             switches.firstMatch.tap()
-            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: self)], timeout: 4)
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", target), object: self)], timeout: 4)
         }
-        XCTAssertEqual(value as? String, "1", "Switch is on", file: file, line: line)
+        XCTAssertEqual(value as? String, target, "Switch value", file: file, line: line)
     }
 }
 extension XCUIApplication {

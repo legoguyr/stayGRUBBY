@@ -98,7 +98,7 @@ final class Stage5PolishUITests: StayGrubbyUITestCase {
     @MainActor func testNewRecipeDefaultAndThePassShowsNoRecipeOnlyActivity() {
         let app=launch(["--test-light"]);app.tabBars.buttons["Food Bible"].tap();app.buttons["bible-add"].tap();XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8));app.buttons["bible-manual"].tap()
         let toggle=app.switches["recipe-sharing"];reach(toggle,app);XCTAssertEqual(toggle.value as? String,"1");app.buttons["recipe-editor-cancel"].tap()
-        XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:5));app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:5));app.buttons["add-recipe-done"].tap() // the Add Recipe sheet closes with Cancel until a Recipe is saved
         // The Pass is Dish/cook activity only: a Sous Chef's new Recipe is not an activity item.
         app.tabBars.buttons["The Pass"].tap()
         XCTAssertTrue(app.descendants(matching:.any)["grub-list"].waitForExistence(timeout:8))
@@ -141,7 +141,8 @@ final class Stage5PolishUITests: StayGrubbyUITestCase {
         let app=launch(["--test-dark"]);app.tabBars.buttons["Grub Rank"].tap()
         let row=app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'cook-row-'")).firstMatch;XCTAssertTrue(row.waitForExistence(timeout:8));row.tap()
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout:8));let share=app.buttons["detail-share-dish"],menu=app.buttons["cook-more-actions"]
-        XCTAssertTrue(share.exists && menu.exists);XCTAssertEqual(share.frame.midY,menu.frame.midY,accuracy:3);XCTAssertFalse(app.buttons["detail-edit-cook"].exists)
+        // Share sits in the page beside Cook Again (December 9); the toolbar keeps only the ⋯ actions menu.
+        XCTAssertTrue(share.waitForExistence(timeout:8) && menu.exists);XCTAssertGreaterThan(share.frame.minY,app.navigationBars["Dish Details"].frame.maxY);XCTAssertFalse(app.buttons["detail-edit-cook"].exists)
         shot("Closeout native Dish toolbar dark",app);app.cookAction("detail-edit-cook").press(forDuration:0.2);XCTAssertTrue(app.navigationBars["Edit Dish"].waitForExistence(timeout:8),app.debugDescription);app.buttons["Cancel"].tap()
         app.cookAction("detail-rerank").press(forDuration:0.2);XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout:8));app.buttons["Cancel"].tap();XCTAssertTrue(menu.waitForExistence(timeout:8))
     }
