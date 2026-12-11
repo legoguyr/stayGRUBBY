@@ -232,7 +232,7 @@ Lengths checked against App Store Connect limits. No health, allergen or nutriti
 | Copyright | 2026 StayGrubby (owner may use the legal holder's name) | — |
 | Support URL | https://staygrubby.com/support | live |
 | Marketing URL | https://staygrubby.com | live |
-| Privacy Policy URL | https://staygrubby.com/privacy | live, November 24 |
+| Privacy Policy URL | https://staygrubby.com/privacy | live, November 24; wording refresh effective December 11 |
 | What's New | Not shown for a first version | — |
 
 **Description** (1203 / 4000):
