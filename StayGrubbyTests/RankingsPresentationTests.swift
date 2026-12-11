@@ -45,7 +45,11 @@ import UIKit
         let b = try ShareCardRenderer.render(topThree: milestone, mediaRoot: nil)
         #expect(a.pixelSize == CGSize(width: 1080, height: 1350) && b.pixelSize == a.pixelSize)
         #expect(a.image.pngData() != b.image.pngData())
-        #expect(NativeDishShareSheet.activityItems(for: a).count == 1)
+        // Image plus caption when all three scores are shown; nothing to share otherwise (never a locked score).
+        let items = NativeDishShareSheet.activityItems(for: a)
+        if let caption = NativeDishShareSheet.caption(for: a) {
+            #expect(items.count == 2 && (items[0] as? UIImage) === a.image && (items[1] as? String) == caption)
+        } else { #expect(items.isEmpty) }
     }
     @Test func semanticRedAndButtonColorsHaveReadableContrastInBothAppearances() {
         func luminance(_ color: UIColor) -> Double {

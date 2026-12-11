@@ -1,6 +1,40 @@
 # App Store submission drafts (for owner review)
 
-Status: **DRAFT, updated November 24, 2026. Not legal advice, and not entered in App Store Connect.** The owner reviews and enters everything below. Legal scope is §0. Release requirements live in [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md).
+Status: **DRAFT, updated December 11, 2026 (readiness audit below; earlier sections from November 24). Not legal advice, and not entered in App Store Connect.** The owner reviews and enters everything below. Legal scope is §0. Release requirements live in [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md).
+
+## Readiness audit — December 11, 2026 (owner: no more TestFlight; next build goes to App Store review)
+
+Checked against the repository, the hosted project (`ayjflxstqmnuoiphbyek`, read-only queries) and the live website. Nothing here is submitted; submission still needs the owner's explicit approval.
+
+| Apple requirement | State | Evidence |
+| --- | --- | --- |
+| In-app account deletion (5.1.1(v)) | **Built** | My Kitchen → Settings → Account & Sync → Delete account…; `delete-account` Edge Function (v5, active) revokes the Sign in with Apple token, clears Storage and erases the account |
+| Sign in with Apple (4.8) | **Built, only provider** | All 15 hosted identities are `apple`; no Google or other third-party login in the app |
+| UGC safeguards (1.2) | **Built** | Report on posts, comments, shared Recipes and profiles; Block from posts and Sous Chefs, Blocked Accounts in Settings; server-side text screening (`20261121161536_public_text_screening`); staff Moderation queue with audited hide/dismiss (`staff_moderation` on for staff only); contact on the Report sheet and support page |
+| Privacy Policy, Support, Community Guidelines URLs | **Live** | `staygrubby.com/privacy`, `/support`, `/community-guidelines` load (checked December 11); Settings links Support, Privacy Policy and Community Guidelines |
+| Privacy manifest | **Complete** | Required-reason APIs unchanged since November 22 (no new timestamp, disk-space, uptime or keyboard API). **Added December 11:** `NSPrivacyCollectedDataTypes` matching §3 (email, name, user ID, photos, other user content; linked, no tracking; Other on user content for unpaid Gemini), kept in step by `PrivacyManifestTests.collectedDataTypesMatchThePrivacyLabels` |
+| Export compliance | **Ready** | `ITSAppUsesNonExemptEncryption = NO` in both configurations |
+| Permissions | **Ready** | Only `NSPhotoLibraryAddUsageDescription` (Save Image); photo picking uses the system picker; no camera, location, contacts, tracking or notification prompts |
+| Security advisor | **No action** | 36 INFO "RLS enabled, no policy" are the intended default-deny tables reached only through `api` functions; the leaked-password WARN does not apply (no password sign-in) |
+| Demo account | **Owner** | Sign in with Apple cannot share a login; reviewer uses their own Apple ID plus the Report/Block recording (§5a) |
+| Store listing, privacy labels, age rating | **Owner** | Drafts in §3, §4, §6a; owner enters in App Store Connect |
+| Baseline test failures | See [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md#app-store-readiness-audit--december-11-2026) | |
+
+**Build number:** build 1.0 (9) is the last upload. The project file still carries `CURRENT_PROJECT_VERSION = 4`, so set the build to **10 or higher** (above every upload so far) in Xcode when archiving; version stays 1.0.
+
+**Residual review risk (unchanged, §0):** App Review can ask that users *agree* to zero-tolerance terms. The no-new-build fix is ready: publish `/terms` and turn on `legal_terms`.
+
+### Owner steps to submit (in order)
+
+1. Do the iPhone check of the current Debug build (thread report) and say "go" for the submission build.
+2. In Xcode: set Build to 10 or higher, Product → Archive, Distribute → App Store Connect → Upload.
+3. App Store Connect → the app → **App Information**: subtitle, category Food & Drink, content rights "contains third-party content: Yes" (§6, §6a).
+4. **Pricing and Availability**: Free, all territories.
+5. **App Privacy**: enter §3's table, Tracking No, and add Other Purposes on Other User Content (unpaid Gemini).
+6. **Age Rating**: answer §4; set 18+.
+7. **Version 1.0 page**: paste promotional text, description and keywords (§6a); Support and Marketing URLs; upload 6.9" screenshots (1320×2868) with your own food photos; select the new build.
+8. **App Review Information**: paste the §2 notes, add your contact name, phone and email, "Sign in with Apple — use your own Apple ID", and attach the Report/Block recording (§5a; record it with two throwaway accounts, or use the fixture recording).
+9. Version Release: Manually release. Then tell Claude "submit approved", or press Submit for Review yourself.
 
 ## 0. Legal scope for launch (owner decision, November 24, 2026)
 

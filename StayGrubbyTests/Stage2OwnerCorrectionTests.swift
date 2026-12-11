@@ -19,7 +19,8 @@ import Testing
         #expect(cook.customTags == ["Legacy custom label"] && cook.dietaryTags.contains(.halal))
         #expect(Set(ids).isSubset(of: Set(cook.tags.map(\.persistentModelID))))
         #expect(cook.notes == "Private cook note" && cook.dish?.privateNotes == "Owner-only Dish note")
-        #expect(cook.dish?.publicDescription == "Public description")
+        // Descriptions belong to each cook (COOK_DESCRIPTION_INTEGRITY.md), not the Dish.
+        #expect(cook.publicDescription == "Public description")
         // Owner revision Nov 7, 2026: Halal is offered again, under Certification.
         #expect(CookingProductOptions.certifications.map(\.label) == ["Halal", "Kosher"])
         #expect(CookingProductOptions.diets.map(\.label) == ["Dairy-Free", "Gluten-Free", "Vegan", "Vegetarian"])

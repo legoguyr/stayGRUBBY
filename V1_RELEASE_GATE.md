@@ -4,10 +4,21 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## App Store readiness audit — December 11, 2026
+
+Owner decision (December 11): no more TestFlight rounds; the next uploaded build goes to App Store review (submission still needs explicit approval). Requirement-by-requirement audit and the owner's App Store Connect steps: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#readiness-audit--december-11-2026-owner-no-more-testflight-next-build-goes-to-app-store-review).
+
+- [x] Account deletion with Apple token revocation, Sign in with Apple only, Report/Block/text screening/staff moderation, live Privacy/Support/Community Guidelines pages, export compliance and permissions: already built and verified present.
+- [x] Privacy manifest declares collected data types (`NSPrivacyCollectedDataTypes`) matching the privacy labels; new `PrivacyManifestTests.collectedDataTypesMatchThePrivacyLabels`.
+- [x] Stale baseline UI tests updated to the current UI (no app change): `Stage5PolishUITests.testDishToolbarEditAndRerankUseNativeActionsMenu` (Share sits in the page beside Cook Again, the toolbar keeps the ⋯ menu), `…testNewRecipeDefaultAndThePassShowsNoRecipeOnlyActivity` (Add Recipe closes with Cancel, `add-recipe-done`), `ReviewEnvironmentUITests` (measures a Course filter row; Grub Rank no longer offers Avoid).
+- [x] Simulator run (iPhone 17, iOS 27.2, one lane, `agent/claude` branch `claude/app-store-readiness`): unit `PrivacyManifestTests`, `RankingsPresentationTests`, `SharingPresentationTests`, `Stage2OwnerCorrectionTests` 19/19 pass; UI `Stage5PolishUITests` (toolbar ⋯ menu, New Recipe default/The Pass) 2/2, `ReviewEnvironmentUITests` 2/2, `SocialUXUITests.testDefaultOnOverrideOffAndNewVersionUsesCurrentDefault`, `Stage2ProductUITests.testCookEntryDishTextMetadataTaggingAndPersistence` and `ScoreUnlockUITests.testLockedDetailAndCompletionExposePositionsWithoutScoresOrSharePreviews` all pass. One compile fix in the patch (duplicate `search` variable in Stage2ProductUITests renamed `cuisineSearch`).
+- [x] **Score-lock verdict: stale test, no leak.** The only "Score …" text on the locked Dish page is the header's `dish-cook-score` label "Score locked, #1 in Grub Rank" (`DishIdentityHeader` passes a nil score while locked). The test now asserts that header begins with "Score locked" and that no other "Score …" text appears, on both the Dish page and the ranking completion screen. No app, ranking or calibration change.
+- [ ] Owner iPhone check, then App Store Connect entries and submission approval.
+
 ## Grub Rank views: Dishes | All Cooks | Grub Folders — December 11, 2026
 
 - [x] Unit `DishOrganizationTests` 6/6. UI: CombineDishes, CookingDiscovery (4, one keyboard-focus flake passed on rerun), DishOrganization 3, Profile 6, V1Revision 6, ScoreUnlock 3/4. The UI helper `showAllVersions()` now selects All Cooks; tests that need every cook use it.
-- [ ] `ScoreUnlockUITests.testLockedDetailAndCompletionExposePositionsWithoutScoresOrSharePreviews` line 84 fails identically with the previous app code (checked by building the untouched sources), so this change did not cause it. Likely stale: the locked "Score locked" label matches its `BEGINSWITH 'Score '` check. Not triaged yet.
+- [x] `ScoreUnlockUITests.testLockedDetailAndCompletionExposePositionsWithoutScoresOrSharePreviews` line 84: triaged December 11 as a stale assertion, not a score leak; fixed in the [App Store readiness audit](#app-store-readiness-audit--december-11-2026).
 - [ ] Owner physical acceptance on iPhone.
 
 ## Baseline UI test triage — December 10, 2026

@@ -73,6 +73,9 @@ final class ScoreUnlockUITests: StayGrubbyUITestCase {
         }
     }
 
+    /// Any visible score other than the lock label ("Score locked…").
+    static let unlockedScoreText = NSPredicate(format: "label BEGINSWITH 'Score ' AND NOT (label BEGINSWITH 'Score locked')")
+
     @MainActor func testLockedDetailAndCompletionExposePositionsWithoutScoresOrSharePreviews() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-store", UUID().uuidString, "--score-unlock-fixture", "1", "--test-light"]
@@ -81,7 +84,10 @@ final class ScoreUnlockUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.images.matching(identifier: "score-locked").firstMatch.exists)
         XCTAssertFalse(app.buttons["detail-share-dish"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["dish-sharing-locked"].exists)
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Score '")).firstMatch.exists)
+        // The Dish header shows the lock in place of the score ("Score locked, #1 in Grub Rank", December 9
+        // FoodScoreMark); no other "Score …" text, and never a number, may appear while scores are locked.
+        XCTAssertTrue(app.staticTexts["dish-cook-score"].label.hasPrefix("Score locked"))
+        XCTAssertFalse(app.staticTexts.matching(Self.unlockedScoreText).firstMatch.exists)
         capture("Locked Detail and versions", app)
         tap(app.navigationBars.buttons.firstMatch, app)
         add("Locked baked good", app)
@@ -90,7 +96,7 @@ final class ScoreUnlockUITests: StayGrubbyUITestCase {
         XCTAssertFalse(app.staticTexts["result-score"].exists)
         XCTAssertFalse(app.images["ranking-share-preview"].exists)
         XCTAssertFalse(app.buttons["result-share-dish"].exists)
-        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Score '")).firstMatch.exists)
+        XCTAssertFalse(app.staticTexts.matching(Self.unlockedScoreText).firstMatch.exists)
         capture("Locked completion", app)
     }
 
