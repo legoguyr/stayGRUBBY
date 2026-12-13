@@ -8,7 +8,7 @@ import Testing
         let good = try #require(URL(string: "https://staygrubby.com/@friendly_cook"))
         #expect(AppRoute(url: good) == .profile("friendly_cook"))
         #expect(AppRoute(url: URL(string: "https://staygrubby.com/%40friendly_cook")!) == .profile("friendly_cook"))
-        for value in ["http://staygrubby.com/@friendly_cook", "https://staygrubby.com.evil/@friendly_cook", "https://evil@staygrubby.com/@friendly_cook", "https://staygrubby.com:443/@friendly_cook", "https://staygrubby.com/@friendly_cook?next=private", "https://staygrubby.com/@friendly_cook#private", "https://staygrubby.com/@Friendly_Cook", "https://staygrubby.com/@ab", "https://staygrubby.com/@friendly_cook/private", "https://staygrubby.com/recipe/secret"] {
+        for value in ["http://staygrubby.com/@friendly_cook", "https://staygrubby.com.evil/@friendly_cook", "https://evil@staygrubby.com/@friendly_cook", "https://staygrubby.com:443/@friendly_cook", "https://staygrubby.com/@Friendly_Cook", "https://staygrubby.com/@ab", "https://staygrubby.com/@friendly_cook/private", "https://staygrubby.com/recipe/secret"] {
             #expect(AppRoute(url: try #require(URL(string: value))) == .invalid)
         }
         #expect(AppRoute.profileURL(username: "friendly_cook") == good)
@@ -20,6 +20,9 @@ import Testing
         #expect(AppRoute(url: url) == .recipe(id))
         #expect(AppRoute.referral(from: url) == token)
         let base = AppRoute.recipeURL(id)
+        let tracked = try #require(URL(string: url.absoluteString + "&fbclid=abc&utm_source=facebook"))
+        #expect(AppRoute(url: tracked) == .recipe(id))
+        #expect(AppRoute.referral(from: tracked) == token)
         for suffix in ["?ref=bad", "?ref=%22%3E", "?ref=\(token)&ref=\(token)"] {
             let malformed = try #require(URL(string: base.absoluteString + suffix))
             #expect(AppRoute(url: malformed) == .recipe(id))
@@ -38,7 +41,11 @@ import Testing
             #expect(AppRoute(url: url) == route)
             #expect(AppRoute(url: URL(string: "staygrubby://open" + url.path)!) == route)
             #expect(!url.absoluteString.contains("token"))
-            #expect(AppRoute(url: URL(string: url.absoluteString + "?redirect=private")!) == .invalid)
+            for query in ["?redirect=private", "?fbclid=PAZnRzaAWMByBleHRuA2FlbQIxMQ_aem_UqwlyMDjCA6QIqpCowmeKA", "?utm_source=ig&igshid=abc", "#section"] {
+                let tracked = try #require(URL(string: url.absoluteString + query))
+                #expect(AppRoute(url: tracked) == route)
+                #expect(AppRoute.referral(from: tracked) == nil)
+            }
             #expect(AppRoute(url: URL(string: url.absoluteString + "/extra")!) == .invalid)
         }
         for path in ["/dish/", "/cook/", "/ranking/", "/signature-dishes/"] {

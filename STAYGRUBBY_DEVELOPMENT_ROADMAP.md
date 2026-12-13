@@ -94,6 +94,7 @@ Product priority lives in Roadmap A; this is the implementation view. "Released"
 | Shop This Dish | Planned (post-V1) | `DishDetailsSection.shop` + engagement accessory slot; needs privacy/legal review |
 | Discover | Planned (post-V1) | — |
 | Website branded refresh + App Store launch switch | Deployed + Enabled (Dec 11, merge `d0b5060`, Worker `98de12c0`; Workers Build with live gate passed) | Launch flip = `Website/distribution.json` App Store URL ([Website/README](Website/README.md#app-store-launch-switch)); real app screenshots still to supply |
+| Shared links tolerate tracking parameters (Dec 13, 2026, Claude; owner report: Facebook `?fbclid=` link showed "Link unavailable") | Website Worker: deployed with the main merge (Workers Build). App: implemented + unit-tested (`RecipesLinksTests`), reaches users with the next build | `link-worker.mjs` and `AppRoute` ignore every query item except a valid `ref` and never forward them; paths stay exact. No data, RLS or AASA change |
 | Website V2 single-page homepage | Deployed + Enabled (`5395686`, Worker `e60de22b`, Nov 22; live gate passed) | Follow-up visual update: owner media (`Website/media/media.json` slots); Privacy correction + Community Guidelines published Nov 24 (`889d131`; custom Terms out of launch scope) ([Website/README](Website/README.md#website-v2-single-page-homepage)) |
 
 ## 4. Backend contracts for Codex
