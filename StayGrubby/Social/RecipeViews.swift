@@ -35,6 +35,7 @@ struct RecipeDetailView: View {
                 if model.failed {
                     Text(recipe?.isOwner == true ? "Offline. Showing your previously opened Recipe. Changes need a connection to save." : "Recipe unavailable, changed, or offline. Your cooking history is unchanged.").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-error")
                     Button("Retry") { Task { await load() } }.buttonStyle(SGButtonStyle())
+                    if recipe == nil { LinkAuthorRequest(target: .recipe, id: id) }
                 }
             }.padding(SGTheme.Space.medium).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
         }.background(SGTheme.ColorToken.background).navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)

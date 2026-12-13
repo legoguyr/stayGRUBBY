@@ -199,7 +199,7 @@ struct SharedRecipeView: View {
                     Text("This link opens this post’s shared revision for Sous Chefs who still have access.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
 
                 } else if !failed { SGLoadingState(label: "Loading shared Recipe") }
-                if failed { Text("Recipe unavailable or sharing has changed. Your saved cooking is unchanged.").accessibilityIdentifier("shared-recipe-unavailable"); Button("Retry") { Task { await load() } } }
+                if failed { Text("Recipe unavailable or sharing has changed. Your saved cooking is unchanged.").accessibilityIdentifier("shared-recipe-unavailable"); Button("Retry") { Task { await load() } }; LinkAuthorRequest(target: .post, id: postID) }
             }.padding(SGTheme.Space.medium).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
         }.background(SGTheme.ColorToken.background).navigationTitle("Shared Recipe").navigationBarTitleDisplayMode(.inline)
             .toolbar {

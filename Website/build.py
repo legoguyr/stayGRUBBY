@@ -133,7 +133,7 @@ def build(output, distribution=None):
     association = json.loads((ROOT / 'Website/association.json').read_text())
     (output / ".well-known/apple-app-site-association").write_text(json.dumps(association, separators=(',', ':')), encoding="utf-8")
     text = POLICY.read_text(encoding="utf-8")
-    assert "Effective date: December 11, 2026" in text
+    assert "Effective date: December 13, 2026" in text
     # Website V2 homepage: CTAs come from the same validated Apple destination the Worker uses for /beta.
     home_destination = distribution_url(distribution)
     action = home.cta(home_destination)

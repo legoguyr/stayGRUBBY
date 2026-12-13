@@ -26,6 +26,10 @@ import SwiftUI
             identity.username = payload.username ?? identity.username
             identity.discoverable = payload.discoverable ?? identity.discoverable
             return try JSONEncoder().encode(identity)
+        case ("social_identity", "audience"):
+            identity.shareAudience = payload.shareAudience
+            if payload.shareAudience == "public" { identity.discoverable = true }
+            return try JSONEncoder().encode(identity)
         case ("social_avatar", "prepare"):
             return Data(#"{"path":"preview/avatar.jpg","published":false}"#.utf8)
         case ("social_avatar", "publish"):
