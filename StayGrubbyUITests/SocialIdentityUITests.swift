@@ -20,7 +20,7 @@ final class SocialIdentityUITests: StayGrubbyUITestCase {
         XCTAssertTrue(name.waitForExistence(timeout: 5)); fill(name, "Home Cook")
         fill(username, "home_cook")
         XCTAssertTrue(app.switches["social-discoverable"].exists)
-        XCTAssertEqual(app.switches["social-discoverable"].value as? String, "0")
+        XCTAssertEqual(app.switches["social-discoverable"].value as? String, "1", "Public is the default (December 13, 2026)")
         app.buttons["social-identity-save"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8))
         app.buttons["settings-account"].tap(); XCTAssertEqual(username.value as? String, "home_cook")
