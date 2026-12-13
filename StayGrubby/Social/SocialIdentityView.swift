@@ -67,8 +67,9 @@ struct SocialIdentityEditor: View {
                     // Same Public / Sous Chefs only meaning as new-account setup (SocialOnboarding, SocialAudience).
                     Toggle("Public", isOn: $discoverable).accessibilityIdentifier("social-discoverable")
                     Text(discoverable
-                         ? "Public: people can find you by @username, and the cooks and Recipes you share open for anyone on StayGrubby, like when you send a link. The Pass still shows only Sous Chefs."
-                         : "Sous Chefs only: people can’t find you in search, and what you share opens only for your Sous Chefs, including links you’ve already sent.")
+                         ? "Public: the cooks and Recipes you share open for anyone on StayGrubby, like when you send a link. The Pass still shows only Sous Chefs."
+                         : "Sous Chefs only: what you share opens only for your Sous Chefs, including links you’ve already sent.")
+                    Text("Anyone on StayGrubby can find you by name or @username so they can add you as a Sous Chef. Block someone to hide from them.")
                     Text("Changing this never removes Sous Chefs or changes your cooking library.")
                     Text("When you change your username, previous share links continue to identify your account. Published usernames cannot be taken by another account.")
                 }

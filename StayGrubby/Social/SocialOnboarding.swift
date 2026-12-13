@@ -5,12 +5,13 @@ import Supabase
 /// New-account social setup (Public MVP, November 16, 2026; UI_ARCHITECTURE "Onboarding").
 ///
 /// Three short steps on the existing `social_identity` contract — no new backend:
-/// 1. **Name and username.** Saved immediately with `discoverable = false`, so the username is
-///    reserved and checked for uniqueness right away; nothing is shared yet.
+/// 1. **Name and username.** Saved immediately, so the username is reserved and checked for uniqueness
+///    right away. Every profile is findable by username (owner decision, December 13, 2026); only
+///    blocks hide someone, so `discoverable` is always true.
 /// 2. **Who sees what you share** (public sharing, owner decision December 13, 2026). Public
-///    (preselected) / Sous Chefs only, through `SocialAudience`. Public: your Kitchen is findable and
-///    the cooks and Recipes you share open for anyone on StayGrubby, mainly through links you send.
-///    Sous Chefs only: not findable, and shared items open only for accepted Sous Chefs. The Pass
+///    (preselected) / Sous Chefs only, through `SocialAudience`. Public: the cooks and Recipes you
+///    share open for anyone on StayGrubby, mainly through links you send. Sous Chefs only: shared
+///    items open only for accepted Sous Chefs. Neither changes search. The Pass
 ///    always shows only Sous Chefs. Changeable in Settings → Profile.
 /// 3. **Photo** (optional).
 ///
@@ -275,10 +276,10 @@ struct SocialOnboardingView: View {
     private var privacyStep: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             choice(public: true, title: "Public", badge: "Recommended", symbol: "globe",
-                   detail: "People can find you by @username, and the cooks and Recipes you share open for anyone on StayGrubby, like when you send a link.")
+                   detail: "The cooks and Recipes you share open for anyone on StayGrubby, like when you send a link.")
             choice(public: false, title: "Sous Chefs only", badge: nil, symbol: "lock",
-                   detail: "People can’t find you in search. What you share opens only for people you add as Sous Chefs.")
-            Text("The Pass only ever shows your Sous Chefs. You still choose what to share each time you post, and your Grub Rank, notes, private Recipes and unshared cooks are always private.")
+                   detail: "What you share opens only for people you add as Sous Chefs.")
+            Text("Anyone on StayGrubby can find you by @username to add you as a Sous Chef. The Pass only ever shows your Sous Chefs. You still choose what to share each time you post, and your Grub Rank, notes, private Recipes and unshared cooks are always private.")
                 .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -341,8 +342,8 @@ struct SocialOnboardingView: View {
         do {
             switch draft.step {
             case .profile:
-                // The first save reserves the username without making it findable; step 2 decides.
-                _ = try await save(discoverable: false, request: request)
+                // Reserves the username; every profile is findable (only blocks hide someone).
+                _ = try await save(discoverable: true, request: request)
                 focused = false; draft.step = .privacy
             case .privacy:
                 _ = try await SocialAudience.apply(public: draft.publicProfile, displayName: SocialIdentityRules.name(draft.displayName),

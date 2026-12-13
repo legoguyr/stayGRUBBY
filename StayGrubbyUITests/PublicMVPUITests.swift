@@ -46,9 +46,9 @@ final class PublicMVPUITests: StayGrubbyUITestCase {
         type(app.textFields["onboarding-username"], "new_cook", replacing: true)
         XCTAssertFalse(error.exists, "Editing the username clears the taken message")
         next.tap()
-        XCTAssertTrue(app.staticTexts["Who can find you?"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["StayGrubby is public"].waitForExistence(timeout: 8))
         let privateChoice = app.buttons["onboarding-private"], publicChoice = app.buttons["onboarding-public"]
-        XCTAssertTrue(privateChoice.isSelected, "Private is preselected"); XCTAssertFalse(publicChoice.isSelected)
+        XCTAssertTrue(publicChoice.isSelected, "Public is preselected (December 13, 2026)"); XCTAssertFalse(privateChoice.isSelected)
         shot("Onboarding · privacy", app)
 
         // Closing the app mid-setup resumes it (the in-memory review backend forgets the saved username,
