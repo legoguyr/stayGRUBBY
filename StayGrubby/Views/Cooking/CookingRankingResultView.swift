@@ -44,7 +44,7 @@ struct CookingRankingResultView: View {
     var body: some View {
         if showingMilestone, milestonePending, let list = attempt.rankedItem?.list {
             ScoreUnlockMilestoneView(list: list, onClose: onClose)
-                .safeAreaInset(edge: .top) { SocialPublicationStatus(itemID: attempt.rankedItemID) }
+                .safeAreaInset(edge: .top) { SocialPublicationStatus(itemID: attempt.rankedItemID, compact: true) }
         } else {
         ScrollView {
             VStack(spacing: SGTheme.Space.large) {
@@ -111,7 +111,7 @@ struct CookingRankingResultView: View {
         .accessibilityIdentifier("ranking-result")
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: SGTheme.Space.small) {
-                SocialPublicationStatus(itemID: attempt.rankedItemID)
+                SocialPublicationStatus(itemID: attempt.rankedItemID, compact: true)
                 if publication?.status(attempt.rankedItemID) == nil { SocialShareAction(attempt: attempt) }
                 DishShareAction(model: model, prominent: true, identifier: "result-share-dish", currentModel: { self.model })
                 if scores.isUnlocked, model.achievement == .newNumberOne {

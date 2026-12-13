@@ -24,8 +24,15 @@ import Supabase
         binding.enabled = true
         binding.acceptedSnapshotData = try CookingGraphExport.snapshot(context: context).encoded()
         binding.acceptedRevision += 1
+        // An accepted snapshot means the journal has drained (publication waits on that).
+        for operation in try SyncJournal.pending(context) { operation.acknowledgedRevision = binding.acceptedRevision }
         try context.save()
         return binding
+    }
+    /// Waits (bounded) for the coordinator's own backoff task, not a fixed sleep.
+    private func eventually(_ timeout: Duration = .seconds(3), _ condition: () -> Bool) async {
+        let clock = ContinuousClock(), end = clock.now + timeout
+        while !condition(), clock.now < end { try? await Task.sleep(for: .milliseconds(10)) }
     }
 
     @Test func exactCookBecomesReadyOnReceiptWhileUnrelatedWorkRemains() throws {
@@ -87,7 +94,7 @@ import Supabase
         let list = try CookingStore.prepare(context: context)
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), owner = UUID()
         defer { try? FileManager.default.removeItem(at: root) }
-        let review = SocialReview(), worker = SocialPublicationCoordinator()
+        let review = SocialReview(), worker = SocialPublicationCoordinator(retryDelays: [])
         var offline = true
         let request: SocialRequest = { endpoint, action, payload in
             if endpoint == "social_content" && action == "prepare" && offline { throw URLError(.notConnectedToInternet) }
@@ -129,7 +136,7 @@ import Supabase
         _ = try CookingStore.prepare(context: context)
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
-        let worker = SocialPublicationCoordinator(), review = SocialReview()
+        let worker = SocialPublicationCoordinator(retryDelays: []), review = SocialReview()
         var offline = true
         let request: SocialRequest = { endpoint, action, payload in
             if offline { throw URLError(.notConnectedToInternet) }
@@ -180,6 +187,101 @@ import Supabase
         #expect(attempts == 1)
         #expect(try CookingGraphExport.snapshot(context: context) == before)
         worker.disconnect()
+    }
+
+    @Test func syncRaceRetriesAutomaticallyThenPostsWithLightNotice() async throws {
+        let container = try memory(), context = container.mainContext
+        _ = try CookingStore.prepare(context: context)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), owner = UUID()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let review = SocialReview(), worker = SocialPublicationCoordinator(retryDelays: [.milliseconds(300), .milliseconds(300)])
+        var prepares = 0
+        let request: SocialRequest = { endpoint, action, payload in
+            if endpoint == "social_content" && action == "prepare" {
+                prepares += 1
+                if prepares == 1 { throw PostgrestError(code: "PT409", message: "Wait for cooking sync") }
+            }
+            return try await review.request(endpoint, action, payload)
+        }
+        worker.connect(context: context, root: root, accountID: owner, request: request, media: nil, sync: nil)
+        await worker.retryNow() // Let the connect pass finish so each later pass is counted exactly.
+        let item = UUID(); worker.record(itemID: item, includePhoto: false)
+        let cook = try create(context, itemID: item); worker.privateSaveFinished(cook)
+        _ = try accept(context, owner: owner)
+        await worker.retryNow()
+        await eventually { prepares == 1 && worker.status(item) == .pending }
+        #expect(prepares == 1, "\(prepares)")
+        #expect(worker.status(item) == .pending && worker.notice == nil) // Not failed: a retry is scheduled.
+        await eventually { worker.status(item) == .shared }
+        #expect(worker.status(item) == .shared && prepares == 2 && review.posts.count == 1)
+        #expect(worker.notice?.kind == .posted && worker.notice?.itemID == item)
+        worker.disconnect()
+    }
+    @Test func exhaustedRetriesFailOnceAndUserRetryStartsAgain() async throws {
+        let container = try memory(), context = container.mainContext
+        _ = try CookingStore.prepare(context: context)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), owner = UUID()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let review = SocialReview(), worker = SocialPublicationCoordinator(retryDelays: [.milliseconds(10), .milliseconds(10)])
+        var prepares = 0, offline = true
+        let request: SocialRequest = { endpoint, action, payload in
+            if endpoint == "social_content" && action == "prepare" {
+                prepares += 1
+                if offline { throw URLError(.timedOut) }
+            }
+            return try await review.request(endpoint, action, payload)
+        }
+        worker.connect(context: context, root: root, accountID: owner, request: request, media: nil, sync: nil)
+        await worker.retryNow() // Let the connect pass finish so each later pass is counted exactly.
+        let item = UUID(); worker.record(itemID: item, includePhoto: false)
+        let cook = try create(context, itemID: item); worker.privateSaveFinished(cook)
+        _ = try accept(context, owner: owner)
+        await worker.retryNow()
+        await eventually { worker.status(item) == .failed }
+        #expect(worker.status(item) == .failed && prepares == 3) // First try + two bounded retries, then stop.
+        #expect(worker.notice?.kind == .notPosted)
+        try? await Task.sleep(for: .milliseconds(80))
+        #expect(prepares == 3) // No further automatic loop.
+        offline = false; worker.retryByUser(item)
+        #expect(worker.notice == nil)
+        await eventually { worker.status(item) == .shared }
+        #expect(worker.status(item) == .shared && review.posts.count == 1 && worker.notice?.kind == .posted)
+        worker.disconnect()
+    }
+    @Test func waitsForSyncJournalWithoutFailing() async throws {
+        let container = try memory(), context = container.mainContext
+        _ = try CookingStore.prepare(context: context)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), owner = UUID()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let review = SocialReview(), worker = SocialPublicationCoordinator(retryDelays: [])
+        var prepares = 0
+        let request: SocialRequest = { endpoint, action, payload in
+            if endpoint == "social_content" && action == "prepare" { prepares += 1 }
+            return try await review.request(endpoint, action, payload)
+        }
+        worker.connect(context: context, root: root, accountID: owner, request: request, media: nil, sync: nil)
+        await worker.retryNow() // Let the connect pass finish so each later pass is counted exactly.
+        let item = UUID(); worker.record(itemID: item, includePhoto: false)
+        let other = try create(context)
+        let cook = try create(context, itemID: item); worker.privateSaveFinished(cook)
+        let binding = try accept(context, owner: owner)
+        var edit = CookingDraft(attempt: other); edit.notes = "Unsynced private note" // Its journal operation is not synced yet.
+        try CookingStore.edit(other, draft: edit, context: context)
+        #expect(!(try SyncJournal.pending(context)).isEmpty)
+        #expect(CookPublicationReadiness.revision(for: cook, binding: binding) != nil)
+        await worker.retryNow()
+        #expect(prepares == 0 && worker.status(item) == .pending && review.posts.isEmpty)
+        _ = try accept(context, owner: owner)
+        await worker.retryNow()
+        #expect(prepares == 1 && worker.status(item) == .shared && review.posts.count == 1)
+        worker.disconnect()
+    }
+    @Test func retryPolicyClassifiesTransientErrorsOnly() {
+        #expect(SocialPublicationCoordinator.retryable(PostgrestError(code: "PT409", message: "Wait for cooking sync")))
+        #expect(SocialPublicationCoordinator.retryable(URLError(.timedOut)))
+        #expect(SocialPublicationCoordinator.retryable(SocialPublicationCoordinator.PublicationWait.photoNotReady))
+        #expect(!SocialPublicationCoordinator.retryable(PostgrestError(code: "PT422", message: "Text needs review")))
+        #expect(!SocialPublicationCoordinator.retryable(AccountFoundationError.invalidResolution))
     }
 
     @Test func failedSocialPhotoRetryUsesOnePostAndNoPrivateWrites() async throws {

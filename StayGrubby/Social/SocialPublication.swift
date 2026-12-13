@@ -83,8 +83,31 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
     }
 }
 
+/// Background publication of completed-cook intents (reliable background posting, December 13, 2026).
+/// An intent waits — staying pending, never failed — until cooking sync has settled (no unsynced journal
+/// work, no unsaved edits, no push in flight, photo bytes on disk). Sync-race and network failures retry on
+/// a bounded backoff; only exhausted or non-retryable failures become `failed`. Progress is reported with a
+/// light `notice` ("Dish posted" / "Not posted · Retry") that the app-wide host shows as a toast.
 @MainActor @Observable final class SocialPublicationCoordinator {
     enum Status: Equatable { case pending, sharing, failed, review, contentReview, shared }
+    struct Notice: Equatable, Identifiable {
+        enum Kind: Equatable { case posted, notPosted }
+        let id = UUID()
+        let kind: Kind
+        let itemID: UUID
+    }
+    /// The photo file is written just after the private save; a share waits for it rather than failing.
+    enum PublicationWait: Error { case photoNotReady }
+    /// Transient conditions that resolve on their own: the server's "Wait for cooking sync" (PT409, the
+    /// sync revision moved between the accepted snapshot and prepare), network/timeouts, provider cooldown
+    /// or server errors, and a photo that is not written yet. Content review (PT422) is never retried.
+    nonisolated static func retryable(_ error: Error) -> Bool {
+        if error is URLError || error is PublicationWait { return true }
+        if let error = error as? PostgrestError { return error.code == "PT409" || SyncRetryPolicy.cooldown(from: error) != nil }
+        if let error = error as? HTTPError { return error.response.statusCode >= 500 || error.response.statusCode == 429 }
+        return SyncRetryPolicy.cooldown(from: error) != nil
+    }
+    private(set) var notice: Notice?
     private(set) var intents: [SocialPublicationIntent] = []
     private var completed = Set<UUID>()
     private var failed = Set<UUID>()
@@ -101,6 +124,18 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
     @ObservationIgnored private var generation = UUID()
     @ObservationIgnored private var requestedAgain = false
     @ObservationIgnored private var writable = true
+    @ObservationIgnored private let settle: Duration
+    @ObservationIgnored private let retryDelays: [Duration]
+    @ObservationIgnored private var tries: [UUID: Int] = [:]
+    @ObservationIgnored private var announced = Set<UUID>()
+    @ObservationIgnored private var settleTask: Task<Void, Never>?
+    @ObservationIgnored private var backoffTask: Task<Void, Never>?
+    /// `settle` debounces back-to-back sync commits; `retryDelays` bounds automatic retries per intent
+    /// per app session (five tries over about two minutes). Tests pass shorter values.
+    init(settle: Duration = .milliseconds(1500),
+         retryDelays: [Duration] = [.seconds(2), .seconds(5), .seconds(15), .seconds(30), .seconds(60)]) {
+        self.settle = settle; self.retryDelays = retryDelays
+    }
     func connect(context: ModelContext, root: URL, accountID: UUID, request: @escaping SocialRequest,
                  media: SocialMediaRequest?, sync: CookingSyncCoordinator?) {
         disconnect(); self.context = context; self.root = root; owner = accountID
@@ -111,6 +146,8 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
     }
     func disconnect() {
         generation = UUID(); task?.cancel(); task = nil
+        settleTask?.cancel(); settleTask = nil; backoffTask?.cancel(); backoffTask = nil
+        tries = [:]; announced = []; notice = nil
         context = nil; root = nil; owner = nil; request = nil; media = nil; sync = nil
         intents = []; completed = []; failed = []; reviewRequired = []; publishing = nil; storageFailed = false; writable = true
     }
@@ -176,10 +213,53 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
         }
     }
     func retryNow() async { retry(); await task?.value }
+    /// Sync-triggered attempts wait for the sync work to settle: each new commit, accepted revision or
+    /// sync status restarts the short delay, so a burst of saves (cook, comparisons, photo backup) lands first.
+    func retryAfterSyncSettles() {
+        settleTask?.cancel()
+        let token = generation, delay = settle
+        settleTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self, self.generation == token else { return }
+            self.settleTask = nil; self.retry()
+        }
+    }
+    /// The person's own Retry (toast or Pending shares) starts a fresh round of automatic tries.
+    func retryByUser(_ item: UUID? = nil) {
+        if let item { tries[item] = nil; announced.remove(item); failed.remove(item) }
+        else { for id in failed { tries[id] = nil; announced.remove(id) }; failed.removeAll() }
+        if notice?.kind == .notPosted { notice = nil }
+        retry()
+    }
+    func dismissNotice(_ id: UUID) { if notice?.id == id { notice = nil } }
+    private func scheduleBackoff(after delay: Duration) {
+        guard backoffTask == nil else { return }
+        let token = generation
+        backoffTask = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let self, self.generation == token else { return }
+            self.backoffTask = nil; self.retry()
+        }
+    }
+    /// Retryable failures stay pending until the bounded tries are spent; then (or for any other error)
+    /// the intent is failed and announced once. A failed intent still retries on later triggers.
+    private func recordFailure(_ item: UUID, error: Error) {
+        let count = (tries[item] ?? 0) + 1
+        tries[item] = count
+        if Self.retryable(error), count <= retryDelays.count {
+            scheduleBackoff(after: retryDelays[count - 1]); return
+        }
+        failed.insert(item)
+        if !announced.contains(item) { announced.insert(item); notice = .init(kind: .notPosted, itemID: item) }
+    }
     private func process(token: UUID) async {
         guard let context, let request else { return }
         do { try persist(); storageFailed = false } catch { storageFailed = true; return }
         guard sync?.status != .signInRequired else { return }
+        // Wait on the real condition: the server accepts a post only at the account's current sync
+        // revision, so publishing while local work is unsynced or a push is in flight would race it.
+        // The intent stays pending; the next sync commit, accepted revision or status change retries.
+        guard SocialPostPublisher.ready(context: context, sync: sync), sync?.status != .syncing else { return }
         for intent in intents {
             guard token == generation, !Task.isCancelled else { return }
             guard intent.contentReviewRequired != true else { continue }
@@ -192,6 +272,7 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
             publishing = intent.id; failed.remove(intent.id)
             do {
                 let bytes = intent.includePhoto ? attempt.primaryImage.flatMap { LocalPhotoStore.data(for: $0, thumbnail: false, rootURL: root) } : nil
+                if intent.includePhoto, bytes == nil { throw PublicationWait.photoNotReady }
                 // Same Recipe the composer attaches by default: the cook's or Dish's own Recipe, only when it is
                 // already shared with Sous Chefs (a private Recipe is never attached here, so nothing is re-shared).
                 let attachment = RecipeAttachmentModel()
@@ -205,7 +286,8 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
                         }
                     })
                 guard token == generation, !Task.isCancelled else { return }
-                intents.removeAll { $0.id == intent.id }; completed.insert(intent.id); try persist()
+                intents.removeAll { $0.id == intent.id }; completed.insert(intent.id); tries[intent.id] = nil
+                notice = .init(kind: .posted, itemID: intent.id); try persist()
                 NotificationCenter.default.post(name: .socialContentChanged, object: nil)
             } catch is CancellationError { return }
             catch let error as PostgrestError where error.code == "PT422" {
@@ -213,7 +295,7 @@ nonisolated struct SocialPublicationJournal: Codable, Sendable {
                     intents[index].contentReviewRequired = true
                     do { try persist() } catch { storageFailed = true }
                 }
-            } catch { if token == generation { failed.insert(intent.id) } }
+            } catch { if token == generation { recordFailure(intent.id, error: error) } }
             if token == generation { publishing = nil }
         }
     }
@@ -247,6 +329,7 @@ struct SocialPublicationHost: ViewModifier {
     @Environment(\.socialMedia) private var media
     @Environment(\.cookingSyncCoordinator) private var sync
     @Environment(\.scenePhase) private var phase
+    @Environment(\.sgReduceMotion) private var reduceMotion
     @Query private var bindings: [SyncStoreBinding]
     @State private var coordinator = SocialPublicationCoordinator()
     @State private var sharedCooking = SharedCookingCoordinator()
@@ -266,37 +349,76 @@ struct SocialPublicationHost: ViewModifier {
                 defer { coordinator.disconnect(); sharedCooking.disconnect() }
                 try? await Task.sleep(for: .seconds(31_536_000))
             }
-            .onChange(of: bindings.first?.acceptedRevision) { _, _ in coordinator.retry(); sharedCooking.retry() }
-            .onChange(of: sync?.status) { _, _ in coordinator.retry(); sharedCooking.retry() }
+            .onChange(of: bindings.first?.acceptedRevision) { _, _ in coordinator.retryAfterSyncSettles(); sharedCooking.retry() }
+            .onChange(of: sync?.status) { _, _ in coordinator.retryAfterSyncSettles(); sharedCooking.retry() }
             .onChange(of: phase) { _, next in if next == .active { coordinator.retry(); sharedCooking.retry() } }
-            .onReceive(NotificationCenter.default.publisher(for: .cookingSyncWorkCommitted)) { _ in coordinator.retry(); sharedCooking.retry() }
+            .onReceive(NotificationCenter.default.publisher(for: .cookingSyncWorkCommitted)) { _ in coordinator.retryAfterSyncSettles(); sharedCooking.retry() }
+            .overlay(alignment: .bottom) {
+                if let notice = coordinator.notice {
+                    toast(notice)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                        .task(id: notice.id) {
+                            try? await Task.sleep(for: .seconds(notice.kind == .posted ? 2.5 : 6))
+                            coordinator.dismissNotice(notice.id)
+                        }
+                }
+            }
+            .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: coordinator.notice?.id)
+    }
+    /// Light, app-wide feedback wherever the person is; a failed share stays recoverable from
+    /// Pending shares in Account after the toast leaves.
+    @ViewBuilder private func toast(_ notice: SocialPublicationCoordinator.Notice) -> some View {
+        switch notice.kind {
+        case .posted:
+            SGToast(text: "Dish posted", systemImage: "checkmark.circle", identifier: "pass-post-toast-posted")
+        case .notPosted:
+            SGToast(text: "Not posted", actionTitle: "Retry", actionIdentifier: "pass-post-toast-retry",
+                    identifier: "pass-post-toast-not-posted") { coordinator.retryByUser(notice.itemID) }
+        }
     }
 }
 
+/// Quiet inline status for one automatic share. `compact` (the ranking result) is a single line —
+/// "Posting to The Pass…", "Posted to The Pass" or "Not posted · Retry" — never a card; the full form
+/// in Account's Pending shares adds Keep private. Review prompts need a choice, so they stay in both.
 struct SocialPublicationStatus: View {
     let itemID: UUID
+    var compact = false
     @Environment(\.socialPublication) private var coordinator
     var body: some View {
         if let coordinator, let state = coordinator.status(itemID) {
-            VStack(alignment: .leading, spacing: 8) {
+            Group {
                 switch state {
-                case .shared: Label("Posted to The Pass", systemImage: "checkmark.circle").accessibilityIdentifier("automatic-share-success")
-                case .sharing: ProgressView("Posting to The Pass…")
-                case .review, .contentReview:
-                    Text(state == .contentReview
-                         ? "This post contains text that can’t be shared. Review and edit it, or keep the cook private."
-                         : "Your score is now unlocked. Review this pending share before publishing.")
-                    if let attempt = coordinator.pendingAttempts.first(where: { $0.rankedItemID == itemID }) {
-                        SocialShareAction(attempt: attempt)
+                case .shared:
+                    Label("Posted to The Pass", systemImage: "checkmark.circle").accessibilityIdentifier("automatic-share-success")
+                        .font(SGTheme.TypeRole.footnote).foregroundStyle(SGTheme.ColorToken.subdued)
+                case .sharing, .pending:
+                    Text("Posting to The Pass…").accessibilityIdentifier("automatic-share-pending")
+                        .font(SGTheme.TypeRole.footnote).foregroundStyle(SGTheme.ColorToken.subdued)
+                case .failed:
+                    HStack(spacing: SGTheme.Space.small) {
+                        Text("Not posted").font(SGTheme.TypeRole.footnote).foregroundStyle(SGTheme.ColorToken.subdued)
+                        Button("Retry") { coordinator.retryByUser(itemID) }.font(SGTheme.TypeRole.footnote.weight(.semibold))
+                            .frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("automatic-share-retry")
+                        if !compact {
+                            Button("Keep private") { Task { await coordinator.keepPrivate(itemID) } }.font(SGTheme.TypeRole.footnote)
+                                .frame(minHeight: SGTheme.Size.minimumTap)
+                        }
                     }
-                    Button("Keep this cook private") { Task { await coordinator.keepPrivate(itemID) } }
-                case .pending, .failed:
-                    Text("Your cook and ranking are saved. Posting to The Pass is pending.").accessibilityIdentifier("automatic-share-pending")
-                    Button("Retry sharing") { coordinator.retry() }.accessibilityIdentifier("automatic-share-retry")
-                    Button("Keep this cook private") { Task { await coordinator.keepPrivate(itemID) } }
+                case .review, .contentReview:
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(state == .contentReview
+                             ? "This post contains text that can’t be shared. Review and edit it, or keep the cook private."
+                             : "Your score is now unlocked. Review this pending share before publishing.")
+                        if let attempt = coordinator.pendingAttempts.first(where: { $0.rankedItemID == itemID }) {
+                            SocialShareAction(attempt: attempt)
+                        }
+                        Button("Keep this cook private") { Task { await coordinator.keepPrivate(itemID) } }
+                    }.font(SGTheme.TypeRole.body).frame(maxWidth: .infinity, alignment: .leading).sgCard()
                 }
-            }.font(SGTheme.TypeRole.body).frame(maxWidth: .infinity, alignment: .leading).sgCard()
-                .task { coordinator.retry() }
+            }
+            .frame(maxWidth: .infinity, alignment: compact ? .center : .leading)
+            .task { coordinator.retry() }
         }
     }
 }

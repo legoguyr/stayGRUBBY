@@ -63,6 +63,7 @@ Reuse before building (AGENTS.md "Reuse Before Reinvention"). Current shared pie
 | `DishVariationCopy` | Cooking/DishCollections.swift | The one place the user-facing feature name is set |
 | `RecipeShareChoice` / `RecipeAttachmentModel` | Social/RecipeSocial.swift | Composer Recipe consent with status line |
 | `SGContentState`, `SGLoadingState`, `SGSectionHeader`, `SGBrowseSortMenu` | DesignSystem | Every empty/loading/error state and sort |
+| `SGToast` | DesignSystem/StayGrubbyComponents.swift | Combine Dishes Undo; app-wide The Pass posting feedback (replaces `SGUndoToast`) |
 
 ## 3. Feature status (build view)
 
@@ -73,6 +74,7 @@ Product priority lives in Roadmap A; this is the implementation view. "Released"
 | The Pass card, comments sheet, Dish Details, Previous Cooks | Integrated (pending iPhone) | Exact `dishKey` integrated by Codex (d26b56c) |
 | One canonical description per Cook ↔ Pass caption | Verified local model/sync/backend; nil-default follow-up tested against Claude `c1d6eab` (29 native tests / 33 executions) | Supersedes Dish-wide text/fanout; Claude UI binding/correction integrated in accepted main; backend **deployed** Nov 21 (`20261121161925`); Build 7 owner acceptance recorded in the release gate ([contract](COOK_DESCRIPTION_INTEGRITY.md)) |
 | Standard Delete wording | Verified | Replaces "86" in actions and confirmations |
+| Reliable background posting to The Pass (Dec 13) | Verified + integrated on local `main` (owner iPhone pending) | `SocialPublicationCoordinator` waits for drained sync, 1.5 s settle, retryable PT409/network/photo-not-ready with 2/5/15/30/60 s backoff, `notice` → `SGToast`. Client only; contract unchanged (`expectedRevision` must equal `accounts.sync_revision`) |
 | Tab icon system | Verified (Simulator) | iPhone visual acceptance pending |
 | Cook history marks (Latest / Top cook) | Verified | Presentation only; ranking unchanged |
 | Locked Kitchen for non–Sous Chefs | Verified | Skips an empty profile-posts read |

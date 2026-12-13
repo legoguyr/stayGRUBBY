@@ -4,6 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Reliable background posting to The Pass — December 13, 2026
+
+- [x] Cause: automatic share raced post-save sync commits (server `PT409` "Wait for cooking sync") and was failed on the first try; now waits for drained sync, retries with bounded backoff and reports with a light toast. Client only; no migration or Edge Function.
+- [x] Unit `SocialPublicationTests` (new sync-race retry, exhausted→failed→user Retry, waits for journal, retry classification), `AutomaticPostRecipeTests`, `SharedCookingTests`: 23/23. UI (iPhone 17 Simulator, iOS 27.2): `CombineDishesUITests` (shared toast Undo), `SocialUXUITests.testDefaultOnOverrideOffAndNewVersionUsesCurrentDefault`, `PublicDescriptionUITests.testEachCookKeepsItsOwnDescriptionAndThePassEditsTheExactCook`, `StageFAddRecipeUITests.testCookAgainStartOffersTheDishRecipeOrWithout` pass. `SocialUXUITests.testDefaultOffCanShareCompletedCookWithLockedScore` fails at line 81 ("Score locked" after opening the first My Kitchen post, which is the review fixture post) — identical on unchanged `main` `ae36e48`, so pre-existing and not caused by this change; queued for test triage.
+- [ ] Owner iPhone check: New Dish with Share on → "Dish posted" toast, post on The Pass; a New Dish saved in airplane mode stays quietly pending (no failure) and posts with "Dish posted" after reconnecting.
+
 ## App Store readiness audit — December 11, 2026
 
 Owner decision (December 11): no more TestFlight rounds; the next uploaded build goes to App Store review (submission still needs explicit approval). Requirement-by-requirement audit and the owner's App Store Connect steps: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#readiness-audit--december-11-2026-owner-no-more-testflight-next-build-goes-to-app-store-review).

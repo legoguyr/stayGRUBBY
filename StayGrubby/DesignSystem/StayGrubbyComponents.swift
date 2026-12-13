@@ -240,3 +240,42 @@ struct SignatureRankHero: View {
         }.padding(.vertical, SGTheme.Space.medium).contentShape(Rectangle())
     }
 }
+
+/// The one StayGrubby toast: a short line at the bottom of the screen with an optional action
+/// (Combine Dishes Undo; The Pass "Dish posted" / "Not posted · Retry"). No card, no modal.
+/// VoiceOver announces the text when the toast appears; the action keeps a 44 pt target.
+struct SGToast: View {
+    let text: String
+    var systemImage: String? = nil
+    var actionTitle: String? = nil
+    var actionIdentifier = "toast-action"
+    var busy = false
+    var identifier = "sg-toast"
+    var action: (() -> Void)? = nil
+    var body: some View {
+        HStack(spacing: SGTheme.Space.small) {
+            if let systemImage {
+                Image(systemName: systemImage).foregroundStyle(SGTheme.ColorToken.accent).accessibilityHidden(true)
+            }
+            Text(text).font(SGTheme.TypeRole.body).foregroundStyle(SGTheme.ColorToken.primaryText)
+                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            if let actionTitle, let action {
+                Button(action: action) {
+                    if busy { ProgressView() } else { Text(actionTitle).font(SGTheme.TypeRole.headline) }
+                }
+                .foregroundStyle(SGTheme.ColorToken.accent).disabled(busy)
+                .frame(minWidth: SGTheme.Size.minimumTap, minHeight: SGTheme.Size.minimumTap)
+                .accessibilityIdentifier(actionIdentifier)
+            }
+        }
+        .frame(minHeight: SGTheme.Size.minimumTap)
+        .padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
+        .background(SGTheme.ColorToken.elevatedSurface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
+        .overlay(RoundedRectangle(cornerRadius: SGTheme.Radius.card).stroke(SGTheme.ColorToken.border))
+        .shadow(color: SGTheme.ColorToken.shadow, radius: 8, y: 2)
+        .frame(maxWidth: SGTheme.Size.contentMaximum)
+        .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.small)
+        .accessibilityElement(children: .contain).accessibilityIdentifier(identifier)
+        .onAppear { AccessibilityNotification.Announcement(text).post() }
+    }
+}

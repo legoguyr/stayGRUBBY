@@ -256,7 +256,8 @@ struct CombineDishesPresenter: ViewModifier {
             }
             .overlay(alignment: .bottom) {
                 if let done {
-                    SGUndoToast(text: "Combined \(done.dishCount) Dishes into \(done.name)", busy: undoing) { Task { await undo(done) } }
+                    SGToast(text: "Combined \(done.dishCount) Dishes into \(done.name)", actionTitle: "Undo", actionIdentifier: "toast-undo",
+                            busy: undoing, identifier: "combine-toast") { Task { await undo(done) } }
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                         .task(id: done.undo.survivorID) {
                             try? await Task.sleep(for: .seconds(10))
@@ -280,30 +281,4 @@ struct CombineDishesPresenter: ViewModifier {
 
 extension View {
     func combineDishes(_ request: Binding<CombineDishesRequest?>) -> some View { modifier(CombineDishesPresenter(request: request)) }
-}
-
-/// A short confirmation with Undo, shown at the bottom of the screen (no StayGrubby toast existed before).
-struct SGUndoToast: View {
-    let text: String
-    var busy = false
-    let undo: () -> Void
-    var body: some View {
-        HStack(spacing: SGTheme.Space.small) {
-            Text(text).font(SGTheme.TypeRole.body).foregroundStyle(SGTheme.ColorToken.primaryText)
-                .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
-            Button(action: undo) {
-                if busy { ProgressView() } else { Text("Undo").font(SGTheme.TypeRole.headline) }
-            }
-            .foregroundStyle(SGTheme.ColorToken.accent).disabled(busy)
-            .frame(minWidth: SGTheme.Size.minimumTap, minHeight: SGTheme.Size.minimumTap)
-            .accessibilityIdentifier("toast-undo")
-        }
-        .padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
-        .background(SGTheme.ColorToken.elevatedSurface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
-        .overlay(RoundedRectangle(cornerRadius: SGTheme.Radius.card).stroke(SGTheme.ColorToken.border))
-        .shadow(color: SGTheme.ColorToken.shadow, radius: 8, y: 2)
-        .frame(maxWidth: SGTheme.Size.contentMaximum)
-        .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.small)
-        .accessibilityElement(children: .contain).accessibilityIdentifier("combine-toast")
-    }
 }
