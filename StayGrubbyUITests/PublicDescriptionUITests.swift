@@ -64,6 +64,9 @@ final class PublicDescriptionUITests: StayGrubbyUITestCase {
         XCTAssertTrue(caption.waitForExistence(timeout: 10)); XCTAssertTrue(caption.label.hasSuffix("Second pot, smoky"), caption.label)
         let menu = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'post-actions-'")).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 8)); menu.tap()
+        // The same Edit Dish / Edit Recipe (or Add Recipe) group as the Dish page's ⋯ (December 13, 2026).
+        XCTAssertTrue(app.buttons["Edit Dish"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["dish-add-recipe"].exists || app.buttons["post-recipe-edit"].exists, "Edit Recipe or Add Recipe sits beside Edit Dish")
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'post-edit-'")).firstMatch.tap()
         let edit = description(app)
         XCTAssertTrue(edit.waitForExistence(timeout: 8), "Edit Description opens Edit Cook")

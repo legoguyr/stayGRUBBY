@@ -276,7 +276,8 @@ Each part owns one record and is built by generalizing existing components (AGEN
 | `DishCooksSection` — cooks with name, rank, gated score, date; Cook Again | `CookVersionIdentity`, `sgPhotoFrame(.compactThumbnail)` | Dish Detail, the Recipe face |
 | `DishRecipeRow` — "View Recipe" (or Add Recipe: Paste / Add Manually) plus the cook's "Recipe used" revision when it differs | `RecipeInlineAction`, `RecipeSnapshotView` | Dish Detail |
 | `CookName` — display-name resolver; the name is edited in Edit Cook | `CookingAttempt.meaningfulVersionLabel` | Every place in §4.2 |
-| `DishActions` — overflow: Edit Dish, Edit Recipe (owner's Recipe), Re-rank, Post to The Pass, Private Notes, Delete | overflow menus | Dish Detail; the Stage C sharing model plugs in here |
+| `DishEditMenuItems` — Edit Dish, then Edit Recipe (owner's Recipe) or Add Recipe (no Recipe yet) | Dish page ⋯ (both tabs), own post on The Pass ⋯ | December 13, 2026: one edit group wherever a Dish is edited |
+| `DishActions` — overflow: `DishEditMenuItems`, Re-rank, Post to The Pass, Private Notes, Delete | overflow menus | Dish Detail; the Stage C sharing model plugs in here |
 | Food Bible card — the Dish name, the Recipe title when it differs | `CookbookCard` | Food Bible |
 | `AddRecipeFlow(context:)` (F) | `RecipeCreationChoice`, `RecipeImportView`, `RecipeEditor` | §7.1 |
 | `CookEditor` (F) | `CookingMetadataForm`, `CookingDetailsSheet`, `SGOptionSheet`, `SGFormSection` | §7.3 |

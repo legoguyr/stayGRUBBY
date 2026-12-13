@@ -192,6 +192,24 @@ struct CookTags: View {
     }
 }
 
+/// Edit Dish, then Edit Recipe (or Add Recipe when the Dish has none): the one edit group offered wherever
+/// the owner edits a Dish — the Dish page's ⋯ on either tab and the ⋯ on their own post on The Pass
+/// (owner steer, December 13, 2026: "it's all the same Lego connector"). Each host supplies the actions;
+/// the sheets they open are the same `EditCookingView`, `RecipeEditor` and `AddRecipeFlow` everywhere.
+struct DishEditMenuItems: View {
+    var editDish: (() -> Void)?
+    var editRecipe: (() -> Void)? = nil
+    var addRecipe: (() -> Void)? = nil
+    var recipeSymbol = "book"
+    var dishIdentifier = "detail-edit-cook"
+    var recipeIdentifier = "dish-edit-recipe"
+    var body: some View {
+        if let editDish { Button("Edit Dish", systemImage: "pencil", action: editDish).accessibilityIdentifier(dishIdentifier) }
+        if let editRecipe { Button("Edit Recipe", systemImage: recipeSymbol, action: editRecipe).accessibilityIdentifier(recipeIdentifier) }
+        else if let addRecipe { Button("Add Recipe", systemImage: "plus", action: addRecipe).accessibilityIdentifier("dish-add-recipe") }
+    }
+}
+
 /// The Dish Detail overflow actions, in one place for every Dish surface.
 struct DishActions: View {
     var editCook: () -> Void
@@ -207,11 +225,12 @@ struct DishActions: View {
     /// The Dish's Recipe, when the owner can edit it: Edit Dish and Edit Recipe are offered together on either
     /// Dish page tab (owner steer, December 10, 2026).
     var editRecipe: (() -> Void)? = nil
+    /// When the Dish has no Recipe yet: Add Recipe takes Edit Recipe's place.
+    var addRecipe: (() -> Void)? = nil
     var body: some View {
         Menu {
             // Edit Dish opens the cook form (its *This Dish* section, then the shown cook).
-            Button("Edit Dish", systemImage: "pencil", action: editCook).accessibilityIdentifier("detail-edit-cook")
-            if let editRecipe { Button("Edit Recipe", systemImage: "book", action: editRecipe).accessibilityIdentifier("dish-edit-recipe") }
+            DishEditMenuItems(editDish: editCook, editRecipe: editRecipe, addRecipe: addRecipe)
             Button("Re-rank", systemImage: "arrow.triangle.2.circlepath", action: rerank).accessibilityIdentifier("detail-rerank")
             if let shareWithSousChefs { Button("Post to The Pass", systemImage: "person.2", action: shareWithSousChefs).accessibilityIdentifier("share-with-friends") }
             Button("Edit Private Notes", systemImage: "lock", action: editDishText).accessibilityIdentifier("dish-text-edit")
