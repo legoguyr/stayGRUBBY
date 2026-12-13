@@ -104,7 +104,8 @@ struct DishView: View {
                                 combine: dish.map { kept in { combining = CombineDishesRequest(preselected: [kept.id], keep: kept.id) } },
                                 editCollections: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil,
                                 delete: { deleting = true },
-                                editRecipe: recipe.recipe.flatMap { owned in owned.isOwner ? { recipe.management = .edit(owned) } : nil })
+                                editRecipe: recipe.recipe.flatMap { owned in owned.isOwner ? { recipe.management = .edit(owned) } : nil },
+                                addRecipe: recipe.loaded && recipe.recipe == nil && dish != nil ? { addingRecipe = true } : nil)
                 }.sgIndependentToolbarBackground()
             }
         }

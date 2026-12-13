@@ -202,9 +202,9 @@ struct RecipeReaderToolbar: ToolbarContent {
     var body: some ToolbarContent {
         if let recipe = model.recipe {
             RecipeToolbarActions(url: recipe.visibility == "friends" ? AppRoute.recipeURL(recipe.id) : nil, sendContent: recipe.visibility == "friends" ? .recipe(recipe.id) : nil, disabled: model.busy) {
-                if let editDish { Button("Edit Dish", systemImage: "pencil", action: editDish).accessibilityIdentifier("recipe-edit-dish") }
+                DishEditMenuItems(editDish: editDish, editRecipe: recipe.isOwner ? { model.management = .edit(recipe) } : nil,
+                                  recipeSymbol: editDish == nil ? "pencil" : "book", dishIdentifier: "recipe-edit-dish", recipeIdentifier: "recipe-edit")
                 if recipe.isOwner {
-                    Button("Edit Recipe", systemImage: editDish == nil ? "pencil" : "book") { model.management = .edit(recipe) }.accessibilityIdentifier("recipe-edit")
                     Button("Recipe History", systemImage: "clock") { model.management = .history(recipe) }.accessibilityIdentifier("recipe-history")
                     Button("Save as New Recipe", systemImage: "document.on.document") { model.management = .duplicate(recipe) }.accessibilityIdentifier("recipe-save-new")
                     // Unlink is never a destructive action and is listed apart from Delete.
