@@ -41,6 +41,7 @@ struct SocialPostDetailView: View {
                 SGContentState(title: "Post unavailable", symbol: "lock", message: "The post or your access may have changed.") {
                     Button("Retry") { Task { await load() } }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("dish-details-retry")
                 }.padding(.top, SGTheme.Space.xLarge)
+                LinkAuthorRequest(target: .post, id: postID).padding(.horizontal, SGTheme.Space.margin)
             } else { SGLoadingState(label: "Opening Dish Details") }
         }
         .background(SGTheme.ColorToken.background)

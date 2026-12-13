@@ -10,7 +10,8 @@ export const deployedAheadOfPending = [
  '20261120171728_dish_recipe_integrity.sql',
  '20261121023911_recipe_unlink_and_recently_deleted.sql'
 ];
-export async function fixture({before, productionOrder=process.argv.includes('--production-order')} = {}) {
+// audience:'sous_chefs' runs a suite under the Sous Chefs only setting (public sharing, December 13, 2026).
+export async function fixture({before, productionOrder=process.argv.includes('--production-order'), audience} = {}) {
  const db=new PGlite();let checks=0;
  await db.exec(`create role authenticated;create role anon;create role service_role;create schema auth;
  create table auth.users(id uuid primary key,is_anonymous boolean default false,deleted_at timestamptz);
@@ -38,6 +39,7 @@ export async function fixture({before, productionOrder=process.argv.includes('--
   const receipt=(await db.query('select api.provision_account() value')).rows[0].value;
   users.push({user,session,id:receipt.account_id});await db.exec('reset role');
  }
+ if(audience)await db.query('update staygrubby.profiles set share_audience=$1',[audience]);
  async function actor(n){await db.exec('reset role;set role authenticated');const u=users[n];await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",[u.user,JSON.stringify({sub:u.user,session_id:u.session})]);}
  async function rpc(name,action,payload={}){return (await db.query(`select api.${name}($1,$2::jsonb) value`,[action,JSON.stringify(payload)])).rows[0].value;}
  function check(value,message){assert.ok(value,message);checks++;}

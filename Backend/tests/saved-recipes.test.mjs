@@ -22,7 +22,11 @@ check(saved.length===1&&saved[0].recipe===null,'unshared saved Recipe is hidden'
 // Re-share restores access through the same reference.
 await actor(0);await rpc('recipes','save',{recipeID:id,recipe:content,visibility:'friends',expectedRevision:2});
 await actor(1);check((await rpc('recipes','tickets')).tickets[0].recipe?.revision===3,'re-shared Recipe returns at its current revision');
-// A non-friend cannot save it.
+// Public sharing (December 13, 2026): anyone signed in can save a public cook's shared Recipe;
+// with Sous Chefs only, a non-friend cannot.
+await actor(2);await rpc('recipes','ticket',{recipeID:id});check((await rpc('recipes','tickets')).tickets.length===1,'a non-friend saves a public cook\'s shared Recipe');
+await rpc('recipes','unticket',{recipeID:id});
+await actor(0);await rpc('social_identity','audience',{shareAudience:'sous_chefs'});
 await actor(2);await rejects(()=>rpc('recipes','ticket',{recipeID:id}));
 // Owner deletion removes the bookmark.
 await actor(0);await rpc('recipes','delete',{recipeID:id});

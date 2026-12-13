@@ -516,7 +516,8 @@ import Supabase
         if endpoint == "social_identity" {
             if action == "sharing" { identity.automaticallyShareNewDishes = payload.automaticallyShareNewDishes ?? false }
             if action == "save", payload.username == "taken_name" { throw SocialUsernameUnavailable() } // Uniqueness review.
-            if action == "save" { identity = SocialIdentity(displayName: payload.displayName ?? "", username: payload.username, discoverable: payload.discoverable ?? false, avatarPath: identity.avatarPath, automaticallyShareNewDishes: payload.automaticallyShareNewDishes ?? identity.automaticallyShareNewDishes) }
+            if action == "save" { identity = SocialIdentity(displayName: payload.displayName ?? "", username: payload.username, discoverable: payload.discoverable ?? false, avatarPath: identity.avatarPath, automaticallyShareNewDishes: payload.automaticallyShareNewDishes ?? identity.automaticallyShareNewDishes, shareAudience: identity.shareAudience) }
+            if action == "audience" { identity.shareAudience = payload.shareAudience; if payload.shareAudience == "public" { identity.discoverable = true } }
             return try JSONEncoder().encode(identity)
         }
         if endpoint == "social_interactions", let pid = payload.postID, let index = posts.firstIndex(where: { $0.id == pid }) {
