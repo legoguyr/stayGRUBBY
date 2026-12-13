@@ -53,8 +53,9 @@ try {
  check((await rpc('social_feed','post',{ postID: post })).posts[0].id === post, 'Sous Chef keeps access when Sous Chefs only');
 
  // Public again also makes the Kitchen findable; blocks still win.
+ // Every Kitchen is always findable (December 13, 2026): an old client asking to hide changes nothing.
  await actor(0); await rpc('social_identity','save',{ displayName:'Cook 0', username:'link_cook_0', discoverable:false });
- await actor(2); await rejects(() => rpc('profile_link','author',{ targetType:'post', targetID: post }));
+ await actor(2); check((await rpc('profile_link','author',{ targetType:'post', targetID: post })).people[0].id === users[0].id, 'author stays findable from a link');
  await actor(0);
  const back = await rpc('social_identity','audience',{ shareAudience:'public' });
  check(back.shareAudience === 'public' && back.discoverable === true, 'going public also makes the Kitchen findable');
