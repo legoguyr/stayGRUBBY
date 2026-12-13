@@ -133,9 +133,12 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
                     XCTAssertFalse(app.buttons["cook-again-recipe"].exists)
                     withoutRecipe = true
                 }
-                // The cook editor is grouped by owner.
-                XCTAssertTrue(app.staticTexts["THIS DISH"].exists || app.staticTexts["This Dish"].exists)
-                XCTAssertTrue(app.staticTexts["THIS COOK"].exists || app.staticTexts["This cook"].exists)
+                // Entry order (December 13, 2026): Dish name, Cook Name, Description, Private Notes, then the rest.
+                let order = [app.staticTexts["inherited-dish-name"], app.textFields["version-title"],
+                             app.textViews["cook-dish-description"].exists ? app.textViews["cook-dish-description"] : app.textFields["cook-dish-description"],
+                             app.textViews["cook-dish-private-notes"].exists ? app.textViews["cook-dish-private-notes"] : app.textFields["cook-dish-private-notes"]]
+                XCTAssertTrue(order.allSatisfy(\.exists), "Name and notes fields lead the cook form")
+                for (above, below) in zip(order, order.dropFirst()) { XCTAssertLessThan(above.frame.minY, below.frame.minY) }
                 app.buttons["Cancel"].tap()
             }
             app.navigationBars.buttons.firstMatch.tap()
