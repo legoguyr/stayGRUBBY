@@ -14,8 +14,9 @@ nonisolated enum AppRoute: Equatable, Identifiable, Sendable {
     init(url: URL) {
         guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
               (parts.scheme == "https" && parts.host == "staygrubby.com") || (parts.scheme == "staygrubby" && parts.host == "open"),
-              parts.user == nil, parts.password == nil, parts.port == nil, (parts.queryItems ?? []).allSatisfy({ $0.name == "ref" }), parts.fragment == nil else { self = .invalid; return }
-        // Decode ordinary URL escaping, then validate the complete route. No open redirects or private paths.
+              parts.user == nil, parts.password == nil, parts.port == nil else { self = .invalid; return }
+        // Query items other than a valid ref (fbclid, utm_*, etc. added by apps that share links) and fragments are
+        // ignored and never used. Decode ordinary URL escaping, then validate the complete route. No open redirects or private paths.
         let path = parts.path
         if path.hasPrefix("/@") {
             let name = String(path.dropFirst(2))
@@ -41,7 +42,7 @@ nonisolated enum AppRoute: Equatable, Identifiable, Sendable {
 
     static func referral(from url: URL) -> String? {
         guard AppRoute(url: url) != .invalid else { return nil }
-        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let items = (URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).filter { $0.name == "ref" }
         guard items.count == 1, let value = items.first?.value, validReferral(value) else { return nil }
         return value
     }

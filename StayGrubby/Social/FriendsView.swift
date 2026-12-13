@@ -26,6 +26,13 @@ struct FriendsView: View {
     @State private var revision = 0
     @State private var requestGeneration = UUID()
     private var taskKey: String { section.rawValue + ":" + query + ":\(revision)" }
+    /// The normalized handle the server searched for (lowercased, without "@"), once it is long enough
+    /// to search. Lets an empty result say "no one found" instead of asking for more characters.
+    private var searchHandle: String? {
+        var handle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if handle.hasPrefix("@") { handle.removeFirst() }
+        return (2...50).contains(handle.count) ? handle : nil
+    }
     var body: some View {
         SGEditorialList {
             if let identity, !identity.isConfigured {
@@ -44,7 +51,7 @@ struct FriendsView: View {
                 }
                 if section == .search {
                     SGSearchField(placeholder: "Search @username", text: $query, identifier: "friends-search").textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Text("Search by username. Only people who allow discovery appear here.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                    Text("Search by username. People with a private profile don’t appear here.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                 }
                 if loading && page.people.isEmpty { SGLoadingState(label: "Loading people") }
                 if let error {
@@ -52,8 +59,14 @@ struct FriendsView: View {
                     Button("Retry") { revision += 1 }
                 }
                 if !loading && error == nil && page.people.isEmpty {
-                    ContentUnavailableView(section == .search ? "Find Sous Chefs" : "No \(section.title.lowercased()) yet", systemImage: "person.2",
-                        description: Text(section == .search ? "Enter at least two username characters." : "Requests appear here when you connect."))
+                    if section == .search, let handle = searchHandle {
+                        ContentUnavailableView("No one found for @\(handle)", systemImage: "person.crop.circle.badge.questionmark",
+                            description: Text("Check the spelling. If their profile is private, ask them to share their Kitchen link with you."))
+                            .accessibilityIdentifier("friends-search-empty")
+                    } else {
+                        ContentUnavailableView(section == .search ? "Find Sous Chefs" : "No \(section.title.lowercased()) yet", systemImage: "person.2",
+                            description: Text(section == .search ? "Enter at least two username characters." : "Requests appear here when you connect."))
+                    }
                     if section == .friends { Button("Find Sous Chefs") { section = .search }.accessibilityIdentifier("friends-find") }
                 }
                 ForEach(page.people) { person in

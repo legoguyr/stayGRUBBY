@@ -21,7 +21,8 @@ const headers={
 };
 const fallbackHeaders={...headers,'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store, no-transform','X-Robots-Tag':'noindex, nofollow'};
 export function destination(url){
- if(url.hash || [...url.searchParams.keys()].some(key=>key!=='ref'))return null;
+ // Other query parameters (fbclid, utm_*, igshid from Facebook, Instagram, Messages, etc.) are ignored and
+ // never forwarded: the destination is built only from the validated path and an optional valid ?ref.
  const token=referral(url);
  const suffix=token ? '?ref='+token : '';
  let path;try{path=decodeURIComponent(url.pathname)}catch{return null}
