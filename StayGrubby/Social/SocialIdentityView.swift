@@ -46,7 +46,7 @@ struct SocialIdentityEditor: View {
         _currentPath = State(initialValue: identity.avatarPath)
         _name = State(initialValue: identity.displayName); _username = State(initialValue: identity.username ?? "")
         self.modal = modal
-        _discoverable = State(initialValue: identity.discoverable); self.onSave = onSave
+        _discoverable = State(initialValue: identity.isPublic); self.onSave = onSave
     }
     var body: some View {
         if modal { NavigationStack { editor } } else { editor }
@@ -64,11 +64,12 @@ struct SocialIdentityEditor: View {
                         .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                 }
                 Section("Privacy") {
-                    // Same Private / Public meaning as new-account setup (SocialOnboarding).
-                    Toggle("Public profile", isOn: $discoverable).accessibilityIdentifier("social-discoverable")
+                    // Same Public / Sous Chefs only meaning as new-account setup (SocialOnboarding, SocialAudience).
+                    Toggle("Public", isOn: $discoverable).accessibilityIdentifier("social-discoverable")
                     Text(discoverable
-                         ? "Public: people can find your name, username and photo in Find Sous Chefs. What you share still goes only to your Sous Chefs."
-                         : "Private: people can’t find you in search. Only people you add as Sous Chefs see what you share.")
+                         ? "Public: the cooks and Recipes you share open for anyone on StayGrubby, like when you send a link. The Pass still shows only Sous Chefs."
+                         : "Sous Chefs only: what you share opens only for your Sous Chefs, including links you’ve already sent.")
+                    Text("Anyone on StayGrubby can find you by name or @username so they can add you as a Sous Chef. Block someone to hide from them.")
                     Text("Changing this never removes Sous Chefs or changes your cooking library.")
                     Text("When you change your username, previous share links continue to identify your account. Published usernames cannot be taken by another account.")
                 }
@@ -91,8 +92,8 @@ struct SocialIdentityEditor: View {
         guard let request else { return }; saving = true; error = false; profileSaved = false
         defer { saving = false }
         do {
-            let result = try await request("social_identity", "save", .init(displayName: SocialIdentityRules.name(name), username: SocialIdentityRules.username(username), discoverable: discoverable))
-            let saved = try JSONDecoder().decode(SocialIdentity.self, from: result)
+            let saved = try await SocialAudience.apply(public: discoverable, displayName: SocialIdentityRules.name(name),
+                                                       username: SocialIdentityRules.username(username), request: request)
             profileSaved = true; currentPath = saved.avatarPath; onSave(saved)
             try await SocialAvatarService.save(photo: photo, remove: removePhoto, currentPath: currentPath, assetID: assetID, request: request, media: media)
             let latest = try JSONDecoder().decode(SocialIdentity.self, from: await request("social_identity", "get", .init()))

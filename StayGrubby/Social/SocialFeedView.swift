@@ -32,6 +32,7 @@ struct SocialFeedView: View {
                     Button("Set up Profile") { editingIdentity = true }
                 }
             } else {
+                if let identity { PublicSharingNotice(identity: identity) { self.identity = $0 }.listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background) }
                 if loading && posts.isEmpty { SGLoadingState(label: "Loading posts") }
                 // Shared empty/error states with one clear action (UI overhaul): no list chrome around them.
                 if failed {

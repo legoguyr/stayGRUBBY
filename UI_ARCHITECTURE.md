@@ -155,8 +155,8 @@ An empty library shows no browse controls (and Grub Rank no search button). The 
 **Report-based image moderation.** Photos publish immediately after the normal upload/share operation. Settings has no Image Review or prepublication approval entry. Existing Report and Block controls remain; staff handle actual cases through the existing restricted moderation contract. Authenticated remote-image caches recheck access before reuse. [Policy and limitations](IMAGE_MODERATION.md)
 
 **Onboarding (Public MVP, November 16, 2026).** `SocialOnboarding.swift` is three full-screen steps on the existing `social_identity` contract:
-1. **Name and @username.** Saved at once with `discoverable = false`, so uniqueness is checked immediately (`23505` → "That username is taken") and the account is private even if setup stops here.
-2. **Who can find you?** Two cards: *Private* (Recommended, preselected) or *Public*. Public means findable by name, username and photo in Find Sous Chefs; shared content still reaches only accepted Sous Chefs.
+1. **Name and @username.** Saved at once, so uniqueness is checked immediately (`23505` → "That username is taken"). Every profile is findable by username; only blocks hide someone (owner decision, December 13, 2026; there is no hide-from-search option).
+2. **StayGrubby is public.** Two cards: *Public* (Recommended, preselected) or *Sous Chefs only*. Public means the cooks and Recipes you share open for anyone signed in (mainly through links); Sous Chefs only limits them to accepted Sous Chefs. The Pass always shows only Sous Chefs. Same choice in Settings → Profile (Public toggle); existing accounts see a one-time "StayGrubby is public" notice on The Pass. Unavailable post/Recipe screens offer **Request as Sous Chef** (`LinkAuthorRequest`).
 3. **Profile photo** (optional).
 
 Rules:
