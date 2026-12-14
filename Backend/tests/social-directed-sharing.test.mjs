@@ -1,6 +1,7 @@
+// Runs under Sous Chefs only: public sharing (December 13, 2026) is covered by public-sharing.test.mjs.
 import {fixture} from './social-harness.mjs';
 import {randomUUID} from 'node:crypto';
-const {db,users,actor,rpc,cooking,check,rejects,finish}=await fixture();
+const {db,users,actor,rpc,cooking,check,rejects,finish}=await fixture({audience:'sous_chefs'});
 try {
  for(let n=0;n<4;n++){await actor(n);await rpc('social_identity','save',{displayName:'Share Cook '+n,username:'share_cook_'+n,discoverable:true});}
  async function connect(a,b){await actor(a);await rpc('social_people','request',{peerID:users[b].id});await actor(b);await rpc('social_people','accept',{peerID:users[a].id});}

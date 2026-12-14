@@ -51,7 +51,7 @@ struct FriendsView: View {
                 }
                 if section == .search {
                     SGSearchField(placeholder: "Search @username", text: $query, identifier: "friends-search").textInputAutocapitalization(.never).autocorrectionDisabled()
-                    Text("Search by username. People with a private profile don’t appear here.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                    Text("Search by username.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                 }
                 if loading && page.people.isEmpty { SGLoadingState(label: "Loading people") }
                 if let error {
@@ -61,7 +61,7 @@ struct FriendsView: View {
                 if !loading && error == nil && page.people.isEmpty {
                     if section == .search, let handle = searchHandle {
                         ContentUnavailableView("No one found for @\(handle)", systemImage: "person.crop.circle.badge.questionmark",
-                            description: Text("Check the spelling. If their profile is private, ask them to share their Kitchen link with you."))
+                            description: Text("Check the spelling, or ask them to send you their Kitchen link."))
                             .accessibilityIdentifier("friends-search-empty")
                     } else {
                         ContentUnavailableView(section == .search ? "Find Sous Chefs" : "No \(section.title.lowercased()) yet", systemImage: "person.2",

@@ -1,6 +1,7 @@
+// Runs under Sous Chefs only: public sharing (December 13, 2026) is covered by public-sharing.test.mjs.
 import {fixture} from './social-harness.mjs';
 import {randomUUID} from 'node:crypto';
-const {db,users,actor,rpc,cooking,check,rejects,finish}=await fixture();
+const {db,users,actor,rpc,cooking,check,rejects,finish}=await fixture({audience:'sous_chefs'});
 try{
  await actor(3);const legacy=(await db.query('select api.open_account_library() value')).rows[0].value;
  check(legacy.graph.dishes.length===0,'Legacy account without social identity keeps private cooking access');
