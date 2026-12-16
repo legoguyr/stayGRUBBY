@@ -7,12 +7,18 @@ import Supabase
 /// - Food Bible: New Dish + Recipe (Paste / Add Manually, then Rank Now or Not Now), or
 ///   Add to a Ranked Dish (choose a ranked Dish without a Recipe, then Paste / Add Manually).
 /// - Dish Detail: Paste / Add Manually, or Use a Food Bible Recipe (its uncooked Dish merges
-///   into this Dish's identity).
+///   into this Dish's identity). A Dish with no cooks yet also asks Rank It Now? after saving.
+/// - Rank a Dish → Add a Recipe (`forCook`): Paste / Add Manually for the Dish being ranked; the saved
+///   Recipe goes back to the cook form, which then ranks into that Recipe's Dish.
 struct AddRecipeFlow: View {
     enum Context { case library, dish(Dish) }
     let context: Context
     var entries: [CookbookEntry] = []
     var onFinish: () -> Void = {}
+    /// Rank a Dish → Add a Recipe: the name typed so far prefills a manual Recipe's title.
+    var suggestedTitle = ""
+    /// Rank a Dish → Add a Recipe: receives the saved Recipe instead of offering Rank Now (the cook is already being ranked).
+    var forCook: ((Recipe) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.socialRequest) private var request
@@ -67,8 +73,8 @@ struct AddRecipeFlow: View {
     @ViewBuilder private var librarySources: some View {
         // Food Bible + (Nov 18, 2026): two clear starts. Linking to a ranked Dish is optional and explicit.
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            Text("New Recipe").font(SGTheme.TypeRole.title).accessibilityAddTraits(.isHeader)
-            Text("Keep a recipe, whether you’ve cooked it yet or not.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            Text(forCook == nil ? "New Recipe" : "Add a Recipe").font(SGTheme.TypeRole.title).accessibilityAddTraits(.isHeader)
+            Text(forCook == nil ? "Keep a recipe, whether you’ve cooked it yet or not." : "Saved to Food Bible, then you rank this cook.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             Button { mode = .manual } label: {
                 SGDestinationLabel(title: "Create Manually", subtitle: "Type the ingredients and steps yourself", symbol: "square.and.pencil")
             }.buttonStyle(.plain).accessibilityIdentifier("bible-manual")
@@ -76,7 +82,7 @@ struct AddRecipeFlow: View {
                 SGDestinationLabel(title: "Create with AI", subtitle: "Paste a recipe; it’s organized for you to review", symbol: "sparkles")
             }.buttonStyle(.plain).accessibilityIdentifier("bible-import")
         }
-        if !rankedWithoutRecipe.isEmpty {
+        if forCook == nil, !rankedWithoutRecipe.isEmpty {
             Button { choosingDish = true } label: {
                 Label("For a Dish you’ve ranked…", systemImage: "fork.knife").font(SGTheme.TypeRole.secondary.weight(.medium))
                     .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
@@ -118,7 +124,7 @@ struct AddRecipeFlow: View {
         if mode == .imported {
             RecipeImportView(dish: dish, done: { self.mode = nil }, onSaved: { recipeSaved($0) })
         } else {
-            RecipeEditor(dishID: dish?.id, title: dish?.name ?? "", course: dish?.defaultCategoryCode, cuisine: dish?.cuisineLabel) { recipeSaved($0) }
+            RecipeEditor(dishID: dish?.id, title: dish?.name ?? suggestedTitle, course: dish?.defaultCategoryCode, cuisine: dish?.cuisineLabel) { recipeSaved($0) }
         }
     }
 
@@ -129,7 +135,9 @@ struct AddRecipeFlow: View {
             Text(localDish(recipe)?.name ?? recipe.content.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
             // Collections belong to the Dish; the Recipe's Dish exists once it's saved (never created just for this).
             if flags.isOn(.dishCollections), localDish(recipe) != nil { DishCollectionsField(labels: $collections) }
-            Text("Cooked it already? Rank it now to place it in your Grub Rank.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            // Owner request (December 16, 2026): every new Recipe asks whether to rank it now.
+            Text("Rank it now?").font(SGTheme.TypeRole.headline).accessibilityAddTraits(.isHeader)
+            Text("Cooked it already? Place it in your Grub Rank.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             Button { Task { await rankNow(recipe) } } label: { Label("Rank Now", systemImage: "fork.knife").frame(maxWidth: .infinity) }
                 .buttonStyle(SGButtonStyle(prominent: true)).disabled(busy).accessibilityIdentifier("rank-prompt-rank")
             Button("Not Now") { finish() }.frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap).disabled(busy).accessibilityIdentifier("rank-prompt-not-now")
@@ -140,7 +148,9 @@ struct AddRecipeFlow: View {
 
     private func recipeSaved(_ recipe: Recipe) {
         mode = nil
-        if dish == nil { saved = recipe } else { finish() }
+        if let forCook { forCook(recipe); finish() }
+        // A new Dish, or a Dish that has no cooks yet, asks Rank It Now?; a ranked Dish is finished.
+        else if dish?.attempts.isEmpty ?? true { saved = recipe } else { finish() }
     }
     private func localDish(_ recipe: Recipe?) -> Dish? {
         guard let id = recipe?.dishID else { return nil }

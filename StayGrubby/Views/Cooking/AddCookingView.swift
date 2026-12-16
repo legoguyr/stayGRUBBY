@@ -10,13 +10,15 @@ struct AddCookingView: View {
     @Environment(\.sharedCooking) private var sharedCooking
     @Query private var attempts: [CookingAttempt]
     let list: RankingList
-    let dish: Dish?
+    /// The Dish this flow opened for (Cook Again / Rank My Version); nil for Rank a Dish.
+    let openedDish: Dish?
     /// A Recipe's Dish identity to use when this cook creates its Dish (Rank My Version).
     var newDishID: UUID? = nil
     /// Whether the result offers "Add a Recipe?" (the Dish has no Recipe). Nil: only a brand-new Dish
     /// ranked without a Recipe is known to have none.
     var offersRecipe: Bool? = nil
-    let origin: SocialCookingClaim?
+    /// The Recipe claim this flow opened with (Rank My Version / Cook Again from a Recipe).
+    let openedOrigin: SocialCookingClaim?
     let onResultClose: () -> Void
     /// Rank a Dish: the owner chose an existing Dish instead of creating one (nil = open the picker).
     var chooseExisting: ((Dish?) -> Void)? = nil
@@ -34,10 +36,24 @@ struct AddCookingView: View {
     @State private var cookedWith = Set<UUID>()
     @State private var recipePromptClosed = false
     @State private var addingRecipe = false
-    private var promptsForRecipe: Bool { (offersRecipe ?? (origin == nil && dish == nil)) && socialRequest != nil && !recipePromptClosed }
+    /// Rank a Dish → Add a Recipe (December 16, 2026): the Recipe saved before ranking, its Dish and its claim.
+    @State private var recipeForCook: Recipe?
+    @State private var recipeDish: Dish?
+    @State private var recipeClaim: SocialCookingClaim?
+    @State private var creatingRecipe = false
+    @State private var linkingRecipe = false
+    /// The Dish this cook ranks into: the opened Dish, or the Dish of the Recipe added before ranking.
+    private var dish: Dish? { openedDish ?? recipeDish }
+    private var origin: SocialCookingClaim? { openedOrigin ?? recipeClaim }
+    private var promptsForRecipe: Bool { (offersRecipe ?? (openedOrigin == nil && openedDish == nil)) && recipeForCook == nil && socialRequest != nil && !recipePromptClosed }
+    /// Only Rank a Dish (a new Dish, no Recipe yet) offers Add a Recipe before ranking.
+    private var recipeAttachment: CookRecipeAttachment? {
+        guard openedDish == nil, openedOrigin == nil, socialRequest != nil else { return nil }
+        return CookRecipeAttachment(linkedTitle: recipeForCook?.content.title, busy: linkingRecipe) { creatingRecipe = true }
+    }
 
     init(list: RankingList, dish: Dish? = nil, newDishID: UUID? = nil, offersRecipe: Bool? = nil, origin: SocialCookingClaim? = nil, onResultClose: @escaping () -> Void = {}, chooseExisting: ((Dish?) -> Void)? = nil) {
-        self.list = list; self.dish = dish; self.newDishID = newDishID; self.offersRecipe = offersRecipe; self.origin = origin; self.onResultClose = onResultClose
+        self.list = list; self.openedDish = dish; self.newDishID = newDishID; self.offersRecipe = offersRecipe; self.openedOrigin = origin; self.onResultClose = onResultClose
         self.chooseExisting = dish == nil && origin == nil ? chooseExisting : nil
         var initial = origin?.draft() ?? dish.map { CookingDraft(dish: $0) } ?? CookingDraft()
         // A Recipe claim can prefill this cook, but it does not replace the linked Dish's own text.
@@ -99,10 +115,13 @@ struct AddCookingView: View {
                 } else {
                     CookingFormScroll(draft: $draft, existingDish: dish != nil, sharingSelection: socialRequest == nil ? nil : $sharing, cookedWith: socialRequest != nil && sharing.configured == true ? $cookedWith : nil,
                                       fallbackCookName: dish?.attempts.isEmpty ?? true ? nil : CookName.fallback(sequence: (dish?.attempts.map(\.sequenceNumber).max() ?? 0) + 1),
-                                      chooseExisting: chooseExisting)
+                                      chooseExisting: recipeDish == nil ? chooseExisting : nil, recipe: recipeAttachment)
+                        .sheet(isPresented: $creatingRecipe) {
+                            AddRecipeFlow(context: .library, suggestedTitle: draft.cleanDishName, forCook: { recipe in Task { await link(recipe) } })
+                        }
                 }
             }
-            .navigationTitle(savedAttempt != nil ? "Ranking Result" : session == nil ? (origin?.kind == "recipe" || origin?.recipeSnapshot != nil ? "Rank My Version" : dish == nil ? "Rank a Dish" : "Cook Again") : "Rank this cook")
+            .navigationTitle(savedAttempt != nil ? "Ranking Result" : session == nil ? (openedOrigin?.kind == "recipe" || openedOrigin?.recipeSnapshot != nil ? "Rank My Version" : openedDish == nil ? "Rank a Dish" : "Cook Again") : "Rank this cook")
             .navigationBarTitleDisplayMode(.inline)
             .background(SGTheme.ColorToken.background)
             .toolbar {
@@ -146,6 +165,24 @@ struct AddCookingView: View {
         .padding(SGTheme.Space.medium).sgCard().padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
         .background(SGTheme.ColorToken.background)
         .accessibilityElement(children: .contain).accessibilityIdentifier("recipe-prompt")
+    }
+
+    /// Rank a Dish → Add a Recipe: the cook joins the saved Recipe's Dish (one Dish identity) and records the
+    /// Recipe as its source through the same claim Rank My Version uses. Fields already typed are kept; the
+    /// Recipe only fills Diet and Contains as written for the owner to check. Offline, the cook still joins
+    /// the Recipe's Dish (so the Dish page shows the Recipe); only the cook's Recipe provenance is skipped.
+    private func link(_ recipe: Recipe) async {
+        recipeForCook = recipe
+        if let id = recipe.dishID { recipeDish = try? context.fetch(FetchDescriptor<Dish>(predicate: #Predicate { $0.id == id })).first }
+        if let recipeDish { draft.dishName = recipeDish.name }
+        guard let socialRequest else { return }
+        linkingRecipe = true; defer { linkingRecipe = false }
+        guard let claim = try? await RecipeService.begin(id: recipe.id, reservation: UUID(), request: socialRequest) else { return }
+        recipeClaim = claim
+        let prefill = claim.draft()
+        if prefill.prefilledFromRecipe, draft.dietary.isEmpty, draft.contains.isEmpty {
+            draft.dietary = prefill.dietary; draft.contains = prefill.contains; draft.prefilledFromRecipe = true
+        }
     }
 
     private func save() {

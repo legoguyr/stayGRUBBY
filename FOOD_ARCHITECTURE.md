@@ -243,12 +243,15 @@ One flow (`AddRecipeFlow(context:)`), two sources everywhere: **Paste Recipe** (
 
 | Started from | Choices | Result |
 | --- | --- | --- |
-| Food Bible + | **New Dish + Recipe** (Paste / Add Manually on the same compact screen) | A new Dish with this Recipe; then **Rank Now** (Rank My Version into that Dish) or **Not Now** (stays *not cooked yet*) |
+| Food Bible + | **New Dish + Recipe** (Paste / Add Manually on the same compact screen) | A new Dish with this Recipe; then **Rank it now?** → **Rank Now** (Rank My Version into that Dish) or **Not Now** (stays *not cooked yet*) |
+| Rank a Dish form (before ranking) | **Add a Recipe** button under Name → Paste / Add Manually (manual title prefilled with the typed Dish name; no "For a Dish you've ranked") | The Recipe saves to Food Bible with its new Dish; the cook form then shows the linked Recipe, takes that Dish's name and ranks into it through the same `recipes begin` claim as Rank My Version (Diet/Contains prefill only if still empty). No post-rank "Add a Recipe?". Offline, the cook still joins the Recipe's Dish (only its per-cook Recipe provenance is skipped). Cancelling the cook leaves the Recipe *not cooked yet* |
 | Food Bible + | **Add to a Ranked Dish** → choose a ranked Dish without a Recipe → Paste / Add Manually | That Dish's Recipe side |
-| Dish Detail "Add Recipe" | Paste / Add Manually / **Use a Food Bible Recipe** | This Dish's Recipe side |
+| Dish Detail "Add Recipe" | Paste / Add Manually / **Use a Food Bible Recipe** | This Dish's Recipe side; a Dish with no cooks yet then asks **Rank it now?** |
 | Ranking result of a Dish with no Recipe | **Add a Recipe?** → Add Recipe (this flow, Dish context) / Not Now | Offered for a brand-new Dish, and for Cook Again from Dish Detail when the Dish has no Recipe; never blocks Done |
 
 **Use a Food Bible Recipe** reconciles two identities safely: only an owned Recipe whose Dish has **no cooks** is offered. `set_dish` moves the Recipe's Dish identity to this Dish (content and Recipe History unchanged), then the now-empty uncooked Dish is removed through sync. A cooked Dish's Recipe is never moved (that would orphan its cooks), and a Dish that already has a Recipe offers View Recipe, not Add Recipe.
+
+**Owner request (December 16, 2026):** a Recipe is added with a noticeable button, not by typing it into a cook's description, and every newly made Recipe whose Dish has no cooks asks **Rank it now?** (a Recipe added to an already ranked Dish just finishes).
 
 External-AI consent, the burst guard, cooldown-to-manual, the 40 KB bound and Recipe Creator behavior are unchanged.
 

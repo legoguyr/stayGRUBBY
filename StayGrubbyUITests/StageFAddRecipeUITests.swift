@@ -108,6 +108,32 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         app.buttons["ranking-result-close"].tap()
     }
 
+    /// Owner request (December 16, 2026): Rank a Dish shows a noticeable Add a Recipe button before ranking.
+    /// The saved Recipe links to the cook, which ranks into the Recipe's Dish without the post-rank prompt.
+    @MainActor func testRankADishAddsARecipeBeforeRanking() throws {
+        let app = launch(["--test-light"], fixtures: false)
+        app.revealCreation(); app.buttons["new-dish"].tap()
+        let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Button Bolognese\n")
+        let add = app.buttons["cook-add-recipe"]; XCTAssertTrue(add.waitForExistence(timeout: 8)); XCTAssertTrue(add.isHittable, "Visible without scrolling")
+        XCTAssertLessThan(add.frame.minY, app.buttons["Continue"].frame.minY)
+        shot("Rank a Dish Add a Recipe light", app)
+        add.tap()
+        XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); XCTAssertTrue(app.buttons["bible-import"].exists)
+        XCTAssertFalse(app.buttons["bible-ranked-dish"].exists, "The cook's Dish is the one being ranked")
+        app.buttons["bible-manual"].tap()
+        let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertEqual(title.value as? String, "Button Bolognese", "The typed Dish name prefills the Recipe")
+        app.buttons["recipe-save"].tap()
+        let linked = app.descendants(matching: .any)["cook-linked-recipe"]; XCTAssertTrue(linked.waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["rank-prompt-rank"].exists, "The cook is already being ranked")
+        XCTAssertEqual(app.staticTexts["inherited-dish-name"].label, "Button Bolognese")
+        XCTAssertTrue(app.navigationBars["Rank a Dish"].exists); shot("Rank a Dish linked Recipe light", app)
+        app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
+        XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].waitForExistence(timeout: 2), "No Add a Recipe? prompt: it has one")
+        app.buttons["ranking-result-close"].tap()
+    }
+
     @MainActor func testCookAgainStartOffersTheDishRecipeOrWithout() throws {
         let app = launch(["--test-light"])
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))

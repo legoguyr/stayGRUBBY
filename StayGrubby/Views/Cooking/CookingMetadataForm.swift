@@ -16,6 +16,8 @@ struct CookingMetadataForm: View {
     var chooseExisting: ((Dish?) -> Void)? = nil
     /// Edit Cook: how many cooks share this Dish (its name renames all of them).
     var sharedCookCount = 0
+    /// Rank a Dish only: the Add a Recipe button before ranking (owner request, December 16, 2026).
+    var recipe: CookRecipeAttachment? = nil
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.featureFlags) private var flags
     @State private var details = false
@@ -55,6 +57,7 @@ struct CookingMetadataForm: View {
                     }
                 }
             }
+            if let recipe { SGFormSection(title: "Recipe") { CookRecipeButton(recipe: recipe) } }
             SGFormSection(title: "Notes") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     // One description per cook (November 21, 2026): this cook's own text, the caption The Pass
@@ -152,9 +155,10 @@ struct CookingFormScroll: View {
     var fallbackCookName: String? = nil
     var chooseExisting: ((Dish?) -> Void)? = nil
     var sharedCookCount = 0
+    var recipe: CookRecipeAttachment? = nil
     var body: some View {
         ScrollView {
-            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount)
+            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipe: recipe)
                 .frame(maxWidth: SGTheme.Size.contentMaximum)
                 .padding(SGTheme.Space.medium).frame(maxWidth: .infinity)
         }.accessibilityIdentifier("cooking-form").scrollDismissesKeyboard(.interactively).background(SGTheme.ColorToken.background)
@@ -183,6 +187,37 @@ struct ExistingDishPrompt: View {
         } else if !ranked.isEmpty {
             Button { choose(nil) } label: { Label("Made one of your Dishes again? Choose it", systemImage: "arrow.triangle.branch").font(SGTheme.TypeRole.secondary.weight(.medium)).frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle()) }
                 .buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("cook-existing-dish")
+        }
+    }
+}
+
+/// Rank a Dish → Add a Recipe (owner request, December 16, 2026): one noticeable button before ranking, so a
+/// Recipe is added as a real Food Bible Recipe instead of being typed into the description. Once saved, the
+/// cook ranks into that Recipe's Dish and the row shows the Recipe it is linked to.
+struct CookRecipeAttachment {
+    /// The linked Recipe's title once it is saved; nil shows the Add a Recipe button.
+    var linkedTitle: String?
+    var busy = false
+    var add: () -> Void
+}
+
+struct CookRecipeButton: View {
+    let recipe: CookRecipeAttachment
+    var body: some View {
+        if let title = recipe.linkedTitle {
+            Label { Text(title).font(SGTheme.TypeRole.headline).fixedSize(horizontal: false, vertical: true) }
+                icon: { Image(systemName: "book.fill").foregroundStyle(SGTheme.ColorToken.accent) }
+                .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+                .accessibilityElement(children: .combine).accessibilityLabel("Recipe: \(title)")
+                .accessibilityIdentifier("cook-linked-recipe")
+        } else {
+            Button(action: recipe.add) {
+                HStack(spacing: SGTheme.Space.small) {
+                    if recipe.busy { ProgressView() } else { Image(systemName: "book").foregroundStyle(SGTheme.ColorToken.accent).accessibilityHidden(true) }
+                    Text("Add a Recipe")
+                }.frame(maxWidth: .infinity)
+            }
+            .buttonStyle(SGButtonStyle()).disabled(recipe.busy).accessibilityIdentifier("cook-add-recipe")
         }
     }
 }

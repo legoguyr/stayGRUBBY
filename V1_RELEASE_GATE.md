@@ -4,6 +4,11 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Add a Recipe before ranking — December 16, 2026
+
+- [x] Owner request: Rank a Dish shows an **Add a Recipe** button under Name (Recipe saved to Food Bible, cook ranks into its Dish), and every new Recipe on a Dish with no cooks asks **Rank it now?**. App-only; no migration, Edge Function or ranking change.
+- [ ] Focused UI `StageFAddRecipeUITests` on the Mac Simulator, then owner iPhone check.
+
 ## Reliable background posting to The Pass — December 13, 2026
 
 - [x] Cause: automatic share raced post-save sync commits (server `PT409` "Wait for cooking sync") and was failed on the first try; now waits for drained sync, retries with bounded backoff and reports with a light toast. Client only; no migration or Edge Function.
