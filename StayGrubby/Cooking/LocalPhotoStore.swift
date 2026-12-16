@@ -9,14 +9,18 @@ nonisolated struct PreparedCookingPhoto: Sendable {
     let thumbnailData: Data
     let pixelWidth: Int
     let pixelHeight: Int
+    /// When the original photo was taken (EXIF), read before re-encoding. Never stored or uploaded:
+    /// the saved JPEGs carry no metadata. Used only to fill in the cook's date.
+    let capturedAt: Date?
 
     init(id: UUID = UUID(), displayData: Data, thumbnailData: Data,
-         pixelWidth: Int, pixelHeight: Int) {
+         pixelWidth: Int, pixelHeight: Int, capturedAt: Date? = nil) {
         self.id = id
         self.displayData = displayData
         self.thumbnailData = thumbnailData
         self.pixelWidth = pixelWidth
         self.pixelHeight = pixelHeight
+        self.capturedAt = capturedAt
     }
 }
 
@@ -46,7 +50,47 @@ nonisolated enum LocalPhotoStore {
               let thumbnailData = jpegData(thumbnail, preferredQuality: 0.76, softLimit: 60_000)
         else { throw PhotoError.encodingFailed }
         return PreparedCookingPhoto(displayData: displayData, thumbnailData: thumbnailData,
-                                    pixelWidth: display.width, pixelHeight: display.height)
+                                    pixelWidth: display.width, pixelHeight: display.height,
+                                    capturedAt: captureDate(source: source))
+    }
+
+    /// The moment the camera took the photo: EXIF DateTimeOriginal (with its UTC offset when the
+    /// camera recorded one, otherwise the device's time zone), falling back to EXIF DateTimeDigitized
+    /// and then TIFF DateTime. Screenshots and edited exports often have none; future dates are ignored.
+    static func captureDate(data: Data, now: Date = .now) -> Date? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        return captureDate(source: source, now: now)
+    }
+
+    private static func captureDate(source: CGImageSource, now: Date = .now) -> Date? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any] else { return nil }
+        let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any] ?? [:]
+        let tiff = properties[kCGImagePropertyTIFFDictionary] as? [CFString: Any] ?? [:]
+        let candidates: [(String?, String?)] = [
+            (exif[kCGImagePropertyExifDateTimeOriginal] as? String, exif[kCGImagePropertyExifOffsetTimeOriginal] as? String),
+            (exif[kCGImagePropertyExifDateTimeDigitized] as? String, exif[kCGImagePropertyExifOffsetTimeDigitized] as? String),
+            (tiff[kCGImagePropertyTIFFDateTime] as? String, exif[kCGImagePropertyExifOffsetTime] as? String)
+        ]
+        for (value, offset) in candidates {
+            if let value, let date = exifDate(value, offset: offset), date <= now.addingTimeInterval(86_400),
+               date >= Date(timeIntervalSince1970: 946_684_800) { return date } // 2000 or later
+        }
+        return nil
+    }
+
+    /// Parses EXIF "yyyy:MM:dd HH:mm:ss" with an optional "+HH:MM" offset.
+    static func exifDate(_ value: String, offset: String?) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.timeZone = .current
+        var text = value.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters))
+        formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        if let offset = offset?.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters)),
+           offset.range(of: #"^[+-]\d{2}:\d{2}$"#, options: .regularExpression) != nil {
+            text += offset; formatter.dateFormat = "yyyy:MM:dd HH:mm:ssxxx"
+        }
+        return formatter.date(from: text)
     }
 
     static func write(_ photo: PreparedCookingPhoto, rootURL: URL? = nil) throws -> CookingMedia {

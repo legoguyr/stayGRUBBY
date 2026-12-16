@@ -87,9 +87,16 @@ struct CookingMetadataForm: View {
             SGFormSection(title: "Details") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     if editing {
-                        Toggle("Cooked date known", isOn: Binding(get: { draft.cookedAt != nil }, set: { draft.cookedAt = $0 ? .now : nil }))
+                        Toggle("Cooked date known", isOn: Binding(get: { draft.cookedAt != nil }, set: { draft.cookedAt = $0 ? .now : nil; draft.cookedAtFromPhoto = false }))
                     }
-                    if draft.cookedAt != nil { cookedDate.accessibilityIdentifier("cook-date") }
+                    if draft.cookedAt != nil {
+                        cookedDate.accessibilityIdentifier("cook-date")
+                        if draft.cookedAtFromPhoto {
+                            Label("From when your photo was taken", systemImage: "camera")
+                                .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("cook-date-from-photo")
+                        }
+                    }
                     else if !editing {
                         Button("Add date cooked") { draft.cookedAt = .now }.frame(minHeight: SGTheme.Size.minimumTap)
                     }
@@ -124,7 +131,7 @@ struct CookingMetadataForm: View {
         .sheet(isPresented: $details) { CookingDetailsSheet(draft: $draft, inherited: existingDish && !editing) }
     }
     private var cookedDate: some View {
-        DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0 }), displayedComponents: .date)
+        DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0; draft.cookedAtFromPhoto = false }), displayedComponents: .date)
             .font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
     }
 }
