@@ -31,7 +31,7 @@ final class DesignReviewUITests: StayGrubbyUITestCase {
         app.buttons["Cancel"].tap(); XCTAssertTrue(app.buttons["detail-new-version"].waitForExistence(timeout: 8))
         reach(app.buttons["detail-new-version"], app); app.buttons["detail-new-version"].tap()
         XCTAssertTrue(app.staticTexts["inherited-dish-name"].waitForExistence(timeout: 8)); shot("04 New Version \(appearance)", app); app.buttons["Cancel"].tap()
-        tab("Food Bible", app); XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8)); shot("05 Food Bible \(appearance)", app)
+        app.openRecipes(); XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8)); shot("05 Food Bible \(appearance)", app)
         tab("Grub Rank", app); app.navigationBars.buttons.element(boundBy: 0).tap(); app.revealCreation(); app.buttons["new-dish"].tap(); XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 8)); shot("24 New Dish \(appearance)", app); app.buttons["Cancel"].tap()
         tab("My Kitchen", app); XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 8)); shot("06 My Kitchen \(appearance)", app)
         app.buttons["settings-open"].tap(); XCTAssertTrue(app.buttons["settings-account"].waitForExistence(timeout: 8)); shot("07 Settings \(appearance)", app)
@@ -48,7 +48,7 @@ final class DesignReviewUITests: StayGrubbyUITestCase {
             XCTAssertEqual(XCTWaiter.wait(for: [liked], timeout: 8), .completed); shot("09 Hands \(appearance)", app)
             reach(app.buttons["notifications-open"], app); app.buttons["notifications-open"].tap()
             XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8)); shot("10 Order Up \(appearance)", app)
-            tab("Food Bible", app); XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8))
+            app.openRecipes(); XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8))
             XCTAssertFalse(app.buttons["bible-tickets"].exists); shot("11 Food Bible \(appearance)", app)
             let recipe = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-'")).firstMatch
             XCTAssertTrue(recipe.waitForExistence(timeout: 8)); recipe.tap()
@@ -87,7 +87,7 @@ final class DesignReviewUITests: StayGrubbyUITestCase {
         app.terminate()
         app.launchArguments = ["--ui-test-store", UUID().uuidString, "--test-light"]
         app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 20)); shot("22 Grub Rank Empty Light", app)
-        tab("Food Bible", app); XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8)); shot("23 Food Bible Empty Light", app)
+        app.openRecipes(); XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8)); shot("23 Food Bible Empty Light", app)
     }
 
 }

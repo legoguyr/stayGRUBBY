@@ -5,8 +5,8 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
         continueAfterFailure=false
         let app=XCUIApplication();app.launchArguments=["--ui-test-store",UUID().uuidString,"--social-review","--social-review-ready","--recipes-review","--bible-v2-empty"]+extra
         app.launchWithReviewOptions();XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20))
-        for _ in 0..<3 { app.tabBars.buttons["Food Bible"].tap();if app.textFields["bible-search"].waitForExistence(timeout:3){break} }
-        XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout:8));return app
+        for _ in 0..<3 { app.openRecipes();if app.textFields["bible-search"].waitForExistence(timeout:3){break} }
+        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:8));return app
     }
     @MainActor private func reach(_ element: XCUIElement, app: XCUIApplication) {
         for _ in 0..<20 {
@@ -22,7 +22,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
     @MainActor func testEmptyCookbookStandaloneCreationAndNoTickets() {
         let app=launch(["--test-light","--score-unlock-fixture","10"])
         XCTAssertTrue(app.buttons["bible-empty-add"].waitForExistence(timeout:8));XCTAssertFalse(app.buttons["bible-tickets"].exists)
-        app.buttons["bible-add"].tap();app.buttons["bible-manual"].tap()
+        app.tapNewRecipe();app.buttons["bible-manual"].tap()
         XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8))
         XCTAssertFalse(app.textFields["choose-dish-search"].exists)
         shot(app,"Standalone recipe editor without Choose Dish")
@@ -42,7 +42,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
     }
     @MainActor func testCreateInlineRecipeSaveFailureRetryAndDetachPreservesCook() {
         let app=launch(["--test-light","--score-unlock-fixture","1","--recipe-save-failure"])
-        app.buttons["bible-add"].tap();app.buttons["bible-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));app.textFields["recipe-edit-title"].tap();app.textFields["recipe-edit-title"].typeText("Matzo Ball Soup");app.buttons["recipe-keyboard-done"].tap()
+        app.tapNewRecipe();app.buttons["bible-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));app.textFields["recipe-edit-title"].tap();app.textFields["recipe-edit-title"].typeText("Matzo Ball Soup");app.buttons["recipe-keyboard-done"].tap()
         app.buttons["recipe-add-ingredient"].tap();let ingredient=app.textFields["recipe-ingredient-line"];XCTAssertTrue(ingredient.waitForExistence(timeout:5))
         ingredient.typeText("1 cup stock\n2 cloves garlic");app.buttons["recipe-keyboard-done"].tap()
         let addStep=app.buttons["recipe-add-step"];reach(addStep,app:app);addStep.tap();let step=app.textFields["recipe-step-text"];reach(step,app:app);step.tap();step.typeText("Simmer gently.\nTaste before serving.");shot(app,"Inline ingredient and multiline method");app.buttons["recipe-keyboard-done"].tap()
@@ -51,7 +51,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8));XCTAssertTrue(app.staticTexts["stock"].exists)
         // A Recipe made in Food Bible is its own Dish immediately: not cooked yet, nothing to link.
         XCTAssertTrue(app.descendants(matching:.any)["recipe-not-cooked"].waitForExistence(timeout:8))
-        app.navigationBars.buttons["Food Bible"].tap();XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout:8));XCTAssertEqual(entries(app).count,1)
+        app.navigationBars.buttons["Grub Rank"].tap();XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout:8));XCTAssertEqual(entries(app).count,1)
         app.tabBars.buttons["Grub Rank"].tap();XCTAssertTrue(app.staticTexts["Matzo Ball Soup"].waitForExistence(timeout:8))
     }
     @MainActor func testDraftBackgroundDiscardConfirmationAndOfflineOwnedReader() {
@@ -111,7 +111,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
     }
     @MainActor func testNaturalIngredientRapidEntryCorrectionAndSaveReopen() {
         let app=launch(["--test-dark","--score-unlock-fixture","1"])
-        app.buttons["bible-add"].tap();app.buttons["bible-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));app.textFields["recipe-edit-title"].tap();app.textFields["recipe-edit-title"].typeText("Matzo Ball Soup");app.buttons["recipe-keyboard-done"].tap()
+        app.tapNewRecipe();app.buttons["bible-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));app.textFields["recipe-edit-title"].tap();app.textFields["recipe-edit-title"].typeText("Matzo Ball Soup");app.buttons["recipe-keyboard-done"].tap()
         app.buttons["recipe-add-ingredient"].tap();let line=app.textFields["recipe-ingredient-line"];XCTAssertTrue(line.waitForExistence(timeout:5));shot(app,"Blank natural ingredient and keyboard")
         line.typeText("1/4 cup of parsley\nparsley 300g\n2 cloves garlic minced\nsalt to taste\na generous handful of parsley\n3-4 tbsp olive oil\n28 oz crushed tomatoes\n1 tsp Calabrian chili\n1 can (28 oz) crushed tomatoes\n2 carrots peeled and sliced\n")
         XCTAssertEqual(line.value as? String,"e.g. 2 tbsp olive oil");shot(app,"Rapid Return retains keyboard and next line")
@@ -129,7 +129,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
     }
     @MainActor func testPartialNaturalLineSurvivesBackgroundAndCancel() {
         let app=launch(["--test-light","--score-unlock-fixture","1"])
-        app.buttons["bible-add"].tap();app.buttons["bible-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));app.textFields["recipe-edit-title"].tap();app.textFields["recipe-edit-title"].typeText("Matzo Ball Soup");app.buttons["recipe-keyboard-done"].tap()
+        app.tapNewRecipe();app.buttons["bible-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));app.textFields["recipe-edit-title"].tap();app.textFields["recipe-edit-title"].typeText("Matzo Ball Soup");app.buttons["recipe-keyboard-done"].tap()
         reach(app.buttons["recipe-add-ingredient"],app:app);app.buttons["recipe-add-ingredient"].tap();let line=app.textFields["recipe-ingredient-line"];XCTAssertTrue(line.waitForExistence(timeout:5));line.typeText("2 tbsp oli...")
         XCUIDevice.shared.press(.home);app.activate()
         if !line.exists { let row=ingredientRows(app).matching(NSPredicate(format:"label CONTAINS 'oli...'")).firstMatch;XCTAssertTrue(row.waitForExistence(timeout:8));row.tap() }

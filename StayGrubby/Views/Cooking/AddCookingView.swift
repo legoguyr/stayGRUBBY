@@ -8,6 +8,8 @@ struct AddCookingView: View {
     @Environment(\.socialRequest) private var socialRequest
     @Environment(\.socialPublication) private var publication
     @Environment(\.sharedCooking) private var sharedCooking
+    @Environment(\.recipeIntake) private var intake
+    @Environment(\.scoreMilestoneScope) private var scope
     @Query private var attempts: [CookingAttempt]
     let list: RankingList
     let dish: Dish?
@@ -34,7 +36,14 @@ struct AddCookingView: View {
     @State private var cookedWith = Set<UUID>()
     @State private var recipePromptClosed = false
     @State private var addingRecipe = false
-    private var promptsForRecipe: Bool { (offersRecipe ?? (origin == nil && dish == nil)) && socialRequest != nil && !recipePromptClosed }
+    /// Rank a Dish → Recipe box (owner decision, December 16, 2026): the owner's text, the new Dish's planned
+    /// identity (so the Recipe can join it once the cook is saved), and the background work for it.
+    @State private var recipeText = ""
+    @State private var plannedDishID = UUID()
+    @State private var intakeID: UUID?
+    @State private var askingConsent = false
+    private var offersRecipeBox: Bool { dish == nil && origin == nil && socialRequest != nil && intake != nil }
+    private var promptsForRecipe: Bool { (offersRecipe ?? (origin == nil && dish == nil)) && socialRequest != nil && !recipePromptClosed && intakeID == nil }
 
     init(list: RankingList, dish: Dish? = nil, newDishID: UUID? = nil, offersRecipe: Bool? = nil, origin: SocialCookingClaim? = nil, onResultClose: @escaping () -> Void = {}, chooseExisting: ((Dish?) -> Void)? = nil) {
         self.list = list; self.dish = dish; self.newDishID = newDishID; self.offersRecipe = offersRecipe; self.origin = origin; self.onResultClose = onResultClose
@@ -65,7 +74,10 @@ struct AddCookingView: View {
                         .safeAreaInset(edge: .top) {
                             if sharingUnavailable { Text("Your cook is saved privately. Sharing couldn’t be queued; use Post to The Pass below to retry.").font(SGTheme.TypeRole.footnote).padding() }
                             SharedCookingPending(itemID: savedAttempt.rankedItemID)
-                            if promptsForRecipe, savedAttempt.dish != nil { recipePrompt }
+                            if let intakeID {
+                                RecipeIntakeCard(id: intakeID).padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
+                                    .background(SGTheme.ColorToken.background)
+                            } else if promptsForRecipe, savedAttempt.dish != nil { recipePrompt }
                         }
                         .sheet(isPresented: $addingRecipe, onDismiss: { recipePromptClosed = true }) {
                             if let dish = savedAttempt.dish { AddRecipeFlow(context: .dish(dish)) }
@@ -99,7 +111,7 @@ struct AddCookingView: View {
                 } else {
                     CookingFormScroll(draft: $draft, existingDish: dish != nil, sharingSelection: socialRequest == nil ? nil : $sharing, cookedWith: socialRequest != nil && sharing.configured == true ? $cookedWith : nil,
                                       fallbackCookName: dish?.attempts.isEmpty ?? true ? nil : CookName.fallback(sequence: (dish?.attempts.map(\.sequenceNumber).max() ?? 0) + 1),
-                                      chooseExisting: chooseExisting)
+                                      chooseExisting: chooseExisting, recipeText: offersRecipeBox ? $recipeText : nil)
                 }
             }
             .navigationTitle(savedAttempt != nil ? "Ranking Result" : session == nil ? (origin?.kind == "recipe" || origin?.recipeSnapshot != nil ? "Rank My Version" : dish == nil ? "Rank a Dish" : "Cook Again") : "Rank this cook")
@@ -108,12 +120,12 @@ struct AddCookingView: View {
             .toolbar {
                 if savedAttempt == nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
                 if choosingReaction && session == nil {
-                    ToolbarItem(placement: .confirmationAction) { Button("Edit Details") { choosingReaction = false; sharingChoice = nil } }
+                    ToolbarItem(placement: .confirmationAction) { Button("Edit Details") { choosingReaction = false; sharingChoice = nil; discardRecipe() } }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 if savedAttempt == nil && !choosingReaction && session == nil {
-                    Button { sharingChoice = sharing.selected; choosingReaction = true } label: {
+                    Button(action: proceed) {
                         Text("Continue").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(SGButtonStyle(prominent: true)).disabled(!draft.validForRanking)
@@ -121,6 +133,11 @@ struct AddCookingView: View {
                 }
             }
             .interactiveDismissDisabled(session != nil)
+            .sheet(isPresented: $askingConsent) {
+                RecipeIntakeConsentSheet(allow: { RecipeImportConsent.acknowledge(scope: scope); askingConsent = false; begin(formatsWithAI: true) },
+                                         decline: { askingConsent = false; begin(formatsWithAI: false) })
+            }
+            .onDisappear { if savedAttempt == nil { discardRecipe() } }
             .task(id: session?.isComplete) { if session?.isComplete == true { save() } }
             .alert("Couldn't save cook", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("Retry", action: save)
@@ -136,6 +153,25 @@ struct AddCookingView: View {
             } catch is CancellationError { } catch { sharing.unavailable() }
         }
     }
+    private var hasRecipeText: Bool { offersRecipeBox && !recipeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    /// Continue: straight to ranking. Recipe text starts formatting now; the existing one-time external-AI
+    /// notice shows first if it hasn't been acknowledged.
+    private func proceed() {
+        guard hasRecipeText else { begin(formatsWithAI: false); return }
+        if RecipeImportConsent.acknowledged(scope: scope) { begin(formatsWithAI: true) } else { askingConsent = true }
+    }
+    private func begin(formatsWithAI: Bool) {
+        discardRecipe()
+        if hasRecipeText {
+            intakeID = intake?.begin(dishID: plannedDishID, dishName: draft.cleanDishName, raw: recipeText, formatsWithAI: formatsWithAI)
+        }
+        sharingChoice = sharing.selected; choosingReaction = true
+    }
+    private func discardRecipe() {
+        if let intakeID { intake?.discard(intakeID) }
+        intakeID = nil
+    }
+
     /// Lightweight post-ranking prompt for a Dish without a Recipe (FOOD_ARCHITECTURE §7.1).
     private var recipePrompt: some View {
         HStack(spacing: SGTheme.Space.small) {
@@ -163,7 +199,8 @@ struct AddCookingView: View {
             } else {
                 try publication?.cancelUnsavedCreation(session.itemID)
             }
-            savedAttempt = try CookingStore.create(draft: draft, existingDish: dish, newDishID: newDishID, session: session, context: context, mediaDirectory: mediaRoot)
+            savedAttempt = try CookingStore.create(draft: draft, existingDish: dish, newDishID: newDishID ?? (dish == nil ? plannedDishID : nil), session: session, context: context, mediaDirectory: mediaRoot)
+            if let intakeID, let saved = savedAttempt?.dish { intake?.cookSaved(intakeID, dishID: saved.id, dishName: saved.name) }
             completionSnapshot = before
             if let savedAttempt { publication?.privateSaveFinished(savedAttempt) }
             publication?.retry()

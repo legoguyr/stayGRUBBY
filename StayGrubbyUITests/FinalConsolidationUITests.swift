@@ -21,7 +21,7 @@ final class FinalConsolidationUITests: StayGrubbyUITestCase {
         XCTAssertTrue(element.exists, "Could not reach \(element)")
     }
     @MainActor private func openBraisedShortRibs(_ app: XCUIApplication) {
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Braised Short Ribs'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10)); entry.tap()
         XCTAssertTrue(app.segmentedControls["dish-tabs"].waitForExistence(timeout: 10))

@@ -20,6 +20,7 @@ struct DishView: View {
     let dish: Dish?
     var cook: CookingAttempt? = nil
     @State private var tab: DishTab
+    @Environment(\.recipeIntake) private var intake
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(\.cookingMediaRoot) private var mediaRoot
@@ -75,6 +76,8 @@ struct DishView: View {
                 heroPhoto
                 Section {
                     identity
+                    // Rank a Dish → Recipe box: a Recipe not reviewed yet, or text still to finish (December 16, 2026).
+                    if let dish, let pending = intake?.pending(dishID: dish.id) { RecipeIntakeCard(id: pending.id, onDishPage: true) }
                     switch tab {
                     case .ranking: DishOverviewTab(dish: dish, cook: shownCook, recipe: recipe,
                                                    addRecipe: { addingRecipe = true }, cookAgain: { addingVersion = true },
@@ -150,7 +153,7 @@ struct DishView: View {
                 catch { self.error = error.localizedDescription }
             }
             Button("Cancel", role: .cancel) { }
-        } message: { Text("This removes this cook and can’t be undone. Other cooks stay saved. \(recipe.recipe != nil ? "Its Recipe stays in your Food Bible." : "If this is the Dish’s last cook, the Dish is also removed.")") }
+        } message: { Text("This removes this cook and can’t be undone. Other cooks stay saved. \(recipe.recipe != nil ? "Its Recipe stays in Recipes." : "If this is the Dish’s last cook, the Dish is also removed.")") }
         .alert("Couldn't save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
         } message: { Text(error ?? "") }
@@ -217,7 +220,7 @@ struct DishView: View {
                 Button("Retry") { Task { await loadRecipe() } }.buttonStyle(SGButtonStyle())
             }.accessibilityIdentifier("dish-recipe-error")
         } else if recipe.loaded {
-            SGContentState(title: "No Recipe yet", symbol: "book.closed", message: "Add how you make \(dishName): write it, paste it or use one from your Food Bible.") {
+            SGContentState(title: "No Recipe yet", symbol: "book.closed", message: "Add how you make \(dishName): write it, paste it or use one of your Recipes.") {
                 Button("Link a Recipe") { addingRecipe = true }.buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("dish-link-recipe")
             }
         } else {

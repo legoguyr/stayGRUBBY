@@ -86,7 +86,7 @@ import SwiftData
         do {
             let next = try await RecipeLibraryService.unlink(recipe, request: request); try Task.checkCancellation()
             self.recipe = shownForDish == nil ? (next ?? recipe) : nil
-            notice = "“\(recipe.content.title)” is still in Food Bible."
+            notice = "“\(recipe.content.title)” is still in Recipes."
             NotificationCenter.default.post(name: .socialContentChanged, object: nil)
         } catch is CancellationError {} catch { notice = "Couldn’t unlink. Try again." }
     }
@@ -130,7 +130,7 @@ struct RecipeReaderContent: View {
             let save = Button { Task { await model.toggleSaved(request: request) } } label: {
                 Label(recipe.saved ? "Saved" : "Save Recipe", systemImage: recipe.saved ? "bookmark.fill" : "bookmark").frame(maxWidth: .infinity)
             }.buttonStyle(SGButtonStyle()).disabled(model.busy)
-                .accessibilityLabel(recipe.saved ? "Saved to Food Bible" : "Save Recipe")
+                .accessibilityLabel(recipe.saved ? "Saved Recipe" : "Save Recipe")
                 .accessibilityHint(recipe.saved ? "Removes it from Saved Recipes" : "Keeps a reference in Saved Recipes; the creator keeps ownership")
                 .accessibilityIdentifier("recipe-save")
             ViewThatFits(in: .horizontal) {
@@ -243,7 +243,7 @@ private struct RecipeReaderPresentation: ViewModifier {
         let recovery = flags.isOn(.recipeRecovery)
         let alternative = recovery && model.recipe?.dishID != nil ? " To keep the Recipe and only remove it from \(dishName), choose Unlink from Dish instead." : ""
         return recovery
-            ? "It moves to Recently Deleted in Food Bible for 30 days, then is deleted permanently. Your Dishes, cooks and rankings stay.\(alternative)"
+            ? "It moves to Recently Deleted in Recipes for 30 days, then is deleted permanently. Your Dishes, cooks and rankings stay.\(alternative)"
             : "This permanently deletes the Recipe and its Recipe History. It can’t be undone. Your Dishes, cooks and rankings stay."
     }
     func body(content: Content) -> some View {
@@ -266,7 +266,7 @@ private struct RecipeReaderPresentation: ViewModifier {
             }
             .confirmationDialog("Unlink “\(model.recipe?.content.title ?? "Recipe")” from \(dishName)?", isPresented: $model.unlinking, titleVisibility: .visible) {
                 Button("Unlink Recipe") { Task { await model.unlink(request: request) } }.accessibilityIdentifier("recipe-unlink-confirm")
-            } message: { Text("The Recipe stays in Food Bible with its photos and Recipe History. \(dishName) keeps its cooks and rankings.") }
+            } message: { Text("The Recipe stays in Recipes with its photos and Recipe History. \(dishName) keeps its cooks and rankings.") }
             .confirmationDialog("Delete “\(model.recipe?.content.title ?? "Recipe")”?", isPresented: $model.deleting, titleVisibility: .visible) {
                 Button("Delete Recipe", role: .destructive) { Task { await model.delete(context: context, relatedDish: relatedDish, request: request) } }
                     .accessibilityIdentifier("recipe-delete-confirm")

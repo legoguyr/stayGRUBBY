@@ -33,7 +33,7 @@ nonisolated enum TutorialPage: Int, CaseIterable, Identifiable, Sendable {
         case .grubRank:
             "Your picks build your Grub Rank. Your top three are your Signature Dishes."
         case .foodBibleAndPass:
-            "Keep your Recipes in Food Bible. Proud of a cook? Post it to The Pass for your Sous Chefs to Give Hands 🙌."
+            "Keep your Recipes in Grub Rank. Proud of a cook? Post it to The Pass for your Sous Chefs to Give Hands 🙌."
         }
     }
     /// VoiceOver description of the illustration (the copy above stays the primary explanation).
@@ -42,7 +42,7 @@ nonisolated enum TutorialPage: Int, CaseIterable, Identifiable, Sendable {
         case .dishAndCooks: "Example: the Dish Rack of Lamb with three cooks: Grilled, Sous Vide and Herb-Crusted Rack of Lamb."
         case .thisOrThat: "Example: Mushroom Risotto or Pan-Seared Duck Breast. One is chosen."
         case .grubRank: "Example Grub Rank: Rack of Lamb, Mushroom Risotto, Pan-Seared Duck Breast and Chicken Piccata, the top three marked as Signature Dishes."
-        case .foodBibleAndPass: "Example: the Herb-Crusted Rack of Lamb Recipe in Food Bible and that cook posted to The Pass with Hands."
+        case .foodBibleAndPass: "Example: the Herb-Crusted Rack of Lamb Recipe in Grub Rank and that cook posted to The Pass with Hands."
         }
     }
     var isLast: Bool { self == Self.allCases.last }

@@ -27,9 +27,9 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
 
     @MainActor func testNewDishRecipeOffersRankNowAndRankedDishGetsItsRecipe() throws {
         let app = launch(["--test-light"])
-        app.tabBars.buttons["Food Bible"].tap(); XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout: 8))
+        app.openRecipes(); XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 8))
         // One compact screen: New Dish + Recipe (Paste / Add Manually) or Add to a Ranked Dish.
-        app.buttons["bible-add"].tap()
+        app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["bible-import"].exists && app.buttons["bible-ranked-dish"].exists)
         shot("F Food Bible add choices light", app)
@@ -43,7 +43,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10))
 
         // Add to a Ranked Dish: only ranked Dishes without a Recipe are offered.
-        app.buttons["bible-add"].tap(); XCTAssertTrue(app.buttons["bible-ranked-dish"].waitForExistence(timeout: 8))
+        app.tapNewRecipe(); XCTAssertTrue(app.buttons["bible-ranked-dish"].waitForExistence(timeout: 8))
         app.buttons["bible-ranked-dish"].tap()
         let dish = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'choose-dish-'")).firstMatch
         XCTAssertTrue(dish.waitForExistence(timeout: 8)); let dishName = dish.identifier.replacingOccurrences(of: "choose-dish-", with: ""); dish.tap()
@@ -57,7 +57,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
     @MainActor func testDishUsesExistingFoodBibleRecipeAsOneDish() throws {
         let app = launch(["--test-dark"])
         // An uncooked Food Bible Recipe…
-        app.tabBars.buttons["Food Bible"].tap(); app.buttons["bible-add"].tap()
+        app.openRecipes(); app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
         saveManualRecipe("Grandma Stew Method", app); app.skipRankPrompt()
         // …becomes a ranked Dish's Recipe from Dish Detail.
@@ -87,7 +87,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.waitForRecipeReader(timeout: 10)); XCTAssertEqual(app.recipeReaderTitle, "Grandma Stew Method")
         XCTAssertFalse(app.descendants(matching: .any)["recipe-not-cooked"].exists)
         // The empty Recipe-only Dish is gone: Food Bible lists the Recipe once, under the ranked Dish.
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Grandma Stew'"))
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 10)); XCTAssertEqual(cards.count, 1)
     }
@@ -105,6 +105,28 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertEqual(app.staticTexts["add-recipe-dish"].label, "Prompt Pasta")
         app.buttons["add-recipe-done"].tap()
         XCTAssertTrue(prompt.waitForNonExistence(timeout: 8), "The prompt closes after Add Recipe or Not Now")
+        app.buttons["ranking-result-close"].tap()
+    }
+
+    /// Rank a Dish → Recipe box (December 16, 2026): one optional box under Name; Continue goes straight to
+    /// ranking. Declining the one-time AI notice keeps the text for the owner to finish after the result.
+    @MainActor func testRankADishRecipeBoxKeepsTextAndGoesStraightToRanking() throws {
+        let app = launch(["--test-light"], fixtures: false)
+        app.revealCreation(); app.buttons["new-dish"].tap()
+        let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Box Shakshuka\n")
+        let box = app.textViews["cook-recipe-text"]; reach(box, app)
+        box.tap(); box.typeText("4 eggs\n1 can tomatoes\nSimmer the tomatoes, crack in the eggs, cover until set.")
+        shot("F Recipe box light", app)
+        app.buttons["Continue"].tap()
+        if app.buttons["recipe-intake-decline"].waitForExistence(timeout: 5) { app.buttons["recipe-intake-decline"].tap() }
+        XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
+        let fix = app.buttons["recipe-intake-fix"]
+        XCTAssertTrue(fix.waitForExistence(timeout: 10), app.debugDescription); shot("F Recipe box result light", app)
+        XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].exists, "No second Add a Recipe? prompt")
+        fix.tap(); XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.descendants(matching: .any)["recipe-original-paste"].exists, "The original text is kept in the editor")
+        app.buttons["recipe-editor-cancel"].tap()
+        if app.buttons["Discard"].waitForExistence(timeout: 3) { app.buttons["Discard"].tap() }
         app.buttons["ranking-result-close"].tap()
     }
 
@@ -148,7 +170,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
 
     @MainActor func testRecipeDietAsWrittenAndFoodBibleDietFilter() throws {
         let app = launch(["--test-dark"])
-        app.tabBars.buttons["Food Bible"].tap(); app.buttons["bible-add"].tap()
+        app.openRecipes(); app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
         let field = app.textFields["recipe-edit-title"]; XCTAssertTrue(field.waitForExistence(timeout: 8)); field.tap(); field.typeText("Vegan Chili")
         app.buttons["recipe-keyboard-done"].tap()

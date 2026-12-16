@@ -36,7 +36,7 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["dish-recipe-manual"].waitForExistence(timeout: 5)); app.buttons["dish-recipe-manual"].tap()
         XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout: 8)); app.buttons["recipe-save"].tap()
         XCTAssertTrue(app.segmentedControls["dish-tabs"].waitForExistence(timeout: 10))
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS %@", dishName)).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10), app.debugDescription); entry.tap()
         let tabs = app.segmentedControls["dish-tabs"]; XCTAssertTrue(tabs.waitForExistence(timeout: 10))
@@ -114,21 +114,21 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         let save = app.buttons["recipe-save"]; reach(save, app)
         XCTAssertFalse(app.buttons["recipe-fork"].exists, "No in-app copy of another creator's Recipe")
         XCTAssertEqual(save.label, "Save Recipe"); save.tap()
-        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == 'recipe-save' AND label == 'Saved to Food Bible'")).firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == 'recipe-save' AND label == 'Saved Recipe'")).firstMatch.waitForExistence(timeout: 5), app.debugDescription)
         // The Sous Chef's Recipes open in a sheet; close it to reach the tab bar.
-        for _ in 0..<4 where !app.tabBars.buttons["Food Bible"].isHittable {
+        for _ in 0..<4 where !app.tabBars.buttons["Grub Rank"].isHittable {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
         }
-        app.tabBars.buttons["Food Bible"].tap()
-        let library = app.segmentedControls["bible-library"]; XCTAssertTrue(library.waitForExistence(timeout: 8), app.debugDescription)
+        app.openRecipes()
+        let library = app.switches["bible-library"]; XCTAssertTrue(library.waitForExistence(timeout: 8), app.debugDescription)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Sous Chef Lemon Cake'")).firstMatch.exists,
                        "A save never becomes one of My Recipes")
-        library.buttons["Saved Recipes"].tap()
+        library.tap()
         let saved = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-saved-' AND label CONTAINS 'Sous Chef Lemon Cake'")).firstMatch
         XCTAssertTrue(saved.waitForExistence(timeout: 8)); XCTAssertTrue(saved.label.contains("by "), saved.label)
         shot("Food Bible Saved Recipes dark", app)
         saved.tap()
-        let unsave = app.buttons["recipe-save"]; reach(unsave, app); XCTAssertEqual(unsave.label, "Saved to Food Bible"); unsave.tap()
+        let unsave = app.buttons["recipe-save"]; reach(unsave, app); XCTAssertEqual(unsave.label, "Saved Recipe"); unsave.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier == 'recipe-save' AND label == 'Save Recipe'")).firstMatch.waitForExistence(timeout: 5))
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertTrue(app.descendants(matching: .any)["bible-saved-empty"].waitForExistence(timeout: 8))
@@ -147,7 +147,7 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.descendants(matching: .any)["grub-list"].waitForExistence(timeout: 10))
         let feedLoaded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in count("social_feed.activity_page") >= 1 }, object: nil)
         wait(for: [feedLoaded], timeout: 10)
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-'")).firstMatch.waitForExistence(timeout: 10))
         let feed = count("social_feed.activity_page"), bible = count("recipes.library_index")
         XCTAssertGreaterThan(bible, 0)
@@ -155,7 +155,7 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
             app.tabBars.buttons["The Pass"].tap()
             XCTAssertFalse(app.descendants(matching: .any)["Loading posts"].exists, "Posts stay on screen")
             app.tabBars.buttons["Grub Rank"].tap()
-            app.tabBars.buttons["Food Bible"].tap()
+            app.openRecipes()
             XCTAssertFalse(app.descendants(matching: .any)["Opening your cookbook"].exists, "The cookbook stays on screen")
         }
         XCTAssertEqual(count("social_feed.activity_page"), feed, log.label)

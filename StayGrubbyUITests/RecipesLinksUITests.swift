@@ -16,7 +16,7 @@ final class RecipesLinksUITests: StayGrubbyUITestCase {
     }
     @MainActor func testRecipeActionsDoNotExposeTickets() {
         let app = launch(["--test-light", "--bible-review", "--score-unlock-fixture", "10"])
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["bible-tickets"].exists)
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-'"))

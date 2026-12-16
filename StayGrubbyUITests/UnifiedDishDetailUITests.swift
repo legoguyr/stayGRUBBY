@@ -66,11 +66,11 @@ final class UnifiedDishDetailUITests: StayGrubbyUITestCase {
 
     @MainActor func testFoodBibleCookedFilterAndNotCookedYetState() throws {
         let app = launch(["--test-dark"])
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10)); let before = rows.count
         // A standalone Recipe is a Recipe-only Dish: not cooked yet.
-        app.buttons["bible-add"].tap(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
+        app.tapNewRecipe(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
         let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout: 8)); title.tap(); title.typeText("Uncooked Granita")
         app.buttons["recipe-keyboard-done"].tap(); app.buttons["recipe-save"].tap(); app.skipRankPrompt()
         let added = XCTNSPredicateExpectation(predicate: NSPredicate(format: "count == %d", before + 1), object: rows)

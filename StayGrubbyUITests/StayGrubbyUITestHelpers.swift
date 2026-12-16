@@ -105,6 +105,24 @@ extension XCUIApplication {
 }
 
 extension XCUIApplication {
+    /// Grub Rank → Recipes (December 16, 2026; replaces the Food Bible tab).
+    @MainActor func openRecipes() {
+        for _ in 0..<3 {
+            tabBars.buttons["Grub Rank"].tap()
+            if segmentedControls["grub-rank-sections"].waitForExistence(timeout: 3) { break }
+        }
+        let sections = segmentedControls["grub-rank-sections"]
+        XCTAssertTrue(sections.waitForExistence(timeout: 8), debugDescription)
+        sections.buttons["Recipes"].tap()
+        XCTAssertTrue(textFields["bible-search"].waitForExistence(timeout: 8), debugDescription)
+    }
+    /// Grub Rank + → New Recipe (replaces Food Bible's +).
+    @MainActor func tapNewRecipe() {
+        let menu = buttons["create-menu"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 8), debugDescription); menu.tap()
+        let choice = buttons["new-recipe"]
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), debugDescription); choice.tap()
+    }
     @MainActor func openAccountProfileSettings() {
         for _ in 0..<3 {
             tabBars.buttons["My Kitchen"].tap()

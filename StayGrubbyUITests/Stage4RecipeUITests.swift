@@ -6,8 +6,8 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-store", UUID().uuidString, "--social-review", "--social-review-ready", "--discovery-fixture", "--bible-review", "--stage4-review", "--recipe-photo-review", "--test-reduce-motion"] + extra
         app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
-        app.tabBars.buttons["Food Bible"].tap()
-        XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout: 8)); return app
+        app.openRecipes()
+        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 8)); return app
     }
     @MainActor private func recipe(_ title: String, _ app: XCUIApplication) {
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS %@", title)).firstMatch

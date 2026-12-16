@@ -4,6 +4,13 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
+
+- [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.
+- [ ] Mac build, new unit `RecipeIntakeTests`, updated `DishOrganizationTests` and the UI tests moved from the Food Bible tab to Grub Rank → Recipes (`openRecipes()` / `tapNewRecipe()`), plus new `StageFAddRecipeUITests.testRankADishRecipeBoxKeepsTextAndGoesStraightToRanking`. Not compiled in the cloud container (no Xcode).
+- [ ] Owner iPhone check: tab bar is The Pass · Grub Rank · My Kitchen; Grub Rank shows Dishes · All Cooks · Recipes; + offers New Dish · New Cook · New Recipe; Rank a Dish with pasted Recipe text → ranking starts at once → review card (title, servings, counts) → Looks good / Edit; Dish name unchanged; airplane-mode text formats after reconnecting; skipped review shows Review Recipe on the Dish page.
+- [ ] Website and marketing copy still describe a Food Bible tab; update before App Store screenshots.
+
 ## Reliable background posting to The Pass — December 13, 2026
 
 - [x] Cause: automatic share raced post-save sync commits (server `PT409` "Wait for cooking sync") and was failed on the first try; now waits for drained sync, retries with bounded backoff and reports with a light toast. Client only; no migration or Edge Function.

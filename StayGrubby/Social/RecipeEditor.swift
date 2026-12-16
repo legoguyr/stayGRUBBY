@@ -10,6 +10,7 @@ struct RecipeEditor: View {
     @Environment(\.dynamicTypeSize) private var textSize
     @Query private var dishes: [Dish]
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.recipeIntake) private var intake
     let recipe: Recipe?
     /// A new Recipe's Dish identity: the Dish it was added from, or a new Dish (Food Bible).
     private let newDishIdentity: UUID?
@@ -84,6 +85,10 @@ struct RecipeEditor: View {
                             }.accessibilityIdentifier("recipe-draft-review")
                             DisclosureGroup("Original pasted recipe") { Text(importReview.raw).font(SGTheme.TypeRole.reading).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }.accessibilityIdentifier("recipe-original-paste")
                         }.accessibilityIdentifier("recipe-import-review")
+                    } else if let original = recipe.flatMap({ intake?.originalText(recipeID: $0.id) }) {
+                        // Rank a Dish → Recipe box: the owner's own words stay on this device, shown only here.
+                        DisclosureGroup("Your original text") { Text(original).font(SGTheme.TypeRole.reading).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
+                            .accessibilityIdentifier("recipe-original-text")
                     }
                     if let saveMessage { Label(saveMessage, systemImage: "exclamationmark.circle").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-save-error") }
                 }.padding(SGTheme.Space.readingMargin).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)

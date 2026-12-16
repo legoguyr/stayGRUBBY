@@ -17,9 +17,6 @@ struct ContentView: View {
                 .tabItem { SGTabLabel(tab: .rankings, selected: selection == .rankings) }
                 .tag(StayGrubbyTab.rankings)
 
-            NavigationStack { FoodBibleView().modifier(SGPrimaryTabChrome()) }
-                .tabItem { SGTabLabel(tab: .bible, selected: selection == .bible) }.tag(StayGrubbyTab.bible)
-
             NavigationStack {
                 AccountView().modifier(SGPrimaryTabChrome())
             }
@@ -27,12 +24,13 @@ struct ContentView: View {
         }
         .tint(SGTheme.ColorToken.accent)
         .environment(\.selectTab, { selection = $0 })
-        .environment(\.openGrubRank, { mode in grubRankRequest = GrubRankRequest(mode: mode); selection = .rankings })
+        .environment(\.openGrubRank, { section in grubRankRequest = GrubRankRequest(section: section); selection = .rankings })
         .environment(\.grubRankRequest, grubRankRequest)
         .onChange(of: links.ownKitchenRequests) { _, _ in selection = .profile }
         .modifier(AppLinkPresentation())
         .modifier(SocialActivityHost(coordinator: activity))
         .modifier(SocialPublicationHost())
+        .modifier(RecipeIntakeHost())
         .modifier(SocialOnboardingHost())
         #if DEBUG
         .modifier(SocialReviewModifier())
@@ -45,18 +43,19 @@ struct ContentView: View {
 
 }
 
-enum StayGrubbyTab: Hashable { case feed, rankings, bible, profile }
+/// Three tabs (owner decision, December 16, 2026): Food Bible folded into Grub Rank as its Recipes view.
+enum StayGrubbyTab: Hashable { case feed, rankings, profile }
 
-/// Switches the root tab (Connected UI: My Kitchen statistics open Grub Rank and Food Bible).
+/// Switches the root tab.
 private struct SelectTabKey: EnvironmentKey { static let defaultValue: (StayGrubbyTab) -> Void = { _ in } }
-private struct OpenGrubRankKey: EnvironmentKey { static let defaultValue: (RankingsDisplayMode) -> Void = { _ in } }
+private struct OpenGrubRankKey: EnvironmentKey { static let defaultValue: (GrubRankSection) -> Void = { _ in } }
 private struct GrubRankRequestKey: EnvironmentKey { static let defaultValue: GrubRankRequest? = nil }
 extension EnvironmentValues {
     var selectTab: (StayGrubbyTab) -> Void {
         get { self[SelectTabKey.self] } set { self[SelectTabKey.self] = newValue }
     }
-    /// Opens Grub Rank in a view: `.topVersion` (one row per Dish) or `.allVersions` (All Cooks).
-    var openGrubRank: (RankingsDisplayMode) -> Void {
+    /// Opens Grub Rank in a view: Dishes, All Cooks or Recipes.
+    var openGrubRank: (GrubRankSection) -> Void {
         get { self[OpenGrubRankKey.self] } set { self[OpenGrubRankKey.self] = newValue }
     }
     var grubRankRequest: GrubRankRequest? {
