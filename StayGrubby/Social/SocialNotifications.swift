@@ -83,7 +83,6 @@ struct SocialNotificationsView: View {
             }
             if hasMore { Button("Load more Tickets") { Task { await load(more: true) } }.disabled(busy) }
         }.navigationTitle("Tickets").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Mark All Read") { Task { await load(action: "readAll") } }.disabled(busy || unread == 0) } }
             .task { await load() }.refreshable { await load() }
             .onSocialRefresh { if !busy { await load() } }
             .onChange(of: phase) { _, next in generation = UUID(); notifications = []; unread = 0; busy = false; if next == .active { Task { await load() } } }
@@ -101,19 +100,31 @@ struct SocialNotificationsView: View {
                 }
             }
     }
-    private func load(more: Bool = false, action: String = "page") async {
+    /// Opening Tickets marks every visible Ticket read (owner decision, December 16, 2026; replaces Mark All Read).
+    /// The page loads first so this visit still shows which Tickets were new; `readAll` then clears the badge.
+    private func load(more: Bool = false) async {
         guard let request else { failed = true; return }; let token = UUID(); generation = token
         let cursor = more ? notifications.last : nil
         if !more { hasMore = false }
         busy = true; failed = false
         defer { if generation == token { busy = false } }
         do {
-            let next = try JSONDecoder().decode(SocialNotificationsPage.self, from: await request("social_notifications", action, .init(beforeTime: cursor?.createdAt, beforeID: cursor?.id)))
+            let next = try JSONDecoder().decode(SocialNotificationsPage.self, from: await request("social_notifications", "page", .init(beforeTime: cursor?.createdAt, beforeID: cursor?.id)))
             guard !Task.isCancelled, token == generation else { return }
             if more { let ids = Set(notifications.map(\.id)); notifications += next.notifications.filter { !ids.contains($0.id) } } else { notifications = next.notifications }; unread = next.unread; hasMore = next.notifications.count == 25
             activity?.acceptUnread(next.unread)
             NotificationCenter.default.post(name: .socialNotificationsRead, object: nil)
+            if next.unread > 0 { await markAllRead(token) }
         } catch is CancellationError { } catch { if token == generation { notifications = []; unread = 0; hasMore = false; failed = true } }
+    }
+    /// Keeps the loaded rows (and their new dots) for this visit; only the unread count and badge change.
+    /// A failure leaves the Tickets unread for the next visit; it never blanks the list.
+    private func markAllRead(_ token: UUID) async {
+        guard let request else { return }
+        guard let next = try? JSONDecoder().decode(SocialNotificationsPage.self, from: await request("social_notifications", "readAll", .init())),
+              !Task.isCancelled, token == generation else { return }
+        activity?.acceptUnread(next.unread)
+        NotificationCenter.default.post(name: .socialNotificationsRead, object: nil)
     }
     private func open(_ notice: SocialNotification) async {
         guard let request else { return }; let token = generation; busy = true
