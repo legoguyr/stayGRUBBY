@@ -6,6 +6,14 @@ Owner goals (Guy, December 16, 2026): a Discover feed with a small, scalable ran
 
 This plan builds on, and does not replace, [Intelligent Discover](PERSONAL_COOKING_INTELLIGENCE.md) (privacy before ranking, distinct Dishes & Rankings / Recipes areas, The Pass stays chronological), the [master roadmap](STAYGRUBBY_MASTER_ROADMAP.md) and the [capacity policy](supabase/README.md#database-capacity-and-health-permanent).
 
+## Owner decisions (December 16, 2026)
+
+- **D1 Discover lives inside The Pass.** One reused segmented selector (same LEGO component as the Dish | Recipe selector): **Following | Discover**. Following is chronological; Discover is ranked. Guy asked if two tabs are too limiting; Claude's view: no, two is the right number. More tabs (Trending, Recipes) become filter chips inside Discover, not more segments.
+- **D2 One-way follow, Instagram-style.** You can follow anyone public instantly; private accounts get a request. The other person can **Follow back** (public) or **Request back** (private). A mutual follow is what we call **Sous Chefs**, so the brand word stays and means "we follow each other". The Following tab shows everyone you follow. This replaces the mutual-only `friendships` model and is a security-boundary migration (RLS/audience): it needs explicit approval when built, with existing Sous Chef pairs migrated to mutual follows losslessly.
+- **D3 Mockups approved** for The Pass tabs, Discover card states, system-wide search and My Kitchen. First draft (Dec 16): [StayGrubby post-launch mockups](https://claude.ai/artifact/Gy2ZoJh3Ss7xUm3ncByEmB) (private to Guy). Not yet owner-accepted.
+- **D4 Hashtags on both, attached to the food identity.** Tags live on the Dish (the shared Dish + Recipe identity), so a Dish and its Recipe share one tag set, and every post or public Recipe published from it carries those tags. Users edit tags once, in Edit Dish. Public hashtags are copied into the published post/Recipe at publish time (the Dish itself stays private), and indexed for search from there.
+- **D5 Stay on the Free plan** until a limit actually approaches; no preemptive upgrade. The capacity cron's Storage warning (700 MB) is the trigger to raise it again.
+
 ## 1. Database health check (read-only, December 16, 2026)
 
 Hosted project `#stayGRUBBY` (`ayjflxstqmnuoiphbyek`, Postgres 17, **Free plan**). The old `StayGrubby` project is paused (inactive).
@@ -39,7 +47,8 @@ Additive, safe migrations under the standing workflow, each landing only with th
 | Fuzzy people search | `pg_trgm` extension + GIN trigram index on `profiles.username` and `display_name`. Today `social_people` search uses `position(query in username)`, a sequential scan: fine now, slow past ~10k profiles | Search phase |
 | Search posts and Recipes | GIN trigram on `social_posts.title`; expression index on `recipes.content->>'title'`. Add `tsvector` full-text (`simple` config + `unaccent`) only when we search ingredients/steps | Search phase |
 | One search API | One RPC `api.search(query, scopes, cursor)` returning typed, capped sections (People, Posts, Recipes, Hashtags). Privacy (blocks, audience, moderation, deleted) filters **before** ranking. Bounded: min 2 chars, max 20 per section, debounced client calls | Search phase |
-| Hashtags | `hashtags(id, tag citext unique, post_count)` + `post_hashtags(post_id, hashtag_id)`, parsed server-side from post descriptions at publish/edit, screened by existing text moderation. **Separate from the existing private `tags`/`attempt_tags` (hidden Custom Tags)**, which must never become public | Hashtag phase |
+| Hashtags | Owner-edited tag list on the Dish (shared by its Recipe, D4), plus inline `#tags` in captions. Server tables `hashtags(id, tag citext unique, use_count)` + `content_hashtags(hashtag_id, post_id or recipe_id)`, written at publish/edit from the published snapshot, screened by existing text moderation. **Separate from the existing private `tags`/`attempt_tags` (hidden Custom Tags)**, which must never become public | Hashtag phase |
+| Follow model (D2) | `follows(follower_id, followee_id, state pending/accepted, created_at)` replacing mutual-only `friendships`; Sous Chefs = mutual accepted follows. Lossless conversion of existing pairs; RLS/audience change → explicit approval | Follow phase |
 | Discover signals | Reuse what already exists: Hands, comments, Sous Remakes (Make My Version), Recipe saves/forks, friendships, post cuisine/course in `safe_metadata`. No new event table at first | Discover v1 |
 | Counters at scale | Denormalized `hands_count`, `comment_count`, `remake_count` on `social_posts`, trigger-maintained, only once count-on-read shows up in query cost | Discover v2 |
 | Negative feedback | Small `discover_feedback(account_id, post_id or creator_id, kind, created_at)` for "Not interested" / "Show less" | Discover v2 |
@@ -55,7 +64,7 @@ Additive, safe migrations under the standing workflow, each landing only with th
 - People results reuse the Sous Chef card and Request action; posts/Recipes reuse existing rows (Reuse Before Reinvention).
 
 ### 3.2 Discover
-A separate surface (likely a segment of The Pass: **Sous Chefs | Discover**, or its own tab; owner decision Q1). The Pass stays chronological Sous Chefs only.
+A segment of The Pass (**Following | Discover**, D1). Following stays chronological.
 
 **v1 algorithm (interpretable, one SQL RPC, no ML):**
 1. **Candidates:** public, published, `moderation_state = active`, not deleted, not blocked either way, not your own, last 14 days, capped at about 500 rows.
@@ -104,15 +113,15 @@ Needs a design pass with screenshots before code (owner decision Q4).
 - **H3 Cold start.** With few public posts Discover looks empty. Fallback: show the newest public posts and top Recipes; hide Discover until a minimum count exists (feature flag).
 - **H4 Cuisine coverage.** Only 14 of 43 posts carry a cuisine, so taste fit is weak. The AI cuisine sorting work fixes this for new cooks; consider applying it to posts at publish.
 - **H5 Time zones.** `cooked_at_ref` is an absolute instant with no time zone. "On this day" and the yearly cutoff use the phone's current zone, so a late-night cook while traveling can land on a neighbouring day. Accept for v1; only add a stored local date if users report it.
-- **H6 Hashtag scope.** Posts only, or Recipes too? Can users follow a hashtag? Banned-tag list needed.
+- **H6 Hashtags.** Decided: both, attached to the Dish (D4). Open: can users follow a hashtag (later), and the banned-tag list.
 - **H7 Search privacy.** Results must reuse exactly the audience rules of each surface (public vs Sous Chefs only, blocks). One shared visibility predicate, tested once, used by search, Discover and links.
 - **H8 Push notifications.** "You cooked this a year ago" works locally; social pop-ups (Hands, Requests) need APNs, which is a separate post-V1 item with its own privacy/disclosure work.
 - **H9 Privacy labels.** Discover personalization runs on device and adds no new collection, which keeps App Store privacy answers unchanged. If v3 adds impression logging, the labels and Privacy Policy must change first.
-- **H10 Follow vs Sous Chefs.** Discover invites "follow without friending". Today the model is mutual Sous Chefs only; decide whether Discover adds one-way follow (Q3).
+- **H10 Follow vs Sous Chefs.** Decided: one-way follow, mutual = Sous Chefs (D2). Open: does Following show a followed public account's posts only if they're Public audience (yes, by rule), and do Tickets fire for every new follower (proposed: yes, batched).
 
 - **H11 Flavor Profile transparency.** Recommendations should say why ("Because you love Thai"), and users need a way to reset it.
 
-**Questions for Guy:** Q1 Discover as a segment of The Pass or its own tab? Q2 Approve moving to Supabase Pro before launch marketing? Q3 Add one-way Follow for Discover creators, or Request as Sous Chef only? Q4 My Kitchen redesign direction (approve the shape in 3.5 for mockups)? Q5 Hashtags on posts only, or Recipes too?
+**Questions for Guy:** Q1 answered (D1). Q2 answered (D5, stay Free until needed). Q3 answered (D2). Q4 answered (D3, mockups). Q5 answered (D4).
 
 ## 5. Ideas worth adding (cheap, reuse existing data)
 - **Trending Dishes** in Discover (most-cooked public Dish names this week).
@@ -124,12 +133,13 @@ Needs a design pass with screenshots before code (owner decision Q4).
 
 | Phase | Scope | Backend | Size |
 | --- | --- | --- | --- |
-| 0 — Pre-launch hygiene | Pro plan decision (Q2); confirm Discover grids use thumbnails | none | owner |
+| 0 — Capacity watch | Stay Free (D5); raise Pro when the 700 MB Storage alert fires; post/Recipe thumbnails before Discover | none | owner |
 | 1 — Memories (device only) | Calendar, On This Day card + local notification, Year in Grub recap and share card | none | S–M |
 | 2 — Unified search | Header search UI, on-device own-library search, `api.search` for people/posts/Recipes, `pg_trgm` indexes | 1 safe migration | M |
 | 3 — My Kitchen redesign | Mockups → approved layout → build, memories strip, Year segment | none | M |
 | 4 — Discover v1 + Flavor Profile v1 | Flagged surface, completeness card states, request-time SQL scoring, on-device Flavor Profile rerank, cold-start fallback, staff hide, post/Recipe thumbnails | 1 safe migration (RPC + indexes) | M–L |
-| 5 — Hashtags | Parsing, tables, search section, hashtag pages, moderation | 1 safe migration | M |
+| 4b — Follow model | One-way follow, Follow back / Request back, Sous Chefs = mutual, Following tab | **approval-required migration** (RLS/audience) | M |
+| 5 — Hashtags | Dish tag editor (shared with Recipe), caption #tags, tables, search section, hashtag pages, moderation | 1 safe migration | M |
 | 6 — Discover v2 | Counters, `discover_scores` cron, Not interested | 1–2 safe migrations | M |
 | 7 — Discover v3 (evidence-gated) | Aggregated feedback, learned weights | needs privacy review | L |
 
