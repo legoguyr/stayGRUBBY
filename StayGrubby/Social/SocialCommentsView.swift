@@ -11,7 +11,7 @@ nonisolated struct SocialComment: Codable, Identifiable, Sendable {
 }
 nonisolated struct SocialCommentsPage: Codable, Sendable { let comments: [SocialComment] }
 
-/// Hands, comments and an optional trailing accessory (the card's compact Recipe entry) on one row.
+/// Hands, comments, Share and an optional trailing accessory (the card's compact Recipe entry) on one row.
 /// Reused by The Pass card and Dish Details.
 struct SocialEngagementView<Accessory: View>: View {
     let post: SocialPost
@@ -36,6 +36,12 @@ struct SocialEngagementView<Accessory: View>: View {
                     .accessibilityValue(SocialHands.count(current.likeCount ?? 0)).accessibilityIdentifier("social-like-\(post.id)")
                 Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
                     .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
+                // Share sits right beside Comments so it's easy to find (owner request, December 16, 2026). Only a
+                // published, active post has a link worth sending; the ⋯ menu keeps Send to Sous Chefs.
+                if current.published && current.moderationState == "active" {
+                    SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link", label: "Share")
+                        .accessibilityIdentifier("social-share-\(post.id)")
+                }
                 Spacer(minLength: 0)
                 accessory
             }.disabled(busy || failed).frame(minHeight: 44)
