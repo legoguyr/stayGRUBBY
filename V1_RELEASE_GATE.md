@@ -282,7 +282,7 @@ Record the build, date, device and result here. A failure message on the gate sc
 ## Recommended but deferrable
 
 - Additional device/text-size coverage beyond supported representative checks, low-impact copy/pixel refinements, expanded beta feedback and nonessential analytics.
-- Broader performance profiling only if observed latency/memory/crash evidence warrants it.
+- Broader performance profiling only if observed latency/memory/crash evidence warrants it. The December 16, 2026 speed pass (owner-observed slowness in ranking and comments) is implemented; owner iPhone acceptance pending ([detail](STAYGRUBBY_ARCHITECTURE.md#speed-pass-december-16-2026)).
 - Larger moderation tooling only when necessary scale/operations evidence exists; roles and entitlements remain separate.
 
 ## Post-V1 — not release blockers

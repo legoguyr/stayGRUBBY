@@ -9,6 +9,8 @@ struct DishPhoto: View {
     var thumbnail = false
     var name = "Dish"
     @State private var loadedImage: UIImage?
+    /// Which photo `loadedImage` is, so a changed photo never shows the previous one while it loads.
+    @State private var loadedKey: String?
     @State private var fileRevision = 0
 
     private struct ImageRequest: Equatable {
@@ -24,11 +26,21 @@ struct DishPhoto: View {
                      thumbnail: thumbnail, preparedData: prepared.map { thumbnail ? $0.thumbnailData : $0.displayData }, fileRevision: fileRevision)
     }
 
+    /// The photo's key in `LocalPhotoCache` (nil = no photo).
+    private var cacheKey: String? {
+        if let prepared { return LocalPhotoCache.key(prepared: prepared, thumbnail: thumbnail) }
+        guard let media else { return nil }
+        return LocalPhotoCache.key(root: mediaRoot, filename: thumbnail ? media.thumbnailFilename : media.displayFilename)
+    }
+    /// Already decoded: shown in the first frame, with no placeholder or fade.
+    private var instant: UIImage? { cacheKey.flatMap { LocalPhotoCache.shared.image($0) } }
+
     var body: some View {
+        let shown = instant ?? (loadedKey == cacheKey ? loadedImage : nil)
         GeometryReader { geometry in
             Group {
-                if let loadedImage {
-                    Image(uiImage: loadedImage).resizable().scaledToFill()
+                if let shown {
+                    Image(uiImage: shown).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height)
                 } else {
                     SGPhotoPlaceholder()
@@ -36,18 +48,25 @@ struct DishPhoto: View {
             }.frame(width: geometry.size.width, height: geometry.size.height).clipped()
         }
         .clipped()
-        .animation(reduceMotion ? nil : SGTheme.Motion.quick, value: loadedImage != nil)
+        .animation(reduceMotion ? nil : SGTheme.Motion.quick, value: shown != nil)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(loadedImage == nil ? "No photo for \(name)" : "Photo of \(name)")
+        .accessibilityLabel(shown == nil ? "No photo for \(name)" : "Photo of \(name)")
         .onReceive(NotificationCenter.default.publisher(for: .cookingPhotoFilesRestored)) { notification in
             if let root = notification.object as? URL, root == mediaRoot,
                notification.userInfo?["mediaID"] as? UUID == media?.id { fileRevision += 1 }
         }
         .task(id: request) {
-            // Retain the decoded thumbnail through query/filter re-renders. Only a
-            // changed photo source or size triggers disk access and decoding.
-            let data = request.preparedData ?? media.flatMap { LocalPhotoStore.data(for: $0, thumbnail: thumbnail, rootURL: mediaRoot) }
-            loadedImage = data.flatMap(UIImage.init(data:))
+            // Retain the decoded photo through query/filter re-renders. Only a changed photo source or
+            // size reads the file, and the read and decode run off the main thread (LocalPhotoCache).
+            guard let key = cacheKey else { loadedImage = nil; loadedKey = nil; return }
+            if let hit = LocalPhotoCache.shared.image(key) { loadedImage = hit; loadedKey = key; return }
+            let preparedData = request.preparedData
+            let file = media.flatMap { LocalPhotoStore.fileURL(for: $0, thumbnail: thumbnail, rootURL: mediaRoot) }
+            let image = await LocalPhotoCache.shared.load(key) {
+                preparedData ?? file.flatMap { try? Data(contentsOf: $0, options: [.mappedIfSafe]) }
+            }
+            guard !Task.isCancelled else { return }
+            loadedImage = image; loadedKey = key
         }
     }
 }
