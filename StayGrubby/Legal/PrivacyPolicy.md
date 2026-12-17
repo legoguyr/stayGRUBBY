@@ -60,6 +60,10 @@ StayGrubby currently uses an unbilled Gemini project. Under Google's unpaid-serv
 
 Automatic formatting can omit or misassign information. Results always open as an editable draft for your review; formatting itself never saves a Recipe, renames a Dish, changes ranking data or publishes content. StayGrubby does not intentionally log recipe prompts or responses in this function. The server retains only bounded usage counters for short-burst abuse prevention; there is no StayGrubby daily allowance or recurring expiration; account-specific counters are removed on account deletion. The original pasted text stays in the current editing session for correction/fallback and is not separately stored by the import endpoint. Normal Recipe storage and sharing rules apply only after you tap Save. Infrastructure and AI providers may retain operational data under their own terms.
 
+## AI cuisine sorting (optional)
+
+Grub Rank can guess a Dish's cuisine from its name on your device, with nothing sent anywhere. If you choose **Sort Cuisines with AI** in the Cuisine filter and confirm the disclosure, the names of your Dishes that have no cuisine you set are sent through an authenticated Supabase Edge Function to Google's Gemini service, which suggests cuisines. Only Dish names are sent: not photos, notes, Recipes, rankings, scores or your identity beyond the account authentication the request needs. The same unbilled Gemini terms described above apply: sent names and responses may be used to improve Google's products and may be reviewed by humans. The suggested cuisines are kept on your device for that account; they are never saved as your Dish's cuisine, and a cuisine you set always wins. StayGrubby does not log Dish names in this function. You can turn it off in the Cuisine filter at any time, which also removes the stored suggestions from your device; they are also removed when you delete your account.
+
 ## Retention and deletion
 
 StayGrubby keeps account data while your account is active so the library can synchronize and restore. Individual cooking deletions use synchronization tombstones and receipts to prevent deleted records from returning. These synchronization records may remain while the account is active.
@@ -74,7 +78,7 @@ Infrastructure providers may retain limited security logs or backup copies for t
 
 ## Service providers
 
-StayGrubby currently uses Apple for authentication and native sharing/Photos actions, Supabase for authentication, private database synchronization, private photo storage, and related service security, and Google Gemini for Paste Recipe as described above. The product website uses static hosting through Cloudflare. The site requires no analytics, tracking scripts, cookies, account sign-in, or access to your cooking library; the hosting provider processes network requests to deliver it.
+StayGrubby currently uses Apple for authentication and native sharing/Photos actions, Supabase for authentication, private database synchronization, private photo storage, and related service security, and Google Gemini for Paste Recipe and optional AI cuisine sorting as described above. The product website uses static hosting through Cloudflare. The site requires no analytics, tracking scripts, cookies, account sign-in, or access to your cooking library; the hosting provider processes network requests to deliver it.
 
 ## Contact and public policy URL
 

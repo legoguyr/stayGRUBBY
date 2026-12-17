@@ -23,9 +23,10 @@ struct CookingMetadataForm: View {
     private enum EntryField: Hashable { case name, description, dishNotes, version }
 
     var body: some View {
-        // Entry order (owner steer, December 13, 2026): name it, describe it, tag who cooked with you, then
-        // photos and the rest. Scope stays visible in each field's caption (FOOD_ARCHITECTURE §7.3).
+        // Entry order (owner steer, December 13–14, 2026): photo first, then name it, describe it, tag who
+        // cooked with you, then the rest. Scope stays visible in each field's caption (FOOD_ARCHITECTURE §7.3).
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+            CookingPhotoEditor(draft: $draft)
             SGFormSection(title: "Name") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     if existingDish && !editing {
@@ -83,7 +84,6 @@ struct CookingMetadataForm: View {
                     CookedWithSelection(selected: cookedWith, editing: editingParticipants, existingPeople: selectedPeople)
                 }
             }
-            SGFormSection(title: "Photos") { CookingPhotoEditor(draft: $draft) }
             SGFormSection(title: "Details") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     if editing {
