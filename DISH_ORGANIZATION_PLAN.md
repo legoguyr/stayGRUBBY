@@ -1,5 +1,7 @@
 # Dish organization plan: Grub Folders, Combine Dishes, no Variations
 
+> **December 16, 2026 (owner):** Grub Folders are hidden in the app for now, not deleted. `FeatureFlag.hiddenInApp` treats `dish_collections` as off, so every folder entry point disappears while stored labels keep syncing. Remove it from that set to turn folders back on.
+
 **Status:** planned (December 10, 2026); owner decisions answered December 10 (§10). Plan only: no code, no migration. Nothing here is current behavior until a phase lands and the owning documents ([FOOD_ARCHITECTURE.md](FOOD_ARCHITECTURE.md), [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md), both roadmaps, [AGENTS.md](AGENTS.md) vocabulary) are updated.
 
 **Owner direction (Guy, December 10, 2026).**

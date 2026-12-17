@@ -21,6 +21,12 @@ Owner decision (December 11): no more TestFlight rounds; the next uploaded build
 - [x] **Score-lock verdict: stale test, no leak.** The only "Score …" text on the locked Dish page is the header's `dish-cook-score` label "Score locked, #1 in Grub Rank" (`DishIdentityHeader` passes a nil score while locked). The test now asserts that header begins with "Score locked" and that no other "Score …" text appears, on both the Dish page and the ranking completion screen. No app, ranking or calibration change.
 - [ ] Owner iPhone check, then App Store Connect entries and submission approval.
 
+## Grub Folders hidden; Tickets read on open — December 16, 2026
+
+- [x] Grub Folders hidden in the app (not deleted) via `FeatureFlag.hiddenInApp`; every folder entry point is gated by `dish_collections`, so none appears. Labels keep syncing unchanged.
+- [x] Opening Tickets marks all read; Mark All Read removed. Unit `FeatureFlagTests`; UI tests updated.
+- [ ] Owner physical acceptance on iPhone.
+
 ## Grub Rank views: Dishes | All Cooks | Grub Folders — December 11, 2026
 
 - [x] Unit `DishOrganizationTests` 6/6. UI: CombineDishes, CookingDiscovery (4, one keyboard-focus flake passed on rerun), DishOrganization 3, Profile 6, V1Revision 6, ScoreUnlock 3/4. The UI helper `showAllVersions()` now selects All Cooks; tests that need every cook use it.
