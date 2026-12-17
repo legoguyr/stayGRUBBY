@@ -67,6 +67,10 @@ struct RecipePhoto: View {
         if let preview { return UIImage(data: preview) }
         guard let id else { return nil }
         if loadedID == id, let loaded { return loaded }
+        // Recently authorized and decoded: show it in the first frame.
+        if let descriptor = cache?.recipePhotoDescriptor(id) {
+            return AuthorizedRemoteImage.cachedImage(key: Self.cacheKey(id), action: .recipeDownload(path: descriptor.path), cache: cache)
+        }
         return nil
     }
     var body: some View {
@@ -76,17 +80,20 @@ struct RecipePhoto: View {
             else { CookbookPhoto(dish: dish, name: name, cook: fallbackCook) }
         }.clipped().accessibilityElement(children: .ignore).accessibilityLabel("Photo for \(name)")
             .accessibilityValue(image != nil ? "Recipe photo" : fallbackCook?.primaryImage != nil ? (exactCookLink || cook != nil ? "Linked cook photo" : "Dish family photo") : id != nil && !unavailable ? "Recipe photo loading" : "StayGrubby placeholder")
-            .modifier(RemoteImageRefresh { loaded = nil; loadedID = nil; unavailable = false; refresh = UUID() })
+            .modifier(RemoteImageRefresh { clears in if clears { loaded = nil; loadedID = nil }; unavailable = false; refresh = UUID() })
             .task(id: "\(id?.uuidString ?? "")/\(refresh)") {
-                unavailable = false; loaded = nil; loadedID = nil
+                unavailable = false
+                if loadedID != id { loaded = nil; loadedID = nil }
                 guard let id else { return }
                 guard let request, let media else { unavailable = true; return }
                 do {
-                    let descriptor = try await RecipePhotoService.descriptor(id, request: request)
+                    let descriptor: RecipePhotoDescriptor
+                    if let known = cache?.recipePhotoDescriptor(id) { descriptor = known }
+                    else { descriptor = try await RecipePhotoService.descriptor(id, request: request); cache?.storeRecipePhotoDescriptor(descriptor) }
                     let image = try await AuthorizedRemoteImage.load(key: Self.cacheKey(id), action: .recipeDownload(path: descriptor.path),
                                                                      expectedHash: descriptor.sha256, cache: cache, media: media)
                     try Task.checkCancellation(); loaded = image; loadedID = id
-                } catch is CancellationError {} catch { unavailable = true }
+                } catch is CancellationError {} catch { cache?.forgetRecipePhotoDescriptor(id); loaded = nil; loadedID = nil; unavailable = true }
             }
     }
 }

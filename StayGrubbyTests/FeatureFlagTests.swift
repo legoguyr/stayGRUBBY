@@ -13,4 +13,11 @@ import Testing
         let malformed = await FeatureFlagService.load { Data("{}".utf8) }
         #expect(malformed == .off)
     }
+    /// Grub Folders are hidden in the app (owner, December 16, 2026) even while the server keeps the flag on.
+    @Test func hiddenFlagsStayOffWhenTheServerEnablesThem() {
+        #expect(FeatureFlag.hiddenInApp.contains(.dishCollections))
+        let server = FeatureFlags(enabled: ["dish_collections", "recipe_recovery"])
+        #expect(!server.isOn(.dishCollections))
+        #expect(server.isOn(.recipeRecovery))
+    }
 }

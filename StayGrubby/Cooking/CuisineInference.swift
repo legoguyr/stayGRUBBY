@@ -55,9 +55,15 @@ nonisolated enum CuisineInference {
         "brownies", "buffalo", "gratin", "confit", "hoisin", "sambal", "miso", "salsa verde",
         "croissant", "baguette", "brioche", "galette", "gelato", "fried chicken", "cornbread", "tempeh", "tapas"]
 
-    /// Cuisines a Dish counts under in Grub Rank: the user's own Cuisine, else every suggestion.
-    static func filterCuisines(name: String, saved: Cuisine?) -> [Cuisine] {
-        saved.map { [$0] } ?? suggestions(for: name)
+    /// Cuisines a Dish counts under in Grub Rank: the user's own Cuisine, else the opt-in AI result,
+    /// else every lexicon suggestion.
+    @MainActor static func filterCuisines(name: String, saved: Cuisine?) -> [Cuisine] {
+        if let saved { return [saved] }
+        return CuisineAI.shared.cuisines(for: name) ?? suggestions(for: name)
+    }
+    /// Editor suggestions for a Dish name: the AI result when known, else the lexicon.
+    @MainActor static func editorSuggestions(for name: String) -> [Cuisine] {
+        CuisineAI.shared.cuisines(for: name) ?? suggestions(for: name)
     }
 
     /// (phrase, cuisine id). Explicit cuisine/place words and dish phrases are both strong

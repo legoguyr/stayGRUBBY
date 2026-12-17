@@ -145,6 +145,7 @@ struct CookingRankingView: View {
         .background(SGTheme.ColorToken.background)
         .onChange(of: scores.isUnlocked) { _, unlocked in if !unlocked && sort.needsScores { sort = .grubRank } }
         .modifier(GrubRankChrome(isVariation: variation != nil))
+        .modifier(CuisineAIRefresh(dishes: dishes))
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: SGTheme.Space.xSmall) {
                 if variation != nil {

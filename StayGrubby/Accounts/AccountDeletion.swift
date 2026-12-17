@@ -34,6 +34,7 @@ nonisolated enum LocalAccountDataDeletion {
         // The account's regenerable remote-media cache (Library/Caches) goes with it. Scoped test roots
         // keep their cache beside the test root, never the real Caches directory.
         RemoteMediaCacheLocation.remove(accountID, base: root)
+        if root == nil { CuisineAI.removeStoredData(accountID: accountID) } // Opt-in AI cuisine results and consent.
     }
 }
 
