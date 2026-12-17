@@ -4,6 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipes list as Grub Rank rows — December 17, 2026
+
+- [x] Implemented client-only (no data, ranking, calibration, backend or identifier change): Grub Rank → Recipes, Saved Recipes and My Kitchen's Recipes use compact Grub Rank-style rows instead of two-column photo cards. New unit `RecipePhotoLinkTests.recipeRowScoreUsesTheDishsBestRankedCook`; `PassAndPhotoRenditionTests` updated for the removed `.cookbook` photo role.
+- [ ] Mac build and focused tests (`RecipePhotoLinkTests`, `PassAndPhotoRenditionTests`, `FoodBibleUITests`, `FoodBibleV2UITests`). Not compiled in the cloud session (no Xcode there; the Mac was offline).
+- [ ] Owner iPhone check: Grub Rank → Recipes shows one row per Recipe with a square thumbnail, Dish name, cuisine · time, cook status and score; tap opens the Dish's Recipe tab; Saved and My Kitchen → Recipes look the same; largest text size stacks text under the photo.
+
 ## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
 
 - [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Semantic photo roles. Every food/Recipe/social image frame chooses one role so
-/// shape, corner and placeholder behave the same across Grub Rank, Food Bible,
+/// shape, corner and placeholder behave the same across Grub Rank (Dishes and Recipes),
 /// The Pass and Kitchens. Loading stays with the existing photo views
 /// (`DishPhoto`, `RecipePhoto`, `SocialPhoto`); this frames and clips them and
 /// names the stored rendition each frame needs (`usesThumbnailRendition`).
@@ -14,8 +14,6 @@ enum SGPhotoRole {
     case tile
     /// 4:3 content card with flexible width (The Pass posts).
     case card
-    /// Slightly portrait cookbook card (Food Bible grid).
-    case cookbook
     /// Full-width detail hero with a fixed height (Dish/Recipe readers).
     case hero
 
@@ -25,14 +23,14 @@ enum SGPhotoRole {
     var usesThumbnailRendition: Bool {
         switch self {
         case .thumbnail, .compactThumbnail: true
-        case .tile, .card, .cookbook, .hero: false
+        case .tile, .card, .hero: false
         }
     }
 
     var cornerRadius: CGFloat {
         switch self {
         case .compactThumbnail: SGTheme.Radius.chip
-        case .thumbnail, .tile, .cookbook: SGTheme.Radius.field
+        case .thumbnail, .tile: SGTheme.Radius.field
         case .card, .hero: SGTheme.Radius.hero
         }
     }
@@ -47,7 +45,6 @@ enum SGPhotoRole {
         switch self {
         case .tile: 1
         case .card: 4 / 3
-        case .cookbook: 0.9
         default: nil
         }
     }
