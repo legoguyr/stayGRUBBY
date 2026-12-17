@@ -11,7 +11,7 @@ import ImageIO
 ///   are never reused (`LocalPhotoStore.write` refuses an existing name), so an entry can't go stale.
 @MainActor final class LocalPhotoCache {
     static let shared = LocalPhotoCache()
-    static let memoryLimit = 40 * 1_024 * 1_024
+    nonisolated static let memoryLimit = 40 * 1_024 * 1_024
     private let images: MemoryLRU<UIImage>
     private var inFlight: [String: Task<UIImage?, Never>] = [:]
     private var memoryObserver: NSObjectProtocol?

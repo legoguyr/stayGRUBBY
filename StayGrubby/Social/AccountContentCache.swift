@@ -16,7 +16,7 @@ import CryptoKit
 /// - Nothing here is canonical: the cloud and the local SwiftData library stay the source of truth.
 ///   Caches are a convenience that may be dropped at any time.
 @MainActor final class AccountContentCache {
-    static let maximumAge: TimeInterval = 120
+    nonisolated static let maximumAge: TimeInterval = 120
     let media: RemoteMediaCache
     var cookbook = CachedRead<[CookbookEntry]>()
     var savedRecipes = CachedRead<[RecipeTicket]>()
@@ -251,11 +251,11 @@ nonisolated enum RemoteMediaCacheLocation {
 /// entries unused for `expiry` and files the cache did not write are removed at startup, and the disk
 /// budget shrinks when the device is low on storage.
 @MainActor final class RemoteMediaCache {
-    static let memoryLimit = 48 * 1_024 * 1_024
-    static let diskLimit = 120 * 1_024 * 1_024
+    nonisolated static let memoryLimit = 48 * 1_024 * 1_024
+    nonisolated static let diskLimit = 120 * 1_024 * 1_024
     /// The disk budget when the volume has less than `lowStorageThreshold` available.
-    static let lowStorageDiskLimit = 24 * 1_024 * 1_024
-    static let lowStorageThreshold: Int64 = 1_024 * 1_024 * 1_024
+    nonisolated static let lowStorageDiskLimit = 24 * 1_024 * 1_024
+    nonisolated static let lowStorageThreshold: Int64 = 1_024 * 1_024 * 1_024
     static let expiry: TimeInterval = 30 * 24 * 3_600
     /// `order` is a monotonic recency counter (no clock ties); file dates carry recency across launches.
     private struct DiskEntry { var size: Int; var order: UInt64 }
