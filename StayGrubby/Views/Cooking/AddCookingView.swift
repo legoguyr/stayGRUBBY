@@ -34,8 +34,6 @@ struct AddCookingView: View {
     @State private var saveFailed = false
     @State private var completionSnapshot: RankingCompletionSnapshot?
     @State private var cookedWith = Set<UUID>()
-    @State private var recipePromptClosed = false
-    @State private var addingRecipe = false
     /// Rank a Dish → Recipe box (owner decision, December 16, 2026): the owner's text, the new Dish's planned
     /// identity (so the Recipe can join it once the cook is saved), and the background work for it.
     @State private var recipeText = ""
@@ -43,7 +41,6 @@ struct AddCookingView: View {
     @State private var intakeID: UUID?
     @State private var askingConsent = false
     private var offersRecipeBox: Bool { dish == nil && origin == nil && socialRequest != nil && intake != nil }
-    private var promptsForRecipe: Bool { (offersRecipe ?? (origin == nil && dish == nil)) && socialRequest != nil && !recipePromptClosed && intakeID == nil }
 
     init(list: RankingList, dish: Dish? = nil, newDishID: UUID? = nil, offersRecipe: Bool? = nil, origin: SocialCookingClaim? = nil, onResultClose: @escaping () -> Void = {}, chooseExisting: ((Dish?) -> Void)? = nil) {
         self.list = list; self.dish = dish; self.newDishID = newDishID; self.offersRecipe = offersRecipe; self.origin = origin; self.onResultClose = onResultClose
@@ -71,17 +68,9 @@ struct AddCookingView: View {
                 if let savedAttempt {
                     CookingRankingResultView(attempt: savedAttempt, event: completionSnapshot,
                                              onClose: { onResultClose(); dismiss() })
-                        .safeAreaInset(edge: .top) {
-                            if sharingUnavailable { Text("Your cook is saved privately. Sharing couldn’t be queued; use Post to The Pass below to retry.").font(SGTheme.TypeRole.footnote).padding() }
-                            SharedCookingPending(itemID: savedAttempt.rankedItemID)
-                            if let intakeID {
-                                RecipeIntakeCard(id: intakeID).padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
-                                    .background(SGTheme.ColorToken.background)
-                            } else if promptsForRecipe, savedAttempt.dish != nil { recipePrompt }
-                        }
-                        .sheet(isPresented: $addingRecipe, onDismiss: { recipePromptClosed = true }) {
-                            if let dish = savedAttempt.dish { AddRecipeFlow(context: .dish(dish)) }
-                        }
+                        .modifier(BackgroundWorkToasts())
+                    // The result is just the Dish and Share (owner, December 17, 2026). Posting, Sous Chef tags
+                    // and the Recipe box finish in the background and confirm with a small app-wide toast.
                 } else if let session {
                     if let opponent = list.items.first(where: { $0.id == session.nextOpponent }) {
                         let opponentAttempt = attempts.first { $0.rankedItemID == opponent.id }
@@ -170,18 +159,6 @@ struct AddCookingView: View {
     private func discardRecipe() {
         if let intakeID { intake?.discard(intakeID) }
         intakeID = nil
-    }
-
-    /// Lightweight post-ranking prompt for a Dish without a Recipe (FOOD_ARCHITECTURE §7.1).
-    private var recipePrompt: some View {
-        HStack(spacing: SGTheme.Space.small) {
-            Label("Add a Recipe?", systemImage: "book").font(SGTheme.TypeRole.headline).frame(maxWidth: .infinity, alignment: .leading)
-            Button("Not Now") { recipePromptClosed = true }.frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("recipe-prompt-not-now")
-            Button("Add Recipe") { addingRecipe = true }.buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("recipe-prompt-add")
-        }
-        .padding(SGTheme.Space.medium).sgCard().padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
-        .background(SGTheme.ColorToken.background)
-        .accessibilityElement(children: .contain).accessibilityIdentifier("recipe-prompt")
     }
 
     private func save() {

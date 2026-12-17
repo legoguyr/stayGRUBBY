@@ -12,8 +12,7 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         app.revealCreation(); app.buttons["new-dish"].tap()
         let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Shakshuka\n")
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
-        XCTAssertTrue(app.buttons["recipe-prompt-not-now"].waitForExistence(timeout: 10)); app.buttons["recipe-prompt-not-now"].tap()
-        app.buttons["ranking-result-close"].tap()
+        XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 10)); app.buttons["ranking-result-close"].tap()
         // Dish A: the same Dish's Recipe made in Food Bible, then ranked (Rank Now) on its own.
         app.openRecipes(); app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()

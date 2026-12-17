@@ -4,6 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe box polish — December 17, 2026
+
+- [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
+- [ ] Mac build + focused tests (`RecipeIntakeTests`, `StageFAddRecipeUITests`, `SocialUXUITests`, `OneDishIdentityUITests`); `recipe-import` deploy (owner go) and hash record in supabase/README.
+- [ ] Owner iPhone check (see thread checklist).
+
 ## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
 
 - [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.

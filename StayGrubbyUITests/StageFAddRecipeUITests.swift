@@ -92,19 +92,16 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 10)); XCTAssertEqual(cards.count, 1)
     }
 
-    @MainActor func testRankingANewDishOffersAddARecipe() throws {
+    /// The ranking result is just the Dish and Share (owner, December 17, 2026): no Add a Recipe? prompt or
+    /// status rows. A Recipe is added in Rank a Dish's box or from the Dish page.
+    @MainActor func testRankingResultIsJustTheDishAndShare() throws {
         let app = launch(["--test-light"], fixtures: false)
         app.revealCreation(); app.buttons["new-dish"].tap()
         let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Prompt Pasta\n")
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
-        let prompt = app.descendants(matching: .any)["recipe-prompt"]
-        XCTAssertTrue(prompt.waitForExistence(timeout: 10)); shot("F Add a Recipe prompt light", app)
-        XCTAssertTrue(app.buttons["ranking-result-close"].exists)
-        app.buttons["recipe-prompt-add"].tap()
-        XCTAssertTrue(app.buttons["dish-recipe-manual"].waitForExistence(timeout: 8))
-        XCTAssertEqual(app.staticTexts["add-recipe-dish"].label, "Prompt Pasta")
-        app.buttons["add-recipe-done"].tap()
-        XCTAssertTrue(prompt.waitForNonExistence(timeout: 8), "The prompt closes after Add Recipe or Not Now")
+        XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 10)); shot("F Ranking result light", app)
+        XCTAssertTrue(app.buttons["result-share-dish"].exists)
+        XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].exists)
         app.buttons["ranking-result-close"].tap()
     }
 
@@ -120,14 +117,18 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         app.buttons["cook-keyboard-done"].tap(); app.buttons["Continue"].tap()
         if app.buttons["recipe-intake-decline"].waitForExistence(timeout: 5) { app.buttons["recipe-intake-decline"].tap() }
         XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
-        let fix = app.buttons["recipe-intake-fix"]
-        XCTAssertTrue(fix.waitForExistence(timeout: 10), app.debugDescription); shot("F Recipe box result light", app)
-        XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].exists, "No second Add a Recipe? prompt")
+        // Declined AI: the text is kept; a toast says where to finish it, and the Dish page has the card.
+        XCTAssertTrue(app.descendants(matching: .any)["result-toast-recipe"].waitForExistence(timeout: 10), app.debugDescription)
+        shot("F Recipe box result light", app)
+        XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].exists, "No Add a Recipe? prompt")
+        app.buttons["ranking-result-close"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10)); row.tap()
+        let fix = app.buttons["recipe-intake-fix"]; reach(fix, app)
         fix.tap(); XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["Original pasted recipe"].exists, "The original text is kept in the editor")
         app.buttons["recipe-editor-cancel"].tap()
         if app.buttons["Discard"].waitForExistence(timeout: 3) { app.buttons["Discard"].tap() }
-        app.buttons["ranking-result-close"].tap()
     }
 
     @MainActor func testCookAgainStartOffersTheDishRecipeOrWithout() throws {
