@@ -114,6 +114,7 @@ struct CookingRankingView: View {
             section = request.mode == .topVersion ? .dishes : .cooks
         }
         .modifier(GrubRankChrome(isVariation: variation != nil))
+        .modifier(CuisineAIRefresh(dishes: dishes))
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(spacing: SGTheme.Space.xSmall) {
                 // Grub Rank's + (owner steer, December 10, 2026) asks New Dish or New Cook in a compact menu:
