@@ -1,6 +1,6 @@
 # StayGrubby Privacy Policy
 
-**Effective date: December 13, 2026**
+**Effective date: December 17, 2026**
 
 StayGrubby is a private cooking journal and personal ranking app with optional social sharing. Your cooking library is private; what you choose to share is Public (any signed-in StayGrubby user can open it) or Sous Chefs only (mutual friends), based on your Public setting. This policy describes the implemented app, including social identity, Sous Chefs, cooks you post to The Pass, Hands (likes), comments, Tickets (in-app notifications), blocking and reporting. It also covers Recipes in Food Bible, Saved Recipes, recipe-to-cook provenance and app-first profile links. It does not describe planned community recipe-discovery, advertising or public-web cooking profiles.
 
@@ -62,7 +62,7 @@ Automatic formatting can omit or misassign information. Results always open as a
 
 ## AI cuisine sorting (optional)
 
-Grub Rank can guess a Dish's cuisine from its name on your device, with nothing sent anywhere. If you choose **Sort Cuisines with AI** in the Cuisine filter and confirm the disclosure, the names of your Dishes that have no cuisine you set are sent through an authenticated Supabase Edge Function to Google's Gemini service, which suggests cuisines. Only Dish names are sent: not photos, notes, Recipes, rankings, scores or your identity beyond the account authentication the request needs. The same unbilled Gemini terms described above apply: sent names and responses may be used to improve Google's products and may be reviewed by humans. The suggested cuisines are kept on your device for that account; they are never saved as your Dish's cuisine, and a cuisine you set always wins. StayGrubby does not log Dish names in this function. You can turn it off in the Cuisine filter at any time, which also removes the stored suggestions from your device; they are also removed when you delete your account.
+Grub Rank can guess a Dish's cuisine from its name on your device, with nothing sent anywhere. If you choose **Sort Cuisines with AI** in the Cuisine filter and confirm the disclosure, the names of your cooked Dishes are sent through an authenticated Supabase Edge Function to Google's Gemini service, which suggests up to three cuisines for each. Only Dish names are sent: not photos, notes, Recipes, rankings, scores or your identity beyond the account authentication the request needs. The same unbilled Gemini terms described above apply: sent names and responses may be used to improve Google's products and may be reviewed by humans. The suggested cuisines are kept on your device for that account; they are never saved as your Dish's cuisine. A cuisine you set always counts, and the suggestions can add other cuisines the Dish also belongs to in the Cuisine filter. StayGrubby does not log Dish names in this function. You can turn it off in the Cuisine filter at any time, which also removes the stored suggestions from your device; they are also removed when you delete your account.
 
 ## Retention and deletion
 

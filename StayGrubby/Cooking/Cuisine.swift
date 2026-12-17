@@ -18,7 +18,12 @@ nonisolated enum CuisineCatalog {
         ("japanese", "Japanese"), ("korean", "Korean"), ("thai", "Thai"),
         ("vietnamese", "Vietnamese"), ("filipino", "Filipino"), ("indonesian", "Indonesian"),
         ("malaysian", "Malaysian"), ("ethiopian", "Ethiopian"), ("west-african", "West African"),
-        ("southern-soul-food", "Southern / Soul Food"), ("cajun-creole", "Cajun / Creole")
+        ("southern-soul-food", "Southern / Soul Food"), ("cajun-creole", "Cajun / Creole"),
+        // Wider scope (owner request, December 17, 2026). Appended so existing IDs never move.
+        ("jewish", "Jewish"), ("persian", "Persian"), ("eastern-european", "Eastern European"),
+        ("german", "German"), ("british-irish", "British / Irish"), ("portuguese", "Portuguese"),
+        ("tex-mex", "Tex-Mex"), ("latin-american", "Latin American"), ("peruvian", "Peruvian"),
+        ("brazilian", "Brazilian"), ("hawaiian", "Hawaiian")
     ].map { Cuisine(id: $0.0, label: $0.1) }
 
     static func display(_ text: String) -> String {
@@ -36,12 +41,21 @@ nonisolated enum CuisineCatalog {
     // Deliberately small, explicit aliases; no fuzzy matching or silent inference.
     private static let aliases = ["italain": "italian", "mediterranian": "mediterranean",
         "mediteranean": "mediterranean", "philipino": "filipino", "viet namese": "vietnamese",
-        "southern soulfood": "southern soul food", "cajun and creole": "cajun creole"]
+        "southern soulfood": "southern soul food", "cajun and creole": "cajun creole",
+        "texmex": "tex mex", "british": "british irish", "irish": "british irish", "iranian": "persian"]
 
     static func options(saved: [Cuisine]) -> [Cuisine] {
         var seen = Set<String>()
         return (predefined + saved.sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending })
             .filter { seen.insert(key($0.label)).inserted }
+    }
+    /// A saved custom Cuisine whose label now matches a catalog entry (for example a custom
+    /// "Jewish" from before Jewish joined the catalog) counts as that catalog Cuisine.
+    static func canonical(_ cuisine: Cuisine) -> Cuisine {
+        guard cuisine.id.hasPrefix("custom:") else { return cuisine }
+        let normalized = key(cuisine.label)
+        let target = aliases[normalized] ?? normalized
+        return predefined.first { key($0.label) == target } ?? cuisine
     }
     static func existing(_ text: String, saved: [Cuisine] = []) -> Cuisine? {
         let normalized = key(text)
