@@ -61,7 +61,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
         saveManualRecipe("Grandma Stew Method", app); app.skipRankPrompt()
         // …becomes a ranked Dish's Recipe from Dish Detail.
-        app.tabBars.buttons["Grub Rank"].tap()
+        app.tabBars.buttons["Grub Rank"].tap(); app.segmentedControls["grub-rank-sections"].buttons["Dishes"].tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10))
         var opened = false
@@ -117,14 +117,14 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         let box = app.textViews["cook-recipe-text"]; reach(box, app)
         box.tap(); box.typeText("4 eggs\n1 can tomatoes\nSimmer the tomatoes, crack in the eggs, cover until set.")
         shot("F Recipe box light", app)
-        app.buttons["Continue"].tap()
+        app.buttons["cook-keyboard-done"].tap(); app.buttons["Continue"].tap()
         if app.buttons["recipe-intake-decline"].waitForExistence(timeout: 5) { app.buttons["recipe-intake-decline"].tap() }
         XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
         let fix = app.buttons["recipe-intake-fix"]
         XCTAssertTrue(fix.waitForExistence(timeout: 10), app.debugDescription); shot("F Recipe box result light", app)
         XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].exists, "No second Add a Recipe? prompt")
         fix.tap(); XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.descendants(matching: .any)["recipe-original-paste"].exists, "The original text is kept in the editor")
+        XCTAssertTrue(app.buttons["Original pasted recipe"].exists, "The original text is kept in the editor")
         app.buttons["recipe-editor-cancel"].tap()
         if app.buttons["Discard"].waitForExistence(timeout: 3) { app.buttons["Discard"].tap() }
         app.buttons["ranking-result-close"].tap()

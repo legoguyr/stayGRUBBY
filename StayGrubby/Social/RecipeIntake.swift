@@ -303,12 +303,17 @@ struct RecipeIntakeHost: ViewModifier {
                 }
                 #endif
                 guard let owner else { return }
-                coordinator.connect(root: root, owner: owner, request: request, importRequest: importRequest, scope: scope)
+                connect(root: root, owner: owner, request: request)
                 defer { coordinator.disconnect() }
                 try? await Task.sleep(for: .seconds(31_536_000))
             }
             .onChange(of: phase) { _, next in if next == .active { coordinator.retry() } }
             .onReceive(NotificationCenter.default.publisher(for: .cookingSyncWorkCommitted)) { _ in coordinator.retry() }
+    }
+    private func connect(root: URL, owner: UUID, request: @escaping SocialRequest) {
+        var formatter: RecipeImportRequest?
+        if let importRequest { formatter = { raw in try await importRequest(raw) } }
+        coordinator.connect(root: root, owner: owner, request: request, importRequest: formatter, scope: scope)
     }
 }
 
