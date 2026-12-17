@@ -49,8 +49,7 @@ struct CookingPhotoEditor: View {
                     throw LocalPhotoStore.PhotoError.unreadableImage
                 }
                 let prepared = try await Task.detached { try LocalPhotoStore.prepare(data: data) }.value
-                draft.pendingPhoto = prepared
-                draft.removeExistingPhoto = false
+                draft.usePhoto(prepared)
             } catch { self.error = error.localizedDescription }
         }
         .alert("Couldn't use that photo", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
