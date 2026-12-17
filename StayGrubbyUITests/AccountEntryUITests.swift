@@ -18,7 +18,7 @@ final class AccountEntryUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:15))
         XCTAssertTrue(app.staticTexts["Your kitchen is open"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.tabBars.buttons["Grub Rank"].isSelected, app.debugDescription)
-        XCTAssertTrue(app.tabBars.buttons["Food Bible"].exists)
+        XCTAssertFalse(app.tabBars.buttons["Food Bible"].exists) // Folded into Grub Rank → Recipes (December 16, 2026).
         XCTAssertFalse(app.tabBars.buttons["Tickets"].exists)
         XCTAssertEqual(app.tabBars.buttons.count, 4)
         XCTAssertTrue(app.tabBars.buttons["Grub Rank"].exists)

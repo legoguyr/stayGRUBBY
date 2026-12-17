@@ -40,7 +40,7 @@ The website never reads Supabase. Links are pointers; the app authenticates and 
 
 ## Navigation
 
-Four authenticated tabs: **The Pass / Grub Rank (initial) / Food Bible / My Kitchen**. My Kitchen holds identity, Signature Dishes, Recipes entry, authorized own posts, Sous Chefs and Settings. **Tickets** is the in-app notification center and, by owner decision, belongs to the The Pass experience; Build 4 still also exposes it in the My Kitchen header with the unread badge on the My Kitchen tab — relocation is UI overhaul Stage E. Run It Back entry points are hidden; Want to Cook has no V1 surface. Detail: [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md).
+Three authenticated tabs (owner decision, December 16, 2026): **The Pass / Grub Rank (initial) / My Kitchen**. The former Food Bible tab is Grub Rank's **Recipes** view (Dishes · All Cooks · Recipes; FOOD_ARCHITECTURE §6), and Grub Rank's + offers New Dish · New Cook · New Recipe. Rank a Dish has an optional one-box Recipe section formatted in the background while you rank (FOOD_ARCHITECTURE §7.1.1). My Kitchen holds identity, Signature Dishes, Recipes entry, authorized own posts, Sous Chefs and Settings. **Tickets** is the in-app notification center and, by owner decision, belongs to the The Pass experience; Build 4 still also exposes it in the My Kitchen header with the unread badge on the My Kitchen tab — relocation is UI overhaul Stage E. Run It Back entry points are hidden; Want to Cook has no V1 surface. Detail: [UI_ARCHITECTURE.md](UI_ARCHITECTURE.md).
 
 ## Domain boundaries
 

@@ -48,7 +48,7 @@ final class CreateAndEditMenuUITests: StayGrubbyUITestCase {
 
     @MainActor func testDishPageEditOffersEditDishAndEditRecipeOnBothTabs() throws {
         let app = launch()
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Braised Short Ribs'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10)); entry.tap()
         let tabs = app.segmentedControls["dish-tabs"]

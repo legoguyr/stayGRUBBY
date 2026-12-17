@@ -104,9 +104,9 @@ struct RecentlyDeletedRecipesView: View {
             items.removeAll { $0.id == item.id }
             NotificationCenter.default.post(name: .socialContentChanged, object: nil)
             if result.dishReattached == false, let dish = item.dishName {
-                notice = "“\(item.title)” is back in Food Bible. \(dish) already has another Recipe, so it isn’t linked to it."
+                notice = "“\(item.title)” is back in Recipes. \(dish) already has another Recipe, so it isn’t linked to it."
             } else {
-                notice = "“\(item.title)” is back in Food Bible."
+                notice = "“\(item.title)” is back in Recipes."
             }
         } catch { notice = "Couldn’t restore. Try again." }
     }

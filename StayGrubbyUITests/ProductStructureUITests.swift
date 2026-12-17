@@ -9,13 +9,13 @@ final class ProductStructureUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 20))
         XCTAssertTrue(app.tabBars.buttons["Grub Rank"].isSelected)
         XCTAssertEqual(app.tabBars.buttons.count, 4); XCTAssertFalse(app.tabBars.buttons["Tickets"].exists)
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         // `--recipes-review` seeds one owned, uncooked Recipe; Food Bible lists every owned Recipe
         // independently of cooking (empty-state coverage lives in FoodBibleUITests).
         XCTAssertTrue(app.buttons["bible-entry-60000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["bible-empty-add"].exists)
         XCTAssertFalse(app.segmentedControls["recipe-library-mode"].exists)
-        XCTAssertTrue(app.buttons["bible-add"].exists)
+        XCTAssertTrue(app.buttons["create-menu"].exists)
         XCTAssertFalse(app.buttons["bible-tickets"].exists)
         XCTAssertFalse(app.staticTexts["Want to cook"].exists)
         shot("Cookbook Light, Tickets deferred", app)

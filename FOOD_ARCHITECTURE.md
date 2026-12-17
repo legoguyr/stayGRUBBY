@@ -206,7 +206,9 @@ TestFlight feedback, December 8, 2026. These are reader projections of the Recip
 
 ## 6. Two lenses over one library
 
-| | Grub Rank | Food Bible |
+**One tab (owner decision, December 16, 2026).** The Food Bible tab is gone: both lenses live in Grub Rank's one selector, **Dishes · All Cooks · Recipes** (Grub Folders joins as a fourth once its gate is on). "Recipes" below is the former Food Bible lens, unchanged in what it lists, filters and opens; it shares Grub Rank's header, + menu and search text. Saved Recipes (other Sous Chefs' Recipes you bookmarked) is a **Saved** switch at the start of its filter rail instead of a second selector. The tab bar is The Pass · Grub Rank · My Kitchen. Internal names (`FoodBibleView`, `bible-*` identifiers) stay stable.
+
+| | Grub Rank (Dishes / All Cooks) | Recipes (formerly Food Bible) |
 | --- | --- | --- |
 | Question | What have I cooked, and how did it rank? | How do I make things? |
 | Rows | Every ranked **cook** at its global rank (Nov 18: no Top / All Cooks toggle) | **Dishes with Recipe content**: one card per Dish (its name, the Recipe title when different) |
@@ -243,14 +245,26 @@ One flow (`AddRecipeFlow(context:)`), two sources everywhere: **Paste Recipe** (
 
 | Started from | Choices | Result |
 | --- | --- | --- |
-| Food Bible + | **New Dish + Recipe** (Paste / Add Manually on the same compact screen) | A new Dish with this Recipe; then **Rank Now** (Rank My Version into that Dish) or **Not Now** (stays *not cooked yet*) |
-| Food Bible + | **Add to a Ranked Dish** → choose a ranked Dish without a Recipe → Paste / Add Manually | That Dish's Recipe side |
-| Dish Detail "Add Recipe" | Paste / Add Manually / **Use a Food Bible Recipe** | This Dish's Recipe side |
-| Ranking result of a Dish with no Recipe | **Add a Recipe?** → Add Recipe (this flow, Dish context) / Not Now | Offered for a brand-new Dish, and for Cook Again from Dish Detail when the Dish has no Recipe; never blocks Done |
+| Grub Rank + → **New Recipe** | **New Dish + Recipe** (Paste / Add Manually on the same compact screen) | A new Dish with this Recipe; then **Rank it now?** — **Rank Now** (Rank My Version into that Dish) or **Not Now** (stays *not cooked yet*) |
+| Grub Rank + → **New Recipe** | **Add to a Ranked Dish** → choose a ranked Dish without a Recipe → Paste / Add Manually | That Dish's Recipe side |
+| Dish Detail "Add Recipe" | Paste / Add Manually / **Use One of Your Recipes** | This Dish's Recipe side; a Dish with no cooks yet also asks **Rank it now?** |
+| **Rank a Dish → Recipe box** | One optional box under Name (see §7.1.1) | The new Dish's Recipe, formatted while you rank |
+| Ranking result of a Dish with no Recipe | **Add a Recipe?** → Add Recipe (this flow, Dish context) / Not Now | Offered for a brand-new Dish ranked with an empty Recipe box, and for Cook Again from Dish Detail when the Dish has no Recipe; never blocks Done |
 
 **Use a Food Bible Recipe** reconciles two identities safely: only an owned Recipe whose Dish has **no cooks** is offered. `set_dish` moves the Recipe's Dish identity to this Dish (content and Recipe History unchanged), then the now-empty uncooked Dish is removed through sync. A cooked Dish's Recipe is never moved (that would orphan its cooks), and a Dish that already has a Recipe offers View Recipe, not Add Recipe.
 
 External-AI consent, the burst guard, cooldown-to-manual, the 40 KB bound and Recipe Creator behavior are unchanged.
+
+#### 7.1.1 Rank a Dish → Recipe box (owner decision, December 16, 2026; supersedes the "Add a Recipe" button before ranking proposed in PR 12)
+
+- **One box, no mode choice.** Rank a Dish shows a **Recipe** section under Name: "Paste or type your Recipe any way you like, we'll format it." It is optional and only appears for a brand-new Dish while signed in.
+- **Continue goes straight to ranking.** The text is formatted in the background through the existing Paste Recipe path (`RecipePasteRequest` → Gemini contract 4) while the owner ranks. The first use shows the existing one-time external-AI notice; **Not Now** keeps the text unformatted for the owner to finish.
+- **After the result**, a compact review card shows the Recipe's title, servings and ingredient/step counts with **Looks good** / **Edit**. The Recipe is saved to the new Dish as soon as the cook is saved (the Dish's identity is planned at Continue so the two join), shared with Sous Chefs by default like any new Recipe (private if its text can't be shared).
+- **The Dish name never changes.** The Recipe keeps the title formatting gave it; the typed Dish name stays the Dish name (§3).
+- **Original text** is kept exactly as entered and shown only in Edit Recipe ("Your original text"). It lives on this device only (`RecipeIntake.json` in the account's library, beside the shared-cooking outbox); keeping it across devices would need an additive `recipe_content` field and owner approval for that migration.
+- **Offline or unavailable:** the text waits and is formatted when the app is next active or sync commits; the card says so. A real format failure keeps the text: "Couldn't format it, tap to fix" opens the editor with the text in the method and the original beside it.
+- **Unreviewed:** a saved Recipe closed without Looks good or Edit stays unreviewed and the Dish page shows the same card as a **Review Recipe** nudge until reviewed.
+- Cancelling before the cook is saved keeps nothing. Deferred (post-launch): a "What did you change?" box on Cook Again.
 
 ### 7.2 Cook Again and Rank My Version
 

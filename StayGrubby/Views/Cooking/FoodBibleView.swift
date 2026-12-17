@@ -2,8 +2,12 @@ import SwiftUI
 import SwiftData
 import Supabase
 
-/// Independent authorized Recipes; optional cooking links never define Recipe identity.
-struct FoodBibleView: View {
+/// Grub Rank → Recipes (owner decision, December 16, 2026; formerly the Food Bible tab): independent authorized
+/// Recipes, cooked or not; optional cooking links never define Recipe identity. Grub Rank supplies the header
+/// (brand title with +, search and the Dishes · All Cooks · Recipes selector) and the shared search text.
+struct FoodBibleView<Header: View>: View {
+    @Binding var query: String
+    @ViewBuilder var header: Header
     @Environment(\.socialRequest) private var request
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var textSize
@@ -11,7 +15,6 @@ struct FoodBibleView: View {
     @Environment(\.featureFlags) private var flags
     @Query private var dishes: [Dish]
     @State private var entries: [CookbookEntry] = []
-    @State private var query = ""
     @State private var filters = RecipeFilters()
     @State private var sort = RecipeBrowseSort.updated
     @State private var filterGroup: RecipeFilterGroup?
@@ -42,8 +45,8 @@ struct FoodBibleView: View {
                 }
                 if !loading && !failed && visible.isEmpty {
                     SGContentState(title: entries.isEmpty ? "No Recipes yet" : "No matching Recipes", symbol: "book.closed",
-                                   message: entries.isEmpty ? "Add a Recipe to your Food Bible." : "Try another search or clear your filters.") {
-                        Button(entries.isEmpty ? "Add Recipe" : "Clear search & filters") {
+                                   message: entries.isEmpty ? "Keep a Recipe here, whether you’ve cooked it yet or not." : "Try another search or clear your filters.") {
+                        Button(entries.isEmpty ? "New Recipe" : "Clear search & filters") {
                             if entries.isEmpty { choosing = true } else { query = ""; filters = RecipeFilters() }
                         }.buttonStyle(SGButtonStyle(prominent: entries.isEmpty)).accessibilityIdentifier("bible-empty-add")
                     }
@@ -67,7 +70,7 @@ struct FoodBibleView: View {
         }.accessibilityIdentifier("bible-scroll").background(SGTheme.ColorToken.background).scrollDismissesKeyboard(.interactively)
             .safeAreaPadding(.bottom, SGTheme.Space.medium)
             .safeAreaInset(edge: .top, spacing: 0) { searchHeader }
-            .navigationTitle("Food Bible").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Grub Rank").navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
             // Read caching (MVP stabilization): tab switches, back navigation and returning to the app show
             // the cookbook at once; it refreshes in the background only when stale or after a change.
@@ -86,27 +89,24 @@ struct FoodBibleView: View {
             .onChange(of: library) { _, next in if next == .saved { Task { await loadSaved(onlyIfStale: true) } } }
             .onReceive(NotificationCenter.default.publisher(for: .recipeSavesChanged)) { _ in cache?.savedRecipes.invalidate(); if savedLoaded { Task { await loadSaved() } } }
     }
-    /// Same LEGO filter grammar as Grub Rank (`SGFilterChip` → `SGFilterGroupSheet`, Sort, one clear X);
-    /// Food Bible offers the deeper Recipe groups. Chips wrap into two even rows.
+    /// Same LEGO filter grammar as Grub Rank (`SGFilterChip` → `SGFilterGroupSheet`, Sort, one clear X), with
+    /// the deeper Recipe groups. Order: Grub Rank's header (title, search, views) → Saved switch and filters.
     private var searchHeader: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            SGLibraryHeader(page: "Food Bible", create: { choosing = true }, createTitle: "Add Recipe", createIdentifier: "bible-add")
-            // Same order as Grub Rank: header → search → views → filters.
-            SGSearchField(placeholder: library == .saved ? "Search saved Recipes" : "Dish, ingredient, cuisine…", text: $query, identifier: "bible-search",
-                          clearIdentifier: "bible-search-clear", accessibilityLabel: "Search your cookbook")
-            Picker("Recipes", selection: $library) {
-                ForEach(FoodBibleLibrary.allCases) { Text($0.title).tag($0) }
-            }.pickerStyle(.segmented).accessibilityIdentifier("bible-library")
-            if library == .mine {
-                // The shared filter rail (Nov 18, 2026): one scrolling row, circular Sort beside it.
-                SGFilterRail(clearActive: clearActive, clearTitle: filters.isActive ? "Clear Search and Filters" : "Clear Search",
-                             clearIdentifier: "bible-clear-filters", clear: { filters = RecipeFilters(); query = "" }) {
-                    filterChips([.course, .cuisine, .diet, .cooked, .contains, .avoid, .source])
-                } sort: {
+        VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+            header
+            // The shared filter rail (Nov 18, 2026): one scrolling row, circular Sort beside it. Saved Recipes
+            // (other Sous Chefs' Recipes you bookmarked) is a switch at its start instead of a second selector.
+            SGFilterRail(clearActive: library == .mine && clearActive, clearTitle: filters.isActive ? "Clear Search and Filters" : "Clear Search",
+                         clearIdentifier: "bible-clear-filters", clear: { filters = RecipeFilters(); query = "" }) {
+                SGBrowseToggle(title: "Saved", isOn: Binding(get: { library == .saved }, set: { library = $0 ? .saved : .mine }),
+                               identifier: "bible-library", spokenTitle: "Saved Recipes")
+                if library == .mine { filterChips([.course, .cuisine, .diet, .cooked, .contains, .avoid, .source]) }
+            } sort: {
+                if library == .mine {
                     SGBrowseSortMenu(options: RecipeBrowseSort.allCases, selection: $sort, title: { $0.rawValue },
                                      active: sort != .updated, identifier: "bible-sort", label: sort.rawValue, circular: true)
-                }.accessibilityElement(children: .contain).accessibilityIdentifier("bible-filters")
-            }
+                }
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("bible-filters")
         }.padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
             .background(SGTheme.ColorToken.background)
     }

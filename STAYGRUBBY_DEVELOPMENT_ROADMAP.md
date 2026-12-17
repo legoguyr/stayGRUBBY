@@ -73,6 +73,7 @@ Product priority lives in Roadmap A; this is the implementation view. "Released"
 
 | Feature | Status | Notes / dependency |
 | --- | --- | --- |
+| Rank a Dish Recipe box + Grub Rank Recipes view (Dec 16) | Implemented on `claude/project-thread-80zoko` (Mac build/test + owner iPhone pending) | `RecipeIntakeCoordinator` (local `RecipeIntake.json` journal per account library; reuses `RecipePasteRequest` and `recipes save`), `RecipeIntakeCard`, `FoodBibleView` embedded under Grub Rank's header (`GrubRankSection.recipes`), `StayGrubbyTab.bible` removed, `GrubRankRequest.section`. Client only; no contract change. Blocker for cross-device original text: additive `recipe_content` field (owner migration approval) |
 | The Pass card, comments sheet, Dish Details, Previous Cooks | Integrated (pending iPhone) | Exact `dishKey` integrated by Codex (d26b56c) |
 | One canonical description per Cook ↔ Pass caption | Verified local model/sync/backend; nil-default follow-up tested against Claude `c1d6eab` (29 native tests / 33 executions) | Supersedes Dish-wide text/fanout; Claude UI binding/correction integrated in accepted main; backend **deployed** Nov 21 (`20261121161925`); Build 7 owner acceptance recorded in the release gate ([contract](COOK_DESCRIPTION_INTEGRITY.md)) |
 | Standard Delete wording | Verified | Replaces "86" in actions and confirmations |

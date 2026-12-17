@@ -7,10 +7,10 @@ nonisolated enum RankingsDisplayMode: String, CaseIterable, Identifiable {
     static let preferenceKey = "StayGrubby.rankingsDisplayMode.v1"
 }
 /// A request to show Grub Rank in a given view (My Kitchen statistics): the view is applied, visible in
-/// the All Cooks toggle, with search, filters and sort reset so the list matches the count tapped.
+/// the Dishes · All Cooks · Recipes selector, with search, filters and sort reset so the list matches the count tapped.
 struct GrubRankRequest: Equatable {
     let id = UUID()
-    let mode: RankingsDisplayMode
+    let section: GrubRankSection
 }
 @MainActor enum RankingsDisplayPreferences {
     static var defaults: UserDefaults {
@@ -47,7 +47,9 @@ struct GrubRankRequest: Equatable {
 /// Grub Rank’s three views (owner, December 11, 2026): Dishes (one row per Dish, its best cook), All Cooks
 /// (every ranked cook) and Grub Folders (Smart Collections, gated).
 nonisolated enum GrubRankSection: String, CaseIterable, Identifiable {
-    case dishes, cooks, folders
+    // Recipes (owner decision, December 16, 2026) replaces the Food Bible tab: every Dish with a Recipe,
+    // cooked or not. Folders stays last and only appears while its gate is on.
+    case dishes, cooks, recipes, folders
     var id: String { rawValue }
-    var title: String { switch self { case .dishes: "Dishes"; case .cooks: "All Cooks"; case .folders: DishVariationCopy.plural } }
+    var title: String { switch self { case .dishes: "Dishes"; case .cooks: "All Cooks"; case .recipes: "Recipes"; case .folders: DishVariationCopy.plural } }
 }
