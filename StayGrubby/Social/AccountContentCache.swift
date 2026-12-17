@@ -25,7 +25,17 @@ import CryptoKit
     private var dishRecipes: [UUID: CachedRead<Recipe?>] = [:]
     /// Only the first exact-Dish page per source post and order. Pagination lives in the open screen.
     private var sharedCookPages: [SharedCookCacheKey: CachedRead<SharedCookPage>] = [:]
+    /// The first comments page per post, so reopening a sheet shows its comments at once. Bounded.
+    private var commentPages: [UUID: CachedRead<CommentsSnapshot>] = [:]
+    /// Posts whose shared photo or avatar the server confirmed this viewer may see, and when.
+    /// See `AuthorizedRemoteImage` (speed pass, December 16, 2026).
+    private var imageGrants: [String: Date] = [:]
+    private var recipeDescriptors: [UUID: RecipePhotoDescriptor] = [:]
     private var inFlight: [String: Task<Data, Error>] = [:]
+    static let commentPagesLimit = 40
+    static let imageGrantLimit = 2_000
+    /// How long a confirmed photo permission is reused before the server is asked again.
+    static let imageGrantAge: TimeInterval = 300
     static let dishRecipeLimit = 200
     static let sharedCookPagesLimit = 30
 
@@ -38,18 +48,81 @@ import CryptoKit
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: .socialContentChanged, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.invalidateRecipes(); self?.pass.invalidate(); self?.invalidateSharedCooks() }
+                MainActor.assumeIsolated {
+                    self?.invalidateRecipes(); self?.pass.invalidate(); self?.invalidateSharedCooks()
+                    self?.invalidateComments(); self?.revokeImageGrants()
+                }
+            },
+            // Leaving and returning to the app asks the server again before any cached photo is reused.
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.revokeImageGrants() }
+            },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.revokeImageGrants() }
             },
             center.addObserver(forName: .recipeSavesChanged, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.savedRecipes.invalidate() }
             },
-            center.addObserver(forName: .socialEngagementChanged, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.pass.invalidate(); self?.invalidateSharedCooks() }
+            center.addObserver(forName: .socialEngagementChanged, object: nil, queue: .main) { [weak self] notice in
+                // A notice that carries the fresh post patches it in place and keeps The Pass fresh
+                // (a Hands tap no longer costs a full feed reload); anything else withdraws freshness.
+                let updated = notice.object as? SocialPost
+                MainActor.assumeIsolated {
+                    if let updated { self?.patchPass(with: updated) } else { self?.pass.invalidate() }
+                    self?.invalidateSharedCooks()
+                }
             },
         ]
     }
     deinit { for observer in observers { NotificationCenter.default.removeObserver(observer) } }
 
+    func comments(_ postID: UUID) -> CachedRead<CommentsSnapshot>? { commentPages[postID] }
+    func storeComments(_ snapshot: CommentsSnapshot, for postID: UUID, now: Date = .now) {
+        if commentPages[postID] == nil, commentPages.count >= Self.commentPagesLimit,
+           let oldest = commentPages.min(by: { ($0.value.fetchedAt ?? .distantPast) < ($1.value.fetchedAt ?? .distantPast) })?.key {
+            commentPages.removeValue(forKey: oldest)
+        }
+        commentPages[postID] = CachedRead(value: snapshot, fetchedAt: now)
+    }
+    func removeComments(_ postID: UUID) { commentPages.removeValue(forKey: postID) }
+    func invalidateComments() { for key in commentPages.keys { commentPages[key]?.invalidate() } }
+
+    /// True while a server permission for this photo is recent enough to reuse.
+    func hasImageGrant(_ key: String, now: Date = .now) -> Bool {
+        guard let granted = imageGrants[key] else { return false }
+        let age = now.timeIntervalSince(granted)
+        return age >= 0 && age < Self.imageGrantAge
+    }
+    func recordImageGrant(_ key: String, now: Date = .now) {
+        if imageGrants.count >= Self.imageGrantLimit { imageGrants.removeAll() }
+        imageGrants[key] = now
+    }
+    func revokeImageGrant(_ key: String) { imageGrants.removeValue(forKey: key) }
+    /// A Recipe photo's descriptor (the server's per-viewer authorization of that photo), reused only
+    /// while its grant is fresh.
+    func recipePhotoDescriptor(_ id: UUID, now: Date = .now) -> RecipePhotoDescriptor? {
+        guard hasImageGrant(Self.recipeDescriptorKey(id), now: now) else { return nil }
+        return recipeDescriptors[id]
+    }
+    func storeRecipePhotoDescriptor(_ descriptor: RecipePhotoDescriptor, now: Date = .now) {
+        if recipeDescriptors.count >= Self.imageGrantLimit { recipeDescriptors.removeAll() }
+        recipeDescriptors[descriptor.id] = descriptor
+        recordImageGrant(Self.recipeDescriptorKey(descriptor.id), now: now)
+        // The descriptor read is the server's authorization of this viewer for the photo itself.
+        recordImageGrant(AuthorizedRemoteImage.grantKey("recipe-photos", descriptor.path), now: now)
+    }
+    func forgetRecipePhotoDescriptor(_ id: UUID) {
+        recipeDescriptors.removeValue(forKey: id); revokeImageGrant(Self.recipeDescriptorKey(id))
+    }
+    private static func recipeDescriptorKey(_ id: UUID) -> String { "recipe-descriptor/\(id.uuidString.lowercased())" }
+    func revokeImageGrants() { imageGrants.removeAll() }
+
+    /// Replaces one post in The Pass's cached first page without touching its freshness.
+    func patchPass(with post: SocialPost) {
+        guard var snapshot = pass.value, let index = snapshot.posts.firstIndex(where: { $0.id == post.id }) else { return }
+        snapshot.posts[index] = post
+        pass.value = snapshot
+    }
     func dishRecipe(_ dishID: UUID) -> CachedRead<Recipe?>? { dishRecipes[dishID] }
     func storeDishRecipe(_ recipe: Recipe?, for dishID: UUID, now: Date = .now) {
         if dishRecipes[dishID] == nil, dishRecipes.count >= Self.dishRecipeLimit,
@@ -98,6 +171,13 @@ struct CachedRead<Value> {
     mutating func store(_ next: Value, now: Date = .now) { value = next; fetchedAt = now }
     /// Keeps the value for display; only its freshness is withdrawn.
     mutating func invalidate() { if fetchedAt != nil { fetchedAt = .distantPast } }
+}
+
+/// A post's first comments page, with the post it was loaded with.
+struct CommentsSnapshot {
+    var post: SocialPost
+    var comments: [SocialComment]
+    var hasMore: Bool
 }
 
 /// The Pass's first page and the viewer context it was loaded with.

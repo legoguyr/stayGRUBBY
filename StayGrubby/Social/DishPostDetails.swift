@@ -63,7 +63,10 @@ struct SocialPostDetailView: View {
             if next == .active, loadedAt.map({ Date().timeIntervalSince($0) > AccountContentCache.maximumAge }) ?? true { Task { await load() } }
         }
         .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
-        .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { _ in Task { await load() } }
+        .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { notice in
+            if let updated = SocialEngagementOptimism.post(from: notice), updated.id == postID { post = updated; return }
+            Task { await load() }
+        }
         .onDisappear { generation = UUID() }
         .sheet(isPresented: $showingComments, onDismiss: { Task { await load() } }) { SocialCommentsView(postID: postID) }
         .sheet(item: $person, onDismiss: { Task { await load() } }) { person in
