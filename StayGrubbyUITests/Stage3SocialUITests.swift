@@ -65,7 +65,8 @@ final class Stage3SocialUITests: StayGrubbyUITestCase {
         XCTAssertTrue(recipe.waitForExistence(timeout: 8)); recipe.tap()
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8)); XCTAssertEqual(app.recipeReaderTitle, "Lemon Soup Recipe")
         app.navigationBars.buttons["Tickets"].tap()
-        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "1 New Ticket")
+        // Opening Tickets already marked every Ticket read (owner decision, December 16, 2026).
+        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "0 New Tickets")
         let post = app.buttons["notification-50000000-0000-0000-0000-000000000008"]
         XCTAssertTrue(post.waitForExistence(timeout: 8)); post.tap()
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8))

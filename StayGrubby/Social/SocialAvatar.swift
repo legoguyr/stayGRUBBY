@@ -27,10 +27,15 @@ struct SocialAvatar: View {
     @State private var loaded: UIImage?
     @State private var loadedPath: String?
     private var cacheKey: String? { path.map { "avatar-image/\($0)" } }
+    /// A recently authorized decoded avatar, shown in the first frame.
+    private var instant: UIImage? {
+        guard let path, let key = cacheKey else { return nil }
+        return AuthorizedRemoteImage.cachedImage(key: key, action: .avatarDownload(path: path), cache: cache)
+    }
     var body: some View {
         ZStack {
             SGTheme.ColorToken.accent.opacity(0.12)
-            if let image = preview.flatMap(UIImage.init(data:)) ?? (loadedPath == path ? loaded : nil) {
+            if let image = preview.flatMap(UIImage.init(data:)) ?? (loadedPath == path ? loaded : nil) ?? instant {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 let initials = SocialAvatarRules.initials(name)
@@ -40,15 +45,15 @@ struct SocialAvatar: View {
         }.foregroundStyle(SGTheme.ColorToken.primaryText).frame(width: size, height: size).clipShape(Circle())
             .overlay(Circle().strokeBorder(SGTheme.ColorToken.border))
             .accessibilityHidden(true)
-            .modifier(RemoteImageRefresh { loaded = nil; loadedPath = nil; refresh = UUID() })
+            .modifier(RemoteImageRefresh { clears in if clears { loaded = nil; loadedPath = nil }; refresh = UUID() })
             .task(id: "\(path ?? "")/\(refresh)") {
-                loaded = nil; loadedPath = nil
-                guard let path, let media, let key = cacheKey else { return }
+                if loadedPath != path { loaded = nil; loadedPath = nil }
+                guard let path, let media, let key = cacheKey else { loaded = nil; loadedPath = nil; return }
                 do {
                     let image = try await AuthorizedRemoteImage.load(key: key, action: .avatarDownload(path: path), cache: cache, media: media)
                     try Task.checkCancellation()
                     loaded = image; loadedPath = path
-                } catch { }
+                } catch { if !Task.isCancelled { loaded = nil; loadedPath = nil } }
             }
     }
 }

@@ -85,20 +85,25 @@ struct SocialPhoto: View {
     @State private var image: UIImage?
     @State private var imagePath: String?
     private var cacheKey: String? { path.map { "post-image/\($0)" } }
+    /// A recently authorized decoded photo, shown in the first frame (no placeholder flash while scrolling).
+    private var instant: UIImage? {
+        guard let path, let key = cacheKey else { return nil }
+        return AuthorizedRemoteImage.cachedImage(key: key, action: .download(path: path), cache: cache)
+    }
     var body: some View {
         Group {
-            if let shown = (imagePath == path ? image : nil) { Image(uiImage: shown).resizable().scaledToFill() }
+            if let shown = (imagePath == path ? image : nil) ?? instant { Image(uiImage: shown).resizable().scaledToFill() }
             else { SGPhotoPlaceholder() }
         }.clipped().accessibilityHidden(true)
-            .modifier(RemoteImageRefresh { image = nil; imagePath = nil; refresh = UUID() })
+            .modifier(RemoteImageRefresh { clears in if clears { image = nil; imagePath = nil }; refresh = UUID() })
             .task(id: "\(path ?? "")/\(refresh)") {
-                image = nil; imagePath = nil
-                guard let path, let media, let key = cacheKey else { return }
+                if imagePath != path { image = nil; imagePath = nil }
+                guard let path, let media, let key = cacheKey else { image = nil; imagePath = nil; return }
                 do {
                     let decoded = try await AuthorizedRemoteImage.load(key: key, action: .download(path: path), cache: cache, media: media)
                     try Task.checkCancellation()
                     image = decoded; imagePath = path
-                } catch { if !Task.isCancelled { image = nil } }
+                } catch { if !Task.isCancelled { image = nil; imagePath = nil } }
             }
     }
 }

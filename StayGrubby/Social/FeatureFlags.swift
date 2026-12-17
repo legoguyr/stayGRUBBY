@@ -28,6 +28,12 @@ nonisolated enum FeatureFlag: String, CaseIterable, Sendable {
     /// and `api.staff_status` on the hosted project. The flag only allows the one staff-status read; the row
     /// appears only for a current admin or moderator, and the server checks every moderation action.
     case staffModeration = "staff_moderation"
+
+    /// Built and server-enabled features the owner has hidden in the app for now. The server flag and every
+    /// stored value stay untouched; the app simply treats the flag as off, so every entry point disappears.
+    /// To bring one back, remove it here. Grub Folders: hidden December 16, 2026 (owner), not deleted;
+    /// existing folder labels stay on each Dish and sync as before.
+    static let hiddenInApp: Set<FeatureFlag> = [.dishCollections]
 }
 
 /// Approved legal documents on staygrubby.com. Shown only with `FeatureFlag.legalTerms`; the text itself is
@@ -41,7 +47,7 @@ nonisolated struct FeatureFlags: Equatable, Sendable {
     var enabled: Set<String> = []
     static let off = FeatureFlags()
     func isOn(_ flag: FeatureFlag) -> Bool {
-        if enabled.contains(flag.rawValue) { return true }
+        if enabled.contains(flag.rawValue) && !FeatureFlag.hiddenInApp.contains(flag) { return true }
         #if DEBUG
         // Isolated UI-test/review stores only (`--feature-flag <key>`); compiled out of Release.
         return DebugReviewConfiguration.current.featureFlags.contains(flag.rawValue)

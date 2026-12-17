@@ -66,15 +66,20 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         notifications(app)
         XCTAssertTrue(app.buttons["notification-50000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
     }
-    @MainActor func testNotificationReadAllAtLightAccessibilitySize() throws {
+    /// Opening Tickets marks them all read; there is no Mark All Read button (owner decision, December 16, 2026).
+    @MainActor func testOpeningTicketsMarksAllReadAtLightAccessibilitySize() throws {
         let app = launch(["--test-light", "--test-large-type"]); notifications(app)
         let unread = app.staticTexts["notifications-unread"]
-        XCTAssertTrue(unread.waitForExistence(timeout: 8)); XCTAssertEqual(unread.label, "6 New Tickets")
+        XCTAssertTrue(unread.waitForExistence(timeout: 8)); XCTAssertEqual(unread.label, "6 New Tickets", "This visit still shows how many were new")
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Notifications light accessibility size"; shot.lifetime = .keepAlways; add(shot)
-        app.buttons["Mark All Read"].tap()
+        XCTAssertFalse(app.buttons["Mark All Read"].exists)
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let bell = app.buttons["notifications-open"]
+        let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '0 unread'"), object: bell)
+        XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 8), .completed)
+        bell.tap()
         let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '0 New Tickets'"), object: unread)
         XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 8), .completed)
-        XCTAssertFalse(app.buttons["Mark All Read"].isEnabled)
     }
     @MainActor func testCookedWithOnlyCurrentFriendsQueuesAfterRanking() throws {
         let app = launch(["--test-dark"]); app.revealCreation(); app.buttons["new-dish"].tap()
@@ -128,6 +133,6 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["notification-50000000-0000-0000-0000-000000000001"].exists)
-        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "1 New Ticket")
+        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "0 New Tickets")
     }
 }
