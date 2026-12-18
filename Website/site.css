@@ -160,7 +160,8 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 
 /* #stayGRUBBY lines (December 18, 2026): a short pun, then the brand tag exactly as spelled, delivery-truck style. */
 .stay { white-space: nowrap; text-transform: none; font-weight: 800; letter-spacing: -.01em; }
-.brand-tag { font-weight: 900; color: var(--accent); }
+.brand-tag { font-weight: 900; color: var(--accent); white-space: nowrap; }
+.step-tag .stay, .feature-tag .stay, .site-footer .stay, .policy .stay { white-space: normal; }
 .eyebrow .stay { letter-spacing: .02em; font-size: 1.1rem; }
 .step-tag, .feature-tag { margin-top: 12px; font-size: 1rem; }
 .step-tag { grid-column: 2; }
@@ -169,6 +170,8 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .stay-band { overflow: hidden; padding: 18px 0; margin-block: 0 24px; font-size: clamp(1.25rem, 3.6vw, 1.75rem); line-height: 1.2; }
 .stay-band.dark { background: var(--ink); color: var(--white); }
 .stay-band.dark .brand-tag { color: var(--red); }
+.stay-band.red { background: var(--red); color: var(--white); }
+.stay-band.red .brand-tag { color: var(--ink); }
 .stay-band.light { background: var(--cream); color: var(--ink); margin-block: 8px 0; }
 .stay-band ul { list-style: none; margin: 0; padding: 0; }
 .stay-track { display: flex; justify-content: center; }
@@ -229,6 +232,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   /* #stayGRUBBY tickers roll like the side of a delivery truck (hover to pause); the download lead-in cycles. */
   .stay-track { justify-content: flex-start; width: max-content; animation: stay-roll 70s linear infinite; }
   .stay-band.reverse .stay-track { animation-direction: reverse; }
+  .stay-band.red .stay-track { animation-duration: 180s; }
   .stay-band:hover .stay-track { animation-play-state: paused; }
   .stay-run.copy { display: block; }
   .rotor span:not(:first-child) { visibility: visible; }

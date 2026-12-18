@@ -198,17 +198,18 @@ class SiteTests(unittest.TestCase):
         # #stayGRUBBY lines (owner direction, December 18, 2026): short puns that always land on the exact brand tag.
         html = (self.output / "index.html").read_text()
         css = (self.output / "assets/site.css").read_text()
-        self.assertEqual(html.count('class="stay-band'), 2)
-        self.assertEqual(html.count('class="stay-band'), html.count('class="stay-band dark" aria-hidden="true"') + html.count('class="stay-band light reverse" aria-hidden="true"'))
-        for line in ["Sauce first. ", "Leftovers? Still ", "Get your hands dirty. ", "Pass the plate. ", "Hands up. "]:
+        self.assertEqual(html.count('class="stay-band'), 3)
+        self.assertEqual(html.count('class="stay-band'), html.count('class="stay-band dark" aria-hidden="true"') + html.count('class="stay-band light reverse" aria-hidden="true"') + html.count('class="stay-band red reverse" aria-hidden="true"'))
+        for line in ["Sauce first. ", "Leftovers? Still ", "Get your hands dirty. ", "Pass the plate. ", "Hands up. ", "Fridge empty? Time to ", "Remember to ", "Eat this to "]:
             self.assertIn(f'<span class="stay">{line}<b class="brand-tag">#stayGRUBBY</b></span>', html)
+        self.assertIn('<span class="stay">Don’t know what’s for dinner? How about <b class="brand-tag">#stayGRUBBY</b> with linguine puttanesca.</span>', html)
         # The brand never changes: no #stay___ variant on any page.
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
             page = (self.output / name).read_text()
             self.assertEqual(re.findall(r"#stay(?!GRUBBY)\w", page.replace("<b>", "").replace("</b>", "")), [], name)
         self.assertNotIn("#stay<b>", html)
         # Screen readers hear one line for the rotating lead-in, never the cycle.
-        self.assertIn('<span class="visually-hidden">Cook it. Rank it. #stayGRUBBY</span>', html)
+        self.assertIn('<span class="visually-hidden">Fridge empty? Time to #stayGRUBBY</span>', html)
         # style-src 'self': no inline styles anywhere.
         self.assertNotIn('style="', html)
         # Motion (ticker roll, lead-in cycle) lives only inside the opt-in motion block.
