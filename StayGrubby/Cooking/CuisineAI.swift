@@ -4,11 +4,12 @@ import SwiftUI
 
 /// Opt-in AI cuisine sorting (owner request, December 13, 2026).
 ///
-/// With the user's consent, Dish names that have no user-set Cuisine are sent in small batches to the
-/// authenticated `cuisine-classify` Edge Function (Google Gemini) and the catalog cuisines it returns
-/// are cached on this device for the account. Only Dish names are sent: never photos, notes, Recipes,
-/// ranks or scores. Results are suggestions: they never overwrite or get saved as the Dish's Cuisine.
-/// Order of precedence everywhere: the user's Cuisine → this AI result → the on-device lexicon.
+/// With the user's consent, the names of cooked Dishes are sent in small batches to the authenticated
+/// `cuisine-classify` Edge Function (Google Gemini) and the catalog cuisines it returns (up to three per
+/// Dish) are cached on this device for the account. Only Dish names are sent: never photos, notes,
+/// Recipes, ranks or scores. Results are suggestions: they never overwrite or get saved as the Dish's
+/// Cuisine. A Dish counts under the user's Cuisine plus these AI cuisines (December 17, 2026); with no
+/// user Cuisine, under the AI cuisines, else the on-device lexicon.
 @MainActor @Observable final class CuisineAI {
     static let shared = CuisineAI()
     static let batchSize = 50
@@ -28,7 +29,9 @@ import SwiftUI
 
     // MARK: Per-account storage (UserDefaults, removed with the account and on Turn Off)
     nonisolated static func consentKey(_ scope: String) -> String { "staygrubby.cuisine-ai-consent.v1.\(scope)" }
-    nonisolated static func resultsKey(_ scope: String) -> String { "staygrubby.cuisine-ai-results.v1.\(scope)" }
+    /// v2 (December 17, 2026): wider catalog and prompt, so every name is asked again once.
+    nonisolated static func resultsKey(_ scope: String) -> String { "staygrubby.cuisine-ai-results.v2.\(scope)" }
+    nonisolated static func legacyResultsKeys(_ scope: String) -> [String] { ["staygrubby.cuisine-ai-results.v1.\(scope)"] }
     nonisolated static func validScope(_ scope: String?) -> String? {
         guard let scope, scope.hasPrefix("account.") || scope.hasPrefix("development.") else { return nil }
         return scope
@@ -37,6 +40,7 @@ import SwiftUI
     nonisolated static func removeStoredData(accountID: UUID, defaults: UserDefaults = .standard) {
         let scope = "account.\(accountID.uuidString.lowercased())"
         defaults.removeObject(forKey: consentKey(scope)); defaults.removeObject(forKey: resultsKey(scope))
+        legacyResultsKeys(scope).forEach(defaults.removeObject(forKey:))
     }
 
     func activate(scope newScope: String?) {
@@ -45,6 +49,7 @@ import SwiftUI
         scope = valid; lastFailure = nil; isWorking = false
         guard let valid else { isConsented = false; results = [:]; return }
         isConsented = defaults.bool(forKey: Self.consentKey(valid))
+        Self.legacyResultsKeys(valid).forEach(defaults.removeObject(forKey:))
         results = (defaults.dictionary(forKey: Self.resultsKey(valid)) as? [String: [String]]) ?? [:]
     }
     func turnOn() {
@@ -54,6 +59,7 @@ import SwiftUI
     func turnOff() {
         guard let scope else { return }
         defaults.removeObject(forKey: Self.consentKey(scope)); defaults.removeObject(forKey: Self.resultsKey(scope))
+        Self.legacyResultsKeys(scope).forEach(defaults.removeObject(forKey:))
         isConsented = false; results = [:]
     }
 
@@ -66,14 +72,15 @@ import SwiftUI
         return found.isEmpty ? nil : found
     }
 
-    /// Names still to classify: consented, no user Cuisine, not already answered.
-    func pending(_ dishes: [(name: String, hasUserCuisine: Bool)]) -> [String] {
+    /// Names still to classify: consented and not already answered. Dishes with a user Cuisine are
+    /// included too, so they can also count under the other cuisines they belong to.
+    func pending(_ names: [String]) -> [String] {
         guard isConsented else { return [] }
         var seen = Set<String>()
-        return dishes.compactMap { dish in
-            let key = Self.key(dish.name)
-            guard !dish.hasUserCuisine, !key.isEmpty, results[key] == nil, seen.insert(key).inserted else { return nil }
-            let clean = dish.name.unicodeScalars.map { CharacterSet.controlCharacters.contains($0) ? " " : String($0) }.joined()
+        return names.compactMap { name in
+            let key = Self.key(name)
+            guard !key.isEmpty, results[key] == nil, seen.insert(key).inserted else { return nil }
+            let clean = name.unicodeScalars.map { CharacterSet.controlCharacters.contains($0) ? " " : String($0) }.joined()
             return String(clean.trimmingCharacters(in: .whitespacesAndNewlines).prefix(100))
         }
     }
@@ -129,7 +136,7 @@ struct CuisineAIRefresh: ViewModifier {
     @Environment(\.cuisineClassifyRequest) private var request
     private var ai: CuisineAI { .shared }
     func body(content: Content) -> some View {
-        let pending = ai.pending(dishes.filter { !$0.attempts.isEmpty }.map { ($0.name, $0.cuisine != nil) })
+        let pending = ai.pending(dishes.filter { !$0.attempts.isEmpty }.map(\.name))
         content
             .task(id: scope) { ai.activate(scope: scope) }
             .task(id: pending) { await ai.classify(pending, request: request) }

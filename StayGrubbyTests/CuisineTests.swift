@@ -5,8 +5,8 @@ import Testing
 
 @MainActor struct CuisineTests {
     @Test func catalogHasStableUniqueIDsSeparateFromTags() {
-        #expect(CuisineCatalog.predefined.count == 26)
-        #expect(Set(CuisineCatalog.predefined.map(\.id)).count == 26)
+        #expect(CuisineCatalog.predefined.count == 37)
+        #expect(Set(CuisineCatalog.predefined.map(\.id)).count == 37)
         #expect(CuisineCatalog.resolve("Italian") == Cuisine(id: "italian", label: "Italian"))
         #expect(CuisineCatalog.resolve("Not a catalog cuisine")?.id.hasPrefix("custom:") == true)
     }
@@ -26,7 +26,8 @@ import Testing
         #expect(CuisineCatalog.resolve("---") == nil)
         #expect(CuisineCatalog.resolve(String(repeating: "a", count: 81)) == nil)
         #expect(CuisineCatalog.resolve("Cajun & Creole")?.id == "cajun-creole")
-        #expect(CuisineCatalog.options(saved: [value, value]).count == 27)
+        #expect(CuisineCatalog.options(saved: [value, value]).count == 38)
+        #expect(CuisineCatalog.resolve("Tex-Mex")?.id == "tex-mex" && CuisineCatalog.resolve("Irish")?.id == "british-irish")
     }
 
     @Test func dishEditsInheritanceAndFiltersNeverChangeRankingEvidence() throws {
