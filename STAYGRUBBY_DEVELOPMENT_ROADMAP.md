@@ -57,7 +57,7 @@ Reuse before building (AGENTS.md "Reuse Before Reinvention"). Current shared pie
 | `RecipeLibraryService`, `RecentlyDeletedRecipesView` | Social/RecentlyDeletedRecipes.swift | Unlink, Recently Deleted, Restore, Delete Permanently |
 | `RecipeDishChooser` | Social/RecipeHistory.swift | Choose a Dish (relink) on the shared Dish picker; replaces the unused cook linker |
 | `SupabaseAccountBackend.socialEndpoints` | Social/SocialTransport.swift | Every `api` RPC the app may call; `SocialEndpointAllowlistTests` scans the sources for endpoints the app uses |
-| `TutorialPage`, `TutorialIllustration`, `TutorialView`, `FirstRunTutorial` | Tutorial/ | First-run kitchen tour, Settings replay, reusable marketing stills (UI_ARCHITECTURE "First run") |
+| `TutorialPage`, `TutorialIllustration`, `TutorialView`, `FirstRunTutorial` | Tutorial/ | First-run kitchen tour (four main things: The Pass, Grub Rank, Recipes, Sous Chefs; December 18, 2026, implemented), Settings replay, reusable marketing stills (UI_ARCHITECTURE "First run") |
 | `FirstRunPreview`, `PreviewSocialBackend` | Tutorial/ | Debug-only first-run preview with in-memory profile setup (Settings › Developer Tools — Debug Only; [V1_RELEASE_GATE](V1_RELEASE_GATE.md#debug-only-first-run-preview)) |
 | `WelcomeIntroduction`, `GrubRankEmptyState` | Accounts/AuthenticationGateView.swift, Views/Cooking/CookingRankingView.swift | Real Welcome opening and empty Grub Rank, shared with the preview |
 | `check_release_excludes_preview.sh` | DevelopmentTools/ | Release, and any archive passed to it, contains no Debug-only preview code |

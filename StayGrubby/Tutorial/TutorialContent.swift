@@ -5,47 +5,54 @@ import SwiftUI
 /// `TutorialIllustration` with `ImageRenderer`). Nothing here reads or writes the library, ranks anything
 /// or makes a request: every name and score below is illustrative.
 nonisolated enum TutorialPage: Int, CaseIterable, Identifiable, Sendable {
-    case dishAndCooks, thisOrThat, grubRank, foodBibleAndPass
+    /// The four main things, in tab order (owner steer, December 18, 2026): The Pass, ranking a Dish,
+    /// Recipes (the one Recipe box) and Sous Chefs.
+    case thePass, ranking, recipes, sousChefs
 
     var id: Int { rawValue }
     var eyebrow: String {
         switch self {
-        case .dishAndCooks: "Cook it"
-        case .thisOrThat: "Rank it"
-        case .grubRank: "Grub Rank"
-        case .foodBibleAndPass: "Keep it · Share it"
+        case .thePass: "The Pass"
+        case .ranking: "Grub Rank"
+        case .recipes: "Recipes"
+        case .sousChefs: "Sous Chefs"
         }
     }
     var title: String {
         switch self {
-        case .dishAndCooks: "One Dish. Every cook."
-        case .thisOrThat: "This or that?"
-        case .grubRank: "Your food, ranked."
-        case .foodBibleAndPass: "Save it. Show it off."
+        case .thePass: "Fresh off The Pass."
+        case .ranking: "This or that?"
+        case .recipes: "One box. Any Recipe."
+        case .sousChefs: "Bring your Sous Chefs."
         }
     }
     var message: String {
         switch self {
-        case .dishAndCooks:
-            "A Dish is what you make, like Rack of Lamb. Every time you make it is a cook, with its own score and photos."
-        case .thisOrThat:
-            "After a cook, pick between two things you’ve made. No stars, no sliders. Just this or that."
-        case .grubRank:
-            "Your picks build your Grub Rank. Your top three are your Signature Dishes."
-        case .foodBibleAndPass:
-            "Keep your Recipes in Grub Rank. Proud of a cook? Post it to The Pass for your Sous Chefs to Give Hands 🙌."
+        case .thePass:
+            "The Pass shows what your Sous Chefs are cooking. Post a cook you’re proud of and they can Give Hands 🙌 and comment."
+        case .ranking:
+            "Rank a Dish by picking between two things you’ve made. No stars, no sliders. Your picks build your Grub Rank, and your top three are your Signature Dishes."
+        case .recipes:
+            "Paste or type your Recipe in one box, any way you like. Even a quick paragraph works. We turn it into ingredients and steps for you to check."
+        case .sousChefs:
+            "Find friends by their @username and send a Request. Once you’re Sous Chefs, their cooks land on The Pass, and you can Tag a Sous Chef 🧑‍🍳 when you cook together."
         }
     }
     /// VoiceOver description of the illustration (the copy above stays the primary explanation).
     var illustrationLabel: String {
         switch self {
-        case .dishAndCooks: "Example: the Dish Rack of Lamb with three cooks: Grilled, Sous Vide and Herb-Crusted Rack of Lamb."
-        case .thisOrThat: "Example: Mushroom Risotto or Pan-Seared Duck Breast. One is chosen."
-        case .grubRank: "Example Grub Rank: Rack of Lamb, Mushroom Risotto, Pan-Seared Duck Breast and Chicken Piccata, the top three marked as Signature Dishes."
-        case .foodBibleAndPass: "Example: the Herb-Crusted Rack of Lamb Recipe in Grub Rank and that cook posted to The Pass with Hands."
+        case .thePass: "Example: a Sous Chef’s Herb-Crusted Rack of Lamb on The Pass, getting Hands."
+        case .ranking: "Example: Mushroom Risotto or Pan-Seared Duck Breast. One is chosen."
+        case .recipes: "Example: a simple tomato sauce typed as one paragraph in the Recipe box, turned into a Recipe with \(Self.exampleRecipeSummary)."
+        case .sousChefs: "Example: sending a Request to @maya, becoming Sous Chefs, then tagging her on a cook."
         }
     }
     var isLast: Bool { self == Self.allCases.last }
+
+    /// The Recipes page shows what you can write in the Recipe box: one plain paragraph.
+    static let exampleRecipeText = "Warm some olive oil, add 3 sliced garlic cloves for a minute, then a 28 oz can of crushed tomatoes, a pinch of salt and chili flakes. Simmer 20 minutes and finish with torn basil."
+    static let exampleRecipeTitle = "Simple Tomato Sauce"
+    static let exampleRecipeSummary = "6 ingredients · 4 steps"
 }
 
 /// Once per account (Build 7). A genuinely new account (setup required: no cooks, no username) is marked

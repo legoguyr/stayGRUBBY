@@ -170,11 +170,12 @@ Rules:
 **First run (Build 7, November 22, 2026; automated acceptance passed, owner physical acceptance pending).** One journey, opening your own kitchen. No new backend, requests or sample data:
 1. **Welcome + Sign in with Apple** (`AuthenticationGateView`): wordmark, headline, the comparison idea and one line; the longer explanations moved into the tour so nothing is said twice.
 2. **Your kitchen · 1–3 of 3** (the setup above): the username's purpose ("Sous Chefs find and tag you by your @username"), private by default, optional photo.
-3. **Kitchen tour** (`Tutorial/`): in the same full-screen cover, four pages with Skip, Next, Back and **Get Started**:
-   - *One Dish. Every cook.*: a Dish and its cooks.
-   - *This or that?*: an interactive pick. Tapping a card records nothing.
-   - *Your food, ranked.*: Grub Rank and Signature Dishes.
-   - *Save it. Show it off.*: Food Bible and The Pass with Sous Chefs and Hands.
+3. **Kitchen tour** (`Tutorial/`): in the same full-screen cover, four pages with Skip, Next, Back and **Get Started**, one per main thing in tab order (owner steer, December 18, 2026; replaces the Build 7 pages *One Dish. Every cook.*, *Your food, ranked.* and *Save it. Show it off.*):
+   - *The Pass · Fresh off The Pass.*: a Sous Chef's cook on The Pass with Give Hands 🙌 and comments.
+   - *Grub Rank · This or that?*: an interactive pick (tapping a card records nothing); the copy covers Grub Rank and Signature Dishes.
+   - *Recipes · One box. Any Recipe.*: the one Recipe box with a plain-paragraph example (a simple tomato sauce) turning into a formatted Recipe (`TutorialPage.exampleRecipeText`).
+   - *Sous Chefs · Bring your Sous Chefs.*: find by @username, Request, become Sous Chefs, Tag a Sous Chef 🧑‍🍳.
+   The tour state key stays `v1`, so accounts that already finished it are not shown the new pages; Settings replay shows them.
    Illustrations use the app's tokens, `SGScore` and tab icons, and Reduce Motion shows the finished state. Content is data (`TutorialPage`); `TutorialIllustration(page:animated: false)` renders stills for the website, Instagram and App Store.
 4. **Grub Rank**: the empty state reads *Your kitchen is open* with one action, **Rank a Dish**.
 
