@@ -4,6 +4,13 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe box polish — December 17, 2026
+
+- [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
+- [x] `recipe-import` version 6 deployed December 18 on the owner's go; hash recorded in supabase/README.
+- [ ] Mac build + focused tests (`RecipeIntakeTests`, `StageFAddRecipeUITests`, `SocialUXUITests`, `OneDishIdentityUITests`).
+- [ ] Owner iPhone check (see thread checklist).
+
 ## Recipes list as Grub Rank rows — December 17, 2026
 
 - [x] Implemented client-only (no data, ranking, calibration, backend or identifier change): Grub Rank → Recipes, Saved Recipes and My Kitchen's Recipes use compact Grub Rank-style rows instead of two-column photo cards. New unit `RecipePhotoLinkTests.recipeRowScoreUsesTheDishsBestRankedCook`; `PassAndPhotoRenditionTests` updated for the removed `.cookbook` photo role.
