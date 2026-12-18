@@ -14,7 +14,7 @@ Owner mix: about **40% short lines** and **60% problem-then-answer and Dish line
 | Problem | Something happens, #stayGRUBBY is the answer | Fridge empty? Time to #stayGRUBBY · Takeout again? Nah. #stayGRUBBY · Burnt it? Try again. #stayGRUBBY |
 | Dish | Problem, then #stayGRUBBY with a real Dish | Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca. · Cold out? #stayGRUBBY with French onion soup. |
 
-The website's line bank is `Website/home.py` (`STAY_LINES`, `STAY_LINES_ALT`, `STAY_ACTION_LINES`, `STAY_DISH_LINES`). This campaign draws from it; add a new line to the website bank too so the site and socials stay one voice.
+Every line comes from the one shared list, [`Marketing/stay-grubby-lines.json`](../stay-grubby-lines.json), which the website also renders from. `build.py` refuses a line that isn't in it, so add new lines there first. The eight Dish lines matched to the owner's photos (braised short rib, herb-crusted lamb chops, butternut squash risotto and others) were added to it with this campaign.
 
 ## Deliverables (`export/`)
 

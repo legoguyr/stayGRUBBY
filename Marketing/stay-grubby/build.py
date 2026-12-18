@@ -18,10 +18,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 KIT, ROOT = HERE.parent, HERE.parent.parent
 sys.path.insert(0, str(ROOT / "Website"))
-import home  # noqa: E402  (BRAND_TAG and the website's illustrative app cards)
+import home  # noqa: E402  (the website's illustrative app cards)
 
-TAG = home.BRAND_TAG
-assert TAG == "#stayGRUBBY"
+# One shared list of #stayGRUBBY lines (Marketing/stay-grubby-lines.json) feeds the website, socials and App Store.
+SHARED = json.loads((KIT / "stay-grubby-lines.json").read_text())
+TAG = SHARED["tag"]
+assert TAG == home.BRAND_TAG == "#stayGRUBBY"
 DATA = json.loads((HERE / "lines.json").read_text())
 PHOTOS, SCREENS = KIT / "real-cooking" / "photos", HERE / "screens"
 BUILD, EXPORT = HERE / "build", HERE / "export"
@@ -38,6 +40,14 @@ def check(text):
     for hit in re.findall(r"#stay\w*", text, flags=re.I):
         if hit != TAG:
             raise ValueError(f"Changed brand tag {hit!r} in: {text}")
+
+
+def in_bank(p):
+    """Every campaign line must come from the shared list, so the site and the socials speak with one voice."""
+    tail = p.get("tail", "")
+    ok = {"lead": p["lead"], "dish": tail} in SHARED["dish"] if tail else p["lead"] in SHARED["short"] + SHARED["problem"]
+    if not ok:
+        raise ValueError(f"Add this line to Marketing/stay-grubby-lines.json first: {p['lead']} {TAG} {tail}".strip())
 
 
 def esc(text):
@@ -59,6 +69,7 @@ def mark(style, cls="mark"):
 def line(p, extra=""):
     lead, tail = p["lead"], p.get("tail", "")
     check(lead + tail)
+    in_bank(p)
     size = len(lead) + len(tail)
     cls = "xlong" if size > 44 else "long" if size > 20 else ""
     tail_html = f'<span class="tail">{esc(tail)}</span>' if tail else ""
@@ -86,6 +97,7 @@ def photo_card(p, fmt):
 
 def store_frame(p):
     check(p["headline"] + p["lead"])
+    in_bank(p)
     shot = next((s for ext in ("png", "jpg") for s in [SCREENS / f'{p["screen"]}.{ext}'] if s.is_file()), None)
     if shot:
         screen = f'<img src="{shot.as_uri()}" alt="">'
