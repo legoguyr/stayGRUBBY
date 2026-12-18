@@ -96,7 +96,7 @@ final class Stage5PolishUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.staticTexts["kitchen-recipes-empty"].waitForExistence(timeout:8));XCTAssertFalse(app.buttons["kitchen-recipes-all"].exists)
     }
     @MainActor func testNewRecipeDefaultAndThePassShowsNoRecipeOnlyActivity() {
-        let app=launch(["--test-light"]);app.tabBars.buttons["Food Bible"].tap();app.buttons["bible-add"].tap();XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8));app.buttons["bible-manual"].tap()
+        let app=launch(["--test-light"]);app.openRecipes();app.tapNewRecipe();XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8));app.buttons["bible-manual"].tap()
         let toggle=app.switches["recipe-sharing"];reach(toggle,app);XCTAssertEqual(toggle.value as? String,"1");app.buttons["recipe-editor-cancel"].tap()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:5));app.buttons["add-recipe-done"].tap() // the Add Recipe sheet closes with Cancel until a Recipe is saved
         // The Pass is Dish/cook activity only: a Sous Chef's new Recipe is not an activity item.

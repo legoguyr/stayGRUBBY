@@ -157,7 +157,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
 
         // Food Bible: the Recipe opens Mushroom Risotto, never Saffron Risotto.
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Mushroom Risotto'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10)); entry.tap()
         // The Recipe opens on its own Dish page; the slider's Dish tab is that Dish (no separate "Dish details" row).
@@ -214,7 +214,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         let ok = app.alerts.buttons["OK"]; if ok.waitForExistence(timeout: 5) { ok.tap() }
         XCTAssertTrue(app.buttons["dish-link-recipe"].waitForExistence(timeout: 10), "The Dish no longer has a Recipe")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Butternut'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10), "The unlinked Recipe is still in Food Bible")
 
@@ -256,7 +256,7 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         // The fixture's server state is on disk: the restored Recipe survives relaunch.
         app.terminate(); app.launchWithReviewOptions()
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         XCTAssertTrue(entry.waitForExistence(timeout: 10), "The restored Recipe survives relaunch")
     }
 }

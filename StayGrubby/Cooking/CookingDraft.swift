@@ -5,6 +5,8 @@ import Foundation
     var cuisine: Cuisine?
     var category: DishCategory = .main
     var cookedAt: Date? = .now
+    /// True while the cook date came from the chosen photo's capture date and the owner hasn't changed it.
+    var cookedAtFromPhoto = false
     /// True when Diet/Contains were preselected from a Recipe as written; shown for confirmation.
     var prefilledFromRecipe = false
     var versionTitle = ""
@@ -68,6 +70,16 @@ import Foundation
         guard preservesLegacyDescription, value.attemptID == descriptionAttemptID, value.publicDescription == nil else { return }
         publicDescription = value.effectiveDescription ?? ""
         initialPublicDescription = publicDescription
+    }
+    /// Choosing a photo dates the cook automatically from when the photo was taken (owner request,
+    /// December 16, 2026). A photo without a capture date leaves the current date alone.
+    mutating func usePhoto(_ photo: PreparedCookingPhoto) {
+        pendingPhoto = photo
+        removeExistingPhoto = false
+        if let capturedAt = photo.capturedAt {
+            cookedAt = capturedAt
+            cookedAtFromPhoto = true
+        }
     }
     var validForRanking: Bool { !cleanDishName.isEmpty && cookedAt != nil && validDishText }
     var hasPhoto: Bool { pendingPhoto != nil || (existingPhoto != nil && !removeExistingPhoto) }

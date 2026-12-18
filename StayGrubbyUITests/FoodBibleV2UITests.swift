@@ -8,8 +8,8 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
         app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20)); openBible(app); return app
     }
     @MainActor private func openBible(_ app: XCUIApplication) {
-        for _ in 0..<3 { app.tabBars.buttons["Food Bible"].tap(); if app.textFields["bible-search"].waitForExistence(timeout:3) { break } }
-        XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout:8))
+        for _ in 0..<3 { app.openRecipes(); if app.textFields["bible-search"].waitForExistence(timeout:3) { break } }
+        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:8))
     }
     @MainActor private func reach(_ element: XCUIElement, app: XCUIApplication) {
         for _ in 0..<20 {
@@ -24,7 +24,7 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
     @MainActor private func screenshot(_ app: XCUIApplication, _ name: String) { let a = XCTAttachment(screenshot:app.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a) }
     @MainActor func testFirstUseDisclosureCancelManualAndDurableAcknowledgement() {
         let app = launch("--test-light")
-        app.buttons["bible-add"].tap(); app.buttons["bible-import"].tap()
+        app.tapNewRecipe(); app.buttons["bible-import"].tap()
         XCTAssertTrue(app.buttons["recipe-disclosure-continue"].waitForExistence(timeout:8)); XCTAssertFalse(app.textViews["recipe-import-text"].exists)
         screenshot(app,"Paste Recipe first-use disclosure light")
         app.buttons["recipe-import-cancel"].tap(); app.buttons["bible-import"].tap()
@@ -34,12 +34,12 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["recipe-disclosure-continue"].waitForExistence(timeout:8)); app.buttons["recipe-disclosure-continue"].tap()
         XCTAssertTrue(app.textViews["recipe-import-text"].waitForExistence(timeout:8)); XCTAssertFalse(app.switches["recipe-import-consent"].exists)
         app.terminate(); app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20)); openBible(app)
-        app.buttons["bible-add"].tap(); app.buttons["bible-import"].tap()
+        app.tapNewRecipe(); app.buttons["bible-import"].tap()
         XCTAssertTrue(app.textViews["recipe-import-text"].waitForExistence(timeout:8)); XCTAssertFalse(app.buttons["recipe-disclosure-continue"].exists)
     }
     @MainActor func testStandaloneSaveEditHistoryRestoreForkAndRelaunch() {
         let app = launch("--test-dark")
-        app.buttons["bible-add"].tap(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
+        app.tapNewRecipe(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
         let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout:8)); title.tap(); title.typeText("Independent Soup"); app.buttons["recipe-keyboard-done"].tap(); app.buttons["recipe-save"].tap(); app.skipRankPrompt()
         let card = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'bible-entry-'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout:8)); let identity = card.identifier; card.tap(); app.revealRecipeActions(); XCTAssertTrue(app.buttons["recipe-edit"].waitForExistence(timeout: 8))
@@ -54,7 +54,7 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
     }
     @MainActor func testRecipePhotoSaveRemoveAndServingProjection() {
         let app = launch("--test-light")
-        app.buttons["bible-add"].tap(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
+        app.tapNewRecipe(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
         let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout:8)); title.tap(); title.typeText("Photo Soup"); app.buttons["recipe-keyboard-done"].tap()
         app.buttons["recipe-photo-fixture"].tap()
         let yield = app.textFields["recipe-yield"]; reach(yield,app:app); yield.tap(); yield.typeText("Serves 4"); app.buttons["recipe-keyboard-done"].tap()
@@ -75,7 +75,7 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
     /// yield and pasted bulleted ingredients still scales, from a starting count the reader can change.
     @MainActor func testRecipeWithoutYieldScalesFromAStartingPointAndPastedBulletsAreClean() {
         let app = launch("--test-light")
-        app.buttons["bible-add"].tap(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
+        app.tapNewRecipe(); XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout:8)); app.buttons["bible-manual"].tap()
         let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout:8)); title.tap(); title.typeText("Bullet Stew"); app.buttons["recipe-keyboard-done"].tap()
         let paste = app.buttons.matching(identifier:"recipe-paste-ingredients").firstMatch; reach(paste,app:app); paste.tap()
         let input = app.textViews["bulk-ingredient-text"]; XCTAssertTrue(input.waitForExistence(timeout:5)); input.tap()

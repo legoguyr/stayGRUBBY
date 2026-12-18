@@ -4,6 +4,13 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
+
+- [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.
+- [ ] Mac build, new unit `RecipeIntakeTests`, updated `DishOrganizationTests` and the UI tests moved from the Food Bible tab to Grub Rank → Recipes (`openRecipes()` / `tapNewRecipe()`), plus new `StageFAddRecipeUITests.testRankADishRecipeBoxKeepsTextAndGoesStraightToRanking`. Not compiled in the cloud container (no Xcode).
+- [ ] Owner iPhone check: tab bar is The Pass · Grub Rank · My Kitchen; Grub Rank shows Dishes · All Cooks · Recipes; + offers New Dish · New Cook · New Recipe; Rank a Dish with pasted Recipe text → ranking starts at once → review card (title, servings, counts) → Looks good / Edit; Dish name unchanged; airplane-mode text formats after reconnecting; skipped review shows Review Recipe on the Dish page.
+- [x] Website copy tracks the current app (December 18, 2026): no Food Bible tab, Recipes in Grub Rank, the one Recipe box, cuisines, cook date from the photo, public-by-default sharing. Marketing (Instagram kit) copy still says Food Bible; update before posting.
+
 ## Reliable background posting to The Pass — December 13, 2026
 
 - [x] Cause: automatic share raced post-save sync commits (server `PT409` "Wait for cooking sync") and was failed on the first try; now waits for drained sync, retries with bounded backoff and reports with a light toast. Client only; no migration or Edge Function.
@@ -20,6 +27,12 @@ Owner decision (December 11): no more TestFlight rounds; the next uploaded build
 - [x] Simulator run (iPhone 17, iOS 27.2, one lane, `agent/claude` branch `claude/app-store-readiness`): unit `PrivacyManifestTests`, `RankingsPresentationTests`, `SharingPresentationTests`, `Stage2OwnerCorrectionTests` 19/19 pass; UI `Stage5PolishUITests` (toolbar ⋯ menu, New Recipe default/The Pass) 2/2, `ReviewEnvironmentUITests` 2/2, `SocialUXUITests.testDefaultOnOverrideOffAndNewVersionUsesCurrentDefault`, `Stage2ProductUITests.testCookEntryDishTextMetadataTaggingAndPersistence` and `ScoreUnlockUITests.testLockedDetailAndCompletionExposePositionsWithoutScoresOrSharePreviews` all pass. One compile fix in the patch (duplicate `search` variable in Stage2ProductUITests renamed `cuisineSearch`).
 - [x] **Score-lock verdict: stale test, no leak.** The only "Score …" text on the locked Dish page is the header's `dish-cook-score` label "Score locked, #1 in Grub Rank" (`DishIdentityHeader` passes a nil score while locked). The test now asserts that header begins with "Score locked" and that no other "Score …" text appears, on both the Dish page and the ranking completion screen. No app, ranking or calibration change.
 - [ ] Owner iPhone check, then App Store Connect entries and submission approval.
+
+## Grub Folders hidden; Tickets read on open — December 16, 2026
+
+- [x] Grub Folders hidden in the app (not deleted) via `FeatureFlag.hiddenInApp`; every folder entry point is gated by `dish_collections`, so none appears. Labels keep syncing unchanged.
+- [x] Opening Tickets marks all read; Mark All Read removed. Unit `FeatureFlagTests`; UI tests updated.
+- [ ] Owner physical acceptance on iPhone.
 
 ## Grub Rank views: Dishes | All Cooks | Grub Folders — December 11, 2026
 
@@ -282,7 +295,7 @@ Record the build, date, device and result here. A failure message on the gate sc
 ## Recommended but deferrable
 
 - Additional device/text-size coverage beyond supported representative checks, low-impact copy/pixel refinements, expanded beta feedback and nonessential analytics.
-- Broader performance profiling only if observed latency/memory/crash evidence warrants it.
+- Broader performance profiling only if observed latency/memory/crash evidence warrants it. The December 16, 2026 speed pass (owner-observed slowness in ranking and comments) is implemented; owner iPhone acceptance pending ([detail](STAYGRUBBY_ARCHITECTURE.md#speed-pass-december-16-2026)).
 - Larger moderation tooling only when necessary scale/operations evidence exists; roles and entitlements remain separate.
 
 ## Post-V1 — not release blockers

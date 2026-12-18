@@ -138,7 +138,12 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 /* Join/Download stays reachable: the homepage header sticks to the top (solid, no glass). */
 .home-header { position: sticky; top: 0; z-index: 20; background: var(--white); width: 100%; padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2)); }
 
-/* Extra card details (Food Bible, Paste Recipe, The Pass examples). */
+/* Extra card details (Recipes, Recipe box, The Pass examples). */
+.segments { display: flex; gap: 2px; background: var(--surface); border-radius: 999px; padding: 3px; margin: 0 0 8px; font-weight: 700; font-size: .78em; }
+.segments span { flex: 1; text-align: center; padding: 4px 6px; border-radius: 999px; color: var(--muted); white-space: nowrap; }
+.segments .on { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(31, 31, 31, .12); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+.tags span { font-size: .78em; font-weight: 700; color: var(--accent); background: var(--surface); border-radius: 999px; padding: 2px 10px; }
 .servings { display: inline-flex; gap: 14px; align-items: center; font-weight: 700; background: var(--surface); border-radius: 999px; padding: 4px 14px; margin: 6px 0 4px; }
 .servings span { color: var(--accent); font-weight: 850; }
 .ingredients li { font-weight: 550; }

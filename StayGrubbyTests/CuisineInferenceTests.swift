@@ -14,7 +14,9 @@ import Testing
         ("Shrimp and Grits", "southern-soul-food"), ("Chicken Gumbo", "cajun-creole"), ("Paella", "spanish"),
         ("Moussaka", "greek"), ("Lamb Tagine", "moroccan"), ("Jollof Rice", "west-african"), ("Chicken Adobo", "filipino"),
         ("Nasi Goreng", "indonesian"), ("Laksa", "malaysian"), ("Doro Wat", "ethiopian"), ("Jerk Chicken", "caribbean"),
-        ("Étouffée", "cajun-creole"), ("Za'atar Chicken", "middle-eastern"), ("katsu curry", "japanese")
+        ("Étouffée", "cajun-creole"), ("Za'atar Chicken", "middle-eastern"), ("katsu curry", "japanese"),
+        ("Ghormeh Sabzi", "persian"), ("Pierogi", "eastern-european"), ("Wiener Schnitzel", "german"),
+        ("Shepherd's Pie", "british-irish"), ("Feijoada", "brazilian"), ("Pastel de Nata", "portuguese"), ("Arepas", "latin-american")
     ])
     func suggestsObviousCuisines(_ name: String, _ id: String) {
         #expect(CuisineInference.suggestion(for: name)?.id == id)
@@ -26,9 +28,13 @@ import Testing
     }
 
     @Test(arguments: [
-        ("Korean Tacos", ["korean", "mexican"]), ("Korean BBQ Tacos", ["korean", "mexican"]), ("Birria Ramen", ["mexican", "japanese"]),
+        ("Korean Tacos", ["korean"]), ("Korean BBQ Tacos", ["korean"]), ("Birria Ramen", ["mexican", "japanese"]),
         ("Thai Green Curry", ["thai"]), ("Japanese Curry", ["japanese"]), ("Kimchi Fried Rice", ["korean"]),
-        ("Sushi Burrito", ["mexican", "japanese"]), ("Butter Chicken Pizza", ["italian", "indian"])
+        ("Sushi Burrito", ["japanese"]), ("Butter Chicken Pizza", ["italian", "indian"]),
+        // December 17, 2026: a word in the name is a hint, and shared dishes count under each tradition.
+        ("Braised Short Ribs", ["jewish", "french"]), ("Brisket", ["american", "jewish"]), ("Tuna Tostadas", ["mexican"]),
+        ("Fish Tacos", ["mexican"]), ("Poke Bowl", ["hawaiian"]), ("Latkes", ["jewish", "eastern-european"]),
+        ("Matzo Ball Soup", ["jewish"]), ("Chicken Fajitas", ["mexican", "tex-mex"]), ("Lomo Saltado", ["peruvian"])
     ])
     func fusionNamesCountUnderEveryNamedCuisine(_ name: String, _ ids: [String]) {
         #expect(Set(CuisineInference.suggestions(for: name).map(\.id)) == Set(ids))
@@ -41,8 +47,9 @@ import Testing
     @Test func suggestionsAreCatalogCuisinesAndPhrasesAreUnique() {
         let ids = Set(CuisineCatalog.predefined.map(\.id))
         #expect(CuisineInference.entries.allSatisfy { ids.contains($0.1) })
+        let pairs = CuisineInference.entries.map { "\($0.0)|\($0.1)" }
+        #expect(Set(pairs).count == pairs.count)                     // A phrase may list several cuisines, once each.
         let phrases = CuisineInference.entries.map(\.0)
-        #expect(Set(phrases).count == phrases.count)
         #expect(phrases.allSatisfy { CuisineCatalog.key($0).lowercased() == $0 })
     }
 
@@ -68,7 +75,7 @@ import Testing
         #expect(norma.dish?.cuisine == nil)                    // Inference is never written.
         #expect(try CookingGraphExport.snapshot(context: f.context) == before)
         #expect(CookingDiscovery.entries(in: f.list, attempts: all).count == 5)
-        #expect(Set(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["mexican"])).map(\.id)) == [tacos.id, fusion.id])
+        #expect(Set(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["mexican"])).map(\.id)) == [tacos.id])   // "Tacos" alone does not make Korean Tacos Mexican.
         #expect(CookingDiscovery.entries(in: f.list, attempts: all, filters: .init(cuisineIDs: ["korean"])).map(\.id) == [fusion.id])
     }
 }

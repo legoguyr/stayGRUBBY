@@ -2,12 +2,12 @@ import SwiftUI
 import SwiftData
 import Supabase
 
-/// Stage F: one Add Recipe flow for Food Bible and Dish Detail (FOOD_ARCHITECTURE §7.1).
+/// Stage F: one Add Recipe flow for Grub Rank → New Recipe and Dish Detail (FOOD_ARCHITECTURE §7.1).
 /// Dish and Recipe are one Dish, so every path ends with the Recipe on exactly one Dish:
-/// - Food Bible: New Dish + Recipe (Paste / Add Manually, then Rank Now or Not Now), or
+/// - New Recipe (Grub Rank +): New Dish + Recipe (Paste / Add Manually, then Rank it now? / Not Now), or
 ///   Add to a Ranked Dish (choose a ranked Dish without a Recipe, then Paste / Add Manually).
 /// - Dish Detail: Paste / Add Manually, or Use a Food Bible Recipe (its uncooked Dish merges
-///   into this Dish's identity).
+///   into this Dish's identity). A Dish with no cooks yet also asks Rank it now? after saving.
 struct AddRecipeFlow: View {
     enum Context { case library, dish(Dish) }
     let context: Context
@@ -65,7 +65,7 @@ struct AddRecipeFlow: View {
     // MARK: Steps
 
     @ViewBuilder private var librarySources: some View {
-        // Food Bible + (Nov 18, 2026): two clear starts. Linking to a ranked Dish is optional and explicit.
+        // New Recipe (Nov 18, 2026): two clear starts. Linking to a ranked Dish is optional and explicit.
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             Text("New Recipe").font(SGTheme.TypeRole.title).accessibilityAddTraits(.isHeader)
             Text("Keep a recipe, whether you’ve cooked it yet or not.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
@@ -95,7 +95,7 @@ struct AddRecipeFlow: View {
         sourceButtons(importID: "dish-recipe-import", manualID: "dish-recipe-manual")
         if !isLibrary {
             Button { usingExisting = true } label: {
-                SGDestinationLabel(title: "Use a Food Bible Recipe", subtitle: "One you saved but haven’t cooked yet", symbol: "book")
+                SGDestinationLabel(title: "Use One of Your Recipes", subtitle: "One you saved but haven’t cooked yet", symbol: "book")
             }.buttonStyle(.plain).accessibilityIdentifier("dish-recipe-existing")
         }
     }
@@ -125,11 +125,13 @@ struct AddRecipeFlow: View {
     /// New Dish + Recipe: offer to rank it now. A Recipe for an existing Dish is finished.
     private func rankPrompt(_ recipe: Recipe) -> some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
-            SGEyebrow(text: "Saved to Food Bible")
+            SGEyebrow(text: "Saved to Recipes")
             Text(localDish(recipe)?.name ?? recipe.content.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
             // Collections belong to the Dish; the Recipe's Dish exists once it's saved (never created just for this).
             if flags.isOn(.dishCollections), localDish(recipe) != nil { DishCollectionsField(labels: $collections) }
-            Text("Cooked it already? Rank it now to place it in your Grub Rank.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            // Owner request (December 16, 2026): every new Recipe on an uncooked Dish asks whether to rank it now.
+            Text("Rank it now?").font(SGTheme.TypeRole.headline).accessibilityAddTraits(.isHeader)
+            Text("Cooked it already? Place it in your Grub Rank.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             Button { Task { await rankNow(recipe) } } label: { Label("Rank Now", systemImage: "fork.knife").frame(maxWidth: .infinity) }
                 .buttonStyle(SGButtonStyle(prominent: true)).disabled(busy).accessibilityIdentifier("rank-prompt-rank")
             Button("Not Now") { finish() }.frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap).disabled(busy).accessibilityIdentifier("rank-prompt-not-now")
@@ -140,7 +142,8 @@ struct AddRecipeFlow: View {
 
     private func recipeSaved(_ recipe: Recipe) {
         mode = nil
-        if dish == nil { saved = recipe } else { finish() }
+        // A new Dish, or a Dish that has no cooks yet, asks Rank it now?; a ranked Dish is finished.
+        if dish?.attempts.isEmpty ?? true { saved = recipe } else { finish() }
     }
     private func localDish(_ recipe: Recipe?) -> Dish? {
         guard let id = recipe?.dishID else { return nil }
@@ -197,7 +200,7 @@ struct ExistingRecipePicker: View {
                 if loading { SGLoadingState(label: "Loading your Recipes") }
                 if !loading && candidates.isEmpty {
                     SGContentState(title: query.isEmpty ? "No other Recipes" : "No matching Recipes", symbol: "book.closed",
-                                   message: query.isEmpty ? "Your Food Bible Recipes on other Dishes, or not on a Dish, appear here." : "Try another search.") { EmptyView() }
+                                   message: query.isEmpty ? "Your Recipes on other Dishes, or not on a Dish, appear here." : "Try another search.") { EmptyView() }
                 }
                 ForEach(candidates) { entry in
                     Button { choosing = entry } label: {

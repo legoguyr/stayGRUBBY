@@ -15,7 +15,7 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["recipe-prompt-not-now"].waitForExistence(timeout: 10)); app.buttons["recipe-prompt-not-now"].tap()
         app.buttons["ranking-result-close"].tap()
         // Dish A: the same Dish's Recipe made in Food Bible, then ranked (Rank Now) on its own.
-        app.tabBars.buttons["Food Bible"].tap(); app.buttons["bible-add"].tap()
+        app.openRecipes(); app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
         let title = app.textFields["recipe-edit-title"]; XCTAssertTrue(title.waitForExistence(timeout: 8)); title.tap(); title.typeText("Shakshuka Method")
         app.buttons["recipe-keyboard-done"].tap(); app.buttons["recipe-save"].tap()
@@ -26,7 +26,7 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         if prefer.waitForExistence(timeout: 8) { prefer.tap() }
         XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 15)); app.buttons["ranking-result-close"].tap()
         XCTAssertTrue(app.buttons["rank-prompt-rank"].waitForNonExistence(timeout: 10), "The Add Recipe flow closes after ranking")
-        XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 10))
         // Two Dishes now exist for one real-world Dish.
         app.tabBars.buttons["Grub Rank"].tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))
@@ -51,7 +51,7 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         app.showAllVersions()
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10)); XCTAssertEqual(rows.count, 2)
         XCTAssertEqual(rows.matching(NSPredicate(format: "label CONTAINS 'Shakshuka Method'")).count, 0, "No second Dish named after the Recipe remains")
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let cards = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-'"))
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 10)); XCTAssertEqual(cards.count, 1)
         XCTAssertTrue(cards.firstMatch.label.contains("Shakshuka"))

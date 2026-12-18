@@ -78,7 +78,7 @@ class SiteTests(unittest.TestCase):
         expected = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", canonical)
         expected = expected.replace("**", "").replace("#", "")
         self.assertEqual(" ".join("".join(doc.article_text).split()), " ".join(expected.split()))
-        self.assertIn("December 13, 2026", " ".join(doc.article_text))
+        self.assertIn("December 17, 2026", " ".join(doc.article_text))
 
     def test_build_refuses_unexpected_files_in_publish_directory(self):
         (self.output / "internal-notes.md").write_text("Synthetic internal fixture")
@@ -171,8 +171,11 @@ class SiteTests(unittest.TestCase):
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "Food Bible", "Paste Recipe", "The Pass", "Make My Version"]:
+        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "All Cooks", "Recipes", "One Recipe box", "cooking order",
+                     "cook date", "cuisine", "The Pass", "Make My Version"]:
             self.assertIn(verb, html)
+        # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
+        self.assertNotIn("Food Bible", html)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.

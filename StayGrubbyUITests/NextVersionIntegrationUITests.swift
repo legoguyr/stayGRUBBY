@@ -47,7 +47,7 @@ final class NextVersionIntegrationUITests: StayGrubbyUITestCase {
             XCTAssertTrue(app.waitForRecipeReader(timeout: 8))
             XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 8))
             capture("Linked Recipe from The Pass \(appearance)", app)
-            app.tabBars.buttons["Food Bible"].tap()
+            app.openRecipes()
             let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-'")).firstMatch
             XCTAssertTrue(entry.waitForExistence(timeout: 8)); entry.tap()
             XCTAssertTrue(app.buttons["recipe-make"].waitForExistence(timeout: 8))

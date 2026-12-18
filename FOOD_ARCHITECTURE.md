@@ -111,7 +111,7 @@ Food Bible has **My Recipes** (owned, including any copies made before November 
 - Composer Recipe for a cook: the cook's exact snapshot (`recipe_cooks`), its exact link, then its Dish's own Recipe.
 - **Separate Cooks** (`SeparateCooksSheet`, Dish page and ⋯; Nov 18 revision): lists every cook of the Dish, marks the cook made from its Recipe, and lets the owner separate any cooks into new Dishes, rename the Dish that stays, and optionally put them all in one folder. Each move uses `DishIdentityStore.move`, the explicit repair when a cook belongs to a different Dish. The cook keeps its ID, ranked item, comparisons, photos, tags, notes, cooked date and Recipe-used provenance; the new Dish takes its course and the original Dish's Cuisine; Dish text, the Recipe and earlier posts stay with the original Dish. It can also join an existing Dish. Ranking order and scores never change. The original Dish always keeps at least one cook (an only cook is renamed in Edit Cook instead).
 - Edit Cook's Dish name renames the Dish for **all** its cooks; with several cooks it now says so and points to Separate Cooks (the owner's risotto was renamed this way).
-- **Grub Rank views (December 11, 2026):** **Dishes** (default) lists one row per Dish at its best cook, numbered by Dish position; **All Cooks** lists every ranked cook at its global rank; **Grub Folders** (gated) lists folder cards. All three read the same frozen order; nothing is re-ranked or stored. Recipe → Dish navigation resolves by Dish ID and leads with the Recipe's own cook.
+- **Grub Rank views (December 11, 2026):** **Dishes** (default) lists one row per Dish at its best cook, numbered by Dish position; **All Cooks** lists every ranked cook at its global rank; **Grub Folders** (gated; hidden in the app since December 16, 2026, owner request) lists folder cards. All three read the same frozen order; nothing is re-ranked or stored. Recipe → Dish navigation resolves by Dish ID and leads with the Recipe's own cook.
 - Rank a Dish never merges by name: when the typed name matches a ranked Dish, the form offers *Add Another Cook of …*; otherwise a new Dish is created.
 - Server migration `20261120171728_dish_recipe_integrity` (deployed November 20, 2026; local `20261118160000`) removes the `dish` legacy fallback; `20261121161847_recipe_share_option_integrity` (pending, deploys with Codex's share-option migration) removes the `share_options` one. Together they remove the legacy fallbacks above, skips new legacy links that disagree with identity, and gives a Dish only to a Recipe whose single legacy link proves it. Ambiguous cases stay unassigned for explicit linking. No row is deleted.
 
@@ -206,7 +206,9 @@ TestFlight feedback, December 8, 2026. These are reader projections of the Recip
 
 ## 6. Two lenses over one library
 
-| | Grub Rank | Food Bible |
+**One tab (owner decision, December 16, 2026).** The Food Bible tab is gone: both lenses live in Grub Rank's one selector, **Dishes · All Cooks · Recipes** (Grub Folders joins as a fourth once its gate is on). "Recipes" below is the former Food Bible lens, unchanged in what it lists, filters and opens; it shares Grub Rank's header, + menu and search text. Saved Recipes (other Sous Chefs' Recipes you bookmarked) is a **Saved** switch at the start of its filter rail instead of a second selector. The tab bar is The Pass · Grub Rank · My Kitchen. Internal names (`FoodBibleView`, `bible-*` identifiers) stay stable.
+
+| | Grub Rank (Dishes / All Cooks) | Recipes (formerly Food Bible) |
 | --- | --- | --- |
 | Question | What have I cooked, and how did it rank? | How do I make things? |
 | Rows | Every ranked **cook** at its global rank (Nov 18: no Top / All Cooks toggle) | **Dishes with Recipe content**: one card per Dish (its name, the Recipe title when different) |
@@ -243,14 +245,26 @@ One flow (`AddRecipeFlow(context:)`), two sources everywhere: **Paste Recipe** (
 
 | Started from | Choices | Result |
 | --- | --- | --- |
-| Food Bible + | **New Dish + Recipe** (Paste / Add Manually on the same compact screen) | A new Dish with this Recipe; then **Rank Now** (Rank My Version into that Dish) or **Not Now** (stays *not cooked yet*) |
-| Food Bible + | **Add to a Ranked Dish** → choose a ranked Dish without a Recipe → Paste / Add Manually | That Dish's Recipe side |
-| Dish Detail "Add Recipe" | Paste / Add Manually / **Use a Food Bible Recipe** | This Dish's Recipe side |
-| Ranking result of a Dish with no Recipe | **Add a Recipe?** → Add Recipe (this flow, Dish context) / Not Now | Offered for a brand-new Dish, and for Cook Again from Dish Detail when the Dish has no Recipe; never blocks Done |
+| Grub Rank + → **New Recipe** | **New Dish + Recipe** (Paste / Add Manually on the same compact screen) | A new Dish with this Recipe; then **Rank it now?** — **Rank Now** (Rank My Version into that Dish) or **Not Now** (stays *not cooked yet*) |
+| Grub Rank + → **New Recipe** | **Add to a Ranked Dish** → choose a ranked Dish without a Recipe → Paste / Add Manually | That Dish's Recipe side |
+| Dish Detail "Add Recipe" | Paste / Add Manually / **Use One of Your Recipes** | This Dish's Recipe side; a Dish with no cooks yet also asks **Rank it now?** |
+| **Rank a Dish → Recipe box** | One optional box under Name (see §7.1.1) | The new Dish's Recipe, formatted while you rank |
+| Ranking result of a Dish with no Recipe | **Add a Recipe?** → Add Recipe (this flow, Dish context) / Not Now | Offered for a brand-new Dish ranked with an empty Recipe box, and for Cook Again from Dish Detail when the Dish has no Recipe; never blocks Done |
 
 **Use a Food Bible Recipe** reconciles two identities safely: only an owned Recipe whose Dish has **no cooks** is offered. `set_dish` moves the Recipe's Dish identity to this Dish (content and Recipe History unchanged), then the now-empty uncooked Dish is removed through sync. A cooked Dish's Recipe is never moved (that would orphan its cooks), and a Dish that already has a Recipe offers View Recipe, not Add Recipe.
 
 External-AI consent, the burst guard, cooldown-to-manual, the 40 KB bound and Recipe Creator behavior are unchanged.
+
+#### 7.1.1 Rank a Dish → Recipe box (owner decision, December 16, 2026; supersedes the "Add a Recipe" button before ranking proposed in PR 12)
+
+- **One box, no mode choice.** Rank a Dish shows a **Recipe** section under Name: "Paste or type your Recipe any way you like, we'll format it." It is optional and only appears for a brand-new Dish while signed in.
+- **Continue goes straight to ranking.** The text is formatted in the background through the existing Paste Recipe path (`RecipePasteRequest` → Gemini contract 4) while the owner ranks. The first use shows the existing one-time external-AI notice; **Not Now** keeps the text unformatted for the owner to finish.
+- **After the result**, a compact review card shows the Recipe's title, servings and ingredient/step counts with **Looks good** / **Edit**. The Recipe is saved to the new Dish as soon as the cook is saved (the Dish's identity is planned at Continue so the two join), shared with Sous Chefs by default like any new Recipe (private if its text can't be shared).
+- **The Dish name never changes.** The Recipe keeps the title formatting gave it; the typed Dish name stays the Dish name (§3).
+- **Original text** is kept exactly as entered and shown only in Edit Recipe ("Your original text"). It lives on this device only (`RecipeIntake.json` in the account's library, beside the shared-cooking outbox); keeping it across devices would need an additive `recipe_content` field and owner approval for that migration.
+- **Offline or unavailable:** the text waits and is formatted when the app is next active or sync commits; the card says so. A real format failure keeps the text: "Couldn't format it, tap to fix" opens the editor with the text in the method and the original beside it.
+- **Unreviewed:** a saved Recipe closed without Looks good or Edit stays unreviewed and the Dish page shows the same card as a **Review Recipe** nudge until reviewed.
+- Cancelling before the cook is saved keeps nothing. Deferred (post-launch): a "What did you change?" box on Cook Again.
 
 ### 7.2 Cook Again and Rank My Version
 
@@ -260,12 +274,13 @@ External-AI consent, the burst guard, cooldown-to-manual, the 40 KB bound and Re
 
 ### 7.3 Editors
 
-**Implemented (Stage F; entry order revised December 13, 2026, owner steer)** in the shared cook form (`CookingMetadataForm` + `CookingDetailsSheet`, used by New Dish, New Cook / Cook Again, Rank My Version and Edit Cook). Fields follow the order a cook is entered, in `SGFormSection`s, and each field's caption states its scope instead of grouping by owner:
+**Implemented (Stage F; entry order revised December 13, 2026, owner steer; photo stays first, December 14)** in the shared cook form (`CookingMetadataForm` + `CookingDetailsSheet`, used by New Dish, New Cook / Cook Again, Rank My Version and Edit Cook). The photo editor stays first (owner steer, December 14, 2026); fields then follow the order a cook is entered, in `SGFormSection`s, and each field's caption states its scope instead of grouping by owner:
 
 - **Name:** Dish name (typed for a new Dish; shown, not editable, for another cook of an existing Dish; Edit Cook warns that renaming renames every cook), then this cook's Cook Name (fallback hint).
 - **Notes:** this cook's public Description (the Pass caption), then the Dish's Private Notes ("Never shared", every cook of the Dish). Public descriptions belong to the specific Cook, not every cook of its parent. `CookingAttempt.publicDescription` is the local candidate canonical field; a new Cook does not inherit sibling text. Existing Dish description/captions are retained as legacy evidence until explicit owner choice. [Description contract](COOK_DESCRIPTION_INTEGRITY.md).
 - **Cooked with:** Tag a Sous Chef, moved up from the end because it is part of telling what happened (shown only with a configured social profile).
-- **Photos**, then **Details:** date cooked, the Details sheet (*Dish:* Cuisine, Source · *cook:* Course, Diet, Certification, Contains — "as made"), Grub Folders when enabled; then Post to The Pass last, next to Continue.
+- **Details:** date cooked, the Details sheet (*Dish:* Cuisine, Source · *cook:* Course, Diet, Certification, Contains — "as made"), Grub Folders when enabled; then Post to The Pass last, next to Continue.
+- **Date from the photo (owner request, December 16, 2026):** choosing a cook photo sets the date cooked automatically from when the photo was taken (EXIF DateTimeOriginal with its recorded UTC offset, else the device time zone; then DateTimeDigitized / TIFF DateTime). A caption, "From when your photo was taken", shows until the owner changes the date. Photos with no capture date (screenshots, many exports), dates before 2000 or in the future leave the date alone. The capture date is read on device only; saved and uploaded JPEGs stay metadata-stripped and no new field is stored (`LocalPhotoStore.captureDate`, `CookingDraft.usePhoto`).
 - **Prefill from a Recipe:** a Recipe-origin cook preselects Diet (as written) and the Recipe's reviewed Contains, never Possible or Certification, and the form says so ("check them in Details for what you actually made").
 
 ## 8. Reusable Dish UI parts

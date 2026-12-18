@@ -16,7 +16,7 @@ final class ConnectedRecipeSharingUITests: StayGrubbyUITestCase {
     }
     /// Food Bible → the Dish whose Recipe is "Braised Short Ribs with Polenta" → Post to The Pass.
     @MainActor private func openComposer(_ app: XCUIApplication) {
-        app.tabBars.buttons["Food Bible"].tap()
+        app.openRecipes()
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Braised Short Ribs'")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 10)); entry.tap()
         let tabs = app.segmentedControls["dish-tabs"]; XCTAssertTrue(tabs.waitForExistence(timeout: 10))

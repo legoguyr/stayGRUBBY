@@ -6,8 +6,8 @@ final class RecipeImportUITests: StayGrubbyUITestCase {
         let app=XCUIApplication();app.launchArguments=["--ui-test-store",UUID().uuidString,"--social-review","--social-review-ready","--recipes-review","--recipe-import-review","--bible-v2-empty","--score-unlock-fixture",extra.contains("--bible-review") ? "10" : "1"]+extra
         if let fixture { app.launchEnvironment["STAYGRUBBY_RECIPE_TEST_RESPONSE"] = fixture.base64EncodedString() }
         app.launchWithReviewOptions();XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20))
-        for _ in 0..<3 { app.tabBars.buttons["Food Bible"].tap(); if app.textFields["bible-search"].waitForExistence(timeout:3) { break } };XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout:8))
-        app.buttons["bible-add"].tap();XCTAssertTrue(app.buttons["bible-import"].waitForExistence(timeout:8));app.buttons["bible-import"].tap()
+        for _ in 0..<3 { app.openRecipes(); if app.textFields["bible-search"].waitForExistence(timeout:3) { break } };XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:8))
+        app.tapNewRecipe();XCTAssertTrue(app.buttons["bible-import"].waitForExistence(timeout:8));app.buttons["bible-import"].tap()
         if expectImport {
             if app.buttons["recipe-disclosure-continue"].waitForExistence(timeout:3) { app.buttons["recipe-disclosure-continue"].tap() }
             XCTAssertTrue(app.textViews["recipe-import-text"].waitForExistence(timeout:8))
@@ -36,7 +36,7 @@ final class RecipeImportUITests: StayGrubbyUITestCase {
         original.tap()
         XCTAssertTrue(app.staticTexts["Soup\n2 carrots\nstock\ncook chicken until done"].waitForExistence(timeout: 5))
         shot(app,"Imported draft review before Save")
-        app.buttons["recipe-save"].tap();app.skipRankPrompt();XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout:8));XCTAssertTrue(app.textViews["recipe-import-text"].waitForNonExistence(timeout:8))
+        app.buttons["recipe-save"].tap();app.skipRankPrompt();XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:8));XCTAssertTrue(app.textViews["recipe-import-text"].waitForNonExistence(timeout:8))
         let entry=app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'bible-entry-'"));XCTAssertEqual(entry.count,1);entry.firstMatch.tap()
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8));XCTAssertEqual(app.recipeReaderTitle,"Soup")
         shot(app,"Imported recipe saved and reopened")
@@ -106,7 +106,7 @@ final class RecipeImportUITests: StayGrubbyUITestCase {
         XCTAssertEqual(app.textFields["recipe-yield"].value as? String, "2")
         XCTAssertEqual(app.textFields["recipe-total-minutes"].value as? String, "30")
         app.buttons["recipe-save"].tap();app.skipRankPrompt()
-        XCTAssertTrue(app.buttons["bible-add"].waitForExistence(timeout:10))
+        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:10))
         XCTAssertTrue(app.textViews["recipe-import-text"].waitForNonExistence(timeout:8))
         let entries = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'bible-entry-'"))
         XCTAssertEqual(entries.count,1); entries.firstMatch.tap()
@@ -130,7 +130,7 @@ final class RecipeImportUITests: StayGrubbyUITestCase {
         XCTAssertTrue(element.exists && element.isHittable,app.debugDescription)
     }
     @MainActor private func openSavedRecipe(_ app: XCUIApplication) {
-        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20));app.tabBars.buttons["Food Bible"].tap()
+        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20));app.openRecipes()
         let card=app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'bible-entry-'")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout:8));card.tap();XCTAssertTrue(app.waitForRecipeReader(timeout: 8));app.openRecipeAction("recipe-edit");XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8))
     }

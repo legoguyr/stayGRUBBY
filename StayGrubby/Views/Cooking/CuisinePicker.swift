@@ -25,6 +25,9 @@ struct CuisineOptions: View {
     var allowsCreation = true
     private var filterSelection: Binding<Set<String>>?
     @State private var search = ""
+    @State private var showsAIDisclosure = false
+    @Environment(\.cuisineClassifyRequest) private var classifyRequest
+    private var ai: CuisineAI { .shared }
 
     init(selection: Binding<Cuisine?>, allowsCreation: Bool = true) {
         _selection = selection; self.allowsCreation = allowsCreation
@@ -60,6 +63,7 @@ struct CuisineOptions: View {
                     Button(allowsCreation ? "No cuisine" : "All cuisines") { choose(nil) }
                         .accessibilityIdentifier("cuisine-clear")
                 }
+                if filterSelection != nil, classifyRequest != nil, ai.scope != nil { aiSection }
                 if filterSelection != nil, available.isEmpty {
                     Text("No cuisines in your Grub Rank yet.").foregroundStyle(.secondary)
                 }
@@ -93,6 +97,12 @@ struct CuisineOptions: View {
                     .padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.small).background(SGTheme.ColorToken.background)
             }
             .scrollDismissesKeyboard(.interactively)
+            .alert("Sort cuisines with AI?", isPresented: $showsAIDisclosure) {
+                Button("Turn On") { ai.turnOn() }.accessibilityIdentifier("cuisine-ai-continue")
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("StayGrubby sends the names of your Dishes (not photos, notes, Recipes or rankings) to Google Gemini to suggest their cuisines. Google may use what is sent to improve its products and it may be reviewed by people. Cuisines you set yourself always win. You can turn this off here at any time.")
+            }
             .navigationTitle("Cuisine").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if let filterSelection {
@@ -105,6 +115,26 @@ struct CuisineOptions: View {
                     ToolbarItem(placement: .confirmationAction) { Button("Done", action: closeFilters).accessibilityIdentifier("filters-done") }
                 }
             }
+    }
+    @ViewBuilder private var aiSection: some View {
+        Section {
+            if ai.isConsented {
+                HStack {
+                    Label(ai.isWorking ? "Sorting cuisines with AI…" : "AI cuisine sorting is on", systemImage: "sparkles")
+                        .foregroundStyle(SGTheme.ColorToken.primaryText)
+                    Spacer()
+                    if ai.isWorking { ProgressView() }
+                }.frame(minHeight: SGTheme.Size.minimumTap)
+                Button("Turn Off AI Sorting", role: .destructive) { ai.turnOff() }.accessibilityIdentifier("cuisine-ai-off")
+            } else {
+                Button { showsAIDisclosure = true } label: {
+                    Label("Sort Cuisines with AI", systemImage: "sparkles").frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)
+                        .contentShape(Rectangle())
+                }.accessibilityIdentifier("cuisine-ai-on")
+            }
+        } footer: {
+            Text(ai.isConsented ? "AI sorts your Dishes by what they are, and one Dish can count under several cuisines. A cuisine you set always counts." : "Without AI, cuisines are guessed on your phone from Dish names.")
+        }
     }
     private func choose(_ cuisine: Cuisine?) {
         if let filterSelection, let cuisine {

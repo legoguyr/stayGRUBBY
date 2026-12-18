@@ -68,7 +68,15 @@ struct SocialFeedView: View {
         .navigationDestination(item: $route) { SocialPostDestination(route: $0) }
         .refreshable { await load() }
         .onSocialRefresh { if isSelected { await load(poll: true) } }
-        .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { _ in cache?.pass.invalidate(); if isSelected { Task { await load() } } }
+        .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { notice in
+            // A Hands tap or comment carries its fresh post: patch that row (and the cached first page)
+            // instead of re-reading identity, Sous Chefs and the whole feed (speed pass, December 16, 2026).
+            if let updated = SocialEngagementOptimism.post(from: notice), let index = posts.firstIndex(where: { $0.id == updated.id }) {
+                posts[index] = updated // The cache patches its own copy (AccountContentCache.patchPass).
+                return
+            }
+            cache?.pass.invalidate(); if isSelected { Task { await load() } }
+        }
         // Read caching (MVP stabilization): leaving the tab or the app keeps the posts. Returning shows them
         // at once and refreshes in the background only when they are stale or something changed.
         .task(id: "\(isSelected):\(revision)") {
@@ -115,9 +123,14 @@ struct SocialFeedView: View {
                 // Not set up yet: remember that too, so tab switches don't re-ask until something changes.
                 cache?.pass.store(PassSnapshot(posts: [], cursor: nil, hasMore: false, identity: ownIdentity, friendCount: 0)); return
             }
+            // Sous Chefs and the feed page don't depend on each other: read them together (speed pass,
+            // December 16, 2026), so a full load waits for two round trips instead of three.
+            let feedRead = Task { try await request("social_feed", "activity_page", .init(beforeTime: cursor?.createdAt, beforeID: cursor?.id)) }
             var people: SocialPeoplePage?
-            if !reuse { people = try JSONDecoder().decode(SocialPeoplePage.self, from: await request("social_people", "friends", .init())) }
-            let next = try JSONDecoder().decode(PassPage.self, from: await request("social_feed", "activity_page", .init(beforeTime: cursor?.createdAt, beforeID: cursor?.id)))
+            do {
+                if !reuse { people = try JSONDecoder().decode(SocialPeoplePage.self, from: await request("social_people", "friends", .init())) }
+            } catch { feedRead.cancel(); throw error }
+            let next = try JSONDecoder().decode(PassPage.self, from: await withTaskCancellationHandler { try await feedRead.value } onCancel: { feedRead.cancel() })
             guard !Task.isCancelled, generation == token else { return }
             if let people { friendCount = people.people.count }
             // The Pass is shared Cook activity only (PassPage drops legacy Recipe items; a cook post can still offer its Recipe).

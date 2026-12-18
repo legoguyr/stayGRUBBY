@@ -146,4 +146,45 @@ struct CookingMediaTests {
         #expect(first.dish?.id == version.dish?.id)
         #expect(first.rankedItemID != version.rankedItemID)
     }
+
+    private func jpegWithCaptureDate(_ original: String, offset: String?) throws -> Data {
+        let image = try #require(UIImage(data: imageData(width: 300, height: 200))?.cgImage)
+        var exif: [CFString: Any] = [kCGImagePropertyExifDateTimeOriginal: original]
+        if let offset { exif[kCGImagePropertyExifOffsetTimeOriginal] = offset }
+        let data = NSMutableData()
+        let destination = try #require(CGImageDestinationCreateWithData(data, "public.jpeg" as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, [kCGImagePropertyExifDictionary: exif] as CFDictionary)
+        #expect(CGImageDestinationFinalize(destination))
+        return data as Data
+    }
+
+    @Test func photoCaptureDateDatesTheCookAndIsNotKeptInSavedFiles() throws {
+        let bytes = try jpegWithCaptureDate("2026:11:30 19:45:12", offset: "-05:00")
+        let photo = try LocalPhotoStore.prepare(data: bytes)
+        let expected = Date(timeIntervalSince1970: 1_796_085_912) // 2026-12-01T00:45:12Z
+        #expect(photo.capturedAt == expected)
+        // The saved JPEGs carry no capture metadata.
+        #expect(LocalPhotoStore.captureDate(data: photo.displayData) == nil)
+        #expect(LocalPhotoStore.captureDate(data: photo.thumbnailData) == nil)
+
+        var draft = CookingDraft(); draft.dishName = "Photo Pasta"
+        draft.usePhoto(photo)
+        #expect(draft.cookedAt == expected && draft.cookedAtFromPhoto)
+    }
+
+    @Test func photoWithoutCaptureDateKeepsTheChosenDate() throws {
+        let photo = try LocalPhotoStore.prepare(data: imageData(width: 300, height: 200))
+        #expect(photo.capturedAt == nil)
+        var draft = CookingDraft(); let chosen = Date(timeIntervalSince1970: 1_700_000_000); draft.cookedAt = chosen
+        draft.usePhoto(photo)
+        #expect(draft.cookedAt == chosen && !draft.cookedAtFromPhoto && draft.pendingPhoto != nil)
+    }
+
+    @Test func exifDatesParseOffsetsAndIgnoreFutureOrJunk() throws {
+        #expect(LocalPhotoStore.exifDate("2026:12:01 00:45:12", offset: "+00:00") == Date(timeIntervalSince1970: 1_796_085_912))
+        #expect(LocalPhotoStore.exifDate("2026:12:01 00:45:12\u{0}", offset: "+00:00") == Date(timeIntervalSince1970: 1_796_085_912))
+        #expect(LocalPhotoStore.exifDate("not a date", offset: nil) == nil)
+        let future = try jpegWithCaptureDate("2099:01:01 12:00:00", offset: "+00:00")
+        #expect(LocalPhotoStore.captureDate(data: future) == nil)
+    }
 }

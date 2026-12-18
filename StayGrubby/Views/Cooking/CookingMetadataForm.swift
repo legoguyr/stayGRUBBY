@@ -16,16 +16,19 @@ struct CookingMetadataForm: View {
     var chooseExisting: ((Dish?) -> Void)? = nil
     /// Edit Cook: how many cooks share this Dish (its name renames all of them).
     var sharedCookCount = 0
+    /// Rank a Dish only: the optional Recipe box under Name (owner decision, December 16, 2026).
+    var recipeText: Binding<String>? = nil
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.featureFlags) private var flags
     @State private var details = false
     @FocusState private var focusedField: EntryField?
-    private enum EntryField: Hashable { case name, description, dishNotes, version }
+    private enum EntryField: Hashable { case name, description, dishNotes, version, recipe }
 
     var body: some View {
-        // Entry order (owner steer, December 13, 2026): name it, describe it, tag who cooked with you, then
-        // photos and the rest. Scope stays visible in each field's caption (FOOD_ARCHITECTURE §7.3).
+        // Entry order (owner steer, December 13–14, 2026): photo first, then name it, describe it, tag who
+        // cooked with you, then the rest. Scope stays visible in each field's caption (FOOD_ARCHITECTURE §7.3).
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+            CookingPhotoEditor(draft: $draft)
             SGFormSection(title: "Name") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     if existingDish && !editing {
@@ -55,6 +58,7 @@ struct CookingMetadataForm: View {
                     }
                 }
             }
+            if let recipeText { SGFormSection(title: "Recipe") { RecipeIntakeField(text: recipeText).focused($focusedField, equals: .recipe) } }
             SGFormSection(title: "Notes") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     // One description per cook (November 21, 2026): this cook's own text, the caption The Pass
@@ -83,13 +87,19 @@ struct CookingMetadataForm: View {
                     CookedWithSelection(selected: cookedWith, editing: editingParticipants, existingPeople: selectedPeople)
                 }
             }
-            SGFormSection(title: "Photos") { CookingPhotoEditor(draft: $draft) }
             SGFormSection(title: "Details") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     if editing {
-                        Toggle("Cooked date known", isOn: Binding(get: { draft.cookedAt != nil }, set: { draft.cookedAt = $0 ? .now : nil }))
+                        Toggle("Cooked date known", isOn: Binding(get: { draft.cookedAt != nil }, set: { draft.cookedAt = $0 ? .now : nil; draft.cookedAtFromPhoto = false }))
                     }
-                    if draft.cookedAt != nil { cookedDate.accessibilityIdentifier("cook-date") }
+                    if draft.cookedAt != nil {
+                        cookedDate.accessibilityIdentifier("cook-date")
+                        if draft.cookedAtFromPhoto {
+                            Label("From when your photo was taken", systemImage: "camera")
+                                .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                                .accessibilityIdentifier("cook-date-from-photo")
+                        }
+                    }
                     else if !editing {
                         Button("Add date cooked") { draft.cookedAt = .now }.frame(minHeight: SGTheme.Size.minimumTap)
                     }
@@ -124,7 +134,7 @@ struct CookingMetadataForm: View {
         .sheet(isPresented: $details) { CookingDetailsSheet(draft: $draft, inherited: existingDish && !editing) }
     }
     private var cookedDate: some View {
-        DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0 }), displayedComponents: .date)
+        DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0; draft.cookedAtFromPhoto = false }), displayedComponents: .date)
             .font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
     }
 }
@@ -152,9 +162,10 @@ struct CookingFormScroll: View {
     var fallbackCookName: String? = nil
     var chooseExisting: ((Dish?) -> Void)? = nil
     var sharedCookCount = 0
+    var recipeText: Binding<String>? = nil
     var body: some View {
         ScrollView {
-            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount)
+            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText)
                 .frame(maxWidth: SGTheme.Size.contentMaximum)
                 .padding(SGTheme.Space.medium).frame(maxWidth: .infinity)
         }.accessibilityIdentifier("cooking-form").scrollDismissesKeyboard(.interactively).background(SGTheme.ColorToken.background)

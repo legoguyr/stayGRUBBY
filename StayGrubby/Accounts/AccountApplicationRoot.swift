@@ -54,6 +54,7 @@ struct AccountApplicationRoot: View {
                 .environment(\.scoreMilestoneScope, "account.\(account.accountID.uuidString.lowercased())")
                 .id(account.accountID)
                 .environment(\.recipeImportRequest, { raw in try await session.performRecipeImport(raw) })
+                .environment(\.cuisineClassifyRequest, { names in try await session.performCuisineClassification(names) })
                 // Post photo and avatar downloads (immutable per path) go through the account's bounded cache.
                 // Recipe photos are cached by asset ID in `RecipePhoto`; their upload verification always
                 // reads Storage directly.

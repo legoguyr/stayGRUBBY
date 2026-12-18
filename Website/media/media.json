@@ -25,8 +25,8 @@
    "file": "recipe-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "A Recipe in Food Bible on iPhone",
-   "need": "A Recipe open in Food Bible"
+   "alt": "A Recipe in Grub Rank on iPhone",
+   "need": "A Recipe open from Grub Rank's Recipes view"
   },
   {
    "name": "paste-screen",
@@ -34,8 +34,8 @@
    "file": "paste-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "Paste Recipe turning pasted text into a Recipe draft on iPhone",
-   "need": "Paste Recipe with a draft on screen"
+   "alt": "The Recipe box turning typed text into a formatted Recipe on iPhone",
+   "need": "The Recipe box in Rank a Dish with a Recipe typed in"
   },
   {
    "name": "pass-screen",

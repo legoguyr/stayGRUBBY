@@ -110,7 +110,7 @@ final class Stage2OwnerCorrectionUITests: StayGrubbyUITestCase {
             let comments = app.buttons["social-comments-20000000-0000-0000-0000-000000000001"]
             for _ in 0..<4 { if comments.isHittable && comments.frame.maxY <= app.tabBars.firstMatch.frame.minY { break }; app.swipeUp() }
             XCTAssertTrue(comments.isHittable); comments.press(forDuration: 0.2); XCTAssertTrue(app.navigationBars["Comments"].waitForExistence(timeout: 5)); app.buttons["Done"].tap()
-            tab("Food Bible", app)
+            app.openRecipes()
             XCTAssertTrue(app.buttons["bible-filter-course"].waitForExistence(timeout: 8)); XCTAssertTrue(app.buttons["bible-sort"].isHittable)
             let count = app.staticTexts["bible-count"]
             for _ in 0..<5 { if count.isHittable && count.frame.maxY <= app.tabBars.firstMatch.frame.minY { break }; app.scrollViews["bible-scroll"].swipeUp() }
@@ -125,7 +125,7 @@ final class Stage2OwnerCorrectionUITests: StayGrubbyUITestCase {
         XCTAssertFalse(app.buttons["profile-top-food-1"].exists); XCTAssertFalse(app.buttons["profile-share-top-three"].isEnabled)
         shot("Owner corrections empty Kitchen accessibility", app)
         tab("The Pass", app); XCTAssertTrue(app.buttons["Set up Profile"].waitForExistence(timeout: 8))
-        tab("Food Bible", app); XCTAssertTrue(app.buttons["bible-empty-add"].waitForExistence(timeout: 8)); shot("Owner corrections empty Food Bible accessibility", app)
+        app.openRecipes(); XCTAssertTrue(app.buttons["bible-empty-add"].waitForExistence(timeout: 8)); shot("Owner corrections empty Food Bible accessibility", app)
         tab("Grub Rank", app); app.revealCreation(); app.buttons["new-dish"].tap()
         fill("dish-name","Large-text soup",app)
         let notes = reach("cook-dish-private-notes", app); notes.tap(); notes.typeText("Private")

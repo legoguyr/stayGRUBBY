@@ -26,7 +26,7 @@ struct CookingDetailsSheet: View {
                         row("Cuisine", value: draft.cuisine?.label ?? "None") { cuisine = true }.accessibilityIdentifier("dish-cuisine")
                         if draft.cuisine == nil {
                             // Offered, never applied silently; the user's own choice always wins.
-                            ForEach(CuisineInference.suggestions(for: draft.dishName).prefix(3)) { suggested in
+                            ForEach(CuisineInference.editorSuggestions(for: draft.dishName).prefix(3)) { suggested in
                                 Button { draft.cuisine = suggested } label: {
                                     Label("Use suggested: \(suggested.label)", systemImage: "sparkles")
                                         .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading)

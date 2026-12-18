@@ -37,3 +37,17 @@ extension SupabaseAccountBackend: RecipeImportBackend {
         return result
     }
 }
+
+@MainActor protocol CuisineClassifyBackend: AccountBackend { func classifyCuisines(_ names: [String]) async throws -> [[String]] }
+extension SupabaseAccountBackend: CuisineClassifyBackend {
+    /// Opt-in AI cuisine sorting: sends Dish names only (see `CuisineAI`).
+    func classifyCuisines(_ names: [String]) async throws -> [[String]] {
+        guard let user = client.auth.currentSession?.user.id else { throw RecipeImportFailure.session }
+        struct Input: Encodable { let names: [String]; let cloudConsent = true }
+        struct Output: Decodable { let cuisines: [[String]] }
+        let output: Output = try await client.functions.invoke("cuisine-classify", options: FunctionInvokeOptions(body: Input(names: names)))
+        try Task.checkCancellation()
+        guard client.auth.currentSession?.user.id == user else { throw AccountFoundationError.identityChanged }
+        return output.cuisines
+    }
+}
