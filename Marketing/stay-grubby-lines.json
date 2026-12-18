@@ -1,0 +1,41 @@
+{
+  "about": "Every #stayGRUBBY line, for the website, social posts and App Store screenshot captions. Owner direction, December 18, 2026: like the endless lines on the back of a delivery truck, a short phrase always lands on the brand tag. The tag itself never changes: it is always exactly #stayGRUBBY, never a #stay___ variant.",
+  "tag": "#stayGRUBBY",
+  "mix": "Use about 40% short lines and 60% problem or Dish lines. Simple stuff, but fun and memorable.",
+  "render": "short and problem: line + ' ' + tag (\"Lick the spoon. #stayGRUBBY\"). dish: lead + ' ' + tag + ' ' + dish (\"Snow day? #stayGRUBBY with chicken noodle soup.\").",
+  "short": [
+    "Cook it. Rank it.", "Lick the spoon.", "Garlic.", "Wash up later.", "Sauce first.", "Butter makes it better.",
+    "Seconds, please.", "Crispy edges only.", "Taste as you go.", "Clean plate club.", "Keep calm and", "Born to",
+    "Rise and dine.", "Salt to taste.", "Messy kitchen, full heart.", "Make it again.", "Don’t skip the crust.",
+    "Stay hungry.", "Brown the butter.", "Dinner, ranked.", "Best bite wins.", "Get your hands dirty.", "Save the sauce.",
+    "Pass the plate.", "Hands up.", "Rank it. Plate it.", "Burnt bits are flavor.", "Write it down.", "Eat well,"
+  ],
+  "problem": [
+    "Fridge empty? Time to", "Fridge full? Time to", "Long day? Cook it off.", "Takeout again? Nah.",
+    "Can’t decide what’s for dinner?", "Leftovers? Still", "Leftovers? Remix them.", "Hungry at midnight?",
+    "Rainy day? Soup.", "Burnt it? Try again.", "Nailed it? Rank it.", "Forgot how you made it? Not anymore.",
+    "Guests coming over?", "Payday? Steak.", "Broke? Pasta.", "Friends want the Recipe? Pass it.",
+    "Bored of the same five dinners?", "Remember to", "Eat this to", "Too tired to cook? Cook anyway.",
+    "Craving something?", "Need a hand?", "Lost? Still", "Can’t remember your best Dish? Rank it."
+  ],
+  "dish": [
+    {"lead": "Don’t know what’s for dinner? How about", "dish": "with linguine puttanesca."},
+    {"lead": "Snow day?", "dish": "with chicken noodle soup."},
+    {"lead": "Date night in?", "dish": "with steak frites."},
+    {"lead": "Cold out?", "dish": "with French onion soup."},
+    {"lead": "Lazy Sunday?", "dish": "with short rib ragù."},
+    {"lead": "Rough morning?", "dish": "with shakshuka."},
+    {"lead": "Leftover rice?", "dish": "with fried rice."},
+    {"lead": "Movie night?", "dish": "with smash burgers."},
+    {"lead": "Overripe bananas?", "dish": "with banana bread."},
+    {"lead": "Can’t sleep?", "dish": "with a grilled cheese."},
+    {"lead": "Taco Tuesday?", "dish": "with carnitas."},
+    {"lead": "Eggplant on sale?", "dish": "with pasta alla Norma."},
+    {"lead": "Brunch crew coming?", "dish": "with lemon ricotta pancakes."},
+    {"lead": "Too hot to cook?", "dish": "with cold sesame noodles."},
+    {"lead": "Fancy night?", "dish": "with seared duck breast."},
+    {"lead": "Big game?", "dish": "with wings."},
+    {"lead": "Pantry looking sad?", "dish": "with spaghetti aglio e olio."},
+    {"lead": "Rainy day?", "dish": "with tomato soup and grilled cheese."}
+  ]
+}

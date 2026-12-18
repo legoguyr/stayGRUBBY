@@ -68,14 +68,15 @@ final class SocialUXUITests: StayGrubbyUITestCase {
         XCTAssertEqual(toggle.value as? String, "0"); setToggle(toggle, value: "1")
         app.buttons["Continue"].tap()
         XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "automatic-share-success").firstMatch.exists)
         app.buttons["Liked it"].tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "automatic-share-success").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        // The result shows no status row; the post confirms with a small toast (December 17, 2026).
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "result-toast-posted").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(app.staticTexts["result-dish-title"].label, "Shared Soup")
         XCTAssertFalse(app.staticTexts["result-score"].exists)
         app.buttons["ranking-result-close"].tap(); selectFeed(app)
         app.tabBars.buttons["My Kitchen"].tap()
-        let post = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile-post-'")).firstMatch
+        // The social-review fixture also has a "Just now" post, so open the new cook's post by its title.
+        let post = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile-post-' AND label CONTAINS 'Shared Soup'")).firstMatch
         for _ in 0..<10 { if post.exists && post.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(post.waitForExistence(timeout: 8)); XCTAssertTrue(post.isHittable); post.tap()
         XCTAssertTrue(app.staticTexts["Score locked"].waitForExistence(timeout: 8))
@@ -91,7 +92,7 @@ final class SocialUXUITests: StayGrubbyUITestCase {
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 5)); app.buttons["Liked it"].tap()
         XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.cookAction("share-with-friends").exists)
-        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "automatic-share-success").firstMatch.exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "result-toast-posted").firstMatch.exists)
         app.buttons["ranking-result-close"].tap(); selectFeed(app)
         app.tabBars.buttons["My Kitchen"].tap()
         let empty = app.staticTexts["profile-posts-empty"]
@@ -106,7 +107,7 @@ final class SocialUXUITests: StayGrubbyUITestCase {
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 5)); app.buttons["Liked it"].tap()
         let prefer = app.buttons["Prefer Version Soup — Cook 2"]
         XCTAssertTrue(prefer.waitForExistence(timeout: 8), app.debugDescription); prefer.tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "automatic-share-success").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "result-toast-posted").firstMatch.waitForExistence(timeout: 10), app.debugDescription)
     }
     @MainActor private func revealSharing(_ app: XCUIApplication) -> XCUIElement {
         let toggle = app.switches["cook-share-with-friends"]

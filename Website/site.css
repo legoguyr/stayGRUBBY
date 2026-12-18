@@ -166,17 +166,10 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .step-tag, .feature-tag { margin-top: 12px; font-size: 1rem; }
 .step-tag { grid-column: 2; }
 .feature-tag { font-size: 1.1rem; margin-top: 18px; }
-/* Full-bleed ticker bands. Static (one cropped, centred line) by default; they scroll only when motion is welcome. */
-.stay-band { overflow: hidden; padding: 18px 0; margin-block: 0 24px; font-size: clamp(1.25rem, 3.6vw, 1.75rem); line-height: 1.2; }
-.stay-band.dark { background: var(--ink); color: var(--white); }
-.stay-band.dark .brand-tag { color: var(--red); }
-.stay-band.red { background: var(--red); color: var(--white); }
-.stay-band.red .brand-tag { color: var(--ink); }
-.stay-band.light { background: var(--cream); color: var(--ink); margin-block: 8px 0; }
-.stay-band ul { list-style: none; margin: 0; padding: 0; }
-.stay-track { display: flex; justify-content: center; }
-.stay-run > ul { display: flex; gap: 32px; padding-right: 32px; }
-.stay-run.copy { display: none; }
+/* Static #stayGRUBBY lines under the hero CTA and section titles (the owner removed the rolling tickers). */
+.hero-line { margin-top: 22px; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
+.section-line { font-size: clamp(1.1rem, 3.8vw, 1.45rem); margin: -12px 0 28px; max-width: 40ch; }
+.hero-line .stay, .section-line .stay { white-space: normal; }
 .stay-rotate { font-size: clamp(1.15rem, 4.2vw, 1.8rem) !important; font-weight: 800; letter-spacing: -.01em !important; }
 .stay-rotate { line-height: 1.2; }
 .rotor { display: inline-grid; justify-items: end; vertical-align: baseline; }
@@ -229,12 +222,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
     .feature .pair-photo { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
     .feature .shot { animation: card-up linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
   }
-  /* #stayGRUBBY tickers roll like the side of a delivery truck (hover to pause); the download lead-in cycles. */
-  .stay-track { justify-content: flex-start; width: max-content; animation: stay-roll 70s linear infinite; }
-  .stay-band.reverse .stay-track { animation-direction: reverse; }
-  .stay-band.red .stay-track { animation-duration: 180s; }
-  .stay-band:hover .stay-track { animation-play-state: paused; }
-  .stay-run.copy { display: block; }
+  /* The red Download box's lead-in cycles before a fixed #stayGRUBBY. */
   .rotor span:not(:first-child) { visibility: visible; }
   .rotor span { opacity: 0; animation: stay-word 12.5s infinite; }
   .rotor span:nth-child(2) { animation-delay: 2.5s; }
@@ -242,7 +230,6 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .rotor span:nth-child(4) { animation-delay: 7.5s; }
   .rotor span:nth-child(5) { animation-delay: 10s; }
 }
-@keyframes stay-roll { to { transform: translateX(-50%); } }
 @keyframes stay-word { 0% { opacity: 0; transform: translateY(60%); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-60%); } }
 @keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes snap-in { from { opacity: 0; transform: translateY(50px) scale(.94); } to { opacity: 1; transform: none; } }

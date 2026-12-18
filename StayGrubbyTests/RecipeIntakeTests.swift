@@ -35,7 +35,7 @@ import Testing
         #expect(value.title == "Omelette" && value.ingredientCount == 0 && value.stepCount == 0)
         value.draft = RecipeContent(title: "Fluffy Omelette", components: [RecipeComponent(ingredients: [.init(name: "eggs"), .init(name: "butter")], steps: [.init(instruction: "Whisk."), .init(instruction: "Cook.")])], yield: "2")
         #expect(value.title == "Fluffy Omelette" && value.servings == "2" && value.ingredientCount == 2 && value.stepCount == 2)
-        #expect(value.needsOwner && !item(.reviewed).needsOwner && item(.needsFix).needsOwner)
+        #expect(!value.needsOwner && !item(.reviewed).needsOwner && item(.needsFix).needsOwner) // Formatted Recipes are accepted automatically.
     }
 
     @Test func connectDropsTextFromACookThatWasNeverSavedAndKeepsTheRest() throws {

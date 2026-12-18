@@ -2,6 +2,10 @@
 
 Status: **visual direction owner-approved (November 22, 2026)**. Nothing here has been posted or wired into the website; final assets swap in real screenshots and photos as the owner supplies them.
 
+## #stayGRUBBY lines
+
+[`stay-grubby-lines.json`](stay-grubby-lines.json) is the single list of #stayGRUBBY lines for the website, social posts and App Store screenshot captions (owner direction, December 18, 2026). The tag is always exactly #stayGRUBBY, never a #stay___ variant. Mix about 40% short lines and 60% problem or Dish lines. The website renders from it ([Website/README.md](../Website/README.md#staygrubby-lines-december-18-2026)).
+
 ## Visual direction
 
 - **Two surfaces only.** The first is logo red `#F10607` with white type and the white wordmark. The second is cream `#FAF3EC` with charcoal `#1F1F1F` type and red accents. The six feed posts alternate red and cream, so the profile grid reads as a checkerboard (see `export/review-instagram-grid.jpg`).
