@@ -66,7 +66,7 @@ final class PolishUITests: StayGrubbyUITestCase {
         tap(app.textFields["dish-name"], app: app); app.textFields["dish-name"].typeText("Canceled Soup\n")
         tap(app.buttons["Continue"], app: app); tap(app.buttons["Cancel"], app: app)
         // Started ranking: Cancel asks first (December 18, 2026).
-        tap(app.alerts.buttons["Discard"], app: app)
+        tap(app.alerts.buttons.matching(identifier: "cook-discard").firstMatch, app: app)
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 10))
         XCTAssertFalse(row("Canceled Soup", app: app).exists)
         app.revealCreation(); tap(app.buttons["new-dish"], app: app)

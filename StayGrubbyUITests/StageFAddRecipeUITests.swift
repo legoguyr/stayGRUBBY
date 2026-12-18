@@ -147,6 +147,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.descendants(matching: .any)["result-toast-recipe"].waitForExistence(timeout: 10), app.debugDescription)
     }
     /// A failed format asks Retry or Cancel (owner, December 18, 2026); Retry tries again now, Cancel keeps the text.
+    // iOS 26 lists each alert button twice, so alert buttons are tapped by identifier with firstMatch.
     @MainActor func testRecipeBoxFormatFailureOffersRetryOrCancel() throws {
         let app = launch(["--test-light", "--recipe-import-review", "--recipe-import-failure"], fixtures: false)
         app.revealCreation(); app.buttons["new-dish"].tap()
@@ -158,9 +159,9 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
         let alert = app.alerts["Recipe didn’t format"]
         XCTAssertTrue(alert.waitForExistence(timeout: 15), app.debugDescription); shot("F Format failed pop-up light", app)
-        alert.buttons["Retry"].tap()
+        alert.buttons.matching(identifier: "recipe-format-retry").firstMatch.tap()
         XCTAssertTrue(alert.waitForExistence(timeout: 15), "Retry tries again now and asks again if it still fails")
-        alert.buttons["Cancel"].tap()
+        alert.buttons.matching(identifier: "recipe-format-cancel").firstMatch.tap()
         XCTAssertFalse(alert.waitForExistence(timeout: 3), "Cancel never loops back")
         XCTAssertTrue(app.buttons["ranking-result-close"].exists); app.buttons["ranking-result-close"].tap()
     }
@@ -176,8 +177,8 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Half Typed\n")
         app.buttons["cook-cancel"].tap()
         let alert = app.alerts["Discard this Dish?"]; XCTAssertTrue(alert.waitForExistence(timeout: 5)); shot("F Discard this Dish light", app)
-        alert.buttons["Keep Editing"].tap(); XCTAssertEqual(name.value as? String, "Half Typed")
-        app.buttons["cook-cancel"].tap(); XCTAssertTrue(alert.waitForExistence(timeout: 5)); alert.buttons["Discard"].tap()
+        alert.buttons["Keep Editing"].firstMatch.tap(); XCTAssertEqual(name.value as? String, "Half Typed")
+        app.buttons["cook-cancel"].tap(); XCTAssertTrue(alert.waitForExistence(timeout: 5)); alert.buttons.matching(identifier: "cook-discard").firstMatch.tap()
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 8))
     }
 
