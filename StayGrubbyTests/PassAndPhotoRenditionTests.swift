@@ -8,7 +8,7 @@ struct PassAndPhotoRenditionTests {
     @Test func onlyFixedSmallFramesUseTheThumbnailRendition() {
         #expect(SGPhotoRole.thumbnail.usesThumbnailRendition)
         #expect(SGPhotoRole.compactThumbnail.usesThumbnailRendition)
-        for role in [SGPhotoRole.tile, .card, .cookbook, .hero] { #expect(!role.usesThumbnailRendition) }
+        for role in [SGPhotoRole.tile, .card, .hero] { #expect(!role.usesThumbnailRendition) }
         // The thumbnail covers the largest fixed frame at 3x; flexible frames need display.
         #expect(Double(LocalPhotoStore.thumbnailMaximumPixels) >= Double(SGTheme.Size.rowThumbnail) * 3)
         #expect(LocalPhotoStore.displayMaximumPixels >= 1_200)

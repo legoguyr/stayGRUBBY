@@ -51,6 +51,16 @@ Owner request, December 18, 2026: the homepage tracks the app's current features
 - **Features.** Grub Rank (the card shows the Dishes · All Cooks · Recipes selector; copy mentions cuisine filtering) → **Recipes** (replaces Food Bible, which folded into Grub Rank on December 16; a Dish can sit under more than one cuisine) → **One Recipe box** (replaces Paste Recipe: one box while ranking, formatted in the background with the steps in an efficient cooking order) → The Pass (shared posts and Recipes are public by default for anyone signed in to StayGrubby; The Pass itself stays Sous Chefs).
 - `test_site.py` asserts the new terms and that "Food Bible" never appears on the homepage. The `recipe-screen` and `paste-screen` slot descriptions in `media/media.json` now ask for Recipes-in-Grub-Rank and Recipe-box screenshots.
 
+## #stayGRUBBY lines (December 18, 2026)
+
+Owner request, December 18, 2026: use #stayGRUBBY in more places, like the endless "prime" lines on the back of a delivery truck. **The brand tag never changes.** Each line is a short pun or phrase that lands on exactly `#stayGRUBBY` ("Sauce first. #stayGRUBBY", "Leftovers? Still #stayGRUBBY", "Keep calm and #stayGRUBBY"). A first pass that swapped the word (#staySAUCY, #stayHUNGRY) was rejected by the owner the same day; never make #stay___ variants.
+
+- **Tickers.** Two full-width bands (`home.stay_band`): charcoal under the hero (`STAY_LINES`), cream above Download (`STAY_LINES_ALT`, scrolling the other way). Decorative and `aria-hidden`. Without motion they are one static, centred, cropped line; under `prefers-reduced-motion: no-preference` they roll (70 s loop, hover pauses).
+- **Lines on steps and features.** Get your hands dirty. / Best bite wins. / Save the sauce. / Pass the plate. · Top three, still / Write it down. / Paste it. Plate it. / Hands up. — each followed by #stayGRUBBY.
+- **Download band.** The lead-in cycles (Cook it. Rank it. → Sauce first. → Seconds, please. → Extra garlic. → Lick the spoon.) before a fixed #stayGRUBBY; screen readers and Reduce Motion get the first line.
+- **Other pages.** Footer "Wash up later. #stayGRUBBY", Support "Need a hand? #stayGRUBBY", 404 "Lost? Still #stayGRUBBY".
+- No JavaScript and no inline `style` attributes (CSP `style-src 'self'`). `test_stay_grubby_lines_never_alter_the_brand_tag` fails on any `#stay___` variant on any page. Add lines by editing the lists in `home.py`.
+
 ## App Store launch switch
 
 `Website/distribution.json` is the single launch switch. It holds the TestFlight invite until launch. On launch day replace it with the live App Store listing, for example `{"url": "https://apps.apple.com/us/app/staygrubby/id1234567890"}`, then merge to `main` (the Workers Build runs `deploy-production.sh` and its live gate). That one edit:

@@ -138,30 +138,64 @@ def pass_card():
 # December 18, 2026: copy tracks the app's current flow (Recipes folded into Grub Rank, the one Recipe box while
 # ranking, cook dates from the photo, several cuisines per Dish, shared posts and Recipes public by default).
 STEPS = [
-    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in."),
-    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself."),
-    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank."),
-    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby."),
+    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in.", "Get your hands dirty."),
+    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "Best bite wins."),
+    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank.", "Save the sauce."),
+    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby.", "Pass the plate."),
 ]
 
-# (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts)
+# #stayGRUBBY lines (owner direction, December 18, 2026): like the endless "prime" lines on the back of a delivery
+# truck, a short pun or phrase always lands on the brand. The hashtag itself never changes: every line ends with
+# exactly "#stayGRUBBY" (BRAND_TAG), never a #stay___ variant.
+BRAND_TAG = "#stayGRUBBY"
+STAY_LINES = ["Sauce first.", "Leftovers? Still", "Butter makes it better.", "Lick the spoon.", "Seconds, please.", "Crispy edges only.",
+              "Rank it. Plate it.", "Taste as you go.", "Extra garlic.", "Keep calm and", "Clean plate club.", "Born to"]
+STAY_LINES_ALT = ["Rise and dine.", "Wash up later.", "Burnt bits are flavor.", "Salt to taste.", "Messy kitchen, full heart.", "Make it again.",
+                  "Don’t skip the crust.", "Stay hungry.", "Brown the butter.", "Sous Chefs who", "Dinner, ranked.", "Eat well,"]
+# The download band's rotating lead-in: the first one is what shows without motion and what screen readers hear.
+STAY_ROTATION = ["Cook it. Rank it.", "Sauce first.", "Seconds, please.", "Extra garlic.", "Lick the spoon."]
+
+
+def tag():
+    return f'<b class="brand-tag">{BRAND_TAG}</b>'
+
+
+def stay(line):
+    """One brand line: a short pun or phrase, then #stayGRUBBY exactly as the brand spells it."""
+    return f'<span class="stay">{line} {tag()}</span>'
+
+
+def stay_band(lines, tone="dark", reverse=False):
+    """A decorative ticker of #stayGRUBBY lines. One static, cropped line by default; it scrolls only when motion is
+    welcome. The second copy exists only to make the loop seamless, so the whole band is hidden from assistive technology."""
+    run = "".join(f"<li>{stay(w)}</li>" for w in lines)
+    return (f'<div class="stay-band {tone}{" reverse" if reverse else ""}" aria-hidden="true">'
+            f'<ul class="stay-track"><li class="stay-run"><ul>{run}</ul></li><li class="stay-run copy"><ul>{run}</ul></li></ul></div>')
+
+
+def stay_rotator():
+    lines = "".join(f'<span>{w}</span>' for w in STAY_ROTATION)
+    return (f'<p class="eyebrow on-red stay-rotate"><span class="visually-hidden">{STAY_ROTATION[0]} {BRAND_TAG}</span>'
+            f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
+
+# (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts, #stayGRUBBY line)
 FEATURES = [
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
      "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature "
      "Dishes. Flip between Dishes, All Cooks and Recipes, and filter by cuisine.",
-     ("Quick this-or-that picks", "Top 3 = Signature Dishes")),
+     ("Quick this-or-that picks", "Top 3 = Signature Dishes"), "Top three, still"),
     ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your Recipes. Right in your Grub Rank.",
      "Every Recipe lives with its Dish, cooked or not yet. A Dish can sit under more than one cuisine, sorted for you. "
      "Scale servings on the fly and see each change in Recipe History.",
-     ("Scale servings on the fly", "Every change in Recipe History")),
+     ("Scale servings on the fly", "Every change in Recipe History"), "Write it down."),
     ("paste-screen", "dish-onion-soup", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
      "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the steps "
      "in an efficient cooking order. Edit it anytime.",
-     ("Paste or type anything", "Steps in cooking order")),
+     ("Paste or type anything", "Steps in cooking order"), "Paste it. Plate it."),
     ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
      "Post your best cooks to The Pass for your Sous Chefs. They Give Hands 🙌 and can Make My Version. Shared posts and "
-     "Recipes are public by default, so anyone on StayGrubby you send a link to can see them. #stayGRUBBY",
-     ("Sous Chefs Give Hands 🙌", "Make My Version")),
+     "Recipes are public by default, so anyone on StayGrubby you send a link to can see them.",
+     ("Sous Chefs Give Hands 🙌", "Make My Version"), "Hands up."),
 ]
 
 
@@ -191,14 +225,14 @@ def home(destination):
     hero_visual = pair(media, "hero-screen", "dish-lamb", versus_card, ("Tap the better cook",), eager=True)
 
     steps = []
-    for n, (slot, verb, line) in enumerate(STEPS, 1):
+    for n, (slot, verb, line, riff) in enumerate(STEPS, 1):
         steps.append(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span>'
-                     f'<h3>{verb}</h3><p>{line}</p></li>')
+                     f'<h3>{verb}</h3><p>{line}</p><p class="step-tag">{stay(riff)}</p></li>')
 
     features = []
-    for shot, dish, card, glyph, name, title, line, callouts in FEATURES:
+    for shot, dish, card, glyph, name, title, line, callouts, riff in FEATURES:
         features.append(f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
-                        f'<h3>{title}</h3><p>{line}</p></div><div class="feature-visual">{pair(media, shot, dish, card, callouts)}</div></article>')
+                        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div><div class="feature-visual">{pair(media, shot, dish, card, callouts)}</div></article>')
 
     illustrated = not all(media[n]["present"] for n in ["hero-screen", "rank-screen", "recipe-screen", "paste-screen", "pass-screen"])
     note_html = ('<p class="illustration-note">App screens shown are illustrative previews. Dish photos are real cooks from the '
@@ -213,6 +247,7 @@ def home(destination):
       </div>
       <div class="hero-visual">{hero_visual}</div>
     </section>
+    {stay_band(STAY_LINES)}
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
       <ol class="steps">{"".join(steps)}</ol>
@@ -222,9 +257,10 @@ def home(destination):
       {"".join(features)}
     </section>
     {note_html}
+    {stay_band(STAY_LINES_ALT, "light", reverse=True)}
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
-        <p class="eyebrow on-red">#stayGRUBBY</p>
+        {stay_rotator()}
         <h2 id="download-title">Start your Grub Rank.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
