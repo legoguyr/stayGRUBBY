@@ -20,7 +20,7 @@ Checked against the repository, the hosted project (`ayjflxstqmnuoiphbyek`, read
 | Store listing, privacy labels, age rating | **Owner** | Drafts in §3, §4, §6a; owner enters in App Store Connect |
 | Baseline test failures | See [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md#app-store-readiness-audit--december-11-2026) | |
 
-**Build number:** build 1.0 (9) is the last upload. The project file still carries `CURRENT_PROJECT_VERSION = 4`, so set the build to **10 or higher** (above every upload so far) in Xcode when archiving; version stays 1.0.
+**Build number (updated December 18, 2026):** 1.0 (11) is the latest upload (TestFlight, from `main` `d2ab7c6`); archive the next build as 12 or higher. Earlier note: build 1.0 (9) was the last upload. The project file still carries `CURRENT_PROJECT_VERSION = 4`, so set the build to **10 or higher** (above every upload so far) in Xcode when archiving; version stays 1.0.
 
 **Residual review risk (unchanged, §0):** App Review can ask that users *agree* to zero-tolerance terms. The no-new-build fix is ready: publish `/terms` and turn on `legal_terms`.
 
