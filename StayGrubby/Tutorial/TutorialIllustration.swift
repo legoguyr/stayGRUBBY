@@ -21,7 +21,7 @@ struct TutorialIllustration: View {
             .padding(SGTheme.Space.medium)
             .background(SGTheme.ColorToken.surface, in: RoundedRectangle(cornerRadius: SGTheme.Radius.hero))
             .overlay { RoundedRectangle(cornerRadius: SGTheme.Radius.hero).stroke(SGTheme.ColorToken.border) }
-            .accessibilityElement(children: page == .thisOrThat ? .contain : .ignore)
+            .accessibilityElement(children: page == .ranking ? .contain : .ignore)
             .accessibilityLabel(page.illustrationLabel)
             .accessibilityIdentifier("tutorial-illustration-\(page.rawValue)")
             .task(id: still) {
@@ -38,42 +38,14 @@ struct TutorialIllustration: View {
 
     @ViewBuilder private var content: some View {
         switch page {
-        case .dishAndCooks: dishAndCooks
-        case .thisOrThat: thisOrThat
-        case .grubRank: grubRank
-        case .foodBibleAndPass: foodBibleAndPass
+        case .thePass: thePass
+        case .ranking: thisOrThat
+        case .recipes: recipes
+        case .sousChefs: sousChefs
         }
     }
 
     // MARK: Pages
-
-    private var dishAndCooks: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            HStack(spacing: SGTheme.Space.small) {
-                Tile(symbol: "fork.knife", size: 52)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("DISH").font(SGTheme.TypeRole.eyebrow).foregroundStyle(SGTheme.ColorToken.accent)
-                    Text("Rack of Lamb").font(SGTheme.TypeRole.dish).lineLimit(2)
-                    Text("\(max(shown, 1)) \(max(shown, 1) == 1 ? "cook" : "cooks")").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                        .contentTransition(.numericText())
-                }
-            }
-            Divider()
-            ForEach(Array(["Grilled Rack of Lamb", "Sous Vide Rack of Lamb", "Herb-Crusted Rack of Lamb"].enumerated()), id: \.offset) { index, name in
-                if index < max(shown, 1) {
-                    HStack {
-                        Image(systemName: "flame").foregroundStyle(SGTheme.ColorToken.accent).frame(width: 24)
-                        Text(name).font(SGTheme.TypeRole.headline)
-                        Spacer()
-                        Text(["Oct 2", "Oct 19", "Nov 8"][index]).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                    }
-                    .padding(SGTheme.Space.small)
-                    .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-            }
-        }
-    }
 
     private var thisOrThat: some View {
         VStack(spacing: SGTheme.Space.small) {
@@ -121,65 +93,107 @@ struct TutorialIllustration: View {
         .scaleEffect(chosen ? 1.03 : 1).opacity(faded ? 0.55 : 1)
     }
 
-    private var grubRank: some View {
-        let rows: [(String, String)] = [("Rack of Lamb", "9.4"), ("Mushroom Risotto", "8.8"), ("Pan-Seared Duck Breast", "8.1"), ("Chicken Piccata", "6.9")]
-        return VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            HStack {
-                Image("TabRankFill").renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
+    private var thePass: some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+            HStack(spacing: SGTheme.Space.xSmall) {
+                Image("TabPassFill").renderingMode(.template).resizable().scaledToFit().frame(width: 20, height: 20)
                     .foregroundStyle(SGTheme.ColorToken.accent)
-                Text("Grub Rank").font(SGTheme.TypeRole.section)
+                Text("The Pass").font(SGTheme.TypeRole.section)
             }
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                HStack(spacing: SGTheme.Space.small) {
-                    Text("\(index + 1)").font(SGTheme.TypeRole.rank).frame(width: SGTheme.Size.rankWidth)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(row.0).font(SGTheme.TypeRole.headline).lineLimit(1)
-                        if index < 3 && shown >= 2 {
-                            Text("Signature Dish").font(SGTheme.TypeRole.eyebrow).foregroundStyle(SGTheme.ColorToken.accent).transition(.opacity)
-                        }
+            VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    SocialAvatar(name: "Maya", path: nil, size: 36)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Maya").font(SGTheme.TypeRole.headline)
+                        Text("@maya").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    SGScore(text: shown >= 1 ? row.1 : nil)
+                    SGScore(text: "9.4", role: .pill)
                 }
-                .padding(.vertical, SGTheme.Space.xSmall).padding(.horizontal, SGTheme.Space.small)
-                .background(index < 3 && shown >= 2 ? SGTheme.ColorToken.selected : SGTheme.ColorToken.background,
-                            in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
-                .offset(y: shown == 0 ? CGFloat(12 * (index + 1)) : 0).opacity(shown == 0 && index > 1 ? 0 : 1)
+                Tile(symbol: "camera", size: nil).frame(height: 96)
+                Text("Herb-Crusted Rack of Lamb").font(SGTheme.TypeRole.headline).lineLimit(1)
+                Text("Sunday dinner, finally nailed the crust.").font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    Text("🙌").font(.title3).scaleEffect(shown >= 2 ? 1.15 : 1)
+                    Text(shown >= 1 ? "\(shown >= 2 ? 4 : 3) Hands" : "Give Hands").font(SGTheme.TypeRole.secondary.weight(.semibold))
+                        .contentTransition(.numericText())
+                    Spacer()
+                    Label(shown >= 3 ? "2" : "1", systemImage: "bubble.right").font(SGTheme.TypeRole.secondary)
+                        .foregroundStyle(.secondary).contentTransition(.numericText())
+                }
+            }
+            .padding(SGTheme.Space.small)
+            .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
+        }
+    }
+
+    /// The one Recipe box: a plain paragraph goes in, a formatted Recipe comes out.
+    private var recipes: some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+            Text("RECIPE").font(SGTheme.TypeRole.eyebrow).foregroundStyle(SGTheme.ColorToken.accent)
+            Text(TutorialPage.exampleRecipeText)
+                .font(SGTheme.TypeRole.secondary).fixedSize(horizontal: false, vertical: true)
+                .padding(SGTheme.Space.small).frame(maxWidth: .infinity, alignment: .leading)
+                .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
+                .overlay { RoundedRectangle(cornerRadius: SGTheme.Radius.field).stroke(SGTheme.ColorToken.border) }
+            if shown >= 1 {
+                Image(systemName: "arrow.down").font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.accent)
+                    .frame(maxWidth: .infinity).transition(.opacity)
+            }
+            if shown >= 2 {
+                HStack(spacing: SGTheme.Space.small) {
+                    Tile(symbol: "book.closed", size: 44)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(TutorialPage.exampleRecipeTitle).font(SGTheme.TypeRole.headline).lineLimit(1)
+                        Text("Serves 4 · \(TutorialPage.exampleRecipeSummary)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    if shown >= 3 {
+                        Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(SGTheme.Brand.red)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                }
+                .padding(SGTheme.Space.small).frame(maxWidth: .infinity, alignment: .leading)
+                .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
     }
 
-    private var foodBibleAndPass: some View {
+    private var sousChefs: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            HStack(spacing: SGTheme.Space.small) {
-                Tile(symbol: "book.closed", size: 44)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("FOOD BIBLE").font(SGTheme.TypeRole.eyebrow).foregroundStyle(SGTheme.ColorToken.accent)
-                    Text("Herb-Crusted Rack of Lamb").font(SGTheme.TypeRole.headline).lineLimit(1)
-                    Text("Serves 4 · 1 hr").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                }
+            HStack(spacing: SGTheme.Space.xSmall) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Text("maya").font(SGTheme.TypeRole.body)
+                Spacer()
             }
-            .padding(SGTheme.Space.small).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(SGTheme.Space.small)
+            .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
+            HStack(spacing: SGTheme.Space.small) {
+                SocialAvatar(name: "Maya", path: nil, size: 36)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Maya").font(SGTheme.TypeRole.headline)
+                    Text("@maya").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Text(shown >= 2 ? "Sous Chefs" : shown >= 1 ? "Requested" : "Request")
+                    .font(SGTheme.TypeRole.secondary.weight(.semibold))
+                    .foregroundStyle(shown == 0 ? SGTheme.ColorToken.onAccent : .primary)
+                    .padding(.horizontal, SGTheme.Space.small).padding(.vertical, SGTheme.Space.xSmall)
+                    .background(shown == 0 ? SGTheme.ColorToken.buttonAccent : SGTheme.ColorToken.elevatedSurface, in: Capsule())
+                    .contentTransition(.opacity)
+            }
+            .padding(SGTheme.Space.small)
             .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
-            if shown >= 1 {
-                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    HStack(spacing: SGTheme.Space.xSmall) {
-                        Image("TabPassFill").renderingMode(.template).resizable().scaledToFit().frame(width: 18, height: 18)
-                            .foregroundStyle(SGTheme.ColorToken.accent)
-                        Text("THE PASS").font(SGTheme.TypeRole.eyebrow).foregroundStyle(SGTheme.ColorToken.accent)
-                        Spacer()
-                        SGScore(text: "9.4", role: .pill)
-                    }
-                    Tile(symbol: "camera", size: nil).frame(height: 84)
-                    Text("Herb-crusted rack of lamb for Sunday dinner.").font(SGTheme.TypeRole.body)
-                    HStack(spacing: SGTheme.Space.xSmall) {
-                        Text("🙌").font(.title3).scaleEffect(shown >= 3 ? 1.15 : 1)
-                        Text(shown >= 2 ? "\(shown >= 3 ? 4 : 3) Hands" : "Give Hands").font(SGTheme.TypeRole.secondary.weight(.semibold))
-                            .contentTransition(.numericText())
-                    }
+            if shown >= 3 {
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    Text("Cooked with").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    SocialAvatar(name: "Maya", path: nil, size: 24)
+                    Text("@maya 🧑‍🍳").font(SGTheme.TypeRole.secondary.weight(.semibold))
+                    Spacer()
                 }
                 .padding(SGTheme.Space.small)
-                .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
+                .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
