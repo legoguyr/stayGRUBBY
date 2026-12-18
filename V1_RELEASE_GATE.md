@@ -7,7 +7,8 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 ## Recipe box polish — December 17, 2026
 
 - [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
-- [ ] Mac build + focused tests (`RecipeIntakeTests`, `StageFAddRecipeUITests`, `SocialUXUITests`, `OneDishIdentityUITests`); `recipe-import` deploy (owner go) and hash record in supabase/README.
+- [x] `recipe-import` version 6 deployed December 18 on the owner's go; hash recorded in supabase/README.
+- [ ] Mac build + focused tests (`RecipeIntakeTests`, `StageFAddRecipeUITests`, `SocialUXUITests`, `OneDishIdentityUITests`).
 - [ ] Owner iPhone check (see thread checklist).
 
 ## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
