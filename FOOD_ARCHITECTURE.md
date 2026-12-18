@@ -295,7 +295,7 @@ Each part owns one record and is built by generalizing existing components (AGEN
 | `CookName` — display-name resolver; the name is edited in Edit Cook | `CookingAttempt.meaningfulVersionLabel` | Every place in §4.2 |
 | `DishEditMenuItems` — Edit Dish, then Edit Recipe (owner's Recipe) or Add Recipe (no Recipe yet) | Dish page ⋯ (both tabs), own post on The Pass ⋯ | December 13, 2026: one edit group wherever a Dish is edited |
 | `DishActions` — overflow: `DishEditMenuItems`, Re-rank, Post to The Pass, Private Notes, Delete | overflow menus | Dish Detail; the Stage C sharing model plugs in here |
-| Food Bible card — the Dish name, the Recipe title when it differs | `CookbookCard` | Food Bible |
+| Recipe row — thumbnail, the Dish name, the Recipe title when it differs, cuisine and time, cook status, the Dish's best-ranked score (December 17, 2026: Grub Rank-style rows replace the two-column cards) | `CookbookRow`, `SavedRecipeRow` on `CookbookRowLayout`, `sgPhotoFrame(.thumbnail)`, `ScoreBadge` | Grub Rank → Recipes (mine and Saved), Kitchen Recipes |
 | `AddRecipeFlow(context:)` (F) | `RecipeCreationChoice`, `RecipeImportView`, `RecipeEditor` | §7.1 |
 | `CookEditor` (F) | `CookingMetadataForm`, `CookingDetailsSheet`, `SGOptionSheet`, `SGFormSection` | §7.3 |
 

@@ -54,6 +54,8 @@ struct RecipePhoto: View {
     var cook: CookingAttempt? = nil
     var exactCookLink = false
     var preview: Data? = nil
+    /// The frame this photo fills; a cook-photo fallback in a row thumbnail loads the thumbnail rendition.
+    var role: SGPhotoRole = .hero
     @Environment(\.socialRequest) private var request
     @Environment(\.socialMedia) private var media
     @Environment(\.accountContentCache) private var cache
@@ -77,7 +79,7 @@ struct RecipePhoto: View {
         Group {
             if let image { Image(uiImage: image).resizable().scaledToFill() }
             else if id != nil && !unavailable { SGPhotoPlaceholder().overlay { ProgressView() } }
-            else { CookbookPhoto(dish: dish, name: name, cook: fallbackCook) }
+            else { CookbookPhoto(dish: dish, name: name, role: role, cook: fallbackCook) }
         }.clipped().accessibilityElement(children: .ignore).accessibilityLabel("Photo for \(name)")
             .accessibilityValue(image != nil ? "Recipe photo" : fallbackCook?.primaryImage != nil ? (exactCookLink || cook != nil ? "Linked cook photo" : "Dish family photo") : id != nil && !unavailable ? "Recipe photo loading" : "StayGrubby placeholder")
             .modifier(RemoteImageRefresh { clears in if clears { loaded = nil; loadedID = nil }; unavailable = false; refresh = UUID() })

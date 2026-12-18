@@ -39,7 +39,6 @@ private struct KitchenRecipeCollection: View {
     let personID: UUID?
     @Environment(\.socialRequest) private var request
     @Environment(\.scenePhase) private var phase
-    @Environment(\.dynamicTypeSize) private var size
     @Query private var dishes: [Dish]
     @State private var entries: [CookbookEntry] = []
     @State private var loading = false
@@ -61,11 +60,13 @@ private struct KitchenRecipeCollection: View {
                 if !loading && !failed && !entries.isEmpty && visible.isEmpty {
                     ContentUnavailableView.search(text: query).accessibilityIdentifier("kitchen-recipes-no-results")
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: SGTheme.Space.small, alignment: .top), count: size.isAccessibilitySize ? 1 : 2), alignment: .leading, spacing: SGTheme.Space.medium) {
+                // Same Grub Rank-style rows as Grub Rank → Recipes (December 17, 2026).
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(visible) { entry in
                         NavigationLink { RecipeDetailView(id: entry.recipeID) } label: {
-                            CookbookCard(entry: entry, dish: personID == nil ? dishes.first { $0.id == entry.dishID } : nil)
+                            CookbookRow(entry: entry, dish: personID == nil ? dishes.first { $0.id == entry.dishID } : nil)
                         }.buttonStyle(.plain).accessibilityIdentifier("kitchen-recipe-\(entry.recipeID)")
+                        Divider().overlay(SGTheme.ColorToken.border).accessibilityHidden(true)
                     }
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)

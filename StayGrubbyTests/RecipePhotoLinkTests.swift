@@ -28,4 +28,21 @@ import Testing
         #expect(RecipePhotoPolicy.fallbackCook(ownedPhoto: UUID(), cook: second, dish: dish, exactLink: true) == nil)
         #expect(first.primaryImage?.id == firstImage.id && second.primaryImage?.id == secondImage.id)
     }
+
+    /// Grub Rank → Recipes rows (December 17, 2026) show the Dish's best-ranked cook's score: the first of the
+    /// Dish's cooks in the list's frozen order. Display only; nothing is re-ranked or written.
+    @Test func recipeRowScoreUsesTheDishsBestRankedCook() throws {
+        let f = try CookingReRankingWorkflowTests().fixture(3)
+        defer { withExtendedLifetime(f) {} }
+        let dish = try #require(f.cooks[0].dish)
+        f.cooks[2].dish = dish
+        try f.context.save()
+        let before = try CookingGraphExport.snapshot(context: f.context)
+        let ordered = f.list.orderedItems.map(\.id)
+        let mine = Set([f.cooks[0].rankedItemID, f.cooks[2].rankedItemID])
+        #expect(dish.cookbookBestRankedItem?.id == ordered.first { mine.contains($0) })
+        let other = try #require(f.cooks[1].dish)
+        #expect(other.cookbookBestRankedItem?.id == f.cooks[1].rankedItemID)
+        #expect(try CookingGraphExport.snapshot(context: f.context) == before)
+    }
 }
