@@ -80,7 +80,7 @@ def page(title, route, content, extra_class="", action=None, social=None, store_
     {header_end}
   </header>
   <main id="main" class="{extra_class}">{content}</main>
-  <footer class="site-footer"><span>© 2026 StayGrubby</span><a href="/privacy">Privacy Policy</a><a href="/community-guidelines">Community Guidelines</a><a href="/support">Support</a><a href="mailto:support@staygrubby.com">support@staygrubby.com</a>{credit}</footer>
+  <footer class="site-footer"><span>© 2026 StayGrubby. #stay<b>HUNGRY</b></span><a href="/privacy">Privacy Policy</a><a href="/community-guidelines">Community Guidelines</a><a href="/support">Support</a><a href="mailto:support@staygrubby.com">support@staygrubby.com</a>{credit}</footer>
 </body>
 </html>
 '''
@@ -145,7 +145,7 @@ def build(output, distribution=None):
                                             app_store_id(home_destination)), encoding="utf-8")
     (output / "privacy.html").write_text(page("Privacy Policy — StayGrubby", "/privacy",
         '<article class="policy">\n' + policy_html(text) + '\n</article>', "reading"), encoding="utf-8")
-    support = '''<article class="policy"><p class="eyebrow">Here to help</p><h1>Support</h1>
+    support = '''<article class="policy"><p class="eyebrow"><span class="stay">#stay<b>HELPED</b></span></p><h1>Support</h1>
       <p>For questions about StayGrubby, email <a href="mailto:support@staygrubby.com">support@staygrubby.com</a>.</p>
       <p>Include what you were trying to do and your app and iOS version. Please do not send passwords, sign-in codes, or private keys.</p>
       <p>For privacy questions, contact <a href="mailto:privacy@staygrubby.com">privacy@staygrubby.com</a> or read our <a href="/privacy">Privacy Policy</a>.</p></article>'''
@@ -156,7 +156,7 @@ def build(output, distribution=None):
         (output / name).write_text(page(title, route, '<article class="policy">\n' + policy_html(legal) + '\n</article>', "reading"), encoding="utf-8")
     (output / "support.html").write_text(page("Support — StayGrubby", "/support", support, "reading"), encoding="utf-8")
     (output / "404.html").write_text(page("Page not found — StayGrubby", "/",
-        '<article class="policy"><h1>Page not found</h1><p><a href="/">Return to StayGrubby</a></p></article>', "reading"), encoding="utf-8")
+        '<article class="policy"><p class="eyebrow"><span class="stay">#stay<b>LOST</b></span></p><h1>Page not found</h1><p>This page wandered out of the kitchen. <a href="/">Return to StayGrubby</a></p></article>', "reading"), encoding="utf-8")
     # /assets/wordmark.png stays at its original path and 1254 px canvas for the Worker fallbacks, as the
     # palette-optimized derivative of the official artwork (prepare_media.py brand).
     shutil.copyfile(BRAND / "wordmark.png", output / "assets/wordmark.png")
