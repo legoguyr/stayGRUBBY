@@ -133,7 +133,7 @@ struct CuisineOptions: View {
                 }.accessibilityIdentifier("cuisine-ai-on")
             }
         } footer: {
-            Text(ai.isConsented ? "Dishes without a cuisine are sorted by AI from their names. Cuisines you set always win." : "Without AI, cuisines are guessed on your phone from Dish names.")
+            Text(ai.isConsented ? "AI sorts your Dishes by what they are, and one Dish can count under several cuisines. A cuisine you set always counts." : "Without AI, cuisines are guessed on your phone from Dish names.")
         }
     }
     private func choose(_ cuisine: Cuisine?) {
