@@ -7,7 +7,7 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 ## Recipes list as Grub Rank rows — December 17, 2026
 
 - [x] Implemented client-only (no data, ranking, calibration, backend or identifier change): Grub Rank → Recipes, Saved Recipes and My Kitchen's Recipes use compact Grub Rank-style rows instead of two-column photo cards. New unit `RecipePhotoLinkTests.recipeRowScoreUsesTheDishsBestRankedCook`; `PassAndPhotoRenditionTests` updated for the removed `.cookbook` photo role.
-- [ ] Mac build and focused tests (`RecipePhotoLinkTests`, `PassAndPhotoRenditionTests`, `FoodBibleUITests`, `FoodBibleV2UITests`). Not compiled in the cloud session (no Xcode there; the Mac was offline).
+- [x] Mac build (iPhone 17 Simulator, iOS 26.5, December 18) and focused tests at `4d882e3`: unit `RecipePhotoLinkTests` + `PassAndPhotoRenditionTests` 5/5; UI `FoodBibleUITests` + `FoodBibleV2UITests` 15/15 (two timing failures on the first run, `testPasteIngredientLinesStaysInSelectedSection` and `testReorderMoveAndDeleteRowsAndSections`, both passed unchanged on rerun; neither touches the changed rows).
 - [ ] Owner iPhone check: Grub Rank → Recipes shows one row per Recipe with a square thumbnail, Dish name, cuisine · time, cook status and score; tap opens the Dish's Recipe tab; Saved and My Kitchen → Recipes look the same; largest text size stacks text under the photo.
 
 ## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
