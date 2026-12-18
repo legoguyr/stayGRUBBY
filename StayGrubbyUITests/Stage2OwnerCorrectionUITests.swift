@@ -133,6 +133,8 @@ final class Stage2OwnerCorrectionUITests: StayGrubbyUITestCase {
         shot("Owner corrections native keyboard accessibility", app); app.buttons["cook-keyboard-done"].tap()
         app.openCookingDetails(); XCTAssertTrue(app.buttons["cook-dietary"].waitForExistence(timeout: 5)); shot("Owner corrections Details accessibility", app)
         app.closeCookingDetails(); app.buttons["Cancel"].tap()
+        let discard = app.alerts.buttons.matching(identifier: "cook-discard").firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5)); discard.tap()
     }
     @MainActor func testSignatureAlignmentAtAccessibilitySize() {
         let app = launch(["--test-dark", "--test-large-type", "--score-unlock-fixture", "10", "--compact-layout-review"])

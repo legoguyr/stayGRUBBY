@@ -41,6 +41,9 @@ struct AddCookingView: View {
     @State private var plannedDishID = UUID()
     @State private var intakeID: UUID?
     @State private var askingConsent = false
+    /// Cancel with something entered asks first (owner, December 18, 2026).
+    @State private var confirmingExit = false
+    @State private var startingPoint = ""
     private var offersRecipeBox: Bool { dish == nil && origin == nil && socialRequest != nil && intake != nil }
 
     init(list: RankingList, dish: Dish? = nil, newDishID: UUID? = nil, offersRecipe: Bool? = nil, origin: SocialCookingClaim? = nil, onResultClose: @escaping () -> Void = {}, chooseExisting: ((Dish?) -> Void)? = nil) {
@@ -108,7 +111,7 @@ struct AddCookingView: View {
             .navigationBarTitleDisplayMode(.inline)
             .background(SGTheme.ColorToken.background)
             .toolbar {
-                if savedAttempt == nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+                if savedAttempt == nil { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { if hasProgress { confirmingExit = true } else { dismiss() } }.accessibilityIdentifier("cook-cancel") } }
                 if choosingReaction && session == nil {
                     ToolbarItem(placement: .confirmationAction) { Button("Edit Details") { choosingReaction = false; sharingChoice = nil; discardRecipe() } }
                 }
@@ -122,7 +125,12 @@ struct AddCookingView: View {
                     .padding(SGTheme.Space.medium).background(SGTheme.ColorToken.background)
                 }
             }
-            .interactiveDismissDisabled(session != nil)
+            .interactiveDismissDisabled(session != nil || hasProgress)
+            .onAppear { if startingPoint.isEmpty { startingPoint = progressSignature } }
+            .alert(exitTitle, isPresented: $confirmingExit) {
+                Button("Discard", role: .destructive) { dismiss() }.accessibilityIdentifier("cook-discard")
+                Button("Keep Editing", role: .cancel) {}
+            } message: { Text("Your progress won’t be saved.") }
             .sheet(isPresented: $askingConsent) {
                 RecipeIntakeConsentSheet(allow: { RecipeImportConsent.acknowledge(scope: scope); askingConsent = false; begin(formatsWithAI: true) },
                                          decline: { askingConsent = false; begin(formatsWithAI: false) })
@@ -142,6 +150,20 @@ struct AddCookingView: View {
                 try Task.checkCancellation(); sharing.receive(identity)
             } catch is CancellationError { } catch { sharing.unavailable() }
         }
+    }
+    private var exitTitle: String { dish == nil && origin == nil ? "Discard this Dish?" : "Discard this cook?" }
+    /// What the owner entered, compared with how the form opened (prefilled Dish details don't count).
+    private var progressSignature: String {
+        [draft.dishName, draft.versionTitle, draft.notes, draft.publicDescription, draft.privateNotes,
+         String(describing: draft.cuisine), draft.category.rawValue, draft.dietary.map(\.rawValue).sorted().joined(separator: ","),
+         draft.contains.map(\.rawValue).sorted().joined(separator: ","), draft.customTags.joined(separator: ","),
+         String(draft.pendingPhoto != nil), String(draft.removeExistingPhoto), String(describing: draft.source),
+         recipeText.trimmingCharacters(in: .whitespacesAndNewlines), cookedWith.map(\.uuidString).sorted().joined(separator: ",")]
+            .joined(separator: "\u{1F}")
+    }
+    /// Anything entered, or ranking already started.
+    private var hasProgress: Bool {
+        savedAttempt == nil && (choosingReaction || session != nil || (!startingPoint.isEmpty && progressSignature != startingPoint))
     }
     private var hasRecipeText: Bool { offersRecipeBox && !recipeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     /// Continue: straight to ranking. Recipe text starts formatting now; the existing one-time external-AI

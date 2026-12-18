@@ -61,6 +61,10 @@ import Testing
         #expect(coordinator.item(id)?.raw == "eggs, tomatoes" && coordinator.item(id)?.stage == .ranking)
         coordinator.cookSaved(id, dishID: dish, dishName: "Shakshuka")
         #expect(coordinator.item(id)?.stage == .needsFix)
+        // Text kept without AI gets the quiet toast, never the "didn’t format" Retry pop-up.
+        #expect(coordinator.failure == nil && coordinator.notice?.failed == true)
+        coordinator.retryFormatting(id)
+        #expect(coordinator.item(id)?.stage == .needsFix, "Retry never sends text the owner kept out of AI")
         let fix = coordinator.fixDraft(try #require(coordinator.item(id)))
         #expect(fix.draft.title == "Shakshuka")
         // Cancelling before the cook is saved keeps nothing; a saved cook's text is never discarded.

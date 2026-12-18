@@ -146,6 +146,52 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
         XCTAssertTrue(app.descendants(matching: .any)["result-toast-recipe"].waitForExistence(timeout: 10), app.debugDescription)
     }
+    /// A failed format asks Retry or Cancel (owner, December 18, 2026); Retry tries again now, Cancel keeps the text.
+    // iOS 26 lists each alert button twice, so alert buttons are tapped by identifier with firstMatch.
+    @MainActor func testRecipeBoxFormatFailureOffersRetryOrCancel() throws {
+        let app = launch(["--test-light", "--recipe-import-review", "--recipe-import-failure"], fixtures: false)
+        app.revealCreation(); app.buttons["new-dish"].tap()
+        let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Retry Toast\n")
+        let box = app.textViews["cook-recipe-text"]; reach(box, app)
+        box.tap(); box.typeText("Challah, eggs, cream. Dunk and fry in butter.")
+        app.buttons["cook-keyboard-done"].tap(); app.buttons["Continue"].tap()
+        XCTAssertTrue(app.buttons["recipe-intake-consent"].waitForExistence(timeout: 5)); app.buttons["recipe-intake-consent"].tap()
+        XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
+        let alert = app.alerts["Recipe didn’t format"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 15), app.debugDescription); shot("F Format failed pop-up light", app)
+        alert.buttons.matching(identifier: "recipe-format-retry").firstMatch.tap()
+        XCTAssertTrue(alert.waitForExistence(timeout: 15), "Retry tries again now and asks again if it still fails")
+        alert.buttons.matching(identifier: "recipe-format-cancel").firstMatch.tap()
+        XCTAssertFalse(alert.waitForExistence(timeout: 3), "Cancel never loops back")
+        XCTAssertTrue(app.buttons["ranking-result-close"].exists); app.buttons["ranking-result-close"].tap()
+    }
+
+    /// Leaving Rank a Dish with something entered asks first; an untouched form just closes (December 18, 2026).
+    @MainActor func testRankADishCancelAsksBeforeDiscarding() throws {
+        let app = launch(["--test-light"], fixtures: false)
+        app.revealCreation(); app.buttons["new-dish"].tap()
+        XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 8))
+        app.buttons["cook-cancel"].tap(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 8))
+        XCTAssertFalse(app.alerts.firstMatch.exists, "Nothing entered: no warning")
+        app.revealCreation(); app.buttons["new-dish"].tap()
+        let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Half Typed\n")
+        app.buttons["cook-cancel"].tap()
+        let alert = app.alerts["Discard this Dish?"]; XCTAssertTrue(alert.waitForExistence(timeout: 5)); shot("F Discard this Dish light", app)
+        alert.buttons["Keep Editing"].firstMatch.tap(); XCTAssertEqual(name.value as? String, "Half Typed")
+        app.buttons["cook-cancel"].tap(); XCTAssertTrue(alert.waitForExistence(timeout: 5)); alert.buttons.matching(identifier: "cook-discard").firstMatch.tap()
+        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 8))
+    }
+
+    /// New Recipe: Create with AI first, Create Manually beside it on the same line (December 18, 2026).
+    @MainActor func testNewRecipeChoicesShareOneLineAIFirst() throws {
+        let app = launch(["--test-light"])
+        app.openRecipes(); app.tapNewRecipe()
+        let ai = app.buttons["bible-import"], manual = app.buttons["bible-manual"]
+        XCTAssertTrue(ai.waitForExistence(timeout: 8) && manual.exists)
+        XCTAssertEqual(ai.frame.midY, manual.frame.midY, accuracy: 2); XCTAssertLessThan(ai.frame.minX, manual.frame.minX)
+        shot("F New Recipe choices light", app)
+        app.buttons["add-recipe-done"].tap()
+    }
     @MainActor func testCookAgainStartOffersTheDishRecipeOrWithout() throws {
         let app = launch(["--test-light"])
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))

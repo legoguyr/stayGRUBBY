@@ -114,6 +114,28 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     struct Notice: Identifiable, Equatable { let id = UUID(); let text: String; let failed: Bool }
     private(set) var notice: Notice?
     func dismissNotice(_ id: UUID) { if notice?.id == id { notice = nil } }
+    /// The entry whose formatting just failed: a Retry / Cancel pop-up (owner, December 18, 2026). Shown once
+    /// per entry until the owner taps Retry, so bounded background retries never stack pop-ups.
+    private(set) var failure: UUID?
+    @ObservationIgnored private var alerted = Set<UUID>()
+    /// Ranking results showing the pop-up themselves (the app-wide one can't present over their sheet).
+    private(set) var resultsShowing = 0
+    func resultAppeared() { resultsShowing += 1 }
+    func resultDisappeared() { resultsShowing = max(0, resultsShowing - 1) }
+    func dismissFailure() { failure = nil }
+    /// Retry from the pop-up: format again now, with a fresh set of automatic retries.
+    func retryFormatting(_ id: UUID) {
+        failure = nil; alerted.remove(id)
+        update(id) { entry in
+            guard entry.formatsWithAI, entry.draft == nil, entry.stage == .needsFix || entry.stage == .waiting else { return }
+            entry.formatFailed = false; entry.stage = .waiting; entry.message = RecipeIntakeCopy.waiting
+        }
+        scheduled?.cancel(); backoff = 0; retry()
+    }
+    private func alertFailure(_ id: UUID) {
+        guard let item = item(id), item.formatsWithAI, item.draft == nil, item.stage != .ranking, !alerted.contains(id) else { return }
+        alerted.insert(id); notice = nil; failure = id
+    }
 
     func connect(root: URL, owner: UUID, request: @escaping SocialRequest, importRequest: RecipeImportRequest?, scope: String?) {
         disconnect()
@@ -140,6 +162,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         root = nil; owner = nil; request = nil; importRequest = nil; scope = nil
         items = []; working = []; recipes = [:]
         scheduled?.cancel(); scheduled = nil; monitor?.cancel(); monitor = nil; backoff = 0; notice = nil
+        failure = nil; alerted = []
     }
 
     // MARK: Rank a Dish
@@ -168,6 +191,8 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     }
     private func announceFix(_ id: UUID) {
         guard let item = item(id) else { return }
+        // A format that failed gets the Retry / Cancel pop-up instead of a toast.
+        if item.formatsWithAI, item.draft == nil { alertFailure(id); return }
         notice = Notice(text: item.formatsWithAI ? RecipeIntakeCopy.fixToast : RecipeIntakeCopy.finishToast, failed: true)
     }
     /// Cancelled before the cook was saved: nothing is kept.
@@ -259,7 +284,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         } catch is CancellationError { return false
         } catch let failure as RecipeImportFailure where RecipeIntakeCopy.isTemporary(failure) {
             update(id) { $0.message = RecipeIntakeCopy.waiting; if $0.stage != .ranking { $0.stage = .waiting } }
-            if holdForCook { scheduleRetry() }
+            if holdForCook { scheduleRetry() } else { alertFailure(id) }
             return false
         } catch {
             update(id) { entry in
@@ -326,6 +351,10 @@ nonisolated enum RecipeIntakeCopy {
     static let added = "Recipe added. Review it anytime on the Dish’s Recipe tab."
     static let fixToast = "Couldn’t format your Recipe. Fix it on the Dish page."
     static let finishToast = "Your Recipe text is saved. Finish it on the Dish page."
+    static let failureTitle = "Recipe didn’t format"
+    static func failureMessage(_ dishName: String) -> String {
+        "Your text for \(dishName) is saved. Tap Retry to try again now, or Cancel to finish it later from the Dish page."
+    }
     static func isTemporary(_ failure: RecipeImportFailure) -> Bool {
         switch failure { case .network, .timeout, .rateLimited, .quota, .session, .configuration, .unavailable: true; default: false }
     }
@@ -378,6 +407,7 @@ struct RecipeIntakeHost: ViewModifier {
                 }
             }
             .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: coordinator.notice?.id)
+            .modifier(RecipeFormatFailureAlert(coordinator: coordinator, active: coordinator.resultsShowing == 0))
     }
     private func connect(root: URL, owner: UUID, request: @escaping SocialRequest) {
         var formatter: RecipeImportRequest?
@@ -538,5 +568,24 @@ struct BackgroundWorkToasts: ViewModifier {
             }
             .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: publication?.notice?.id)
             .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: intake?.notice?.id)
+            .onAppear { intake?.resultAppeared() }
+            .onDisappear { intake?.resultDisappeared() }
+            .modifier(RecipeFormatFailureAlert(coordinator: intake, active: true))
+    }
+}
+
+/// "Recipe didn’t format" with Retry / Cancel (owner, December 18, 2026). Cancel keeps the text for the
+/// Dish page; Retry formats again now. Drawn by the app and by the ranking result, whichever is on top.
+struct RecipeFormatFailureAlert: ViewModifier {
+    let coordinator: RecipeIntakeCoordinator?
+    let active: Bool
+    func body(content: Content) -> some View {
+        let id = coordinator?.failure
+        content.alert(RecipeIntakeCopy.failureTitle, isPresented: Binding(get: { active && id != nil }, set: { if !$0 { coordinator?.dismissFailure() } })) {
+            Button("Retry") { if let id { coordinator?.retryFormatting(id) } }.accessibilityIdentifier("recipe-format-retry")
+            Button("Cancel", role: .cancel) { coordinator?.dismissFailure() }.accessibilityIdentifier("recipe-format-cancel")
+        } message: {
+            Text(RecipeIntakeCopy.failureMessage(id.flatMap { coordinator?.item($0)?.dishName } ?? "this Dish"))
+        }
     }
 }

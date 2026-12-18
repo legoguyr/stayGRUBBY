@@ -4,6 +4,11 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Retry pop-up, discard warning, AI choices on one line — December 18, 2026
+
+- [x] Implemented with UI tests (`StageFAddRecipeUITests` format-failure, discard and one-line tests).
+- [ ] Owner iPhone check before the next TestFlight (TestFlight upload still needs his explicit go).
+
 ## Recipe formatting on the first tap, round 2 — December 18, 2026
 
 - [x] Root cause (logs 15:58–15:59 UTC): Flash-Lite 503 for about a minute; two in-request retries were not enough. Now five bounded retries in a 45 s deadline with a second Flash model alternated in. Handler tests 36/36 (new fallback test), Gemini-first 26/26, diagnostic review 9/9.
