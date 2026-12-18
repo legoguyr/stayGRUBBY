@@ -7,7 +7,8 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 ## Retry pop-up, discard warning, AI choices on one line — December 18, 2026
 
 - [x] Implemented with UI tests (`StageFAddRecipeUITests` format-failure, discard and one-line tests).
-- [ ] Owner iPhone check before the next TestFlight (TestFlight upload still needs his explicit go).
+- [x] **1.0 (11) uploaded to TestFlight** December 18, 2026 (owner: "great new testflight upload now"), Release archive of `main` `d2ab7c6`, build number set at archive time only (checked-in value unchanged), release check PASS, automatic signing; not submitted for review. Previous archive on the Mac: 1.0 (10).
+- [ ] Owner TestFlight check of 1.0 (11).
 
 ## Recipe formatting on the first tap, round 2 — December 18, 2026
 
