@@ -152,8 +152,24 @@ STAY_LINES = ["Sauce first.", "Leftovers? Still", "Butter makes it better.", "Li
               "Rank it. Plate it.", "Taste as you go.", "Extra garlic.", "Keep calm and", "Clean plate club.", "Born to"]
 STAY_LINES_ALT = ["Rise and dine.", "Wash up later.", "Burnt bits are flavor.", "Salt to taste.", "Messy kitchen, full heart.", "Make it again.",
                   "Don’t skip the crust.", "Stay hungry.", "Brown the butter.", "Sous Chefs who", "Dinner, ranked.", "Eat well,"]
+# Problem → answer lines (owner direction, December 18, 2026, "like the fridge one"): something happens, and
+# #stayGRUBBY is the reason or the fix. They get their own red band between How to stay grubby and the features.
+STAY_ACTION_LINES = ["Fridge empty? Time to", "Fridge full? Time to", "Long day? Cook it off.", "Takeout again? Nah.",
+                     "Can’t decide what’s for dinner?", "Leftovers? Remix them.", "Hungry at midnight?", "Rainy day? Soup.",
+                     "Burnt it? Try again.", "Nailed it? Rank it.", "Forgot how you made it? Not anymore.", "Guests coming over?",
+                     "Payday? Steak.", "Broke? Pasta.", "Friends want the Recipe? Pass it.", "Bored of the same five dinners?",
+                     "Remember to", "Eat this to", "Too tired to cook? Cook anyway.", "Craving something?"]
+# Dish lines (owner direction, December 18, 2026: "don't know what's for dinner? how about #staygrubby with linguine
+# puttanesca"): the problem, then #stayGRUBBY with a real Dish. Interleaved with the problem lines in the red band.
+STAY_DISH_LINES = [("Don’t know what’s for dinner? How about", "with linguine puttanesca."), ("Snow day?", "with chicken noodle soup."),
+                   ("Date night in?", "with steak frites."), ("Cold out?", "with French onion soup."), ("Lazy Sunday?", "with short rib ragù."),
+                   ("Rough morning?", "with shakshuka."), ("Leftover rice?", "with fried rice."), ("Movie night?", "with smash burgers."),
+                   ("Overripe bananas?", "with banana bread."), ("Can’t sleep?", "with a grilled cheese."), ("Taco Tuesday?", "with carnitas."),
+                   ("Eggplant on sale?", "with pasta alla Norma."), ("Brunch crew coming?", "with lemon ricotta pancakes."),
+                   ("Too hot to cook?", "with cold sesame noodles."), ("Fancy night?", "with seared duck breast."), ("Big game?", "with wings.")]
+STAY_PROBLEM_LINES = [x for pair in zip(STAY_ACTION_LINES, STAY_DISH_LINES) for x in pair] + STAY_ACTION_LINES[len(STAY_DISH_LINES):]
 # The download band's rotating lead-in: the first one is what shows without motion and what screen readers hear.
-STAY_ROTATION = ["Cook it. Rank it.", "Sauce first.", "Seconds, please.", "Extra garlic.", "Lick the spoon."]
+STAY_ROTATION = ["Fridge empty? Time to", "Long day?", "Takeout again? Nah.", "Hungry at midnight?", "Sauce first."]
 
 
 def tag():
@@ -161,7 +177,10 @@ def tag():
 
 
 def stay(line):
-    """One brand line: a short pun or phrase, then #stayGRUBBY exactly as the brand spells it."""
+    """One brand line: a short pun or phrase, then #stayGRUBBY exactly as the brand spells it. A (lead, dish) pair
+    puts the tag in the middle: "Snow day? #stayGRUBBY with chicken noodle soup." """
+    if isinstance(line, tuple):
+        return f'<span class="stay">{line[0]} {tag()} {line[1]}</span>'
     return f'<span class="stay">{line} {tag()}</span>'
 
 
@@ -252,6 +271,7 @@ def home(destination):
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
       <ol class="steps">{"".join(steps)}</ol>
     </section>
+    {stay_band(STAY_PROBLEM_LINES, "red", reverse=True)}
     <section class="features" aria-labelledby="features-title">
       <h2 id="features-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>
       {"".join(features)}
