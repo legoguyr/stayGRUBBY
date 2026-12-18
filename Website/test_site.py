@@ -193,6 +193,25 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(html.count('class="illustration-note"'), 1 if examples else 0)
         self.assertNotIn('<script', html)
 
+    def test_stay_wordplay_is_decorative_static_by_default_and_csp_safe(self):
+        # #stay___ riffs (owner direction, December 18, 2026): tickers, per-step/feature tags and a rotating word.
+        html = (self.output / "index.html").read_text()
+        css = (self.output / "assets/site.css").read_text()
+        self.assertEqual(html.count('class="stay-band'), 2)
+        self.assertEqual(html.count('class="stay-band') , html.count('class="stay-band dark" aria-hidden="true"') + html.count('class="stay-band light reverse" aria-hidden="true"'))
+        for riff in ["#stay<b>HUNGRY</b>", "#stay<b>SAUCY</b>", "#stay<b>SIZZLING</b>", "#stay<b>RANKED</b>", "#stay<b>PASSING</b>"]:
+            self.assertIn(riff, html)
+        # Screen readers hear one canonical tag for the rotating word, never the cycle.
+        self.assertIn('<span class="visually-hidden">#stayGRUBBY</span>', html)
+        # style-src 'self': no inline styles anywhere.
+        self.assertNotIn('style="', html)
+        # Motion (ticker roll, word cycle) lives only inside the opt-in motion block.
+        motion = css[css.index("@media (prefers-reduced-motion: no-preference)"):css.index("@media (prefers-reduced-motion: reduce)")]
+        for rule in ["stay-roll 70s", "stay-word 12.5s"]:
+            self.assertIn(rule, motion)
+            self.assertNotIn(rule, css.replace(motion, ""))
+        self.assertIn("#stay<b>LOST</b>", (self.output / "404.html").read_text())
+
     def test_supplied_media_slot_is_published_and_allowlisted(self):
         import json, shutil
         with tempfile.TemporaryDirectory() as media_dir, tempfile.TemporaryDirectory() as out:

@@ -51,6 +51,16 @@ Owner request, December 18, 2026: the homepage tracks the app's current features
 - **Features.** Grub Rank (the card shows the Dishes · All Cooks · Recipes selector; copy mentions cuisine filtering) → **Recipes** (replaces Food Bible, which folded into Grub Rank on December 16; a Dish can sit under more than one cuisine) → **One Recipe box** (replaces Paste Recipe: one box while ranking, formatted in the background with the steps in an efficient cooking order) → The Pass (shared posts and Recipes are public by default for anyone signed in to StayGrubby; The Pass itself stays Sous Chefs).
 - `test_site.py` asserts the new terms and that "Food Bible" never appears on the homepage. The `recipe-screen` and `paste-screen` slot descriptions in `media/media.json` now ask for Recipes-in-Grub-Rank and Recipe-box screenshots.
 
+## #stay wordplay (December 18, 2026)
+
+Owner request, December 18, 2026: use #stayGRUBBY in more places, like the endless "prime" combinations on the back of a delivery truck. The hashtag riffs on any food word or pun; GRUBBY stays the canonical tag. Every riff renders as lowercase "#stay" plus the word in caps (`home.stay()`, the wordmark's own pattern).
+
+- **Tickers.** Two full-width bands (`home.stay_band`): a charcoal one under the hero (`STAY_WORDS`) and a cream one above Download (`STAY_WORDS_ALT`, scrolling the other way). They are decorative and `aria-hidden`. Without motion they are one static, centred, cropped line; under `prefers-reduced-motion: no-preference` they roll (70 s loop, hover pauses).
+- **Tags.** Each step (#staySIZZLING, #stayRANKED, #staySAUCED, #stayPASSING) and feature (#stayRANKED, #staySEASONED, #stayPASTED, #stayGRUBBY) ends with one riff.
+- **Rotating word.** The Download eyebrow cycles #stayGRUBBY → SAUCY → HUNGRY → CRISPY → GOUDA (CSS only); screen readers and Reduce Motion get #stayGRUBBY.
+- **Other pages.** Footer "© 2026 StayGrubby. #stayHUNGRY", Support eyebrow #stayHELPED, 404 eyebrow #stayLOST.
+- No JavaScript and no inline `style` attributes (the CSP is `style-src 'self'`); `test_stay_wordplay_is_decorative_static_by_default_and_csp_safe` checks it. Add or swap words by editing the lists in `home.py`; keep them food words or friendly puns.
+
 ## App Store launch switch
 
 `Website/distribution.json` is the single launch switch. It holds the TestFlight invite until launch. On launch day replace it with the live App Store listing, for example `{"url": "https://apps.apple.com/us/app/staygrubby/id1234567890"}`, then merge to `main` (the Workers Build runs `deploy-production.sh` and its live gate). That one edit:
