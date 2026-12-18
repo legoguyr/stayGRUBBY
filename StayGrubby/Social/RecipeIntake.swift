@@ -313,7 +313,9 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
 }
 
 nonisolated enum RecipeIntakeCopy {
-    static let placeholder = "Paste or type your Recipe any way you like, we’ll format it."
+    static let placeholder = "Optional. Paste or type your Recipe any way, we’ll format it while you rank."
+    /// Shown inside the empty box under the placeholder (owner, December 18, 2026: the note moved into the box with a tiny example).
+    static let example = "Like: Simmer a can of crushed tomatoes with olive oil, garlic and basil for 20 minutes, then salt to taste."
     static let waiting = "Your Recipe text is saved. We’ll format it when you’re back online."
     static let failed = "Couldn’t format it, tap to fix."
     static let declined = "Your Recipe text is saved. Tap to finish it."
@@ -389,16 +391,18 @@ struct RecipeIntakeField: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text(RecipeIntakeCopy.placeholder).foregroundStyle(.secondary)
-                        .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                        Text(RecipeIntakeCopy.placeholder)
+                        Text(RecipeIntakeCopy.example).italic()
+                    }
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true).allowsHitTesting(false)
                 }
-                TextEditor(text: $text).frame(minHeight: 96, maxHeight: 220).scrollContentBackground(.hidden)
+                TextEditor(text: $text).frame(minHeight: 120, maxHeight: 220).scrollContentBackground(.hidden)
                     .accessibilityLabel("Recipe, optional").accessibilityHint(RecipeIntakeCopy.placeholder)
                     .accessibilityIdentifier("cook-recipe-text")
             }
             .font(SGTheme.TypeRole.body).sgField()
-            Text("Optional. It’s formatted while you rank, and you can check it after.")
-                .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
         }
     }
 }
