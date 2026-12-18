@@ -132,6 +132,20 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         if app.buttons["Discard"].waitForExistence(timeout: 3) { app.buttons["Discard"].tap() }
     }
 
+    /// "Write it myself" (owner, December 18, 2026): AI stays the first option; manual text never asks for AI consent.
+    @MainActor func testRecipeBoxWriteItMyselfSkipsAI() throws {
+        let app = launch(["--test-light"], fixtures: false)
+        app.revealCreation(); app.buttons["new-dish"].tap()
+        let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Hand Written Soup\n")
+        let manual = app.buttons["recipe-intake-manual"]; reach(manual, app)
+        XCTAssertEqual(manual.label, "Write it myself instead"); manual.tap()
+        XCTAssertEqual(manual.label, "Format it with AI instead")
+        let box = app.textViews["cook-recipe-text"]; box.tap(); box.typeText("2 carrots\nSimmer in stock until soft.")
+        app.buttons["cook-keyboard-done"].tap(); app.buttons["Continue"].tap()
+        XCTAssertFalse(app.buttons["recipe-intake-consent"].waitForExistence(timeout: 2), "Manual text never asks to send it to AI")
+        XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["result-toast-recipe"].waitForExistence(timeout: 10), app.debugDescription)
+    }
     @MainActor func testCookAgainStartOffersTheDishRecipeOrWithout() throws {
         let app = launch(["--test-light"])
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))

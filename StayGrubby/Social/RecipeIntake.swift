@@ -12,10 +12,10 @@ import Network
 ///
 /// - The typed Dish name stays the Dish name; the Recipe's own title never renames the Dish.
 /// - The original text is kept on this device and shown only in Edit Recipe (never published or shared).
-/// - Offline, or while formatting is unavailable, the text waits here and is formatted when the app is back
-///   online. A format failure keeps the text and asks the owner to finish it ("Couldn't format it, tap to fix").
-/// - Formatting retries on its own with backoff and whenever the connection comes back, so the Recipe appears
-///   without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
+/// - While formatting is unavailable, the text waits here. A format failure keeps the text and asks the owner
+///   to finish it ("Couldn't format it, tap to fix").
+/// - Formatting retries on its own with a bounded backoff (and when the connection comes back), so the Recipe
+///   appears without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
 ///
 /// Growth: one small entry per Recipe box use, local to one account's library (`RecipeIntake.json` beside the
 /// shared-cooking outbox). Operational, not canonical: the saved Recipe on the server is the canonical record.
@@ -219,15 +219,18 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         for id in items.map(\.id) {
             guard root != nil, let item = item(id) else { return }
             if item.stage == .waiting, item.formatsWithAI {
-                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Offline: try again soon.
+                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Not reachable right now: try again soon.
             }
             if self.item(id)?.stage == .formatted, await save(id) == false { scheduleRetry(); return }
         }
         backoff = 0
     }
+    /// Bounded: six automatic tries over about six minutes, then the text simply waits for the
+    /// next app open or sync (never an endless loop against the server; owner, December 18, 2026).
     private func scheduleRetry() {
-        let delays: [Double] = [5, 15, 30, 60]
-        let delay = backoff < delays.count ? delays[backoff] : 120
+        let delays: [Double] = [5, 15, 30, 60, 120, 120]
+        guard backoff < delays.count else { return }
+        let delay = delays[backoff]
         backoff += 1
         scheduled?.cancel()
         scheduled = Task { [weak self] in
@@ -316,7 +319,8 @@ nonisolated enum RecipeIntakeCopy {
     static let placeholder = "Optional. Paste or type your Recipe any way, we’ll format it while you rank."
     /// Shown inside the empty box under the placeholder (owner, December 18, 2026: the note moved into the box with a tiny example).
     static let example = "Like: Simmer a can of crushed tomatoes with olive oil, garlic and basil for 20 minutes, then salt to taste."
-    static let waiting = "Your Recipe text is saved. We’ll format it when you’re back online."
+    static let manualPlaceholder = "Optional. Type your ingredients and steps. After ranking you’ll finish it in the Recipe editor, no AI."
+    static let waiting = "Your Recipe text is saved. We’ll finish formatting it shortly."
     static let failed = "Couldn’t format it, tap to fix."
     static let declined = "Your Recipe text is saved. Tap to finish it."
     static let added = "Recipe added. Review it anytime on the Dish’s Recipe tab."
@@ -384,25 +388,35 @@ struct RecipeIntakeHost: ViewModifier {
 
 // MARK: - Views
 
-/// The Recipe box in Rank a Dish: one optional field, no AI-or-manual choice.
+/// The Recipe box in Rank a Dish: AI formatting first, with a quiet "Write it myself" option
+/// (owner, December 18, 2026) that keeps the text as typed for the owner to finish in the Recipe editor.
 struct RecipeIntakeField: View {
     @Binding var text: String
+    var manual: Binding<Bool>? = nil
+    private var writesItself: Bool { manual?.wrappedValue ?? false }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
                     VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                        Text(RecipeIntakeCopy.placeholder)
-                        Text(RecipeIntakeCopy.example).italic()
+                        if writesItself { Text(RecipeIntakeCopy.manualPlaceholder) } else {
+                            Text(RecipeIntakeCopy.placeholder)
+                            Text(RecipeIntakeCopy.example).italic()
+                        }
                     }
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true).allowsHitTesting(false)
                 }
                 TextEditor(text: $text).frame(minHeight: 120, maxHeight: 220).scrollContentBackground(.hidden)
-                    .accessibilityLabel("Recipe, optional").accessibilityHint(RecipeIntakeCopy.placeholder)
+                    .accessibilityLabel("Recipe, optional").accessibilityHint(writesItself ? RecipeIntakeCopy.manualPlaceholder : RecipeIntakeCopy.placeholder)
                     .accessibilityIdentifier("cook-recipe-text")
             }
             .font(SGTheme.TypeRole.body).sgField()
+            if let manual {
+                Button(manual.wrappedValue ? "Format it with AI instead" : "Write it myself instead") { manual.wrappedValue.toggle() }
+                    .font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap)
+                    .accessibilityIdentifier("recipe-intake-manual")
+            }
         }
     }
 }

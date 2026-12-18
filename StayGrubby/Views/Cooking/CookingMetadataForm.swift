@@ -18,6 +18,8 @@ struct CookingMetadataForm: View {
     var sharedCookCount = 0
     /// Rank a Dish only: the optional Recipe box under Name (owner decision, December 16, 2026).
     var recipeText: Binding<String>? = nil
+    /// Rank a Dish only: "Write it myself" keeps the Recipe text out of AI formatting.
+    var recipeManual: Binding<Bool>? = nil
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.featureFlags) private var flags
     @State private var details = false
@@ -58,7 +60,7 @@ struct CookingMetadataForm: View {
                     }
                 }
             }
-            if let recipeText { SGFormSection(title: "Recipe") { RecipeIntakeField(text: recipeText).focused($focusedField, equals: .recipe) } }
+            if let recipeText { SGFormSection(title: "Recipe") { RecipeIntakeField(text: recipeText, manual: recipeManual).focused($focusedField, equals: .recipe) } }
             SGFormSection(title: "Notes") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     // One description per cook (November 21, 2026): this cook's own text, the caption The Pass
@@ -163,9 +165,10 @@ struct CookingFormScroll: View {
     var chooseExisting: ((Dish?) -> Void)? = nil
     var sharedCookCount = 0
     var recipeText: Binding<String>? = nil
+    var recipeManual: Binding<Bool>? = nil
     var body: some View {
         ScrollView {
-            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText)
+            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText, recipeManual: recipeManual)
                 .frame(maxWidth: SGTheme.Size.contentMaximum)
                 .padding(SGTheme.Space.medium).frame(maxWidth: .infinity)
         }.accessibilityIdentifier("cooking-form").scrollDismissesKeyboard(.interactively).background(SGTheme.ColorToken.background)
