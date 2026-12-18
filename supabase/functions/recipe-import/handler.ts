@@ -1,5 +1,5 @@
 import { construct, cuisines, allergens } from "./creator.ts";
-import { MODEL, INSTRUCTIONS, schema, creatorSchema, geminiSchema, validationReport } from "./contract.ts";
+import { MODEL, FALLBACK_MODEL, INSTRUCTIONS, schema, creatorSchema, geminiSchema, validationReport } from "./contract.ts";
 export type Dependencies = {
   authenticate: (token:string)=>Promise<{user:string;session:string}|null>;
   reserve: (user:string,session:string)=>Promise<boolean>;
@@ -7,8 +7,9 @@ export type Dependencies = {
   key?: string;
   log?: (event: Record<string,unknown>)=>void;
   timeoutMilliseconds?: number;
-  /// Waits before retrying a transient provider overload (HTTP 500/502/503/504).
-  /// Bounded: at most these retries, inside the same request, one budget reservation.
+  /// Waits before each retry of a transient provider overload (HTTP 500/502/503/504).
+  /// Bounded: at most these retries, inside the same request, with one budget reservation.
+  /// Retries alternate to FALLBACK_MODEL (attempts 2, 4, …) while it stays usable.
   retryDelays?: number[];
 };
 const transient=(status:number)=>status===500||status===502||status===503||status===504;
@@ -82,25 +83,40 @@ export function handler(d:Dependencies) {
    stage="configuration";
    if(!d.key)return fail(503,"not_configured");
    stage="account_budget";if(!await d.reserve(actor.user,actor.session))return fail(429,"formatting_limit");
-   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),d.timeoutMilliseconds??25_000);
+   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),d.timeoutMilliseconds??45_000);
    const abort=()=>controller.abort();req.signal.addEventListener("abort",abort,{once:true});
    if(req.signal.aborted)controller.abort();
    try {
     stage="provider";
-    const providerBody=JSON.stringify({systemInstruction:{parts:[{text:INSTRUCTIONS+"\nCanonical cuisines: "+cuisines.join(", ")+". Allergen codes: "+allergens.join(", ")}]},contents:[{role:"user",parts:[{text:body.text}]}],generationConfig:{temperature:0,maxOutputTokens:8000,responseFormat:{text:{mimeType:"APPLICATION_JSON",schema:version>=4?geminiSchema:creator?creatorSchema:schema}}}});
-    // Gemini intermittently answers 503 UNAVAILABLE (overloaded). Retry that here, a
-    // bounded number of times with a short wait, so one tap usually succeeds. Never
-    // retries quota (429) or client errors, and never re-spends the account budget.
-    const delays=d.retryDelays??[700,1600];let retries=0,upstream:Response;
-    for(;;){
-     upstream=await d.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
-      method:"POST",signal:controller.signal,headers:{"content-type":"application/json","x-goog-api-key":d.key},body:providerBody,
+    const config={temperature:0,maxOutputTokens:8000,responseFormat:{text:{mimeType:"APPLICATION_JSON",schema:version>=4?geminiSchema:creator?creatorSchema:schema}}};
+    const content={systemInstruction:{parts:[{text:INSTRUCTIONS+"\nCanonical cuisines: "+cuisines.join(", ")+". Allergen codes: "+allergens.join(", ")}]},contents:[{role:"user",parts:[{text:body.text}]}]};
+    // Gemini Flash-Lite often answers 503 UNAVAILABLE (overloaded) for a minute at a time
+    // (logs, December 17-18, 2026). Keep trying inside this one request, bounded: a short
+    // backoff, alternating to a second Flash model, never past the deadline, never on quota
+    // (429) or client errors from the main model, and never re-spending the account budget.
+    const delays=d.retryDelays??[400,1200,2500,4000,6000];const deadline=d.timeoutMilliseconds??45_000;
+    let retries=0,fallbackUsable=true,usedFallback=false,primaryFailure:Response|undefined;let upstream!:Response;
+    for(let attempt=0;;attempt++){
+     const fallback=attempt%2===1&&fallbackUsable;const model=fallback?FALLBACK_MODEL:MODEL;
+     const generationConfig=fallback?{...config,thinkingConfig:{thinkingLevel:"low"}}:config;
+     const response=await d.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+      method:"POST",signal:controller.signal,headers:{"content-type":"application/json","x-goog-api-key":d.key},body:JSON.stringify({...content,generationConfig}),
      });
-     if(upstream.ok||!transient(upstream.status)||retries>=delays.length||Date.now()-start>(d.timeoutMilliseconds??25_000)/2)break;
-     await upstream.body?.cancel();
-     await new Promise(r=>setTimeout(r,delays[retries++]));
+     if(response.ok){upstream=response;usedFallback=fallback;break;}
+     if(fallback){
+      // The second model is a convenience: any non-overload refusal (not on this key's tier,
+      // unknown model or setting, quota) just stops using it for this request.
+      if(!transient(response.status))fallbackUsable=false;
+      await response.body?.cancel();
+     } else {
+      if(!transient(response.status)){upstream=response;break;}
+      await primaryFailure?.body?.cancel();primaryFailure=response;
+     }
+     const wait=delays[retries];
+     if(wait===undefined||Date.now()-start+wait>deadline-15_000){upstream=primaryFailure??response;break;}
+     retries++;await new Promise(r=>setTimeout(r,wait));
     }
-    if(retries)report({providerRetries:retries,result:upstream.ok?"retry_recovered":"retry_exhausted"});
+    if(retries)report({providerRetries:retries,fallbackModel:usedFallback,result:upstream.ok?"retry_recovered":"retry_exhausted"});
     if(!upstream.ok){
      let error:unknown;try{error=JSON.parse(await boundedText(upstream,16_000));}catch{/* Never return/log raw upstream bytes. */}
      const reason=providerReason(upstream.status,error);

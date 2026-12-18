@@ -1,5 +1,5 @@
 import { handler, type Dependencies } from "./handler.ts";
-import { validate, validationReport, MODEL } from "./contract.ts";
+import { validate, validationReport, MODEL, FALLBACK_MODEL } from "./contract.ts";
 const raw="Soup\n2 carrots\nstock\ncook chicken until done";
 const value={title:"Soup",yield:null,source:null,components:[{title:null,ingredients:["2 carrots","stock"],steps:["cook chicken until done"]}]};
 function assert(ok:unknown,message="Assertion failed"):asserts ok {if(!ok)throw new Error(message);}
@@ -112,4 +112,15 @@ Deno.test("transient provider overload is retried a bounded number of times with
  const r=await g.run(request());assert(r.status===503 && m===3 && g.reservations()===1);
  let q=0;const h=fixture({retryDelays:[1,1],fetch:async()=>{q++;return Response.json({error:{message:"quota"}},{status:429});}});
  assert((await h.run(request())).status===429 && q===1);
+});
+Deno.test("overload falls back to the second Flash model, and a refused fallback is skipped",async()=>{
+ const ok=()=>Response.json({candidates:[{finishReason:"STOP",content:{parts:[{text:JSON.stringify(value)}]}}]});
+ const urls:string[]=[];const bodies:string[]=[];
+ const f=fixture({retryDelays:[1,1,1,1],fetch:async(url,init)=>{urls.push(String(url));bodies.push(String(init!.body));return urls.length===1?Response.json({error:{status:"UNAVAILABLE"}},{status:503}):ok();}});
+ assert((await f.run(request())).status===200 && urls.length===2 && urls[0].includes(MODEL) && urls[1].includes(FALLBACK_MODEL) && bodies[1].includes("thinkingLevel") && !bodies[0].includes("thinkingLevel") && f.reservations()===1);
+ const seen:string[]=[];
+ const g=fixture({retryDelays:[1,1,1,1],fetch:async(url)=>{seen.push(String(url));if(String(url).includes(FALLBACK_MODEL))return Response.json({error:{message:"model not found"}},{status:404});return seen.length<4?Response.json({error:{status:"UNAVAILABLE"}},{status:503}):ok();}});
+ assert((await g.run(request())).status===200 && seen.filter(u=>u.includes(FALLBACK_MODEL)).length===1 && seen.length===4);
+ const h=fixture({retryDelays:[1,1,1,1,1],fetch:async(url)=>String(url).includes(FALLBACK_MODEL)?Response.json({error:{message:"quota"}},{status:429}):Response.json({error:{status:"UNAVAILABLE"}},{status:503})});
+ const r=await h.run(request());const body=await r.json();assert(r.status===503 && body.providerStatus===503,"the main model's overload is reported, not the fallback's refusal");
 });
