@@ -136,27 +136,23 @@ struct TutorialIllustration: View {
                 .padding(SGTheme.Space.small).frame(maxWidth: .infinity, alignment: .leading)
                 .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
                 .overlay { RoundedRectangle(cornerRadius: SGTheme.Radius.field).stroke(SGTheme.ColorToken.border) }
-            if shown >= 1 {
-                Image(systemName: "arrow.down").font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.accent)
-                    .frame(maxWidth: .infinity).transition(.opacity)
-            }
-            if shown >= 2 {
-                HStack(spacing: SGTheme.Space.small) {
-                    Tile(symbol: "book.closed", size: 44)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(TutorialPage.exampleRecipeTitle).font(SGTheme.TypeRole.headline).lineLimit(1)
-                        Text("Serves 4 · \(TutorialPage.exampleRecipeSummary)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                    }
-                    Spacer(minLength: 0)
-                    if shown >= 3 {
-                        Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(SGTheme.Brand.red)
-                            .transition(.scale.combined(with: .opacity))
-                    }
+            // Every step stays in the layout and only fades in, so the box keeps its finished height and
+            // never grows over (or pushes) the page copy below it.
+            Image(systemName: "arrow.down").font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.accent)
+                .frame(maxWidth: .infinity).opacity(shown >= 1 ? 1 : 0)
+            HStack(spacing: SGTheme.Space.small) {
+                Tile(symbol: "book.closed", size: 44)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(TutorialPage.exampleRecipeTitle).font(SGTheme.TypeRole.headline).lineLimit(1)
+                    Text("Serves 4 · \(TutorialPage.exampleRecipeSummary)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                 }
-                .padding(SGTheme.Space.small).frame(maxWidth: .infinity, alignment: .leading)
-                .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                Spacer(minLength: 0)
+                Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(SGTheme.Brand.red)
+                    .scaleEffect(shown >= 3 ? 1 : 0.6).opacity(shown >= 3 ? 1 : 0)
             }
+            .padding(SGTheme.Space.small).frame(maxWidth: .infinity, alignment: .leading)
+            .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
+            .offset(y: shown >= 2 ? 0 : 8).opacity(shown >= 2 ? 1 : 0)
         }
     }
 
@@ -185,17 +181,15 @@ struct TutorialIllustration: View {
             }
             .padding(SGTheme.Space.small)
             .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.card))
-            if shown >= 3 {
-                HStack(spacing: SGTheme.Space.xSmall) {
-                    Text("Cooked with").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                    SocialAvatar(name: "Maya", path: nil, size: 24)
-                    Text("@maya 🧑‍🍳").font(SGTheme.TypeRole.secondary.weight(.semibold))
-                    Spacer()
-                }
-                .padding(SGTheme.Space.small)
-                .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+            HStack(spacing: SGTheme.Space.xSmall) {
+                Text("Cooked with").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                SocialAvatar(name: "Maya", path: nil, size: 24)
+                Text("@maya 🧑‍🍳").font(SGTheme.TypeRole.secondary.weight(.semibold))
+                Spacer()
             }
+            .padding(SGTheme.Space.small)
+            .background(SGTheme.ColorToken.background, in: RoundedRectangle(cornerRadius: SGTheme.Radius.field))
+            .offset(y: shown >= 3 ? 0 : 8).opacity(shown >= 3 ? 1 : 0)
         }
     }
 }
