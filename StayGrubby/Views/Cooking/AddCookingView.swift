@@ -37,6 +37,7 @@ struct AddCookingView: View {
     /// Rank a Dish → Recipe box (owner decision, December 16, 2026): the owner's text, the new Dish's planned
     /// identity (so the Recipe can join it once the cook is saved), and the background work for it.
     @State private var recipeText = ""
+    @State private var recipeManual = false
     @State private var plannedDishID = UUID()
     @State private var intakeID: UUID?
     @State private var askingConsent = false
@@ -100,7 +101,7 @@ struct AddCookingView: View {
                 } else {
                     CookingFormScroll(draft: $draft, existingDish: dish != nil, sharingSelection: socialRequest == nil ? nil : $sharing, cookedWith: socialRequest != nil && sharing.configured == true ? $cookedWith : nil,
                                       fallbackCookName: dish?.attempts.isEmpty ?? true ? nil : CookName.fallback(sequence: (dish?.attempts.map(\.sequenceNumber).max() ?? 0) + 1),
-                                      chooseExisting: chooseExisting, recipeText: offersRecipeBox ? $recipeText : nil)
+                                      chooseExisting: chooseExisting, recipeText: offersRecipeBox ? $recipeText : nil, recipeManual: offersRecipeBox ? $recipeManual : nil)
                 }
             }
             .navigationTitle(savedAttempt != nil ? "Ranking Result" : session == nil ? (origin?.kind == "recipe" || origin?.recipeSnapshot != nil ? "Rank My Version" : dish == nil ? "Rank a Dish" : "Cook Again") : "Rank this cook")
@@ -146,7 +147,7 @@ struct AddCookingView: View {
     /// Continue: straight to ranking. Recipe text starts formatting now; the existing one-time external-AI
     /// notice shows first if it hasn't been acknowledged.
     private func proceed() {
-        guard hasRecipeText else { begin(formatsWithAI: false); return }
+        guard hasRecipeText, !recipeManual else { begin(formatsWithAI: false); return }
         if RecipeImportConsent.acknowledged(scope: scope) { begin(formatsWithAI: true) } else { askingConsent = true }
     }
     private func begin(formatsWithAI: Bool) {

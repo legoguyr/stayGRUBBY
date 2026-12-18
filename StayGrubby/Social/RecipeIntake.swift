@@ -319,7 +319,8 @@ nonisolated enum RecipeIntakeCopy {
     static let placeholder = "Optional. Paste or type your Recipe any way, we’ll format it while you rank."
     /// Shown inside the empty box under the placeholder (owner, December 18, 2026: the note moved into the box with a tiny example).
     static let example = "Like: Simmer a can of crushed tomatoes with olive oil, garlic and basil for 20 minutes, then salt to taste."
-    static let waiting = "Your Recipe text is saved. We’ll format it when you’re back online."
+    static let manualPlaceholder = "Optional. Type your ingredients and steps. After ranking you’ll finish it in the Recipe editor, no AI."
+    static let waiting = "Your Recipe text is saved. We’ll finish formatting it shortly."
     static let failed = "Couldn’t format it, tap to fix."
     static let declined = "Your Recipe text is saved. Tap to finish it."
     static let added = "Recipe added. Review it anytime on the Dish’s Recipe tab."
@@ -387,25 +388,35 @@ struct RecipeIntakeHost: ViewModifier {
 
 // MARK: - Views
 
-/// The Recipe box in Rank a Dish: one optional field, no AI-or-manual choice.
+/// The Recipe box in Rank a Dish: AI formatting first, with a quiet "Write it myself" option
+/// (owner, December 18, 2026) that keeps the text as typed for the owner to finish in the Recipe editor.
 struct RecipeIntakeField: View {
     @Binding var text: String
+    var manual: Binding<Bool>? = nil
+    private var writesItself: Bool { manual?.wrappedValue ?? false }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
                     VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                        Text(RecipeIntakeCopy.placeholder)
-                        Text(RecipeIntakeCopy.example).italic()
+                        if writesItself { Text(RecipeIntakeCopy.manualPlaceholder) } else {
+                            Text(RecipeIntakeCopy.placeholder)
+                            Text(RecipeIntakeCopy.example).italic()
+                        }
                     }
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true).allowsHitTesting(false)
                 }
                 TextEditor(text: $text).frame(minHeight: 120, maxHeight: 220).scrollContentBackground(.hidden)
-                    .accessibilityLabel("Recipe, optional").accessibilityHint(RecipeIntakeCopy.placeholder)
+                    .accessibilityLabel("Recipe, optional").accessibilityHint(writesItself ? RecipeIntakeCopy.manualPlaceholder : RecipeIntakeCopy.placeholder)
                     .accessibilityIdentifier("cook-recipe-text")
             }
             .font(SGTheme.TypeRole.body).sgField()
+            if let manual {
+                Button(manual.wrappedValue ? "Format it with AI instead" : "Write it myself instead") { manual.wrappedValue.toggle() }
+                    .font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap)
+                    .accessibilityIdentifier("recipe-intake-manual")
+            }
         }
     }
 }
