@@ -138,58 +138,64 @@ def pass_card():
 # December 18, 2026: copy tracks the app's current flow (Recipes folded into Grub Rank, the one Recipe box while
 # ranking, cook dates from the photo, several cuisines per Dish, shared posts and Recipes public by default).
 STEPS = [
-    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in.", "SIZZLING"),
-    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "RANKED"),
-    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank.", "SAUCED"),
-    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby.", "PASSING"),
+    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in.", "Get your hands dirty."),
+    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "Best bite wins."),
+    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank.", "Save the sauce."),
+    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby.", "Pass the plate."),
 ]
 
-# #stay___ wordplay (owner direction, December 18, 2026): like the endless "prime" combos on the back of a delivery
-# truck, the brand hashtag takes any food word or pun. GRUBBY stays the canonical tag; the rest are riffs on it.
-STAY_WORDS = ["GRUBBY", "HUNGRY", "SAUCY", "CRISPY", "SEARED", "KNEADY", "SIMMERING", "ZESTY", "GOUDA", "RANKED", "PLATED",
-              "BRAISED", "TOASTY", "CHEESY", "GARLICKY", "SMOKY", "BUTTERY", "SPICY", "GLAZED", "SEASONED", "STIRRING", "FRESH"]
-STAY_WORDS_ALT = ["GRUBBY", "MARINATED", "WHISKED", "CARAMELIZED", "PEPPERED", "FLAKY", "TANGY", "CRUNCHY", "BROWNED", "CURIOUS",
-                  "TOSSED", "JUICY", "ROASTED", "FLIPPIN’", "SALTY", "CHARRED", "SAVORY", "SHARING", "STACKED", "STUFFED"]
-# The download band's rotating word: the first one is what shows without motion and what screen readers hear.
-STAY_ROTATION = ["GRUBBY", "SAUCY", "HUNGRY", "CRISPY", "GOUDA"]
+# #stayGRUBBY lines (owner direction, December 18, 2026): like the endless "prime" lines on the back of a delivery
+# truck, a short pun or phrase always lands on the brand. The hashtag itself never changes: every line ends with
+# exactly "#stayGRUBBY" (BRAND_TAG), never a #stay___ variant.
+BRAND_TAG = "#stayGRUBBY"
+STAY_LINES = ["Sauce first.", "Leftovers? Still", "Butter makes it better.", "Lick the spoon.", "Seconds, please.", "Crispy edges only.",
+              "Rank it. Plate it.", "Taste as you go.", "Extra garlic.", "Keep calm and", "Clean plate club.", "Born to"]
+STAY_LINES_ALT = ["Rise and dine.", "Wash up later.", "Burnt bits are flavor.", "Salt to taste.", "Messy kitchen, full heart.", "Make it again.",
+                  "Don’t skip the crust.", "Stay hungry.", "Brown the butter.", "Sous Chefs who", "Dinner, ranked.", "Eat well,"]
+# The download band's rotating lead-in: the first one is what shows without motion and what screen readers hear.
+STAY_ROTATION = ["Cook it. Rank it.", "Sauce first.", "Seconds, please.", "Extra garlic.", "Lick the spoon."]
 
 
-def stay(word):
-    """One #stay___ tag: lowercase "#stay", the riff in caps (the wordmark's own pattern)."""
-    return f'<span class="stay">#stay<b>{word}</b></span>'
+def tag():
+    return f'<b class="brand-tag">{BRAND_TAG}</b>'
 
 
-def stay_band(words, tone="dark", reverse=False):
-    """A decorative ticker of #stay___ tags. Static and wrapped by default; it scrolls only when motion is welcome.
-    The second copy exists only to make the loop seamless, so the whole band is hidden from assistive technology."""
-    run = "".join(f"<li>{stay(w)}</li>" for w in words)
+def stay(line):
+    """One brand line: a short pun or phrase, then #stayGRUBBY exactly as the brand spells it."""
+    return f'<span class="stay">{line} {tag()}</span>'
+
+
+def stay_band(lines, tone="dark", reverse=False):
+    """A decorative ticker of #stayGRUBBY lines. One static, cropped line by default; it scrolls only when motion is
+    welcome. The second copy exists only to make the loop seamless, so the whole band is hidden from assistive technology."""
+    run = "".join(f"<li>{stay(w)}</li>" for w in lines)
     return (f'<div class="stay-band {tone}{" reverse" if reverse else ""}" aria-hidden="true">'
             f'<ul class="stay-track"><li class="stay-run"><ul>{run}</ul></li><li class="stay-run copy"><ul>{run}</ul></li></ul></div>')
 
 
 def stay_rotator():
-    words = "".join(f'<b>{w}</b>' for w in STAY_ROTATION)
-    return (f'<p class="eyebrow on-red stay-rotate"><span class="visually-hidden">#stay{STAY_ROTATION[0]}</span>'
-            f'<span aria-hidden="true">#stay<span class="rotor">{words}</span></span></p>')
+    lines = "".join(f'<span>{w}</span>' for w in STAY_ROTATION)
+    return (f'<p class="eyebrow on-red stay-rotate"><span class="visually-hidden">{STAY_ROTATION[0]} {BRAND_TAG}</span>'
+            f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
 
-# (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts, #stay riff)
+# (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts, #stayGRUBBY line)
 FEATURES = [
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
      "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature "
      "Dishes. Flip between Dishes, All Cooks and Recipes, and filter by cuisine.",
-     ("Quick this-or-that picks", "Top 3 = Signature Dishes"), "RANKED"),
+     ("Quick this-or-that picks", "Top 3 = Signature Dishes"), "Top three, still"),
     ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your Recipes. Right in your Grub Rank.",
      "Every Recipe lives with its Dish, cooked or not yet. A Dish can sit under more than one cuisine, sorted for you. "
      "Scale servings on the fly and see each change in Recipe History.",
-     ("Scale servings on the fly", "Every change in Recipe History"), "SEASONED"),
+     ("Scale servings on the fly", "Every change in Recipe History"), "Write it down."),
     ("paste-screen", "dish-onion-soup", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
      "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the steps "
      "in an efficient cooking order. Edit it anytime.",
-     ("Paste or type anything", "Steps in cooking order"), "PASTED"),
+     ("Paste or type anything", "Steps in cooking order"), "Paste it. Plate it."),
     ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
      "Post your best cooks to The Pass for your Sous Chefs. They Give Hands 🙌 and can Make My Version. Shared posts and "
      "Recipes are public by default, so anyone on StayGrubby you send a link to can see them.",
-     ("Sous Chefs Give Hands 🙌", "Make My Version"), "GRUBBY"),
+     ("Sous Chefs Give Hands 🙌", "Make My Version"), "Hands up."),
 ]
 
 
@@ -241,7 +247,7 @@ def home(destination):
       </div>
       <div class="hero-visual">{hero_visual}</div>
     </section>
-    {stay_band(STAY_WORDS)}
+    {stay_band(STAY_LINES)}
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
       <ol class="steps">{"".join(steps)}</ol>
@@ -251,7 +257,7 @@ def home(destination):
       {"".join(features)}
     </section>
     {note_html}
-    {stay_band(STAY_WORDS_ALT, "light", reverse=True)}
+    {stay_band(STAY_LINES_ALT, "light", reverse=True)}
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
         {stay_rotator()}
