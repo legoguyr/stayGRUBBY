@@ -1,0 +1,57 @@
+# #stayGRUBBY line campaign
+
+**Status (December 18, 2026):** rendered for owner review. Nothing is posted and no social account was created or changed. Instagram first, then anywhere else.
+
+The brand tag is always exactly **#stayGRUBBY**. Every line is a short phrase or pun that lands on it; the tag itself never changes (no #stay___ swaps). `build.py` refuses to render any other #stay spelling, and the website's `Website/test_site.py` enforces the same rule.
+
+## The lines
+
+Owner mix: about **40% short lines** and **60% problem-then-answer and Dish lines**. The 30 feed posts are 12 short, 6 problem and 12 Dish lines.
+
+| Kind | Shape | Examples |
+| --- | --- | --- |
+| Short | A few words, then the tag | Cook it. Rank it. #stayGRUBBY · Lick the spoon. #stayGRUBBY · Garlic. #stayGRUBBY · Wash up later. #stayGRUBBY |
+| Problem | Something happens, #stayGRUBBY is the answer | Fridge empty? Time to #stayGRUBBY · Takeout again? Nah. #stayGRUBBY · Burnt it? Try again. #stayGRUBBY |
+| Dish | Problem, then #stayGRUBBY with a real Dish | Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca. · Cold out? #stayGRUBBY with French onion soup. |
+
+The website's line bank is `Website/home.py` (`STAY_LINES`, `STAY_LINES_ALT`, `STAY_ACTION_LINES`, `STAY_DISH_LINES`). This campaign draws from it; add a new line to the website bank too so the site and socials stay one voice.
+
+## Deliverables (`export/`)
+
+| Files | Size | Use |
+| --- | --- | --- |
+| `feed-01` … `feed-30` | 1080×1350 | Instagram feed posts. Post in order, one a day. Captions and hashtags: [CAPTIONS.md](CAPTIONS.md). |
+| `story-1` … `story-4` | 1080×1920 | Stories. Place the named sticker (Link, Poll or Question) over the dashed zone. Type stays out of Instagram's top 220 px and bottom 300 px. |
+| `appstore-1` … `appstore-6` | 1320×2868 (6.9") | App Store screenshot designs: feature headline, then a #stayGRUBBY line, then the app. |
+
+**Grid.** Every row of three is type · photo · type, with red and cream swapping sides each row, so the profile grid stays symmetrical whichever way Instagram stacks it.
+
+**Photos.** Dish photo posts use the owner-approved Real Cooking photos in `Marketing/real-cooking/photos/`. Caption facts (ranks, this-or-that winners) come from that campaign's November 24 snapshot; refresh them if the Grub Rank has moved.
+
+**App Store frames are drafts.** Until a real screenshot exists, each phone shows the website's illustrative card with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
+
+## Posting plan (Instagram first)
+
+1. **Week 1:** post feed 01–07 daily around 6 pm local (dinner decision time) and one Story a day.
+2. **Weeks 2–5:** keep one feed post a day in order through 30, and Stories 3–4 times a week. Reuse Dish lines as Stories with a Poll sticker ("Making it tonight?").
+3. **Everywhere else:** the same PNGs work on TikTok photo mode, Threads, Facebook and Pinterest (4:5 is fine on all). Keep the caption's first line identical to the card so the tag repeats in text and search.
+4. **Every post:** first hashtag is #stayGRUBBY, then 4–5 food tags. Link in bio → staygrubby.com (switch to the App Store link at launch).
+
+## Automating Instagram posting
+
+**Recommendation: schedule, don't build yet.** Turn the account into a free Professional (Creator or Business) account, then batch-schedule a month at a time.
+
+- **Instagram's own scheduler** (in the app, public Professional accounts): feed photos, carousels and Reels up to about 30 days ahead, 25 a day. Free.
+- **Meta Business Suite** (desktop or app): posts and Reels about 29 days ahead, and Stories from the mobile app. Free.
+- **Fully automatic later:** the Instagram API (Instagram Login, `instagram_business_content_publish`) can publish a card a day from a small script or Worker. It needs a Professional account, a Meta developer app, the account owner's login, and JPEG images at a public URL; it allows about 50–100 API posts per 24 hours and has no built-in scheduling, so the script owns the timing. Worth it only after launch, once a month of hand-scheduled posts shows what works.
+
+Sources: [Meta content publishing docs](https://developers.facebook.com/docs/instagram-platform/content-publishing/), [scheduling limits overview](https://www.post-bridge.com/blog/how-to-schedule-instagram-posts).
+
+## Rendering
+
+```
+python3 Marketing/stay-grubby/build.py            # everything
+python3 Marketing/stay-grubby/build.py feed-1     # outputs whose name starts with this
+```
+
+Copy and order live in `lines.json`; styles in `style.css` (on top of `Website/site.css`). Uses Google Chrome headless on macOS, or `$CHROME` / the preinstalled Chromium elsewhere. `CAPTIONS.md` is regenerated on every run. Intermediate HTML goes to `build/` (ignored).
