@@ -7,7 +7,8 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 ## Recipe formatting on the first tap, round 2 — December 18, 2026
 
 - [x] Root cause (logs 15:58–15:59 UTC): Flash-Lite 503 for about a minute; two in-request retries were not enough. Now five bounded retries in a 45 s deadline with a second Flash model alternated in. Handler tests 36/36 (new fallback test), Gemini-first 26/26, diagnostic review 9/9.
-- [ ] `recipe-import` version 8 deploy and hash record; owner iPhone check (format the French toast text on the first tap).
+- [x] `recipe-import` version 8 deployed December 18, 2026 (ezbr `8d2d83bc…`, recorded in supabase/README.md).
+- [ ] Owner iPhone check: format the French toast text on the first tap.
 
 ## Recipe formatting reliability — December 18, 2026
 
