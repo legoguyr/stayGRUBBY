@@ -75,7 +75,8 @@ final class SocialUXUITests: StayGrubbyUITestCase {
         XCTAssertFalse(app.staticTexts["result-score"].exists)
         app.buttons["ranking-result-close"].tap(); selectFeed(app)
         app.tabBars.buttons["My Kitchen"].tap()
-        let post = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile-post-'")).firstMatch
+        // The social-review fixture also has a "Just now" post, so open the new cook's post by its title.
+        let post = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile-post-' AND label CONTAINS 'Shared Soup'")).firstMatch
         for _ in 0..<10 { if post.exists && post.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(post.waitForExistence(timeout: 8)); XCTAssertTrue(post.isHittable); post.tap()
         XCTAssertTrue(app.staticTexts["Score locked"].waitForExistence(timeout: 8))

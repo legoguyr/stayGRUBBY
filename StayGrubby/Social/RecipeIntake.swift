@@ -126,7 +126,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         let path = NWPathMonitor()
         path.pathUpdateHandler = { [weak self] update in
             let satisfied = update.status == .satisfied
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 guard let self else { return }
                 let returned = satisfied && !self.online
                 self.online = satisfied

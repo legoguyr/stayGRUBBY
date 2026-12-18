@@ -100,7 +100,8 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
         let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Prompt Pasta\n")
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
         XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 10)); shot("F Ranking result light", app)
-        XCTAssertTrue(app.buttons["result-share-dish"].exists)
+        // A new owner's scores are still locked, so Share shows in its locked form.
+        XCTAssertTrue(app.buttons["result-share-dish"].exists || app.descendants(matching: .any)["dish-sharing-locked"].exists)
         XCTAssertFalse(app.descendants(matching: .any)["recipe-prompt"].exists)
         app.buttons["ranking-result-close"].tap()
     }
