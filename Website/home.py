@@ -80,9 +80,12 @@ def rank_card():
         f'<li><span class="rank-no">{i}</span><span class="rank-name">{name}'
         + ('<small>Signature Dish</small>' if i <= 3 else '') + '</span></li>'
         for i, name in enumerate(rows, 1))
-    return (f'<div class="card example" role="img" aria-label="Illustrative example of a Grub Rank: Herb-Crusted Lamb Chops first, then '
-            f'Honey-Chili Duck Breast, Chimichurri Ribeye Sandwich and Pasta alla Norma; the top three are Signature Dishes.">'
-            f'<p class="card-head">{icon("TabRankFill")}Grub Rank</p><ol class="rank-list">{items}</ol></div>')
+    return (f'<div class="card example" role="img" aria-label="Illustrative example of a Grub Rank showing its Dishes, All Cooks and '
+            f'Recipes views: Herb-Crusted Lamb Chops first, then Honey-Chili Duck Breast, Chimichurri Ribeye Sandwich and Pasta alla '
+            f'Norma; the top three are Signature Dishes.">'
+            f'<p class="card-head">{icon("TabRankFill")}Grub Rank</p>'
+            '<p class="segments" aria-hidden="true"><span class="on">Dishes</span><span>All Cooks</span><span>Recipes</span></p>'
+            f'<ol class="rank-list">{items}</ol></div>')
 
 
 def versus_card():
@@ -104,21 +107,22 @@ def kitchen_card():
 def recipe_card():
     rows = ["1 large eggplant, cubed", "1 lb rigatoni", "28 oz San Marzano tomatoes", "Ricotta salata and basil"]
     items = "".join(f"<li>{row}</li>" for row in rows)
-    return ('<div class="card example" role="img" aria-label="Illustrative example of a Recipe in Food Bible: Pasta alla Norma with its '
-            'ingredients and a servings control.">'
-            f'<p class="card-head">{icon("TabKitchenFill")}Food Bible</p><p class="card-title">Pasta alla Norma</p>'
+    return ('<div class="card example" role="img" aria-label="Illustrative example of a Recipe in Grub Rank: Pasta alla Norma, sorted under '
+            'Italian, with its ingredients and a servings control.">'
+            f'<p class="card-head">{icon("TabRankFill")}Recipes</p><p class="card-title">Pasta alla Norma</p>'
+            '<p class="tags" aria-hidden="true"><span>Italian</span></p>'
             '<p class="servings"><span aria-hidden="true">−</span>Serves 4<span aria-hidden="true">+</span></p>'
             '<ul class="cook-list ingredients">' + items + '</ul></div>')
 
 
 def paste_card():
-    return ('<div class="card example paste" role="img" aria-label="Illustrative example of Paste Recipe: pasted recipe text becomes an editable '
-            'French Onion Soup draft to review before saving.">'
-            '<p class="card-title">Paste Recipe</p><p class="pasted">french onion soup: 6 onions sliced thin, 4 tbsp butter, '
+    return ('<div class="card example paste" role="img" aria-label="Illustrative example of the Recipe box: French onion soup typed any way '
+            'becomes a formatted French Onion Soup Recipe with its steps in cooking order.">'
+            '<p class="card-title">Recipe</p><p class="pasted">french onion soup: 6 onions sliced thin, 4 tbsp butter, '
             'cook low 45 min till jammy, splash of sherry, 6 cups beef stock…</p>'
             '<p class="arrow" aria-hidden="true">↓</p>'
-            '<div class="recipe-chip"><p class="eyebrow">Draft · review before saving</p><p class="card-title small">French Onion Soup</p>'
-            '<p class="muted">Ingredients and steps, ready to edit</p></div></div>')
+            '<div class="recipe-chip"><p class="eyebrow">Recipe added</p><p class="card-title small">French Onion Soup</p>'
+            '<p class="muted">Ingredients, and steps in cooking order</p></div></div>')
 
 
 def pass_card():
@@ -131,27 +135,32 @@ def pass_card():
 
 # Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
 # The story: rank your food, find out what you cook best, share it with your Sous Chefs.
+# December 18, 2026: copy tracks the app's current flow (Recipes folded into Grub Rank, the one Recipe box while
+# ranking, cook dates from the photo, several cuisines per Dish, shared posts and Recipes public by default).
 STEPS = [
-    ("cook", "Cook it.", "Log every cook of a Dish, with photos."),
+    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in."),
     ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself."),
-    ("remember", "Save it.", "Keep the Recipes worth making again in your Food Bible."),
-    ("share", "Pass it.", "Want to share your Dish? Post it to The Pass for your Sous Chefs to see."),
+    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank."),
+    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby."),
 ]
 
-# (screenshot slot, optional owner photo, fallback card, glyph, name, title, line). Only some sections get a photo.
 # (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts)
 FEATURES = [
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
-     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature Dishes.",
+     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature "
+     "Dishes. Flip between Dishes, All Cooks and Recipes, and filter by cuisine.",
      ("Quick this-or-that picks", "Top 3 = Signature Dishes")),
-    ("recipe-screen", "dish-norma", recipe_card, "TabKitchenFill", "Food Bible", "Your Recipes. Your Bible.",
-     "Keep every Recipe worth making again, scale servings on the fly and see each change in Recipe History.",
+    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your Recipes. Right in your Grub Rank.",
+     "Every Recipe lives with its Dish, cooked or not yet. A Dish can sit under more than one cuisine, sorted for you. "
+     "Scale servings on the fly and see each change in Recipe History.",
      ("Scale servings on the fly", "Every change in Recipe History")),
-    ("paste-screen", "dish-onion-soup", paste_card, "TabKitchenFill", "Paste Recipe", "Paste it. Cook it.",
-     "Paste a Recipe from anywhere and StayGrubby turns it into a clean draft. You review it, tweak it and save.",
-     ("Paste from anywhere", "You review before saving")),
+    ("paste-screen", "dish-onion-soup", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
+     "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the steps "
+     "in an efficient cooking order. Edit it anytime.",
+     ("Paste or type anything", "Steps in cooking order")),
     ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
-     "Post your best cooks to The Pass for your Sous Chefs to see. They Give Hands 🙌 and can Make My Version. #stayGRUBBY",
+     "Post your best cooks to The Pass for your Sous Chefs. They Give Hands 🙌 and can Make My Version. Shared posts and "
+     "Recipes are public by default, so anyone on StayGrubby you send a link to can see them. #stayGRUBBY",
      ("Sous Chefs Give Hands 🙌", "Make My Version")),
 ]
 
