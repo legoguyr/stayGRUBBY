@@ -43,6 +43,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .policy p { overflow-wrap: anywhere; margin: 20px 0; line-height: 1.65; }
 .site-footer { display: flex; flex-wrap: wrap; gap: 0 24px; padding: 24px 0 40px; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
 .site-footer span { flex-basis: 100%; font-weight: 650; color: var(--ink); padding-bottom: 4px; }
+.site-footer span b { color: var(--accent); font-weight: 850; }
 .site-footer a { padding-block: 12px; }
 
 /* Home */
@@ -109,7 +110,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .feature-visual { display: grid; place-items: center; padding: 40px 18px; border-radius: 32px; background: var(--cream); }
 .feature-name { display: flex; align-items: center; gap: 8px; font-weight: 750; color: var(--accent); margin-bottom: 10px; }
 .feature h3 { font-size: clamp(2rem, 8vw, 3rem); }
-.feature-copy > p:last-child { font-size: 1.15rem; color: var(--muted); margin-top: 14px; max-width: 32ch; }
+.feature-copy > h3 + p { font-size: 1.15rem; color: var(--muted); margin-top: 14px; max-width: 32ch; }
 
 .download { margin-block: 24px 56px; }
 .download-inner { background: var(--red); color: var(--white); border-radius: 32px; padding: 56px 24px; text-align: center; display: grid; justify-items: center; gap: 28px; }
@@ -155,6 +156,30 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .paste .pasted { font-size: .88rem; color: var(--muted); background: var(--surface); border-radius: 14px; padding: 12px 14px; margin-top: 10px; font-style: italic; }
 .paste .arrow { text-align: center; color: var(--accent); font-weight: 800; margin: 6px 0; }
 
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* #stayGRUBBY lines (December 18, 2026): a short pun, then the brand tag exactly as spelled, delivery-truck style. */
+.stay { white-space: nowrap; text-transform: none; font-weight: 800; letter-spacing: -.01em; }
+.brand-tag { font-weight: 900; color: var(--accent); }
+.eyebrow .stay { letter-spacing: .02em; font-size: 1.1rem; }
+.step-tag, .feature-tag { margin-top: 12px; font-size: 1rem; }
+.step-tag { grid-column: 2; }
+.feature-tag { font-size: 1.1rem; margin-top: 18px; }
+/* Full-bleed ticker bands. Static (one cropped, centred line) by default; they scroll only when motion is welcome. */
+.stay-band { overflow: hidden; padding: 18px 0; margin-block: 0 24px; font-size: clamp(1.25rem, 3.6vw, 1.75rem); line-height: 1.2; }
+.stay-band.dark { background: var(--ink); color: var(--white); }
+.stay-band.dark .brand-tag { color: var(--red); }
+.stay-band.light { background: var(--cream); color: var(--ink); margin-block: 8px 0; }
+.stay-band ul { list-style: none; margin: 0; padding: 0; }
+.stay-track { display: flex; justify-content: center; }
+.stay-run > ul { display: flex; gap: 32px; padding-right: 32px; }
+.stay-run.copy { display: none; }
+.stay-rotate { font-size: clamp(1.15rem, 4.2vw, 1.8rem) !important; font-weight: 800; letter-spacing: -.01em !important; }
+.stay-rotate { line-height: 1.2; }
+.rotor { display: inline-grid; justify-items: end; vertical-align: baseline; }
+.rotor span { grid-area: 1 / 1; }
+.rotor span:not(:first-child) { visibility: hidden; }
+.stay-rotate .brand-tag { color: var(--white); }
 
 @media (min-width: 641px) {
   :root { --gutter: 32px; }
@@ -164,6 +189,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .step { grid-template-columns: 1fr; padding: 28px; }
   .step-no { grid-row: auto; font-size: 3.4rem; margin-bottom: 18px; }
+  .step-tag { grid-column: auto; }
   .step.has-photo { padding: 0 0 28px; }
 }
 @media (min-width: 960px) {
@@ -200,7 +226,20 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
     .feature .pair-photo { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
     .feature .shot { animation: card-up linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
   }
+  /* #stayGRUBBY tickers roll like the side of a delivery truck (hover to pause); the download lead-in cycles. */
+  .stay-track { justify-content: flex-start; width: max-content; animation: stay-roll 70s linear infinite; }
+  .stay-band.reverse .stay-track { animation-direction: reverse; }
+  .stay-band:hover .stay-track { animation-play-state: paused; }
+  .stay-run.copy { display: block; }
+  .rotor span:not(:first-child) { visibility: visible; }
+  .rotor span { opacity: 0; animation: stay-word 12.5s infinite; }
+  .rotor span:nth-child(2) { animation-delay: 2.5s; }
+  .rotor span:nth-child(3) { animation-delay: 5s; }
+  .rotor span:nth-child(4) { animation-delay: 7.5s; }
+  .rotor span:nth-child(5) { animation-delay: 10s; }
 }
+@keyframes stay-roll { to { transform: translateX(-50%); } }
+@keyframes stay-word { 0% { opacity: 0; transform: translateY(60%); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-60%); } }
 @keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes snap-in { from { opacity: 0; transform: translateY(50px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes card-up { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }

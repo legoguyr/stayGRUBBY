@@ -1,6 +1,7 @@
 """Public-output and canonical-policy regression checks; no live services."""
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from urllib.parse import urlparse
@@ -192,6 +193,30 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('<figcaption>Illustrative preview</figcaption>', html)
         self.assertEqual(html.count('class="illustration-note"'), 1 if examples else 0)
         self.assertNotIn('<script', html)
+
+    def test_stay_grubby_lines_never_alter_the_brand_tag(self):
+        # #stayGRUBBY lines (owner direction, December 18, 2026): short puns that always land on the exact brand tag.
+        html = (self.output / "index.html").read_text()
+        css = (self.output / "assets/site.css").read_text()
+        self.assertEqual(html.count('class="stay-band'), 2)
+        self.assertEqual(html.count('class="stay-band'), html.count('class="stay-band dark" aria-hidden="true"') + html.count('class="stay-band light reverse" aria-hidden="true"'))
+        for line in ["Sauce first. ", "Leftovers? Still ", "Get your hands dirty. ", "Pass the plate. ", "Hands up. "]:
+            self.assertIn(f'<span class="stay">{line}<b class="brand-tag">#stayGRUBBY</b></span>', html)
+        # The brand never changes: no #stay___ variant on any page.
+        for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
+            page = (self.output / name).read_text()
+            self.assertEqual(re.findall(r"#stay(?!GRUBBY)\w", page.replace("<b>", "").replace("</b>", "")), [], name)
+        self.assertNotIn("#stay<b>", html)
+        # Screen readers hear one line for the rotating lead-in, never the cycle.
+        self.assertIn('<span class="visually-hidden">Cook it. Rank it. #stayGRUBBY</span>', html)
+        # style-src 'self': no inline styles anywhere.
+        self.assertNotIn('style="', html)
+        # Motion (ticker roll, lead-in cycle) lives only inside the opt-in motion block.
+        motion = css[css.index("@media (prefers-reduced-motion: no-preference)"):css.index("@media (prefers-reduced-motion: reduce)")]
+        for rule in ["stay-roll 70s", "stay-word 12.5s"]:
+            self.assertIn(rule, motion)
+            self.assertNotIn(rule, css.replace(motion, ""))
+        self.assertIn("Lost? Still", (self.output / "404.html").read_text())
 
     def test_supplied_media_slot_is_published_and_allowlisted(self):
         import json, shutil
