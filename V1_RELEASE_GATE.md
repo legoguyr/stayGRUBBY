@@ -4,6 +4,19 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe box polish — December 17, 2026
+
+- [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
+- [x] `recipe-import` version 6 deployed December 18 on the owner's go; hash recorded in supabase/README.
+- [x] Mac build (no errors) and focused tests at `c124d33`, December 18: unit `RecipeIntakeTests` 5/5; UI `StageFAddRecipeUITests` 6/6, `OneDishIdentityUITests` 1/1, `SocialUXUITests` 4/5. The one failure (`testDefaultOffCanShareCompletedCookWithLockedScore`) opened the social-review fixture's own post instead of the new one; the test now opens the post by title (merged in PR 15, not yet re-run on the Mac).
+- [ ] Owner iPhone check (see thread checklist).
+
+## Recipes list as Grub Rank rows — December 17, 2026
+
+- [x] Implemented client-only (no data, ranking, calibration, backend or identifier change): Grub Rank → Recipes, Saved Recipes and My Kitchen's Recipes use compact Grub Rank-style rows instead of two-column photo cards. New unit `RecipePhotoLinkTests.recipeRowScoreUsesTheDishsBestRankedCook`; `PassAndPhotoRenditionTests` updated for the removed `.cookbook` photo role.
+- [x] Mac build (iPhone 17 Simulator, iOS 26.5, December 18) and focused tests at `4d882e3`: unit `RecipePhotoLinkTests` + `PassAndPhotoRenditionTests` 5/5; UI `FoodBibleUITests` + `FoodBibleV2UITests` 15/15 (two timing failures on the first run, `testPasteIngredientLinesStaysInSelectedSection` and `testReorderMoveAndDeleteRowsAndSections`, both passed unchanged on rerun; neither touches the changed rows).
+- [ ] Owner iPhone check: Grub Rank → Recipes shows one row per Recipe with a square thumbnail, Dish name, cuisine · time, cook status and score; tap opens the Dish's Recipe tab; Saved and My Kitchen → Recipes look the same; largest text size stacks text under the photo.
+
 ## Recipe box in Rank a Dish; Food Bible folded into Grub Rank — December 16, 2026
 
 - [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.

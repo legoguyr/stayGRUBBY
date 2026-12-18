@@ -1,6 +1,7 @@
 """Public-output and canonical-policy regression checks; no live services."""
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 import re
 import tempfile
 import unittest
@@ -195,28 +196,40 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('<script', html)
 
     def test_stay_grubby_lines_never_alter_the_brand_tag(self):
-        # #stayGRUBBY lines (owner direction, December 18, 2026): short puns that always land on the exact brand tag.
+        # #stayGRUBBY lines (owner direction, December 18, 2026): static lines that always land on the exact brand tag,
+        # all drawn from the shared Marketing/stay-grubby-lines.json. No rolling tickers (owner removed them).
+        lines = json.loads((home.ROOT / "Marketing/stay-grubby-lines.json").read_text())
+        self.assertEqual(lines["tag"], "#stayGRUBBY")
+        for line in lines["short"] + lines["problem"] + [d["lead"] + d["dish"] for d in lines["dish"]]:
+            self.assertNotIn("#", line)
         html = (self.output / "index.html").read_text()
         css = (self.output / "assets/site.css").read_text()
-        self.assertEqual(html.count('class="stay-band'), 2)
-        self.assertEqual(html.count('class="stay-band'), html.count('class="stay-band dark" aria-hidden="true"') + html.count('class="stay-band light reverse" aria-hidden="true"'))
-        for line in ["Sauce first. ", "Leftovers? Still ", "Get your hands dirty. ", "Pass the plate. ", "Hands up. "]:
-            self.assertIn(f'<span class="stay">{line}<b class="brand-tag">#stayGRUBBY</b></span>', html)
+        self.assertNotIn("stay-band", html + css)
+        rendered = re.findall(r'<span class="stay">(.*?) <b class="brand-tag">#stayGRUBBY</b>(?: (.*?))?</span>', html)
+        self.assertGreaterEqual(len(rendered), 11)
+        for lead, dish in rendered:
+            if dish:
+                self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
+            else:
+                self.assertIn(lead, lines["short"] + lines["problem"])
+        self.assertIn('<span class="stay">Don’t know what’s for dinner? How about <b class="brand-tag">#stayGRUBBY</b> with linguine puttanesca.</span>', html)
+        self.assertIn('<span class="stay">Fridge empty? Time to <b class="brand-tag">#stayGRUBBY</b></span>', html)
         # The brand never changes: no #stay___ variant on any page.
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
             page = (self.output / name).read_text()
             self.assertEqual(re.findall(r"#stay(?!GRUBBY)\w", page.replace("<b>", "").replace("</b>", "")), [], name)
-        self.assertNotIn("#stay<b>", html)
-        # Screen readers hear one line for the rotating lead-in, never the cycle.
-        self.assertIn('<span class="visually-hidden">Cook it. Rank it. #stayGRUBBY</span>', html)
+        # The red Download box keeps its rotating lead-in; screen readers hear the first line only.
+        for lead in home.STAY_ROTATION:
+            self.assertIn(lead, lines["short"] + lines["problem"])
+        self.assertIn(f'<span class="visually-hidden">{home.STAY_ROTATION[0]} #stayGRUBBY</span>', html)
         # style-src 'self': no inline styles anywhere.
         self.assertNotIn('style="', html)
-        # Motion (ticker roll, lead-in cycle) lives only inside the opt-in motion block.
+        # The rotation lives only inside the opt-in motion block.
         motion = css[css.index("@media (prefers-reduced-motion: no-preference)"):css.index("@media (prefers-reduced-motion: reduce)")]
-        for rule in ["stay-roll 70s", "stay-word 12.5s"]:
-            self.assertIn(rule, motion)
-            self.assertNotIn(rule, css.replace(motion, ""))
+        self.assertIn("stay-word 12.5s", motion)
+        self.assertNotIn("stay-word 12.5s", css.replace(motion, ""))
         self.assertIn("Lost? Still", (self.output / "404.html").read_text())
+        self.assertIn("Wash up later.", html[html.index("<footer"):])
 
     def test_supplied_media_slot_is_published_and_allowlisted(self):
         import json, shutil

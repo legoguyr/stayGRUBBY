@@ -12,8 +12,7 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         app.revealCreation(); app.buttons["new-dish"].tap()
         let name = app.textFields["dish-name"]; XCTAssertTrue(name.waitForExistence(timeout: 8)); name.tap(); name.typeText("Shakshuka\n")
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 8)); app.buttons["Liked it"].tap()
-        XCTAssertTrue(app.buttons["recipe-prompt-not-now"].waitForExistence(timeout: 10)); app.buttons["recipe-prompt-not-now"].tap()
-        app.buttons["ranking-result-close"].tap()
+        XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 10)); app.buttons["ranking-result-close"].tap()
         // Dish A: the same Dish's Recipe made in Food Bible, then ranked (Rank Now) on its own.
         app.openRecipes(); app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8)); app.buttons["bible-manual"].tap()
@@ -27,8 +26,8 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 15)); app.buttons["ranking-result-close"].tap()
         XCTAssertTrue(app.buttons["rank-prompt-rank"].waitForNonExistence(timeout: 10), "The Add Recipe flow closes after ranking")
         XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 10))
-        // Two Dishes now exist for one real-world Dish.
-        app.tabBars.buttons["Grub Rank"].tap()
+        // Two Dishes now exist for one real-world Dish. Recipes lives in Grub Rank, so switch back to Dishes.
+        app.tabBars.buttons["Grub Rank"].tap(); app.segmentedControls["grub-rank-sections"].buttons["Dishes"].tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10)); XCTAssertEqual(rows.count, 2)
         // Combine: on Dish B, use the Food Bible Recipe whose Dish A has a cook.

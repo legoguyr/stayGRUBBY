@@ -5,7 +5,7 @@ import SwiftUI
 struct TutorialView: View {
     var replay = false
     let finish: () -> Void
-    @State private var page: TutorialPage = .dishAndCooks
+    @State private var page: TutorialPage = .thePass
     @Environment(\.sgReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 

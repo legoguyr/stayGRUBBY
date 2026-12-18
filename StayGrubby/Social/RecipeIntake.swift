@@ -1,18 +1,21 @@
 import SwiftUI
 import SwiftData
 import Supabase
+import Network
 
 /// Rank a Dish → Recipe box (owner decision, December 16, 2026; FOOD_ARCHITECTURE §7.1).
 ///
 /// The owner pastes or types a Recipe any way they like in Rank a Dish. Continue goes straight to ranking while
 /// the existing Gemini Paste Recipe path formats the text in the background; the Recipe is saved to the new Dish
-/// once its cook is saved, and a compact review card follows the ranking result.
+/// once its cook is saved. It is accepted automatically (owner, December 17, 2026): a small toast confirms it and
+/// says it can be reviewed anytime on the Dish's Recipe tab; Edit Recipe is always there.
 ///
 /// - The typed Dish name stays the Dish name; the Recipe's own title never renames the Dish.
 /// - The original text is kept on this device and shown only in Edit Recipe (never published or shared).
 /// - Offline, or while formatting is unavailable, the text waits here and is formatted when the app is back
 ///   online. A format failure keeps the text and asks the owner to finish it ("Couldn't format it, tap to fix").
-/// - A Recipe saved without "Looks good" or Edit stays unreviewed, with a Review Recipe nudge on its Dish page.
+/// - Formatting retries on its own with backoff and whenever the connection comes back, so the Recipe appears
+///   without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
 ///
 /// Growth: one small entry per Recipe box use, local to one account's library (`RecipeIntake.json` beside the
 /// shared-cooking outbox). Operational, not canonical: the saved Recipe on the server is the canonical record.
@@ -27,7 +30,7 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
         case formatted
         /// Formatting failed or was declined: the owner finishes it in the editor.
         case needsFix
-        /// Saved to the Dish, not reviewed yet (Review Recipe nudge).
+        /// Saved to the Dish (legacy: before automatic acceptance; treated as accepted).
         case saved
         /// Reviewed with Looks good or Edit.
         case reviewed
@@ -52,8 +55,8 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
     var servings: String? { draft?.yield?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty }
     var ingredientCount: Int { draft?.orderedComponents.reduce(0) { $0 + $1.ingredients.count } ?? 0 }
     var stepCount: Int { draft?.orderedComponents.reduce(0) { $0 + $1.steps.count } ?? 0 }
-    /// Waiting on the owner: an unreviewed Recipe or text to finish.
-    var needsOwner: Bool { stage == .saved || stage == .needsFix }
+    /// Waiting on the owner: text to finish by hand.
+    var needsOwner: Bool { stage == .needsFix }
 }
 
 private extension String { nonisolated var nonEmpty: String? { isEmpty ? nil : self } }
@@ -102,6 +105,15 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     @ObservationIgnored private var scope: String?
     @ObservationIgnored private var running = false
     @ObservationIgnored private var again = false
+    /// Automatic retries after a temporary failure (5 s, 15 s, 30 s, 60 s, then every 2 min while waiting).
+    @ObservationIgnored private var backoff = 0
+    @ObservationIgnored private var scheduled: Task<Void, Never>?
+    @ObservationIgnored private var monitor: NWPathMonitor?
+    @ObservationIgnored private var online = true
+    /// A one-line confirmation for the app-wide toast.
+    struct Notice: Identifiable, Equatable { let id = UUID(); let text: String; let failed: Bool }
+    private(set) var notice: Notice?
+    func dismissNotice(_ id: UUID) { if notice?.id == id { notice = nil } }
 
     func connect(root: URL, owner: UUID, request: @escaping SocialRequest, importRequest: RecipeImportRequest?, scope: String?) {
         disconnect()
@@ -110,11 +122,24 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         // A cook that was never saved (the app closed mid-ranking) has no Dish: its text is dropped.
         let abandoned = items.filter { $0.stage == .ranking }.map(\.id)
         if !abandoned.isEmpty { items.removeAll { abandoned.contains($0.id) }; persist() }
+        // Formatting resumes by itself the moment the connection comes back (no reopening the app).
+        let path = NWPathMonitor()
+        path.pathUpdateHandler = { [weak self] update in
+            let satisfied = update.status == .satisfied
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let returned = satisfied && !self.online
+                self.online = satisfied
+                if returned { self.backoff = 0; self.retry() }
+            }
+        }
+        path.start(queue: .global(qos: .utility)); monitor = path
         retry()
     }
     func disconnect() {
         root = nil; owner = nil; request = nil; importRequest = nil; scope = nil
         items = []; working = []; recipes = [:]
+        scheduled?.cancel(); scheduled = nil; monitor?.cancel(); monitor = nil; backoff = 0; notice = nil
     }
 
     // MARK: Rank a Dish
@@ -138,7 +163,12 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
             guard item.stage == .ranking else { return }
             item.stage = item.formatFailed || !item.formatsWithAI ? .needsFix : item.draft == nil ? .waiting : .formatted
         }
-        retry()
+        if item(id)?.stage == .needsFix { announceFix(id) }
+        backoff = 0; retry()
+    }
+    private func announceFix(_ id: UUID) {
+        guard let item = item(id) else { return }
+        notice = Notice(text: item.formatsWithAI ? RecipeIntakeCopy.fixToast : RecipeIntakeCopy.finishToast, failed: true)
     }
     /// Cancelled before the cook was saved: nothing is kept.
     func discard(_ id: UUID) {
@@ -189,9 +219,21 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         for id in items.map(\.id) {
             guard root != nil, let item = item(id) else { return }
             if item.stage == .waiting, item.formatsWithAI {
-                if await format(id, holdForCook: false) == false { return } // Offline: try again later.
+                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Offline: try again soon.
             }
-            if self.item(id)?.stage == .formatted, await save(id) == false { return }
+            if self.item(id)?.stage == .formatted, await save(id) == false { scheduleRetry(); return }
+        }
+        backoff = 0
+    }
+    private func scheduleRetry() {
+        let delays: [Double] = [5, 15, 30, 60]
+        let delay = backoff < delays.count ? delays[backoff] : 120
+        backoff += 1
+        scheduled?.cancel()
+        scheduled = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(delay))
+            guard !Task.isCancelled else { return }
+            self?.retry()
         }
     }
     /// False when formatting can't be reached right now (the text waits).
@@ -214,12 +256,14 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         } catch is CancellationError { return false
         } catch let failure as RecipeImportFailure where RecipeIntakeCopy.isTemporary(failure) {
             update(id) { $0.message = RecipeIntakeCopy.waiting; if $0.stage != .ranking { $0.stage = .waiting } }
+            if holdForCook { scheduleRetry() }
             return false
         } catch {
             update(id) { entry in
                 entry.message = RecipeIntakeCopy.failed; entry.formatFailed = true
                 if entry.stage != .ranking { entry.stage = .needsFix }
             }
+            if self.item(id)?.stage == .needsFix { announceFix(id) }
             // A hard failure while ranking still waits for the cook, then asks the owner to fix it.
             return true
         }
@@ -240,7 +284,9 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
                 recipe = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload))
             }
             recipes[id] = recipe
-            update(id) { $0.stage = .saved; $0.message = nil }
+            // Accepted automatically; the owner can review it anytime on the Dish's Recipe tab.
+            update(id) { $0.stage = .reviewed; $0.message = nil }
+            notice = Notice(text: RecipeIntakeCopy.added, failed: false)
             PostRecipeRecovery.recipeChanged()
             NotificationCenter.default.post(name: .socialContentChanged, object: nil)
             return true
@@ -248,6 +294,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         } catch let error as PostgrestError where error.code == "40001" || error.message.contains("already has a Recipe") {
             // The Dish got a Recipe another way: keep the text for the owner instead of retrying forever.
             update(id) { $0.stage = .needsFix; $0.message = RecipeIntakeCopy.failed }
+            announceFix(id)
             return true
         } catch {
             update(id) { $0.message = RecipeIntakeCopy.waiting }
@@ -266,10 +313,15 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
 }
 
 nonisolated enum RecipeIntakeCopy {
-    static let placeholder = "Paste or type your Recipe any way you like, we’ll format it."
+    static let placeholder = "Optional. Paste or type your Recipe any way, we’ll format it while you rank."
+    /// Shown inside the empty box under the placeholder (owner, December 18, 2026: the note moved into the box with a tiny example).
+    static let example = "Like: Simmer a can of crushed tomatoes with olive oil, garlic and basil for 20 minutes, then salt to taste."
     static let waiting = "Your Recipe text is saved. We’ll format it when you’re back online."
     static let failed = "Couldn’t format it, tap to fix."
     static let declined = "Your Recipe text is saved. Tap to finish it."
+    static let added = "Recipe added. Review it anytime on the Dish’s Recipe tab."
+    static let fixToast = "Couldn’t format your Recipe. Fix it on the Dish page."
+    static let finishToast = "Your Recipe text is saved. Finish it on the Dish page."
     static func isTemporary(_ failure: RecipeImportFailure) -> Bool {
         switch failure { case .network, .timeout, .rateLimited, .quota, .session, .configuration, .unavailable: true; default: false }
     }
@@ -291,6 +343,7 @@ struct RecipeIntakeHost: ViewModifier {
     @Environment(\.recipeImportRequest) private var importRequest
     @Environment(\.scoreMilestoneScope) private var scope
     @Environment(\.scenePhase) private var phase
+    @Environment(\.sgReduceMotion) private var reduceMotion
     @State private var coordinator = RecipeIntakeCoordinator()
     func body(content: Content) -> some View {
         content.environment(\.recipeIntake, coordinator)
@@ -309,6 +362,18 @@ struct RecipeIntakeHost: ViewModifier {
             }
             .onChange(of: phase) { _, next in if next == .active { coordinator.retry() } }
             .onReceive(NotificationCenter.default.publisher(for: .cookingSyncWorkCommitted)) { _ in coordinator.retry() }
+            // A small confirmation wherever the owner is (same toast as "Dish posted").
+            .overlay(alignment: .bottom) {
+                if let notice = coordinator.notice {
+                    SGToast(text: notice.text, systemImage: notice.failed ? "exclamationmark.circle" : "book", identifier: "recipe-intake-toast")
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                        .task(id: notice.id) {
+                            try? await Task.sleep(for: .seconds(notice.failed ? 6 : 3.5))
+                            coordinator.dismissNotice(notice.id)
+                        }
+                }
+            }
+            .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: coordinator.notice?.id)
     }
     private func connect(root: URL, owner: UUID, request: @escaping SocialRequest) {
         var formatter: RecipeImportRequest?
@@ -326,16 +391,18 @@ struct RecipeIntakeField: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
-                    Text(RecipeIntakeCopy.placeholder).foregroundStyle(.secondary)
-                        .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                        Text(RecipeIntakeCopy.placeholder)
+                        Text(RecipeIntakeCopy.example).italic()
+                    }
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true).allowsHitTesting(false)
                 }
-                TextEditor(text: $text).frame(minHeight: 96, maxHeight: 220).scrollContentBackground(.hidden)
+                TextEditor(text: $text).frame(minHeight: 120, maxHeight: 220).scrollContentBackground(.hidden)
                     .accessibilityLabel("Recipe, optional").accessibilityHint(RecipeIntakeCopy.placeholder)
                     .accessibilityIdentifier("cook-recipe-text")
             }
             .font(SGTheme.TypeRole.body).sgField()
-            Text("Optional. It’s formatted while you rank, and you can check it after.")
-                .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
         }
     }
 }
@@ -423,5 +490,39 @@ struct RecipeIntakeCard: View {
     private func edit(_ item: RecipeIntake) async {
         opening = true; defer { opening = false }
         if let recipe = await intake?.loadRecipe(item) { editing = .init(recipe: recipe) }
+    }
+}
+
+/// The same small confirmations ("Dish posted", "Recipe added"), drawn inside the ranking result too: the
+/// app-wide toasts sit under the result sheet, so without this the owner would never see them there.
+struct BackgroundWorkToasts: ViewModifier {
+    @Environment(\.socialPublication) private var publication
+    @Environment(\.recipeIntake) private var intake
+    @Environment(\.sgReduceMotion) private var reduceMotion
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .top) {
+                VStack(spacing: SGTheme.Space.xSmall) {
+                    if let notice = publication?.notice {
+                        Group {
+                            switch notice.kind {
+                            case .posted: SGToast(text: "Dish posted", systemImage: "checkmark.circle", identifier: "result-toast-posted")
+                            case .notPosted:
+                                SGToast(text: "Not posted", actionTitle: "Retry", actionIdentifier: "result-toast-retry",
+                                        identifier: "result-toast-not-posted") { publication?.retryByUser(notice.itemID) }
+                            }
+                        }
+                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    }
+                    if let notice = intake?.notice {
+                        SGToast(text: notice.text, systemImage: notice.failed ? "exclamationmark.circle" : "book", identifier: "result-toast-recipe")
+                            .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    }
+                }
+                // At the top, so it never covers the result's Share and Done buttons.
+                .padding(.top, SGTheme.Space.xSmall)
+            }
+            .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: publication?.notice?.id)
+            .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: intake?.notice?.id)
     }
 }
