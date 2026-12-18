@@ -141,10 +141,10 @@ struct RecipeEditor: View {
         }.sheet(item: $bulkSection) { target in
             PasteIngredientsView(capacity: max(0, 100 - parts.reduce(0) { $0 + $1.ingredients.count })) { raw in ingredientEntry.appendBulk(raw, to: target.id, in: &content) }
         }.interactiveDismissDisabled(dirty || saving)
-            .alert("Discard your recipe changes?", isPresented: $discard) {
+            .alert(recipe == nil ? "Discard this Recipe?" : "Discard your recipe changes?", isPresented: $discard) {
                 Button("Discard Changes", role: .destructive) { dismiss() }
                 Button("Keep Editing", role: .cancel) {}
-            } message: { Text("Your saved recipe stays unchanged.") }
+            } message: { Text(recipe == nil ? "Your progress won’t be saved." : "Your saved recipe stays unchanged.") }
             .confirmationDialog("Delete this section and its ingredients and steps?", isPresented: Binding(get: { deleteSection != nil }, set: { if !$0 { deleteSection = nil } }), titleVisibility: .visible) {
                 Button("Delete Section", role: .destructive) { if let id = deleteSection { content.components?.removeAll { $0.id == id } }; deleteSection = nil }
             }

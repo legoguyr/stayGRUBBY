@@ -333,7 +333,7 @@ Owner direction: one recognizable visual language and interaction convention acr
 ### 13.3 Interaction conventions
 
 - **Tabs** open the same way: header → search → views (segmented) → filters → content.
-- **+** is always the red circle at the header's end and leads to that screen's creation (Grub Rank → New Dish | New Cook menu, or New Dish directly with no Dish yet; Food Bible → Create Manually / Create with AI). No universal menu. `SGLibraryHeader(createChoices:)` turns the same circle into a menu (`SGCreateMenu`) when a screen offers more than one way to create.
+- **+** is always the red circle at the header's end and leads to that screen's creation (Grub Rank → New Dish | New Cook menu, or New Dish directly with no Dish yet; Recipes → New Recipe, whose Create with AI / Create Manually choices sit side by side on one line, AI first). No universal menu. `SGLibraryHeader(createChoices:)` turns the same circle into a menu (`SGCreateMenu`) when a screen offers more than one way to create.
 - **Filters** scroll horizontally; one clear X at the end of the chips; **Sort** is the circular button pinned beside them with that screen's options.
 - **Rows and cards** open their exact destination (Dish by ID, folder, post); photos inside a row never steal the row's tap. Photo viewing happens on detail pages.
 - **Utilities** (notifications, people, settings, share, ⋯) are neutral circles; only the create action is red.

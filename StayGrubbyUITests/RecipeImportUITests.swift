@@ -43,7 +43,7 @@ final class RecipeImportUITests: StayGrubbyUITestCase {
     }
     @MainActor func testQuotaFailureManualFallbackKeepsEntireOriginalAndCancelReturnsText() {
         let app=launch(["--test-dark","--recipe-import-failure"]);input(app)
-        app.buttons["recipe-import-format"].tap();XCTAssertTrue(app.staticTexts["recipe-import-error"].waitForExistence(timeout:8));shot(app,"Import unavailable raw text retained dark")
+        app.buttons["recipe-import-format"].tap();XCTAssertTrue(app.alerts.buttons["Retry"].waitForExistence(timeout:8));app.alerts.buttons["Cancel"].tap();XCTAssertTrue(app.staticTexts["recipe-import-error"].waitForExistence(timeout:8));shot(app,"Import unavailable raw text retained dark")
         app.buttons["recipe-import-manual"].tap();XCTAssertTrue(app.textFields["recipe-edit-title"].waitForExistence(timeout:8));XCTAssertEqual(app.textFields["recipe-edit-title"].value as? String,"Recipe")
         app.buttons["recipe-editor-cancel"].tap();XCTAssertTrue(app.textViews["recipe-import-text"].waitForExistence(timeout:8));XCTAssertEqual(app.textViews["recipe-import-text"].value as? String,"Soup\n2 carrots\nstock\ncook chicken until done")
         app.buttons["recipe-import-cancel"].tap();XCTAssertTrue(app.buttons["Keep Editing"].waitForExistence(timeout:5));app.buttons["Keep Editing"].tap()

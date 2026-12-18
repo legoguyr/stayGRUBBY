@@ -17,6 +17,7 @@ struct RecipeImportView: View {
     @State private var generation = UUID()
     @State private var discard = false
     @State private var privacy = false
+    @State private var failureAlert = false
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -32,12 +33,15 @@ struct RecipeImportView: View {
                         ProgressView("Formatting Recipe…").accessibilityIdentifier("recipe-import-progress")
                         Button("Stop Formatting") { cancel() }.frame(minHeight: 44)
                     } else {
-                        Button("Create Recipe") { format() }.buttonStyle(SGButtonStyle(prominent: true))
-                            .disabled(raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !cloudConsent)
-                            .accessibilityIdentifier("recipe-import-format")
+                        // AI first, manual beside it on one line (owner, December 18, 2026); stacked at very large text sizes.
+                        SGSideBySide {
+                            Button { format() } label: { Text("Create Recipe").lineLimit(1).frame(maxWidth: .infinity) }.buttonStyle(SGButtonStyle(prominent: true))
+                                .disabled(raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !cloudConsent)
+                                .accessibilityIdentifier("recipe-import-format")
+                            Button { review(RecipeImportValidation.manual(raw, dishTitle: dish?.name ?? "Recipe")) } label: { Text("Write It Myself").lineLimit(1).frame(maxWidth: .infinity) }
+                                .buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-import-manual")
+                        }
                         if let failure { Text(failure.message).font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-import-error") }
-                        Button("Continue Manually") { review(RecipeImportValidation.manual(raw, dishTitle: dish?.name ?? "Recipe")) }.buttonStyle(SGButtonStyle())
-                            .accessibilityIdentifier("recipe-import-manual")
                     }
                     }
                 }.padding(SGTheme.Space.readingMargin).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
@@ -47,7 +51,12 @@ struct RecipeImportView: View {
                 .interactiveDismissDisabled(!raw.isEmpty || formatting)
                 .alert("Discard the pasted recipe?", isPresented: $discard) {
                     Button("Discard", role: .destructive) { cancel(); dismiss() }; Button("Keep Editing", role: .cancel) {}
-                }
+                } message: { Text("Your progress won’t be saved.") }
+                // A failed format asks Retry or Cancel (owner, December 18, 2026); Cancel keeps the text here.
+                .alert(RecipeIntakeCopy.failureTitle, isPresented: $failureAlert) {
+                    Button("Retry") { format() }
+                    Button("Cancel", role: .cancel) {}
+                } message: { Text(failure?.message ?? "") }
                 .sheet(item: $result) { item in
                     RecipeEditor(dishID: dish?.id, draft: item.value.draft, importReview: .init(raw: raw, warnings: item.value.warnings)) { recipe in onSaved?(recipe); done() }
                 }
@@ -91,7 +100,7 @@ struct RecipeImportView: View {
                 formatting = false; review(value)
             } catch is CancellationError {} catch {
                 guard !Task.isCancelled, generation == token else { return }
-                formatting = false; failure = (error as? RecipeImportFailure) ?? .network
+                formatting = false; failure = (error as? RecipeImportFailure) ?? .network; failureAlert = true
             }
         }
     }

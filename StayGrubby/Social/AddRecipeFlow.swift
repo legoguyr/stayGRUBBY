@@ -69,13 +69,8 @@ struct AddRecipeFlow: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             Text("New Recipe").font(SGTheme.TypeRole.title).accessibilityAddTraits(.isHeader)
             Text("Keep a recipe, whether you’ve cooked it yet or not.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-            Button { mode = .manual } label: {
-                SGDestinationLabel(title: "Create Manually", subtitle: "Type the ingredients and steps yourself", symbol: "square.and.pencil")
-            }.buttonStyle(.plain).accessibilityIdentifier("bible-manual")
-            Button { mode = .imported } label: {
-                SGDestinationLabel(title: "Create with AI", subtitle: "Paste a recipe; it’s organized for you to review", symbol: "sparkles")
-            }.buttonStyle(.plain).accessibilityIdentifier("bible-import")
         }
+        sourceButtons(importID: "bible-import", manualID: "bible-manual")
         if !rankedWithoutRecipe.isEmpty {
             Button { choosingDish = true } label: {
                 Label("For a Dish you’ve ranked…", systemImage: "fork.knife").font(SGTheme.TypeRole.secondary.weight(.medium))
@@ -100,18 +95,21 @@ struct AddRecipeFlow: View {
         }
     }
 
+    /// AI first, manual beside it on one line (owner, December 18, 2026), the same on New Recipe and a Dish.
     private func sourceButtons(importID: String, manualID: String) -> some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            Button { mode = .imported } label: {
-                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    Label("Paste Recipe", systemImage: "doc.text").font(SGTheme.TypeRole.headline)
-                    Text("Paste a full recipe and organize it for review.").font(SGTheme.TypeRole.body)
-                }.frame(maxWidth: .infinity, alignment: .leading).padding(SGTheme.Space.medium)
-            }.buttonStyle(SGButtonStyle()).accessibilityIdentifier(importID)
-            Button { mode = .manual } label: {
-                Label("Add Manually", systemImage: "square.and.pencil").frame(maxWidth: .infinity, alignment: .leading).padding(SGTheme.Space.medium)
-            }.buttonStyle(SGButtonStyle()).accessibilityIdentifier(manualID)
+        SGSideBySide {
+            Button { mode = .imported } label: { sourceTile("Create with AI", "Paste it any way", "sparkles") }
+                .buttonStyle(SGButtonStyle()).accessibilityIdentifier(importID)
+            Button { mode = .manual } label: { sourceTile("Create Manually", "Type it yourself", "square.and.pencil") }
+                .buttonStyle(SGButtonStyle()).accessibilityIdentifier(manualID)
         }
+    }
+    private func sourceTile(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+            Image(systemName: symbol).font(.title3).foregroundStyle(SGTheme.ColorToken.accent).accessibilityHidden(true)
+            Text(title).font(SGTheme.TypeRole.headline).lineLimit(1)
+            Text(subtitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(1)
+        }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, SGTheme.Space.medium)
     }
 
     @ViewBuilder private func composer(_ mode: RecipeCreationMode) -> some View {
