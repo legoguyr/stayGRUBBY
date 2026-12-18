@@ -137,39 +137,22 @@ def pass_card():
 # The story: rank your food, find out what you cook best, share it with your Sous Chefs.
 # December 18, 2026: copy tracks the app's current flow (Recipes folded into Grub Rank, the one Recipe box while
 # ranking, cook dates from the photo, several cuisines per Dish, shared posts and Recipes public by default).
-STEPS = [
-    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in.", "Get your hands dirty."),
-    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "Best bite wins."),
-    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank.", "Save the sauce."),
-    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby.", "Pass the plate."),
-]
+# #stayGRUBBY lines (owner direction, December 18, 2026): short phrases that always land on the exact brand tag, like
+# the lines on the back of a delivery truck. Every line lives in Marketing/stay-grubby-lines.json, shared with social
+# posts and App Store captions; the page only picks from it (about 40% short, 60% problem or Dish). Static copy only:
+# the owner removed the rolling tickers. The one moving piece is the red Download box's rotating lead-in.
+LINES = json.loads((ROOT / "Marketing/stay-grubby-lines.json").read_text())
+BRAND_TAG = LINES["tag"]
+assert BRAND_TAG == "#stayGRUBBY"
 
-# #stayGRUBBY lines (owner direction, December 18, 2026): like the endless "prime" lines on the back of a delivery
-# truck, a short pun or phrase always lands on the brand. The hashtag itself never changes: every line ends with
-# exactly "#stayGRUBBY" (BRAND_TAG), never a #stay___ variant.
-BRAND_TAG = "#stayGRUBBY"
-STAY_LINES = ["Sauce first.", "Leftovers? Still", "Butter makes it better.", "Lick the spoon.", "Seconds, please.", "Crispy edges only.",
-              "Rank it. Plate it.", "Taste as you go.", "Extra garlic.", "Keep calm and", "Clean plate club.", "Born to"]
-STAY_LINES_ALT = ["Rise and dine.", "Wash up later.", "Burnt bits are flavor.", "Salt to taste.", "Messy kitchen, full heart.", "Make it again.",
-                  "Don’t skip the crust.", "Stay hungry.", "Brown the butter.", "Sous Chefs who", "Dinner, ranked.", "Eat well,"]
-# Problem → answer lines (owner direction, December 18, 2026, "like the fridge one"): something happens, and
-# #stayGRUBBY is the reason or the fix. They get their own red band between How to stay grubby and the features.
-STAY_ACTION_LINES = ["Fridge empty? Time to", "Fridge full? Time to", "Long day? Cook it off.", "Takeout again? Nah.",
-                     "Can’t decide what’s for dinner?", "Leftovers? Remix them.", "Hungry at midnight?", "Rainy day? Soup.",
-                     "Burnt it? Try again.", "Nailed it? Rank it.", "Forgot how you made it? Not anymore.", "Guests coming over?",
-                     "Payday? Steak.", "Broke? Pasta.", "Friends want the Recipe? Pass it.", "Bored of the same five dinners?",
-                     "Remember to", "Eat this to", "Too tired to cook? Cook anyway.", "Craving something?"]
-# Dish lines (owner direction, December 18, 2026: "don't know what's for dinner? how about #staygrubby with linguine
-# puttanesca"): the problem, then #stayGRUBBY with a real Dish. Interleaved with the problem lines in the red band.
-STAY_DISH_LINES = [("Don’t know what’s for dinner? How about", "with linguine puttanesca."), ("Snow day?", "with chicken noodle soup."),
-                   ("Date night in?", "with steak frites."), ("Cold out?", "with French onion soup."), ("Lazy Sunday?", "with short rib ragù."),
-                   ("Rough morning?", "with shakshuka."), ("Leftover rice?", "with fried rice."), ("Movie night?", "with smash burgers."),
-                   ("Overripe bananas?", "with banana bread."), ("Can’t sleep?", "with a grilled cheese."), ("Taco Tuesday?", "with carnitas."),
-                   ("Eggplant on sale?", "with pasta alla Norma."), ("Brunch crew coming?", "with lemon ricotta pancakes."),
-                   ("Too hot to cook?", "with cold sesame noodles."), ("Fancy night?", "with seared duck breast."), ("Big game?", "with wings.")]
-STAY_PROBLEM_LINES = [x for pair in zip(STAY_ACTION_LINES, STAY_DISH_LINES) for x in pair] + STAY_ACTION_LINES[len(STAY_DISH_LINES):]
-# The download band's rotating lead-in: the first one is what shows without motion and what screen readers hear.
-STAY_ROTATION = ["Fridge empty? Time to", "Long day?", "Takeout again? Nah.", "Hungry at midnight?", "Sauce first."]
+
+def known(line):
+    """A line from the shared file: a short or problem string, or a (lead, dish) pair."""
+    if isinstance(line, tuple):
+        assert {"lead": line[0], "dish": line[1]} in LINES["dish"], line
+    else:
+        assert line in LINES["short"] + LINES["problem"], line
+    return line
 
 
 def tag():
@@ -177,23 +160,31 @@ def tag():
 
 
 def stay(line):
-    """One brand line: a short pun or phrase, then #stayGRUBBY exactly as the brand spells it. A (lead, dish) pair
-    puts the tag in the middle: "Snow day? #stayGRUBBY with chicken noodle soup." """
+    """One brand line: "Lick the spoon. #stayGRUBBY", or with a Dish, "Snow day? #stayGRUBBY with chicken noodle soup." """
+    line = known(line)
     if isinstance(line, tuple):
         return f'<span class="stay">{line[0]} {tag()} {line[1]}</span>'
     return f'<span class="stay">{line} {tag()}</span>'
 
 
-def stay_band(lines, tone="dark", reverse=False):
-    """A decorative ticker of #stayGRUBBY lines. One static, cropped line by default; it scrolls only when motion is
-    welcome. The second copy exists only to make the loop seamless, so the whole band is hidden from assistive technology."""
-    run = "".join(f"<li>{stay(w)}</li>" for w in lines)
-    return (f'<div class="stay-band {tone}{" reverse" if reverse else ""}" aria-hidden="true">'
-            f'<ul class="stay-track"><li class="stay-run"><ul>{run}</ul></li><li class="stay-run copy"><ul>{run}</ul></li></ul></div>')
+STEPS = [
+    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in.", "Get your hands dirty."),
+    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "Nailed it? Rank it."),
+    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank.",
+     "Forgot how you made it? Not anymore."),
+    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby.",
+     "Friends want the Recipe? Pass it."),
+]
+HERO_LINE = "Fridge empty? Time to"
+HOW_LINE = "Long day? Cook it off."
+FEATURES_LINE = ("Don’t know what’s for dinner? How about", "with linguine puttanesca.")
+# The red Download box's rotating lead-in before a fixed #stayGRUBBY: the first shows without motion and is what
+# screen readers hear. Short and problem lines only (a Dish line puts the tag mid-sentence).
+STAY_ROTATION = ["Cook it. Rank it.", "Takeout again? Nah.", "Lick the spoon.", "Hungry at midnight?", "Garlic."]
 
 
 def stay_rotator():
-    lines = "".join(f'<span>{w}</span>' for w in STAY_ROTATION)
+    lines = "".join(f'<span>{known(w)}</span>' for w in STAY_ROTATION)
     return (f'<p class="eyebrow on-red stay-rotate"><span class="visually-hidden">{STAY_ROTATION[0]} {BRAND_TAG}</span>'
             f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
 
@@ -202,15 +193,15 @@ FEATURES = [
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
      "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature "
      "Dishes. Flip between Dishes, All Cooks and Recipes, and filter by cuisine.",
-     ("Quick this-or-that picks", "Top 3 = Signature Dishes"), "Top three, still"),
+     ("Quick this-or-that picks", "Top 3 = Signature Dishes"), "Best bite wins."),
     ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your Recipes. Right in your Grub Rank.",
      "Every Recipe lives with its Dish, cooked or not yet. A Dish can sit under more than one cuisine, sorted for you. "
      "Scale servings on the fly and see each change in Recipe History.",
-     ("Scale servings on the fly", "Every change in Recipe History"), "Write it down."),
+     ("Scale servings on the fly", "Every change in Recipe History"), ("Eggplant on sale?", "with pasta alla Norma.")),
     ("paste-screen", "dish-onion-soup", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
      "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the steps "
      "in an efficient cooking order. Edit it anytime.",
-     ("Paste or type anything", "Steps in cooking order"), "Paste it. Plate it."),
+     ("Paste or type anything", "Steps in cooking order"), ("Cold out?", "with French onion soup.")),
     ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
      "Post your best cooks to The Pass for your Sous Chefs. They Give Hands 🙌 and can Make My Version. Shared posts and "
      "Recipes are public by default, so anyone on StayGrubby you send a link to can see them.",
@@ -263,21 +254,21 @@ def home(destination):
         <h1 id="hero-title">Your food, <em>ranked.</em></h1>
         <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
         <div class="cta">{hero_action}<p class="cta-note">{note}</p></div>
+        <p class="hero-line">{stay(HERO_LINE)}</p>
       </div>
       <div class="hero-visual">{hero_visual}</div>
     </section>
-    {stay_band(STAY_LINES)}
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
+      <p class="section-line reveal">{stay(HOW_LINE)}</p>
       <ol class="steps">{"".join(steps)}</ol>
     </section>
-    {stay_band(STAY_PROBLEM_LINES, "red", reverse=True)}
     <section class="features" aria-labelledby="features-title">
       <h2 id="features-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>
+      <p class="section-line reveal">{stay(FEATURES_LINE)}</p>
       {"".join(features)}
     </section>
     {note_html}
-    {stay_band(STAY_LINES_ALT, "light", reverse=True)}
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
         {stay_rotator()}
