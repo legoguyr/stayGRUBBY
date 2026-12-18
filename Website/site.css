@@ -158,10 +158,9 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* #stay___ wordplay (December 18, 2026): the brand hashtag riffs on any food word, delivery-truck style.
-   Lowercase "#stay" plus the riff in caps, like the wordmark. */
+/* #stayGRUBBY lines (December 18, 2026): a short pun, then the brand tag exactly as spelled, delivery-truck style. */
 .stay { white-space: nowrap; text-transform: none; font-weight: 800; letter-spacing: -.01em; }
-.stay b { font-weight: 900; color: var(--accent); }
+.brand-tag { font-weight: 900; color: var(--accent); }
 .eyebrow .stay { letter-spacing: .02em; font-size: 1.1rem; }
 .step-tag, .feature-tag { margin-top: 12px; font-size: 1rem; }
 .step-tag { grid-column: 2; }
@@ -169,17 +168,18 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 /* Full-bleed ticker bands. Static (one cropped, centred line) by default; they scroll only when motion is welcome. */
 .stay-band { overflow: hidden; padding: 18px 0; margin-block: 0 24px; font-size: clamp(1.25rem, 3.6vw, 1.75rem); line-height: 1.2; }
 .stay-band.dark { background: var(--ink); color: var(--white); }
-.stay-band.dark .stay b { color: var(--red); }
+.stay-band.dark .brand-tag { color: var(--red); }
 .stay-band.light { background: var(--cream); color: var(--ink); margin-block: 8px 0; }
 .stay-band ul { list-style: none; margin: 0; padding: 0; }
 .stay-track { display: flex; justify-content: center; }
 .stay-run > ul { display: flex; gap: 32px; padding-right: 32px; }
 .stay-run.copy { display: none; }
-.stay-rotate { font-size: clamp(1.4rem, 5vw, 2rem) !important; font-weight: 800; letter-spacing: -.01em !important; }
+.stay-rotate { font-size: clamp(1.15rem, 4.2vw, 1.8rem) !important; font-weight: 800; letter-spacing: -.01em !important; }
 .stay-rotate { line-height: 1.2; }
-.rotor { display: inline-grid; justify-items: start; vertical-align: baseline; }
-.rotor b { grid-area: 1 / 1; font-weight: 900; }
-.rotor b:not(:first-child) { visibility: hidden; }
+.rotor { display: inline-grid; justify-items: end; vertical-align: baseline; }
+.rotor span { grid-area: 1 / 1; }
+.rotor span:not(:first-child) { visibility: hidden; }
+.stay-rotate .brand-tag { color: var(--white); }
 
 @media (min-width: 641px) {
   :root { --gutter: 32px; }
@@ -226,17 +226,17 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
     .feature .pair-photo { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
     .feature .shot { animation: card-up linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
   }
-  /* #stay___ tickers roll like the side of a delivery truck (hover to pause); the download word cycles. */
+  /* #stayGRUBBY tickers roll like the side of a delivery truck (hover to pause); the download lead-in cycles. */
   .stay-track { justify-content: flex-start; width: max-content; animation: stay-roll 70s linear infinite; }
   .stay-band.reverse .stay-track { animation-direction: reverse; }
   .stay-band:hover .stay-track { animation-play-state: paused; }
   .stay-run.copy { display: block; }
-  .rotor b:not(:first-child) { visibility: visible; }
-  .rotor b { opacity: 0; animation: stay-word 12.5s infinite; }
-  .rotor b:nth-child(2) { animation-delay: 2.5s; }
-  .rotor b:nth-child(3) { animation-delay: 5s; }
-  .rotor b:nth-child(4) { animation-delay: 7.5s; }
-  .rotor b:nth-child(5) { animation-delay: 10s; }
+  .rotor span:not(:first-child) { visibility: visible; }
+  .rotor span { opacity: 0; animation: stay-word 12.5s infinite; }
+  .rotor span:nth-child(2) { animation-delay: 2.5s; }
+  .rotor span:nth-child(3) { animation-delay: 5s; }
+  .rotor span:nth-child(4) { animation-delay: 7.5s; }
+  .rotor span:nth-child(5) { animation-delay: 10s; }
 }
 @keyframes stay-roll { to { transform: translateX(-50%); } }
 @keyframes stay-word { 0% { opacity: 0; transform: translateY(60%); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-60%); } }
