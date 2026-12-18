@@ -8,6 +8,7 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] Root cause from `recipe-import` logs: Gemini 503 UNAVAILABLE on roughly half of first attempts. Edge Function retries a 500/502/503/504 at most twice in-request (one reservation); app background retry capped at six. Prompt: time-aware ordering and named long phases with durations. Handler tests 35/35 (new bounded-retry test), Gemini-first 26/26, diagnostic review 9/9 (Node type stripping with a `Deno.test` shim).
 - [x] `recipe-import` version 7 deployed December 18 (owner standing rule "just do the recommended one", plus his request to fix formatting); hash recorded in supabase/README.
+- [x] Mac build (no errors) and focused tests at `0c81d51`, December 18: unit `RecipeIntakeTests` 5/5; UI `StageFAddRecipeUITests` 7/7 including `testRecipeBoxWriteItMyselfSkipsAI`. Merged in PR 25.
 - [ ] Owner iPhone check (see thread checklist).
 
 ## Recipe box polish — December 17, 2026
