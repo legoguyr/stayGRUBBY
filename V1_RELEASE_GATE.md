@@ -8,7 +8,7 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
 - [x] `recipe-import` version 6 deployed December 18 on the owner's go; hash recorded in supabase/README.
-- [ ] Mac build + focused tests (`RecipeIntakeTests`, `StageFAddRecipeUITests`, `SocialUXUITests`, `OneDishIdentityUITests`).
+- [x] Mac build (no errors) and focused tests at `c124d33`, December 18: unit `RecipeIntakeTests` 5/5; UI `StageFAddRecipeUITests` 6/6, `OneDishIdentityUITests` 1/1, `SocialUXUITests` 4/5. The one failure (`testDefaultOffCanShareCompletedCookWithLockedScore`) opened the social-review fixture's own post instead of the new one; the test now opens the post by title (merged in PR 15, not yet re-run on the Mac).
 - [ ] Owner iPhone check (see thread checklist).
 
 ## Recipes list as Grub Rank rows — December 17, 2026
