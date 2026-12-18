@@ -104,3 +104,12 @@ Deno.test('cookbook audit traces metadata before and after without logging value
  assert(log.contractVersion===3&&log.metadataBefore.yield.present&&log.metadataAfter.yield.origin==='estimated');
  assert(!JSON.stringify(events).includes('private-reasoning-marker')&&!JSON.stringify(events).includes(raw)&&!JSON.stringify(events).includes('rice'));
 });
+Deno.test("transient provider overload is retried a bounded number of times with one reservation",async()=>{
+ let n=0;const ok=()=>Response.json({candidates:[{finishReason:"STOP",content:{parts:[{text:JSON.stringify(value)}]}}]});
+ const f=fixture({retryDelays:[1,1],fetch:async()=>(++n<3?Response.json({error:{status:"UNAVAILABLE"}},{status:503}):ok())});
+ assert((await f.run(request())).status===200 && n===3 && f.reservations()===1);
+ let m=0;const g=fixture({retryDelays:[1,1],fetch:async()=>{m++;return Response.json({error:{status:"UNAVAILABLE"}},{status:503});}});
+ const r=await g.run(request());assert(r.status===503 && m===3 && g.reservations()===1);
+ let q=0;const h=fixture({retryDelays:[1,1],fetch:async()=>{q++;return Response.json({error:{message:"quota"}},{status:429});}});
+ assert((await h.run(request())).status===429 && q===1);
+});

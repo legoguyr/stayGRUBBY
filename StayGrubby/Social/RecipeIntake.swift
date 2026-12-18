@@ -12,10 +12,10 @@ import Network
 ///
 /// - The typed Dish name stays the Dish name; the Recipe's own title never renames the Dish.
 /// - The original text is kept on this device and shown only in Edit Recipe (never published or shared).
-/// - Offline, or while formatting is unavailable, the text waits here and is formatted when the app is back
-///   online. A format failure keeps the text and asks the owner to finish it ("Couldn't format it, tap to fix").
-/// - Formatting retries on its own with backoff and whenever the connection comes back, so the Recipe appears
-///   without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
+/// - While formatting is unavailable, the text waits here. A format failure keeps the text and asks the owner
+///   to finish it ("Couldn't format it, tap to fix").
+/// - Formatting retries on its own with a bounded backoff (and when the connection comes back), so the Recipe
+///   appears without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
 ///
 /// Growth: one small entry per Recipe box use, local to one account's library (`RecipeIntake.json` beside the
 /// shared-cooking outbox). Operational, not canonical: the saved Recipe on the server is the canonical record.
@@ -219,15 +219,18 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         for id in items.map(\.id) {
             guard root != nil, let item = item(id) else { return }
             if item.stage == .waiting, item.formatsWithAI {
-                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Offline: try again soon.
+                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Not reachable right now: try again soon.
             }
             if self.item(id)?.stage == .formatted, await save(id) == false { scheduleRetry(); return }
         }
         backoff = 0
     }
+    /// Bounded: six automatic tries over about six minutes, then the text simply waits for the
+    /// next app open or sync (never an endless loop against the server; owner, December 18, 2026).
     private func scheduleRetry() {
-        let delays: [Double] = [5, 15, 30, 60]
-        let delay = backoff < delays.count ? delays[backoff] : 120
+        let delays: [Double] = [5, 15, 30, 60, 120, 120]
+        guard backoff < delays.count else { return }
+        let delay = delays[backoff]
         backoff += 1
         scheduled?.cancel()
         scheduled = Task { [weak self] in

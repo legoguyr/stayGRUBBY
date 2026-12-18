@@ -7,7 +7,11 @@ export type Dependencies = {
   key?: string;
   log?: (event: Record<string,unknown>)=>void;
   timeoutMilliseconds?: number;
+  /// Waits before retrying a transient provider overload (HTTP 500/502/503/504).
+  /// Bounded: at most these retries, inside the same request, one budget reservation.
+  retryDelays?: number[];
 };
+const transient=(status:number)=>status===500||status===502||status===503||status===504;
 // Only enumerated categories/statuses; never provider message, text, token or key.
 function providerReason(status: number, error: unknown): string {
  const message=typeof (error as any)?.error?.message==="string" ? (error as any).error.message : "";
@@ -82,10 +86,21 @@ export function handler(d:Dependencies) {
    const abort=()=>controller.abort();req.signal.addEventListener("abort",abort,{once:true});
    if(req.signal.aborted)controller.abort();
    try {
-    stage="provider";const upstream=await d.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
-     method:"POST",signal:controller.signal,headers:{"content-type":"application/json","x-goog-api-key":d.key},
-     body:JSON.stringify({systemInstruction:{parts:[{text:INSTRUCTIONS+"\nCanonical cuisines: "+cuisines.join(", ")+". Allergen codes: "+allergens.join(", ")}]},contents:[{role:"user",parts:[{text:body.text}]}],generationConfig:{temperature:0,maxOutputTokens:8000,responseFormat:{text:{mimeType:"APPLICATION_JSON",schema:version>=4?geminiSchema:creator?creatorSchema:schema}}}}),
-    });
+    stage="provider";
+    const providerBody=JSON.stringify({systemInstruction:{parts:[{text:INSTRUCTIONS+"\nCanonical cuisines: "+cuisines.join(", ")+". Allergen codes: "+allergens.join(", ")}]},contents:[{role:"user",parts:[{text:body.text}]}],generationConfig:{temperature:0,maxOutputTokens:8000,responseFormat:{text:{mimeType:"APPLICATION_JSON",schema:version>=4?geminiSchema:creator?creatorSchema:schema}}}});
+    // Gemini intermittently answers 503 UNAVAILABLE (overloaded). Retry that here, a
+    // bounded number of times with a short wait, so one tap usually succeeds. Never
+    // retries quota (429) or client errors, and never re-spends the account budget.
+    const delays=d.retryDelays??[700,1600];let retries=0,upstream:Response;
+    for(;;){
+     upstream=await d.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{
+      method:"POST",signal:controller.signal,headers:{"content-type":"application/json","x-goog-api-key":d.key},body:providerBody,
+     });
+     if(upstream.ok||!transient(upstream.status)||retries>=delays.length||Date.now()-start>(d.timeoutMilliseconds??25_000)/2)break;
+     await upstream.body?.cancel();
+     await new Promise(r=>setTimeout(r,delays[retries++]));
+    }
+    if(retries)report({providerRetries:retries,result:upstream.ok?"retry_recovered":"retry_exhausted"});
     if(!upstream.ok){
      let error:unknown;try{error=JSON.parse(await boundedText(upstream,16_000));}catch{/* Never return/log raw upstream bytes. */}
      const reason=providerReason(upstream.status,error);

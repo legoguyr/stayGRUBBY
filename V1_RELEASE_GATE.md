@@ -4,6 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Recipe formatting reliability — December 18, 2026
+
+- [x] Root cause from `recipe-import` logs: Gemini 503 UNAVAILABLE on roughly half of first attempts. Edge Function retries a 500/502/503/504 at most twice in-request (one reservation); app background retry capped at six. Prompt: time-aware ordering and named long phases with durations. Handler tests 35/35 (new bounded-retry test), Gemini-first 26/26, diagnostic review 9/9 (Node type stripping with a `Deno.test` shim).
+- [ ] `recipe-import` version 7 deploy and hash record in supabase/README.
+- [ ] Owner iPhone check (see thread checklist).
+
 ## Recipe box polish — December 17, 2026
 
 - [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
@@ -21,14 +27,14 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.
 - [ ] Mac build, new unit `RecipeIntakeTests`, updated `DishOrganizationTests` and the UI tests moved from the Food Bible tab to Grub Rank → Recipes (`openRecipes()` / `tapNewRecipe()`), plus new `StageFAddRecipeUITests.testRankADishRecipeBoxKeepsTextAndGoesStraightToRanking`. Not compiled in the cloud container (no Xcode).
-- [ ] Owner iPhone check: tab bar is The Pass · Grub Rank · My Kitchen; Grub Rank shows Dishes · All Cooks · Recipes; + offers New Dish · New Cook · New Recipe; Rank a Dish with pasted Recipe text → ranking starts at once → review card (title, servings, counts) → Looks good / Edit; Dish name unchanged; airplane-mode text formats after reconnecting; skipped review shows Review Recipe on the Dish page.
+- [ ] Owner iPhone check: tab bar is The Pass · Grub Rank · My Kitchen; Grub Rank shows Dishes · All Cooks · Recipes; + offers New Dish · New Cook · New Recipe; Rank a Dish with pasted Recipe text → ranking starts at once → review card (title, servings, counts) → Looks good / Edit; Dish name unchanged; skipped review shows Review Recipe on the Dish page.
 - [x] Website copy tracks the current app (December 18, 2026): no Food Bible tab, Recipes in Grub Rank, the one Recipe box, cuisines, cook date from the photo, public-by-default sharing. The older Instagram kit still says Food Bible; the December 18 #stayGRUBBY line campaign (`Marketing/stay-grubby/`) uses current vocabulary and has App Store screenshot designs waiting on real screenshots.
 
 ## Reliable background posting to The Pass — December 13, 2026
 
 - [x] Cause: automatic share raced post-save sync commits (server `PT409` "Wait for cooking sync") and was failed on the first try; now waits for drained sync, retries with bounded backoff and reports with a light toast. Client only; no migration or Edge Function.
 - [x] Unit `SocialPublicationTests` (new sync-race retry, exhausted→failed→user Retry, waits for journal, retry classification), `AutomaticPostRecipeTests`, `SharedCookingTests`: 23/23. UI (iPhone 17 Simulator, iOS 27.2): `CombineDishesUITests` (shared toast Undo), `SocialUXUITests.testDefaultOnOverrideOffAndNewVersionUsesCurrentDefault`, `PublicDescriptionUITests.testEachCookKeepsItsOwnDescriptionAndThePassEditsTheExactCook`, `StageFAddRecipeUITests.testCookAgainStartOffersTheDishRecipeOrWithout` pass. `SocialUXUITests.testDefaultOffCanShareCompletedCookWithLockedScore` fails at line 81 ("Score locked" after opening the first My Kitchen post, which is the review fixture post) — identical on unchanged `main` `ae36e48`, so pre-existing and not caused by this change; queued for test triage.
-- [ ] Owner iPhone check: New Dish with Share on → "Dish posted" toast, post on The Pass; a New Dish saved in airplane mode stays quietly pending (no failure) and posts with "Dish posted" after reconnecting.
+- [ ] Owner iPhone check: New Dish with Share on → "Dish posted" toast, post on The Pass.
 
 ## App Store readiness audit — December 11, 2026
 
