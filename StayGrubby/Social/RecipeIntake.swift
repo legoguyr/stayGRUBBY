@@ -462,7 +462,7 @@ struct RecipeIntakeConsentSheet: View {
                 VStack(alignment: .leading, spacing: SGTheme.Space.group) {
                     Text("Format your Recipe").font(SGTheme.TypeRole.headline)
                     Text("StayGrubby sends the Recipe text you entered through Supabase to Google Gemini, an external AI service, to format it. Google’s unpaid service may use text and responses to improve its products, and human reviewers may review them. Avoid confidential or personal information.")
-                    Text("You’ll check it after ranking. Without this, your text is kept and you can finish it yourself.").foregroundStyle(.secondary)
+                    Text("It’s added to the Dish when it’s ready; review it anytime on the Dish’s Recipe tab. Without this, your text is kept and you can finish it yourself.").foregroundStyle(.secondary)
                     Button("Continue") { allow() }.buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("recipe-intake-consent")
                     Button("Not Now") { decline() }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-intake-decline")
                     Button("Privacy Policy") { privacy = true }.frame(minHeight: SGTheme.Size.minimumTap)
