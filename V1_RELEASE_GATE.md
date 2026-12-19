@@ -4,6 +4,15 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## App Store readiness update — December 19, 2026
+
+Owner restarted App Store release prep on 1.0 (11). Details and the remaining owner steps: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#readiness-update--december-19-2026-build-10-11-on-testflight).
+
+- [x] Re-audit after public-by-default sharing, Recipes in Grub Rank and the auto-accepted Recipe box: every Apple requirement still met.
+- [x] Privacy Policy corrected for the auto-saved Recipe box, Create with AI and Recipes vocabulary (effective December 19); bundled-policy test updated. Consent sheet copy matches the auto-accept flow.
+- [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
+- [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
+
 ## Tag a Sous Chef ordered by most tagged — December 19, 2026
 
 - [x] Backend `20261219014006_sous_chef_tag_order` deployed (read-only, additive); backend tests pass.
