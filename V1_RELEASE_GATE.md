@@ -4,6 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## Tag a Sous Chef ordered by most tagged — December 19, 2026
+
+- [x] Backend `20261219014006_sous_chef_tag_order` deployed (read-only, additive); backend tests pass.
+- [ ] Mac build and `SocialEndpointAllowlistTests`.
+- [ ] Owner physical acceptance on iPhone.
+
 ## Retry pop-up, discard warning, AI choices on one line — December 18, 2026
 
 - [x] Implemented with UI tests (`StageFAddRecipeUITests` format-failure, discard and one-line tests).

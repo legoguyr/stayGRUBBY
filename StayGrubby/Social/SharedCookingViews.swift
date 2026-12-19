@@ -8,6 +8,10 @@ struct CookedWithSelection: View {
     @Environment(\.sgReduceMotion) private var reduceMotion
     @Environment(\.socialRequest) private var request
     @State private var people: [SocialPerson] = []
+    /// The Sous Chefs you tag most often and most recently, best first (owner request, December 19,
+    /// 2026). Empty when you've never tagged anyone or the request fails; the list is then alphabetical.
+    @State private var frequent: [SocialPerson] = []
+    @State private var frequentLoaded = false
     @State private var loading = false
     @State private var failed = false
     @State private var cursor: String?
@@ -15,10 +19,17 @@ struct CookedWithSelection: View {
     @State private var choosing = false
     @State private var query = ""
     @State private var searching = false
+    /// Most-tagged Sous Chefs first, then everyone else alphabetically. The server applies the same Sous Chef eligibility to both lists; frequent people show only
+    /// once the main list has loaded, so loading, failure and empty states are unchanged.
+    private var orderedPeople: [SocialPerson] {
+        guard !people.isEmpty else { return [] }
+        let ids = Set(frequent.map(\.id))
+        return frequent + people.filter { !ids.contains($0.id) }
+    }
     private var previewPeople: [SocialPerson] {
         let tagged = existingPeople.filter { selected.contains($0.id) }
         let ids = Set(tagged.map(\.id))
-        return tagged + people.filter { !ids.contains($0.id) }
+        return tagged + orderedPeople.filter { !ids.contains($0.id) }
     }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
@@ -70,7 +81,7 @@ struct CookedWithSelection: View {
                     }
                     if loading { SGLoadingState(label: "Loading Sous Chefs") }
                     if failed { Button("Retry Sous Chefs") { revision += 1 } }
-                    ForEach(people.filter { query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query) || $0.username.localizedCaseInsensitiveContains(query) }) { person in
+                    ForEach(orderedPeople.filter { query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query) || $0.username.localizedCaseInsensitiveContains(query) }) { person in
                         SocialPersonSelectionRow(person: person, selected: selected.contains(person.id)) { toggle(person); searching = false }
                             .accessibilityLabel("Cooked with \(person.displayName)")
                             .accessibilityIdentifier("sous-chef-selection-\(person.id)")
@@ -92,15 +103,25 @@ struct CookedWithSelection: View {
     private func load(after: String? = nil) async {
         guard let request else { return }; loading = true; failed = false
         defer { loading = false }
+        // Fetched alongside the first page and applied with it, so the list doesn't reorder in place.
+        let ranking: Task<Void, Never>? = after == nil && !frequentLoaded ? Task { await loadFrequent() } : nil
         do {
             let response = try await request(editing ? "social_cooking" : "social_people",
                                              editing ? "eligible_selection" : "friends",
                                              .init(query: editing ? String(query.prefix(50)) : nil, afterUsername: after))
             let page = try JSONDecoder().decode(SocialPeoplePage.self, from: response)
+            await ranking?.value
             try Task.checkCancellation()
             if after == nil { people = [] }
             let ids = Set(people.map(\.id)); people += page.people.filter { !ids.contains($0.id) }; cursor = page.nextCursor
         } catch is CancellationError { } catch { failed = true; if after == nil { people = [] } }
+    }
+    /// Ordering only: any failure (including an older server) keeps the alphabetical list.
+    private func loadFrequent() async {
+        guard let request,
+              let data = try? await request("sous_chef_tags", "frequent", .init()),
+              let page = try? JSONDecoder().decode(SocialPeoplePage.self, from: data) else { return }
+        frequent = page.people; frequentLoaded = true
     }
 }
 
