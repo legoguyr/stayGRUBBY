@@ -31,10 +31,10 @@ Use established vocabulary where appropriate:
 | Ranking / #1 / Top 3 | Grub Rank / Signature Dish / Signature Dishes |
 | Friends Feed / Profile | The Pass / My Kitchen |
 | Friends / friend requests | Sous Chefs / Requests |
-| Cooked Together tagging | Tag a Sous Chef 🧑‍🍳 |
+| Cooked Together tagging / rank from a tag | Tag a Sous Chef 🧑‍🍳 (in a cook or a Recipe) / Rank It, Decline Tag (owner request, December 23, 2026) |
 | Likes / Like action | Hands 🙌 / Give Hands 🙌 |
 | Notifications / new notification | Tickets 🎟️ / New Ticket |
-| Cook someone else's shared Dish / credit / impact count | Make My Version (owner decision, November 28, 2026; replaces the hidden Run It Back entry) / Inspired by @username, Made from [name]’s Recipe / Sous Remakes ("28 Sous Remakes") |
+| Cook someone else's shared Dish / credit / impact count | Make My Version (owner decision, November 28, 2026; replaces the hidden Run It Back entry) / Inspired by @username · Original by @username (owner decision, December 23, 2026: the last person and the first creator; one name when they are the same), Made from [name]’s Recipe (the original creator only) / Sous Remakes ("28 Sous Remakes") |
 | Internal publish / external share | Post to The Pass / Posted to The Pass / Share |
 | Cook from a Recipe | Rank My Version |
 | Cooking Attempt / its name / unnamed fallback | cook ("3 cooks") / Cook Name / Cook N (owner-requested UX pass, November 29, 2026; was "Version N") |

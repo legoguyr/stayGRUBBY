@@ -183,7 +183,7 @@ struct AddCookingView: View {
             intakeID = intake?.begin(dishID: plannedDishID, dishName: draft.cleanDishName, raw: recipeText, formatsWithAI: formatsWithAI)
         }
         if let recipe = tagged?.recipe, addsTaggedRecipe, dish == nil {
-            intakeID = intake?.begin(dishID: plannedDishID, dishName: draft.cleanDishName, copy: recipe)
+            intakeID = intake?.begin(dishID: plannedDishID, dishName: draft.cleanDishName, copy: recipe, of: tagged?.sourceRecipeID)
         }
         sharingChoice = sharing.selected; choosingReaction = true
     }

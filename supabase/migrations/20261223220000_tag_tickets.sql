@@ -10,7 +10,8 @@
 --    made by older builds promised that allergens stay private, so they never gain the new fields.
 -- 4. For those tags only, `claim` adds `details` (the cook as made: names, course, cuisine, cook name,
 --    description, date, diet, contains, custom tags, source) and, when the post carries no Recipe, the cook's own
---    Recipe if the tagged person can already see it. Private Notes, Personal Notes, a Friend/Family source note,
+--    Recipe if the tagged person can already see it. Any claim with a visible Recipe also names it (`recipeID`),
+--    so the app copies it with the existing credited `fork`. Private Notes, Personal Notes, a Friend/Family source note,
 --    scores, ranking evidence and private photos are never returned.
 --
 -- 5. Tag a Sous Chef on a Recipe (owner request, December 23, 2026: "someone should be able to be tagged in a
@@ -83,7 +84,8 @@ begin
   result:=result||jsonb_build_object('canRank',exists(select 1 from staygrubby.shared_participants s
    where s.event_id=e.id and s.account_id=actor and s.state in('pending','joining')));
  end if;
- if action='event' or e.metadata->'sharesDetails' is distinct from 'true'::jsonb then return result; end if;
+ if action='event' then return result; end if;
+ if e.metadata->'sharesDetails'='true'::jsonb then
  result:=result||jsonb_build_object('details',staygrubby.shared_cook_details(e.owner_id,e.source_attempt_id));
  if result->'recipeSnapshot' is null then
   -- The tagger's own Recipe for this cook: the cook's recorded one, else the Dish's only Recipe.
@@ -100,6 +102,12 @@ begin
    select * into c from staygrubby.recipe_cooks where account_id=actor and item_id=(result->>'itemID')::uuid;
    result:=result||jsonb_build_object('recipeOriginID',c.id,'recipeSnapshot',c.snapshot);
   end if;
+ end if;
+ end if;
+ -- The Recipe to copy from (recipes `fork` checks access again and keeps the creator's credit).
+ if result->>'recipeOriginID' is not null then
+  select * into c from staygrubby.recipe_cooks where account_id=actor and id=(result->>'recipeOriginID')::uuid;
+  if staygrubby.recipe_visible(actor,c.recipe_id) then result:=result||jsonb_build_object('recipeID',c.recipe_id); end if;
  end if;
  return result;
 end $$;

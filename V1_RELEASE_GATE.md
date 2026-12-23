@@ -13,6 +13,19 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## Rank It from tags; tags in Recipes — December 23, 2026
+
+- [x] Backend `tag_tickets` (additive): `tag-tickets.test.mjs` and full backend suite pass.
+- [x] Privacy Policy says what a tag shares (effective December 23); bundled-policy test updated.
+- [ ] Mac build, `SharedCookingTests`, `RecipeIntakeTests`, `SocialEndpointAllowlistTests`, `SharedSocialUITests`.
+- [ ] Owner physical acceptance on iPhone.
+
+## Remake and Recipe credit — December 23, 2026
+
+- [x] Backend `20261223210221_remake_original_creator` deployed (additive); backend tests pass.
+- [ ] Mac build and `SocialCookingAttributionTests`.
+- [ ] Owner physical acceptance on iPhone.
+
 ## Tag a Sous Chef ordered by most tagged — December 19, 2026
 
 - [x] Backend `20261219014006_sous_chef_tag_order` deployed (read-only, additive); backend tests pass.

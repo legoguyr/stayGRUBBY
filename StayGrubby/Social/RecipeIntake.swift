@@ -53,6 +53,8 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
     /// A copy of a tagged Sous Chef's Recipe (Rank It, December 23, 2026): already formatted, always saved
     /// private with its creator's credit. Nil for the owner's own text.
     var isCopy: Bool? = nil
+    /// The Recipe being copied, so the server records where the copy came from.
+    var sourceRecipeID: UUID? = nil
 
     var title: String { draft?.title.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? dishName }
     var servings: String? { draft?.yield?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty }
@@ -184,10 +186,10 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     }
     /// Rank It from a tag: the tagger's Recipe is already formatted, so it only waits for the cook.
     @discardableResult
-    func begin(dishID: UUID, dishName: String, copy: RecipeContent) -> UUID? {
+    func begin(dishID: UUID, dishName: String, copy: RecipeContent, of source: UUID?) -> UUID? {
         guard root != nil else { return nil }
         let item = RecipeIntake(id: UUID(), recipeID: UUID(), dishID: dishID, dishName: dishName, raw: "", createdAt: .now,
-                                stage: .ranking, formatsWithAI: true, draft: copy, message: nil, isCopy: true)
+                                stage: .ranking, formatsWithAI: true, draft: copy, message: nil, isCopy: true, sourceRecipeID: source)
         items.append(item); persist()
         return item.id
     }
@@ -317,7 +319,10 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         payload.visibility = item.isCopy != true && RecipeSharingPolicy.initiallyShared(nil) ? "friends" : "private"
         do {
             let recipe: Recipe
-            do { recipe = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload)) }
+            do {
+                if let copied = try await saveCopy(item, request: request) { recipe = copied }
+                else { recipe = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload)) }
+            }
             catch let error as PostgrestError where error.code == "PT422" {
                 // Text that can't be shared still saves privately; the owner can change that in Edit.
                 payload.visibility = "private"
@@ -340,6 +345,17 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
             update(id) { $0.message = RecipeIntakeCopy.waiting }
             return false
         }
+    }
+    /// Copies the tagger's Recipe with the server's credited copy, then puts it on the new Dish. Nil when there
+    /// is nothing to copy from any more: the Recipe the ranker already saw is saved as their own instead.
+    private func saveCopy(_ item: RecipeIntake, request: SocialRequest) async throws -> Recipe? {
+        guard item.isCopy == true, let source = item.sourceRecipeID else { return nil }
+        do { _ = try await request("recipes", "fork", SocialPayload(targetID: item.recipeID, confirmed: true, recipeID: source)) }
+        catch let error as PostgrestError where error.code == "42501" {
+            // Unavailable to copy now, or already copied by an earlier try.
+            guard (try? await RecipeService.recipe("get", id: item.recipeID, request: request))?.isOwner == true else { return nil }
+        }
+        return try JSONDecoder().decode(Recipe.self, from: await request("recipes", "set_dish", SocialPayload(recipeID: item.recipeID, recipeDishID: item.dishID)))
     }
     private func update(_ id: UUID, _ change: (inout RecipeIntake) -> Void) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }

@@ -156,7 +156,6 @@ struct RecipeReaderContent: View {
                 if !metadata.isEmpty { Text(metadata).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
                 if let creator = RecipeSharingPolicy.creatorCredit(recipe) {
                     Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-attribution")
-                    if !recipe.isOwner, let added = recipe.creator, added.displayName.caseInsensitiveCompare(creator) != .orderedSame { Text("Added by \(added.displayName)").font(SGTheme.TypeRole.body) }
                 }
                 RecipeTaggedLine(recipe: recipe)
                 if let description = recipe.content.description, !description.isEmpty { Text(description).font(SGTheme.TypeRole.reading).lineSpacing(6) }

@@ -26,6 +26,7 @@ struct TaggedPrefill: Identifiable {
     let creatorName: String
     /// The tagger's Recipe, ready to save as the ranker's own private copy. Nil when the cook has none.
     let recipe: RecipeContent?
+    var sourceRecipeID: UUID? = nil
     /// The cook had a photo, but it couldn't be loaded: the form still opens and says so.
     let photoUnavailable: Bool
 
@@ -84,11 +85,13 @@ struct TaggedPrefill: Identifiable {
             let post = await Self.post(claim.postID, request: request)
             let photo = await Self.photo(claim: claim, post: post, request: request, media: media)
             try Task.checkCancellation()
+            let source: UUID? = if case .recipe(let id, _) = tag { id } else { claim.recipeID }
             var draft = TaggedPrefill.draft(claim: claim, post: post)
             draft.pendingPhoto = photo.prepared
             presentation = .rank(.init(claim: claim, draft: draft, list: try CookingStore.globalRanking(context: context),
                                        creatorName: creator.displayName,
                                        recipe: claim.recipeSnapshot.map { TaggedPrefill.copy(of: $0, creatorName: creator.displayName) },
+                                       sourceRecipeID: source,
                                        photoUnavailable: photo.expected && photo.prepared == nil))
         } catch is CancellationError {} catch {
             message = "Couldn’t open this cook. It may have been removed, or the connection was interrupted."

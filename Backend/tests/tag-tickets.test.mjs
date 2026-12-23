@@ -48,6 +48,12 @@ try {
  await actor(1); const withRecipe=await rpc('social_cooking','claim',{eventID:event});
  check(withRecipe.recipeSnapshot.title==='Lemon soup'&&withRecipe.recipeOriginID===claim.id&&withRecipe.itemID===claim.itemID,'A shared Recipe comes with the tag');
  check((await rpc('social_cooking','claim',{eventID:event})).recipeSnapshot.title==='Lemon soup','Retry returns the same Recipe');
+ // The app copies it privately onto the ranker's own Dish; the creator keeps the credit.
+ check(withRecipe.recipeID===recipeID,'The claim names the Recipe to copy');
+ const copyID=randomUUID(), myDish=randomUUID(), fork=()=>rpc('recipes','fork',{recipeID,targetID:copyID,confirmed:true});
+ await fork(); await fork(); const copy=await rpc('recipes','set_dish',{recipeID:copyID,recipeDishID:myDish});
+ check(copy.visibility==='private'&&copy.isOwner===true&&copy.content.originalCreator==='Tag 0'&&copy.content.title==='Lemon soup','The copy is private, owned by the ranker and credits its creator');
+ await rpc('recipes','set_dish',{recipeID:copyID,recipeDishID:myDish}); check((await rpc('recipes','get',{recipeID})).creator.id===owner,'The original stays the creator\'s');
 
  // Older builds promised allergens stay private: their tags never gain the new fields.
  const old=await tag(1); await actor(1); const legacy=await rpc('social_cooking','claim',{eventID:old});

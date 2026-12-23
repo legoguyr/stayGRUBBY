@@ -2,8 +2,12 @@ import SwiftUI
 
 nonisolated enum RecipeSharingPolicy {
     static func initiallyShared(_ recipe: Recipe?) -> Bool { recipe.map { $0.visibility == "friends" } ?? true }
+    static func originalCreator(_ content: RecipeContent) -> String? {
+        guard let name = content.originalCreator?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else { return nil }
+        return name
+    }
     static func creatorCredit(_ recipe: Recipe) -> String? {
-        if let original = recipe.content.originalCreator?.trimmingCharacters(in: .whitespacesAndNewlines), !original.isEmpty {
+        if let original = originalCreator(recipe.content) {
             if recipe.isOwner, let ownName = recipe.creator?.displayName, ownName.caseInsensitiveCompare(original) == .orderedSame { return nil }
             return original
         }

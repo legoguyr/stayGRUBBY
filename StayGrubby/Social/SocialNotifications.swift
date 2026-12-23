@@ -7,7 +7,7 @@ nonisolated struct SocialNotification: Codable, Identifiable, Hashable, Sendable
     let targetID: UUID
     let postID: UUID?
     let createdAt: Double
-    let read: Bool
+    var read: Bool
     /// Tags (December 23, 2026): the Dish or Recipe name, whether Rank It applies, and a Recipe tag (as
     /// opposed to a Recipe sent to you). Nil from an older server.
     var title: String? = nil

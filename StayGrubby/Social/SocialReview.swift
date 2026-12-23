@@ -43,6 +43,9 @@ import Supabase
     var sharedEvents: [UUID: SharedCookingEvent] = [:]
     var cookingClaims: [String: SocialCookingClaim] = [:]
     var notices: [SocialNotification] = []
+    var recipeTags: [UUID: [UUID]] = [:]
+    static let taggedPostID = UUID(uuidString: "20000000-0000-0000-0000-000000000001")!
+    static let taggedPhotoPath = "10000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000001.jpg"
     var people: [SocialPerson] = [
         SocialPerson(id: UUID(uuidString: "10000000-0000-0000-0000-000000000001")!, displayName: "Friendly Cook", username: "friend_cook", relationship: .friends),
         SocialPerson(id: UUID(uuidString: "10000000-0000-0000-0000-000000000002")!, displayName: "Incoming Cook", username: "incoming_cook", relationship: .incoming),
@@ -93,6 +96,12 @@ import Supabase
                 let actor = kind == "request" ? people[1] : people[0]
                 let target = kind == "invited" ? eventID : kind == "request" || kind == "accepted" ? actor.id : UUID(uuidString: "20000000-0000-0000-0000-000000000001")!
                 notices.append(.init(id: UUID(uuidString: "50000000-0000-0000-0000-00000000000\(index + 1)")!, kind: kind, actor: actor, targetID: target, postID: ["like", "comment", "recreated"].contains(kind) ? target : nil, createdAt: Date().timeIntervalSince1970 - Double(index), read: false))
+            }
+            // A tag Ticket: the posted cook, everything it shares, and its Recipe (December 23, 2026).
+            if ProcessInfo.processInfo.arguments.contains("--tag-ticket-review"), let index = notices.firstIndex(where: { $0.kind == "invited" }) {
+                notices[index] = .init(id: notices[index].id, kind: "invited", actor: people[0], targetID: eventID, postID: Self.taggedPostID,
+                                       createdAt: notices[index].createdAt, read: false, title: "Harissa Chicken with Roasted Peppers", canRank: true)
+                sharedEvents[eventID]?.postID = Self.taggedPostID; sharedEvents[eventID]?.canRank = true
             }
         }
         if ProcessInfo.processInfo.arguments.contains("--stage3-review-sharing"), let friend = people.first {
@@ -422,6 +431,14 @@ import Supabase
             }
             return try JSONEncoder().encode(recipe)
         }
+        if endpoint == "recipe_tags", let id = payload.recipeID {
+            guard let recipe = recipes[id] else { throw URLError(.resourceUnavailable) }
+            if action == "set" {
+                guard recipe.isOwner, recipe.visibility == "friends" || (payload.participantIDs ?? []).isEmpty else { throw URLError(.noPermissionsToReadFile) }
+                recipeTags[id] = payload.participantIDs ?? []
+            }
+            return try JSONEncoder().encode(RecipeTagsPage(people: people.filter { $0.relationship == .friends && recipeTags[id]?.contains($0.id) == true }))
+        }
         if endpoint == "social_send" {
             guard (payload.targetType == "recipe" && payload.targetID.flatMap { recipes[$0] }?.visibility == "friends") || (payload.targetType == "post" && posts.contains { $0.id == payload.targetID }) else { throw URLError(.resourceUnavailable) }
             let eligible = people.filter { $0.relationship == .friends }
@@ -435,7 +452,7 @@ import Supabase
         }
         if endpoint == "social_notifications" {
             if action == "read" || action == "readAll" {
-                notices = notices.map { n in SocialNotification(id: n.id, kind: n.kind, actor: n.actor, targetID: n.targetID, postID: n.postID, createdAt: n.createdAt, read: n.read || action == "readAll" || n.id == payload.targetID) }
+                notices = notices.map { var n = $0; n.read = n.read || action == "readAll" || n.id == payload.targetID; return n }
             }
             let visible = notices.filter { n in people.contains { $0.id == n.actor.id && $0.relationship != .blocked && $0.relationship != .none && (n.kind != "request" || $0.relationship == .incoming) } }
             return try JSONEncoder().encode(SocialNotificationsPage(notifications: visible.filter { n in payload.beforeTime == nil || n.createdAt < payload.beforeTime! }.prefix(25).map { $0 }, unread: visible.filter { !$0.read }.count))
@@ -461,9 +478,10 @@ import Supabase
             }
             if action == "complete", let key = cookingClaims.first(where: { $0.value.id == payload.originID })?.key, let c = cookingClaims[key] {
                 cookingClaims[key] = .init(id: c.id, itemID: c.itemID, kind: c.kind, completed: true, metadata: c.metadata)
+                notices = notices.map { var n = $0; if n.targetID.uuidString == key, n.canRank != nil { n.canRank = false }; return n }
                 if let eid = UUID(uuidString: key), let event = sharedEvents[eid] {
                     sharedEvents[eid] = .init(id: eid, owner: event.owner, metadata: event.metadata, isOwner: event.isOwner,
-                        participants: event.participants.map { .init(person: $0.person, state: "joined") })
+                        participants: event.participants.map { .init(person: $0.person, state: "joined") }, postID: event.postID, canRank: event.canRank == nil ? nil : false)
                 }
                 return try JSONEncoder().encode(cookingClaims[key])
             }
@@ -485,6 +503,12 @@ import Supabase
                 if action == "claim" {
                     let key = eid.uuidString
                     if cookingClaims[key] == nil { cookingClaims[key] = .init(id: UUID(), itemID: UUID(), kind: "together", completed: false, metadata: event.metadata) }
+                    if event.postID != nil, cookingClaims[key]?.completed == false {
+                        cookingClaims[key]?.postID = event.postID
+                        cookingClaims[key]?.recipeSnapshot = RecipeContent(title: "Harissa Chicken", ingredients: ["1 chicken", "2 tbsp harissa"], steps: ["Grill until charred"], cuisine: "Moroccan")
+                        cookingClaims[key]?.details = SharedCookingDetails(title: "Harissa Chicken with Roasted Peppers", course: "main", cookName: "Grilled with lemon",
+                            description: "Charred hard and finished with lemon", contains: ["milk"], source: .init(type: "cookbook", cookbookTitle: "Weeknight Fire"))
+                    }
                     return try JSONEncoder().encode(cookingClaims[key])
                 }
             }
@@ -537,7 +561,9 @@ import Supabase
             if (action == "page" || action == "activity_page") && feedFailures > 0 { feedFailures -= 1; throw URLError(.notConnectedToInternet) }
             if !feedSeeded && ProcessInfo.processInfo.arguments.contains("--social-review-feed") {
                 feedSeeded = true
-                posts.append(SocialPost(id: UUID(uuidString: "20000000-0000-0000-0000-000000000001")!, author: people[0], title: "Harissa Chicken with Roasted Peppers", versionTitle: "Grilled with lemon", scoreText: "8.6", achievement: nil, createdAt: Date().timeIntervalSince1970, photoPath: nil, published: true, isAuthor: false, moderationState: "active"))
+                let tagged = ProcessInfo.processInfo.arguments.contains("--tag-ticket-review")
+                if tagged { avatars[Self.taggedPhotoPath] = Self.avatarFixture }
+                posts.append(SocialPost(id: UUID(uuidString: "20000000-0000-0000-0000-000000000001")!, author: people[0], title: "Harissa Chicken with Roasted Peppers", versionTitle: "Grilled with lemon", scoreText: "8.6", achievement: nil, createdAt: Date().timeIntervalSince1970, photoPath: tagged ? Self.taggedPhotoPath : nil, published: true, isAuthor: false, moderationState: "active"))
                 if ProcessInfo.processInfo.arguments.contains("--compact-layout-review") {
                     posts[posts.count - 1].metadata = .init(course: "main", cuisine: CuisineCatalog.resolve("Italian"))
                 }
