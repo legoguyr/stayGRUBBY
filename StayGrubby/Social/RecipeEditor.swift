@@ -41,6 +41,7 @@ struct RecipeEditor: View {
     @State private var ordering: RecipeOrderingKind?
     @State private var allergenSelection: RecipeAllergenSelection?
     @State private var choosingDiet = false
+    @State private var creatorLocked = false
     @FocusState private var focus: RecipeField?
     init(recipe: Recipe? = nil, dishID: UUID? = nil, attemptID: UUID? = nil, title: String = "", course: String? = nil, cuisine: String? = nil, draft: RecipeDraft? = nil, importReview: RecipeImportReview? = nil, initiallyShared: Bool? = nil, onSave: @escaping (Recipe) -> Void) {
         self.importReview = importReview; self.recipe = recipe; self.dishID = dishID; self.attemptID = attemptID; self.onSave = onSave
@@ -51,6 +52,12 @@ struct RecipeEditor: View {
         original = value; originallyShared = initiallyShared ?? RecipeSharingPolicy.initiallyShared(recipe)
         _content = State(initialValue: value); _shared = State(initialValue: originallyShared)
         _recipeID = State(initialValue: recipe?.id ?? UUID())
+    }
+    private func loadCreatorLock() async {
+        guard let recipe, recipe.isOwner, let request,
+              let data = try? await request("recipes", "fork_provenance", .init(recipeID: recipe.id)),
+              let page = try? JSONDecoder().decode(RecipeForkProvenancePage.self, from: data) else { return }
+        creatorLocked = page.provenance != nil
     }
     private var dirty: Bool { content != original || shared != originallyShared || ingredientEntry.hasChanges || photoBytes != nil || photoRemoved }
     private var parts: [RecipeComponent] { content.components ?? [] }
@@ -141,6 +148,7 @@ struct RecipeEditor: View {
         }.sheet(item: $bulkSection) { target in
             PasteIngredientsView(capacity: max(0, 100 - parts.reduce(0) { $0 + $1.ingredients.count })) { raw in ingredientEntry.appendBulk(raw, to: target.id, in: &content) }
         }.interactiveDismissDisabled(dirty || saving)
+            .task { await loadCreatorLock() }
             .alert(recipe == nil ? "Discard this Recipe?" : "Discard your recipe changes?", isPresented: $discard) {
                 Button("Discard Changes", role: .destructive) { dismiss() }
                 Button("Keep Editing", role: .cancel) {}
@@ -292,7 +300,12 @@ struct RecipeEditor: View {
                             Image(systemName: "chevron.right")
                         }
                     }.frame(minHeight: 44).accessibilityIdentifier("recipe-diet")
-                    TextField("Original creator · optional", text: optional(\.originalCreator))
+                    // A copied Recipe always credits its original creator (the server keeps the name too).
+                    if creatorLocked, let creator = RecipeSharingPolicy.originalCreator(content) {
+                        LabeledContent("Original creator", value: creator).frame(minHeight: 44).accessibilityIdentifier("recipe-original-creator")
+                    } else {
+                        TextField("Original creator · optional", text: optional(\.originalCreator))
+                    }
                     ManualSourceFields(name: optional(\.source), url: optional(\.externalURL), identifierPrefix: "recipe-source")
                 }.padding(.top, 12)
             }

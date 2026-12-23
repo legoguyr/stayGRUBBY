@@ -14,6 +14,8 @@ nonisolated struct SharedRecipe: Codable, Sendable {
     var cook: SocialPerson?
     var photoPath: String?
     var isAuthor: Bool
+    /// The Recipe's original creator, never who passed it along.
+    var credit: String? { RecipeSharingPolicy.originalCreator(content) ?? creator?.displayName }
 }
 
 /// Which Recipe a post can carry, and how it is chosen (Connected Recipe sharing, November 16, 2026).
@@ -185,8 +187,8 @@ struct SharedRecipeView: View {
                     } else { SocialPhoto(path: value.photoPath).sgPhotoFrame(.hero) }
                     Text(value.content.title).font(SGTheme.TypeRole.hero).accessibilityIdentifier("shared-recipe-title")
                     if let description = value.content.description { Text(description).accessibilityIdentifier("shared-recipe-description") }
-                    if let creator = value.creator { Text("Recipe shared by \(creator.displayName)").font(SGTheme.TypeRole.body) }
-                    if let cook = value.cook { Text("Cooked by \(cook.displayName)").font(SGTheme.TypeRole.body) }
+                    // The original creator only, never who passed it along (owner decision, December 23, 2026).
+                    if let creator = value.credit { Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("shared-recipe-creator") }
                     Text("Shared revision \(value.revision). The current Recipe may have changed.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                     // Connected UI: no in-app copies of another creator's Recipe. Open the current Recipe
                     // (live access check) to save a reference or Rank My Version there.
@@ -195,7 +197,6 @@ struct SharedRecipeView: View {
                     }.buttonStyle(SGButtonStyle()).disabled(busy).accessibilityIdentifier("shared-recipe-open-current")
                     RecipeReadingBody(content: value.content)
                     if let source = value.content.source { Text("Source · \(source)") }
-                    if let creator = value.content.originalCreator { Text("Original creator · \(creator)") }
                     Text("This link opens this post’s shared revision for Sous Chefs who still have access.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
 
                 } else if !failed { SGLoadingState(label: "Loading shared Recipe") }
@@ -246,7 +247,7 @@ struct RecipeForkAttribution: View {
     var body: some View {
         Group {
             if let provenance {
-                Text(provenance.creator.map { "Private copy from \($0.displayName) · source revision \(provenance.sourceRevision)" } ?? "Independent private copy · source revision \(provenance.sourceRevision)").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                Text("Private copy · source revision \(provenance.sourceRevision)").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
             }
         }.task(id: recipeID) { await load() }
             .onChange(of: phase) { _, next in provenance = nil; if next == .active { Task { await load() } } }

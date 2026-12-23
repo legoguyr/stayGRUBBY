@@ -223,6 +223,8 @@ Recipes are private by default and optional for cooking or posting. AI creation 
 - **Adding a Recipe later:** after a Recipe is linked, *Add Recipe to This Post* (composer confirmation for an already-posted cook) attaches it to the same post (`share_post`); there is no duplicate post.
 - **Ownership:** Recipes owned by someone else cannot be delegated through your post.
 
+**Credit (owner decision, December 23, 2026).** A remake credits two people: `provenance.creator` (whose post it was made from) and `provenance.original` (the first creator of the chain). `staygrubby.cook_original` follows `cooking_origins` at read time, so nothing is stored and earlier remakes are covered; `original` is omitted when it is the creator or the post's author. Visibility for both people is one rule in `staygrubby.cook_credit_person`. Removing a post in the chain can remove the credit it carried. A Recipe credits its original creator only: `content.originalCreator` when present, otherwise its owner; a trigger keeps that name when a copy's owner edits it. Sous Remakes still count only for the person a cook was made from.
+
 **Save a Private Copy** creates a new owned Recipe (revision 1) with `recipe_forks` provenance; foreign photo IDs are omitted. Making a Recipe private revokes further reads; removing an attachment revokes that post's reader; deleting the source removes live attachments and nulls fork source references; existing copies and recipient snapshots cannot be recalled. Detail: [RECIPE_SOCIAL_INTEGRATION_REVIEW.md](RECIPE_SOCIAL_INTEGRATION_REVIEW.md).
 
 ## Sharing, links and the website

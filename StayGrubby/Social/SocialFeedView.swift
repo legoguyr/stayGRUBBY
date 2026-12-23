@@ -229,7 +229,7 @@ struct SocialFeedCard: View {
 }
 
 /// The creator line shared by the card and the post page: avatar, name and age, the post's ••• actions,
-/// and the cook's credit underneath — *Inspired by @handle* (tappable, opens the original creator) for a
+/// and the cook's credit underneath — *Inspired by @last · Original by @first* (each opens that person) for a
 /// Make My Version cook, *Cooked with …* for a tagged Sous Chef cook.
 struct SocialPostByline: View {
     let post: SocialPost
@@ -248,6 +248,33 @@ struct SocialPostByline: View {
     }
 }
 
+/// *Inspired by @last · Original by @first*: each name opens that person's profile. Side by side when both
+/// fit, otherwise one under the other (never truncated away).
+struct RemakeCreditLine: View {
+    let credits: [SocialPostPresentation.RemakeCredit]
+    var identifierPrefix: String
+    var showPerson: (SocialPerson) -> Void
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: SGTheme.Space.xSmall) { names(separated: true) }
+            VStack(alignment: .leading, spacing: 0) { names(separated: false) }
+        }.font(SGTheme.TypeRole.secondary.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
+    }
+    @ViewBuilder private func names(separated: Bool) -> some View {
+        ForEach(Array(credits.enumerated()), id: \.element.id) { index, credit in
+            if separated && index > 0 { Text("·").accessibilityHidden(true) }
+            Button { showPerson(credit.person) } label: {
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    if index == 0 { Image(systemName: "frying.pan").accessibilityHidden(true) }
+                    Text(credit.text).lineLimit(1)
+                }.frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).accessibilityLabel(credit.text).accessibilityHint("Opens \(credit.person.displayName)’s profile")
+            .accessibilityIdentifier("\(identifierPrefix)-\(credit.identifier)")
+        }
+    }
+}
+
 /// A cook's Shared Cooking credit. The server includes the creator only while the viewer may see them
 /// (current Sous Chefs, no block); otherwise nothing is shown.
 struct SocialPostCredit: View {
@@ -255,18 +282,10 @@ struct SocialPostCredit: View {
     var showPerson: (SocialPerson) -> Void
     var body: some View {
         if let provenance, let line = SocialPostPresentation.provenance(provenance) {
-            if provenance.kind == "recreated", let creator = provenance.creator {
-                Button { showPerson(creator) } label: {
-                    HStack(spacing: SGTheme.Space.xSmall) {
-                        Image(systemName: "frying.pan").accessibilityHidden(true)
-                        Text(line).lineLimit(1)
-                    }
-                    .font(SGTheme.TypeRole.secondary.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent)
-                    .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain).padding(.vertical, -SGTheme.Space.small)
-                .accessibilityLabel(line).accessibilityHint("Opens \(creator.displayName)’s profile")
-                .accessibilityIdentifier("post-inspired-by")
+            if provenance.kind == "recreated" {
+                RemakeCreditLine(credits: SocialPostPresentation.remakeCredits(creator: provenance.creator, original: provenance.original),
+                                 identifierPrefix: "post", showPerson: showPerson)
+                    .padding(.vertical, -SGTheme.Space.small)
             } else {
                 Label(line, systemImage: "person.2").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("post-cooked-with")

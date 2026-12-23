@@ -88,9 +88,13 @@ nonisolated struct CookingProvenance: Codable, Identifiable, Sendable {
     let completed: Bool
     let creator: SocialPerson?
     let eventID: UUID?
+    /// The first creator of a remake chain, when it isn't `creator` or you.
+    var original: SocialPerson? = nil
 }
 nonisolated struct CookingProvenancePage: Codable, Sendable { let origins: [CookingProvenance]; let events: [SharedCookingEvent] }
-nonisolated struct SocialProvenance: Codable, Sendable { let kind: String; var creator: SocialPerson?; var people: [SocialPerson]? }
+/// `creator` is the person a remake was made from; `original` is the first creator of the chain, sent only
+/// when it is someone else (owner decision, December 23, 2026: the last person and the creator).
+nonisolated struct SocialProvenance: Codable, Sendable { let kind: String; var creator: SocialPerson?; var people: [SocialPerson]?; var original: SocialPerson? = nil }
 
 nonisolated struct CookingSocialIntent: Codable, Equatable, Identifiable, Sendable {
     let id: UUID // Actual independently ranked item, never a foreign private attempt.

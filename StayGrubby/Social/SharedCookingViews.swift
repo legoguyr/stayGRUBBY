@@ -181,7 +181,7 @@ struct SharedCookingEntryView: View {
                         }
                     }.frame(minHeight: SGTheme.Size.minimumTap).accessibilityElement(children: .combine)
                     if post.recipeID != nil {
-                        NavigationLink { SharedRecipeView(postID: post.id) } label: { SocialRecipeLinkLabel(subtitle: "Cook from \(post.author.displayName)’s Recipe") }
+                        NavigationLink { SharedRecipeView(postID: post.id) } label: { SocialRecipeLinkLabel(subtitle: "Cook from this Recipe") }
                             .buttonStyle(.plain).accessibilityIdentifier("remake-view-recipe")
                     }
                     if let existing {
@@ -319,12 +319,10 @@ struct CookingProvenanceView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if let page {
                     ForEach(page.origins) { origin in
-                        // Tappable credit to the original cook (Make My Version, November 28, 2026).
-                        if origin.kind == "recreated", let creator = origin.creator {
-                            Button { creditPerson = creator } label: {
-                                Label("Inspired by \(creator.handle)", systemImage: "person.crop.circle").font(SGTheme.TypeRole.body)
-                                    .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading)
-                            }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("cook-inspired-by")
+                        // Tappable credit to the person it was made from and the first creator.
+                        let credits = SocialPostPresentation.remakeCredits(creator: origin.creator, original: origin.original)
+                        if origin.kind == "recreated", !credits.isEmpty {
+                            RemakeCreditLine(credits: credits, identifierPrefix: "cook") { creditPerson = $0 }
                         } else {
                             Text(origin.kind == "recreated" ? "Original cooking activity unavailable" : origin.creator.map { "Cooked with \($0.displayName)" } ?? "Cooked Together · original activity unavailable")
                                 .font(SGTheme.TypeRole.body)
