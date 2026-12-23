@@ -8,17 +8,27 @@ nonisolated struct SocialNotification: Codable, Identifiable, Hashable, Sendable
     let postID: UUID?
     let createdAt: Double
     let read: Bool
+    /// Tags (December 23, 2026): the Dish or Recipe name, whether Rank It applies, and a Recipe tag (as
+    /// opposed to a Recipe sent to you). Nil from an older server.
+    var title: String? = nil
+    var canRank: Bool? = nil
+    var tagged: Bool? = nil
+    /// What Rank It on this Ticket ranks, while it still can.
+    var rankable: TaggedCook? {
+        guard canRank == true else { return nil }
+        return kind == "invited" ? .cook(eventID: targetID) : kind == "recipe_shared" && tagged == true ? .recipe(id: targetID, reservation: id) : nil
+    }
     var date: Date { Date(timeIntervalSince1970: createdAt) }
     var message: String {
         switch kind {
         case "request": "sent you a Sous Chef request"
         case "accepted": "accepted your Sous Chef request"
-        case "invited": "tagged you in a shared cook"
+        case "invited": title.map { "tagged you in \($0)" } ?? "tagged you in a shared cook"
         case "joined": "joined your shared cook"
         case "recreated": "was inspired by your cooking"
         case "like": "gave your cooking Hands 🙌"
         case "comment": "commented on your cooking"
-        case "recipe_shared": "sent you a Recipe"
+        case "recipe_shared": tagged == true ? "tagged you in the Recipe \(title ?? "they shared")" : "sent you a Recipe"
         case "post_shared": "sent you a shared cook"
         default: "shared cooking activity"
         }
@@ -60,6 +70,7 @@ struct SocialNotificationsView: View {
     @State private var failed = false
     @State private var route: SocialNotification?
     @State private var generation = UUID()
+    @State private var ranking = TaggedRankingModel()
     var body: some View {
         SGEditorialList {
             if busy && notifications.isEmpty { SGLoadingState(label: "Loading Tickets") }
@@ -71,6 +82,8 @@ struct SocialNotificationsView: View {
             }
             Text(unread == 1 ? "1 New Ticket" : "\(unread) New Tickets").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).accessibilityIdentifier("notifications-unread")
             ForEach(notifications) { notice in
+                // The Ticket opens what it's about; Rank It goes straight to the filled-in form.
+                VStack(alignment: .leading, spacing: 0) {
                 Button { Task { await open(notice) } } label: {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
@@ -80,6 +93,12 @@ struct SocialNotificationsView: View {
                         if !notice.read { Image(systemName: "circle.fill").font(.system(size: 6)).foregroundStyle(SGTheme.ColorToken.accent).accessibilityHidden(true) }
                     }.padding(.vertical, SGTheme.Space.small).padding(.horizontal, SGTheme.Space.xSmall).contentShape(Rectangle())
                 }.buttonStyle(SGRowButtonStyle()).disabled(busy).accessibilityValue(notice.read ? "Read" : "Unread").accessibilityIdentifier("notification-\(notice.id)")
+                if let tag = notice.rankable {
+                    RankItButton(tag: tag, creator: notice.actor, model: ranking, compact: true)
+                        .padding(.leading, 36 + SGTheme.Space.small).padding(.bottom, SGTheme.Space.small)
+                        .accessibilityIdentifier("notification-rank-\(notice.id)")
+                }
+                }
             }
             if hasMore { Button("Load more Tickets") { Task { await load(more: true) } }.disabled(busy) }
         }.navigationTitle("Tickets").navigationBarTitleDisplayMode(.inline)
@@ -87,11 +106,17 @@ struct SocialNotificationsView: View {
             .onSocialRefresh { if !busy { await load() } }
             .onChange(of: phase) { _, next in generation = UUID(); notifications = []; unread = 0; busy = false; if next == .active { Task { await load() } } }
             .onDisappear { generation = UUID() }
+            .taggedRanking(ranking) { Task { await load() } }
             .onChange(of: route) { _, next in if next == nil { Task { await load() } } }
             .navigationDestination(item: $route) { notice in
                 switch notice.kind {
                 case "request", "accepted": FriendProfileView(person: notice.actor) { Task { await load() } }
-                case "invited", "joined": SharedCookingEntryView(eventID: notice.targetID)
+                case "invited", "joined":
+                    // A tag opens the actual post (owner request, December 23, 2026). A cook that was never
+                    // posted, or that this viewer can't open, keeps the Cooked Together page.
+                    if let postID = notice.postID {
+                        SocialPostDetailView(postID: postID, tag: notice.kind == "invited" ? .init(eventID: notice.targetID, canRank: notice.canRank == true) : nil)
+                    } else { SharedCookingEntryView(eventID: notice.targetID) }
                 case "recipe_shared": RecipeDetailView(id: notice.targetID)
                 case "post_shared": SocialPostDetailView(postID: notice.targetID)
                 default:

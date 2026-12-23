@@ -23,6 +23,59 @@ nonisolated struct SharedCookingMetadata: Codable, Sendable {
         return value
     }
 }
+/// Everything about a tagged cook that its owner agreed to share when tagging (tag Tickets, December 23, 2026):
+/// the Ticket's Rank It form opens with it filled in. Private Notes and the Dish note are never sent, and a
+/// tag made before that promise carries no details at all (`nil`).
+nonisolated struct SharedCookingDetails: Codable, Sendable {
+    var title: String? = nil
+    var course: String? = nil
+    var cuisine: Cuisine? = nil
+    var cookName: String? = nil
+    var description: String? = nil
+    /// Seconds since the reference date, the same clock as the cooking library.
+    var cookedAt: Double? = nil
+    var dietary: [String]? = nil
+    var contains: [String]? = nil
+    var tags: [String]? = nil
+    var source: Source? = nil
+    struct Source: Codable, Sendable {
+        var type: String
+        var cookbookTitle: String? = nil, cookbookAuthors: String? = nil, cookbookRecipeName: String? = nil, cookbookPage: String? = nil
+        var restaurantName: String? = nil, restaurantDishName: String? = nil, restaurantLocation: String? = nil
+        var onlineRecipeName: String? = nil, onlineWebsite: String? = nil, onlineURL: String? = nil
+        var socialCreator: String? = nil, socialPlatform: String? = nil, socialURL: String? = nil, socialDishName: String? = nil
+        var friendName: String? = nil
+        var otherName: String? = nil, otherDetails: String? = nil
+        @MainActor func draft() -> DishSourceDraft? {
+            guard let kind = DishSourceType(rawValue: type) else { return nil }
+            var value = DishSourceDraft(type: kind)
+            value.cookbookTitle = cookbookTitle ?? ""; value.cookbookAuthors = cookbookAuthors ?? ""
+            value.cookbookRecipeName = cookbookRecipeName ?? ""; value.cookbookPage = cookbookPage ?? ""
+            value.restaurantName = restaurantName ?? ""; value.restaurantDishName = restaurantDishName ?? ""; value.restaurantLocation = restaurantLocation ?? ""
+            value.onlineRecipeName = onlineRecipeName ?? ""; value.onlineWebsite = onlineWebsite ?? ""; value.onlineURL = onlineURL ?? ""
+            value.socialCreator = socialCreator ?? ""; value.socialPlatform = socialPlatform ?? ""
+            value.socialURL = socialURL ?? ""; value.socialDishName = socialDishName ?? ""
+            value.friendName = friendName ?? ""
+            value.otherName = otherName ?? ""; value.otherDetails = otherDetails ?? ""
+            return value
+        }
+    }
+    /// Applied last: how the cook was actually made wins over the Recipe as written.
+    @MainActor func apply(to draft: inout CookingDraft) {
+        if let title, !title.isEmpty { draft.dishName = title }
+        if let course = course.flatMap(DishCategory.init(rawValue:)) { draft.category = course }
+        if let cuisine { draft.cuisine = cuisine }
+        draft.versionTitle = cookName ?? draft.versionTitle
+        draft.publicDescription = description ?? draft.publicDescription
+        if let cookedAt { draft.cookedAt = Date(timeIntervalSinceReferenceDate: cookedAt) }
+        if let dietary { draft.dietary = Set(dietary.compactMap(DietaryTag.init(rawValue:))) }
+        if let contains { draft.contains = Set(contains.compactMap(Allergen.init(rawValue:))) }
+        if dietary != nil || contains != nil { draft.prefilledFromRecipe = false }
+        draft.customTags = tags ?? draft.customTags
+        if let source = source?.draft() { draft.source = source }
+        draft.privateNotes = ""
+    }
+}
 nonisolated struct SocialCookingClaim: Codable, Identifiable, Sendable {
     let id: UUID
     let itemID: UUID
@@ -32,7 +85,7 @@ nonisolated struct SocialCookingClaim: Codable, Identifiable, Sendable {
     @MainActor func draft() -> CookingDraft {
         var value = metadata.draft()
         if let recipeSnapshot {
-            value.cuisine = recipeSnapshot.cuisine.flatMap { CuisineCatalog.resolve($0) }
+            value.cuisine = recipeSnapshot.cuisine.flatMap { CuisineCatalog.resolve($0) } ?? value.cuisine
             var sourceDraft = DishSourceDraft()
             if let url = recipeSnapshot.externalURL {
                 sourceDraft.type = .onlineRecipe; sourceDraft.onlineURL = url
@@ -50,10 +103,14 @@ nonisolated struct SocialCookingClaim: Codable, Identifiable, Sendable {
                 value.prefilledFromRecipe = true
             }
         }
+        details?.apply(to: &value)
         return value
     }
     var recipeOriginID: UUID? = nil
     var recipeSnapshot: RecipeContent? = nil
+    /// The tagger's post of this cook, when the viewer can see it (its photo fills in the form).
+    var postID: UUID? = nil
+    var details: SharedCookingDetails? = nil
 }
 nonisolated struct SharedCookingEvent: Codable, Identifiable, Sendable {
     let id: UUID
@@ -61,6 +118,10 @@ nonisolated struct SharedCookingEvent: Codable, Identifiable, Sendable {
     let metadata: SharedCookingMetadata
     let isOwner: Bool
     let participants: [Participant]
+    /// The owner's post of this cook, when the viewer can see it: a tag opens the post itself.
+    var postID: UUID? = nil
+    /// For the person tagged: they haven't ranked this cook yet. Nil for the owner and from an older server.
+    var canRank: Bool? = nil
     struct Participant: Codable, Identifiable, Sendable {
         let person: SocialPerson
         let state: String
@@ -99,6 +160,9 @@ nonisolated struct CookingSocialIntent: Codable, Equatable, Identifiable, Sendab
     let originID: UUID?
     var cancelRequested: Bool? = nil
     var recipeOriginID: UUID? = nil
+    /// The tag was made under the current promise (everything but Private Notes fills in for the people
+    /// tagged). Nil on an intent recorded by an older build, which promised less.
+    var sharesDetails: Bool? = nil
 }
 nonisolated struct CookingSocialJournal: Codable, Sendable {
     let version: Int

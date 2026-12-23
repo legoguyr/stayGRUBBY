@@ -41,6 +41,13 @@ struct RecipeEditor: View {
     @State private var ordering: RecipeOrderingKind?
     @State private var allergenSelection: RecipeAllergenSelection?
     @State private var choosingDiet = false
+    /// Tag a Sous Chef in this Recipe. `savedTags` is nil until the current tags are known, so an unloaded list
+    /// never removes anyone.
+    @State private var tags = Set<UUID>()
+    @State private var savedTags: Set<UUID>?
+    @State private var taggedPeople: [SocialPerson] = []
+    /// The Recipe is saved but its tags aren't yet: Save retries from the saved revision.
+    @State private var savedRecipe: Recipe?
     @FocusState private var focus: RecipeField?
     init(recipe: Recipe? = nil, dishID: UUID? = nil, attemptID: UUID? = nil, title: String = "", course: String? = nil, cuisine: String? = nil, draft: RecipeDraft? = nil, importReview: RecipeImportReview? = nil, initiallyShared: Bool? = nil, onSave: @escaping (Recipe) -> Void) {
         self.importReview = importReview; self.recipe = recipe; self.dishID = dishID; self.attemptID = attemptID; self.onSave = onSave
@@ -52,7 +59,7 @@ struct RecipeEditor: View {
         _content = State(initialValue: value); _shared = State(initialValue: originallyShared)
         _recipeID = State(initialValue: recipe?.id ?? UUID())
     }
-    private var dirty: Bool { content != original || shared != originallyShared || ingredientEntry.hasChanges || photoBytes != nil || photoRemoved }
+    private var dirty: Bool { content != original || shared != originallyShared || ingredientEntry.hasChanges || photoBytes != nil || photoRemoved || (shared && savedTags != nil && tags != savedTags) }
     private var parts: [RecipeComponent] { content.components ?? [] }
     private var dish: Dish? { dishes.first { $0.id == (dishID ?? recipe?.linkedDishID) } ?? cook?.dish }
     private var cook: CookingAttempt? { dishes.lazy.flatMap(\.attempts).first { $0.id == (attemptID ?? recipe?.linkedAttemptID) } }
@@ -141,6 +148,7 @@ struct RecipeEditor: View {
         }.sheet(item: $bulkSection) { target in
             PasteIngredientsView(capacity: max(0, 100 - parts.reduce(0) { $0 + $1.ingredients.count })) { raw in ingredientEntry.appendBulk(raw, to: target.id, in: &content) }
         }.interactiveDismissDisabled(dirty || saving)
+            .task { await loadTags() }
             .alert(recipe == nil ? "Discard this Recipe?" : "Discard your recipe changes?", isPresented: $discard) {
                 Button("Discard Changes", role: .destructive) { dismiss() }
                 Button("Keep Editing", role: .cancel) {}
@@ -300,6 +308,10 @@ struct RecipeEditor: View {
                 TextField("Anything helpful for next time…", text: optional(\.tips), axis: .vertical).padding(.vertical, SGTheme.Space.stack)
             }
             Toggle("Share with Sous Chefs", isOn: $shared).accessibilityIdentifier("recipe-sharing")
+            // The same Tag a Sous Chef control as a cook. A private Recipe can't be opened by anyone tagged.
+            if shared && savedTags != nil && request != nil {
+                CookedWithSelection(selected: $tags, editing: true, existingPeople: taggedPeople, inRecipe: true)
+            }
         }
     }
     private func rowActions(_ part: RecipeComponent, rowID: UUID, ingredient: Bool) -> some View {
@@ -339,13 +351,19 @@ struct RecipeEditor: View {
     }
     private func step(_ part: UUID, _ id: UUID) -> Binding<String> { Binding(get: { parts.first { $0.id == part }?.steps.first { $0.id == id }?.instruction ?? "" }, set: { value in update(part) { if let i = $0.steps.firstIndex(where: { $0.id == id }) { $0.steps[i].instruction = value } } }) }
     private func optional(_ path: WritableKeyPath<RecipeContent,String?>) -> Binding<String> { Binding(get: { content[keyPath:path] ?? "" }, set: { content[keyPath:path] = $0.isEmpty ? nil : $0 }) }
+    private func loadTags() async {
+        guard savedTags == nil, let request else { return }
+        guard let recipe, recipe.visibility == "friends" else { savedTags = []; return }
+        guard let people = try? await RecipeTags.load(recipe.id, request: request), !Task.isCancelled else { return }
+        taggedPeople = people; tags = Set(people.map(\.id)); savedTags = tags
+    }
     private func save() async {
         let defaultFailure = "Couldn’t save. Your draft is safe here. Check your connection and cooking sync, then try Save again. If it changed elsewhere, keep your draft while you review that change."
         guard let request else { saveMessage = defaultFailure; return }
         saving = true; saveMessage = nil
         defer { saving = false }
         do {
-            var payload = SocialPayload(); payload.recipeID = recipeID; payload.recipeDishID = newDishIdentity; payload.attemptID = recipe == nil ? attemptID : nil; payload.expectedRevision = recipe?.revision
+            var payload = SocialPayload(); payload.recipeID = recipeID; payload.recipeDishID = newDishIdentity; payload.attemptID = recipe == nil ? attemptID : nil; payload.expectedRevision = (savedRecipe ?? recipe)?.revision
             var saved = ingredientEntry.prepared(content)
             if let photoBytes {
                 guard let media else { throw AccountFoundationError.accountNotResolved }
@@ -353,9 +371,15 @@ struct RecipeEditor: View {
             } else if photoRemoved { saved.photoID = nil; payload.removeRecipePhoto = true }
             payload.recipe = saved; payload.visibility = shared ? "friends" : "private"
             let next = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload))
+            savedRecipe = next
             // Dish and Recipe are one Dish: a new Food Bible Recipe gets its local Dish immediately,
             // only once the server confirms the identity (an older server leaves it Recipe-only).
             if createsDish, let id = newDishIdentity, next.dishID == id { try? DishIdentityStore.ensureDish(id: id, for: next.content, context: modelContext) }
+            if shared, let known = savedTags, tags != known {
+                do { try await RecipeTags.save(tags, recipeID: next.id, request: request); savedTags = tags }
+                catch is CancellationError { throw CancellationError() }
+                catch { saveMessage = "Your Recipe is saved, but the tags weren’t sent. Tap Save to try again."; onSave(next); return }
+            }
             try Task.checkCancellation(); PostRecipeRecovery.recipeChanged()
             NotificationCenter.default.post(name: .socialContentChanged, object: nil); onSave(next); dismiss()
         } catch is CancellationError {

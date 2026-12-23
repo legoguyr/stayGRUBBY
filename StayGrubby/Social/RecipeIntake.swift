@@ -50,6 +50,9 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
     var message: String?
     /// Formatting failed for good (not a connection problem): the owner finishes it.
     var formatFailed = false
+    /// A copy of a tagged Sous Chef's Recipe (Rank It, December 23, 2026): already formatted, always saved
+    /// private with its creator's credit. Nil for the owner's own text.
+    var isCopy: Bool? = nil
 
     var title: String { draft?.title.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? dishName }
     var servings: String? { draft?.yield?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty }
@@ -179,6 +182,15 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         if formatsWithAI { Task { await format(item.id, holdForCook: true) } }
         return item.id
     }
+    /// Rank It from a tag: the tagger's Recipe is already formatted, so it only waits for the cook.
+    @discardableResult
+    func begin(dishID: UUID, dishName: String, copy: RecipeContent) -> UUID? {
+        guard root != nil else { return nil }
+        let item = RecipeIntake(id: UUID(), recipeID: UUID(), dishID: dishID, dishName: dishName, raw: "", createdAt: .now,
+                                stage: .ranking, formatsWithAI: true, draft: copy, message: nil, isCopy: true)
+        items.append(item); persist()
+        return item.id
+    }
     /// The cook (and so the Dish) is saved: the Recipe can join it.
     func cookSaved(_ id: UUID, dishID: UUID, dishName: String) {
         update(id) { item in
@@ -215,7 +227,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     }
     func item(_ id: UUID) -> RecipeIntake? { items.first { $0.id == id } }
     /// The owner's original text for Edit Recipe (this device only).
-    func originalText(recipeID: UUID) -> String? { items.last { $0.recipeID == recipeID }?.raw }
+    func originalText(recipeID: UUID) -> String? { items.last { $0.recipeID == recipeID && !$0.raw.isEmpty }?.raw }
     /// A draft for fixing by hand: the formatted draft when there is one, else the whole text in the method.
     func fixDraft(_ item: RecipeIntake) -> RecipeImportResult {
         if let draft = item.draft { return RecipeImportResult(draft: draft, warnings: [], provider: "Gemini") }
@@ -302,7 +314,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         working.insert(id); defer { working.remove(id) }
         var payload = SocialPayload(); payload.recipeID = item.recipeID; payload.recipeDishID = item.dishID
         payload.recipe = IngredientEntryDraft().prepared(draft)
-        payload.visibility = RecipeSharingPolicy.initiallyShared(nil) ? "friends" : "private"
+        payload.visibility = item.isCopy != true && RecipeSharingPolicy.initiallyShared(nil) ? "friends" : "private"
         do {
             let recipe: Recipe
             do { recipe = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload)) }

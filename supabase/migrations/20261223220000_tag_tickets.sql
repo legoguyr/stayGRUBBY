@@ -4,7 +4,7 @@
 --
 -- 1. social_notifications: an `invited`/`joined` Ticket also returns `postID` (the tagger's post of that exact
 --    cook, only when this viewer can already open it), `title`, and for `invited` `canRank` (not ranked yet).
--- 2. social_cooking `event` and `claim` return the same `postID`.
+-- 2. social_cooking `event` and `claim` return the same `postID`; `event` also returns `canRank` to the person tagged.
 -- 3. social_cooking `create`/`update_selection` accept `shareDetails: true`, sent only by app builds whose Tag a
 --    Sous Chef screen says what a tag shares. It is recorded as `sharesDetails` in shared_cooks.metadata. Tags
 --    made by older builds promised that allergens stay private, so they never gain the new fields.
@@ -79,6 +79,10 @@ begin
  select * into e from staygrubby.shared_cooks where id=(payload->>'eventID')::uuid;
  pid:=staygrubby.shared_event_post(actor,e.id);
  if pid is not null then result:=result||jsonb_build_object('postID',pid); end if;
+ if action='event' and e.owner_id<>actor then
+  result:=result||jsonb_build_object('canRank',exists(select 1 from staygrubby.shared_participants s
+   where s.event_id=e.id and s.account_id=actor and s.state in('pending','joining')));
+ end if;
  if action='event' or e.metadata->'sharesDetails' is distinct from 'true'::jsonb then return result; end if;
  result:=result||jsonb_build_object('details',staygrubby.shared_cook_details(e.owner_id,e.source_attempt_id));
  if result->'recipeSnapshot' is null then
