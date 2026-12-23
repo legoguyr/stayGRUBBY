@@ -29,8 +29,24 @@ nonisolated enum SocialPostPresentation {
     /// "Cooked with …" or "Inspired by …" for a post's Shared Cooking provenance.
     static func provenance(_ value: SocialProvenance?) -> String? {
         guard let value else { return nil }
-        if value.kind == "recreated", let creator = value.creator { return "Inspired by \(creator.handle)" }
+        if value.kind == "recreated" {
+            let credits = remakeCredits(creator: value.creator, original: value.original)
+            return credits.isEmpty ? nil : credits.map(\.text).joined(separator: " · ")
+        }
         if let people = value.people, !people.isEmpty { return "Cooked with " + ListFormatter.localizedString(byJoining: people.map(\.displayName)) }
         return nil
+    }
+    nonisolated struct RemakeCredit: Identifiable {
+        let text: String
+        let person: SocialPerson
+        let identifier: String
+        var id: UUID { person.id }
+    }
+    /// The people a remake credits: who it was made from, then the first creator. One person is named once.
+    static func remakeCredits(creator: SocialPerson?, original: SocialPerson?) -> [RemakeCredit] {
+        var credits: [RemakeCredit] = []
+        if let creator { credits.append(.init(text: "Inspired by \(creator.handle)", person: creator, identifier: "inspired-by")) }
+        if let original, original.id != creator?.id { credits.append(.init(text: "Original by \(original.handle)", person: original, identifier: "original-by")) }
+        return credits
     }
 }

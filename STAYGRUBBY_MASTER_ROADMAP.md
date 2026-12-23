@@ -313,7 +313,7 @@ Metadata, screenshots, reviewer instructions, switch `Website/distribution.json`
 - **Early personalization** — interpretable, cost-efficient
 - **Push notifications** (APNs) after reliable in-app Tickets
 - **Referrals** — counts only a genuinely new attributed signup; rewards undecided; core functionality never requires recruiting
-- ~~Run It Back redesign~~ → **Make My Version** shipped in the 1.0 (10) candidate (November 28, 2026): visible on others' posts, reusing the recreate flow and provenance. Future on the same foundations (not V1): Discover popularity, most-remade creations, creator recognition, challenges and competitions; personal Grub Rank scores stay independent of popularity.
+- ~~Run It Back redesign~~ → **Make My Version** shipped in the 1.0 (10) candidate (November 28, 2026): visible on others' posts, reusing the recreate flow and provenance. Since December 23, 2026 (server deployed; app in the next build) a remake credits the last person and the original creator, and a Recipe its original creator only. Future on the same foundations (not V1): Discover popularity, most-remade creations, creator recognition, challenges and competitions; personal Grub Rank scores stay independent of popularity.
 - **Moderation/administration growth** — roles separate from entitlements; broader dashboards only when scale requires
 - **Source taxonomy** — My Own, Online, Cookbook, Restaurant, Friend / Family, Sous Chef, Other; optional metadata later
 - Dedicated Recipe-only posts, feed filters, automatic Recipe-update posts (deferred)
