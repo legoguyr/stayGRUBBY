@@ -78,7 +78,8 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         func field(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
         for _ in 0..<5 where !field("cook-dish-private-notes").exists { scroll.swipeUp() }
         XCTAssertEqual(field("cook-dish-description").value as? String, "Charred hard and finished with lemon")
-        XCTAssertEqual(field("cook-dish-private-notes").value as? String, "For your kitchen only", "Private Notes start empty")
+        // An empty multi-line field reports an empty value, not its placeholder.
+        XCTAssertEqual(field("cook-dish-private-notes").value as? String, "", "Private Notes start empty")
         finish(app, title: "Harissa Chicken with Roasted Peppers"); app.buttons["ranking-result-close"].tap()
         XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8))
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: rank)
