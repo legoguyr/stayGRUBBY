@@ -109,7 +109,9 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         XCTAssertEqual(attribution.label, "Created by Fixture Author"); XCTAssertLessThan(attribution.frame.minY, make.frame.minY)
         XCTAssertTrue(make.label.contains("Rank My Version"))
         let allergens = app.descendants(matching:.any).matching(identifier:"recipe-allergen-information").firstMatch
-        XCTAssertGreaterThan(allergens.frame.minY, app.staticTexts["recipe-method-heading"].frame.minY)
+        // The heading's step count shares its identifier, so match the heading text itself.
+        let method = app.staticTexts.matching(NSPredicate(format: "identifier == 'recipe-method-heading' AND label == 'Method'")).firstMatch
+        XCTAssertTrue(method.exists); XCTAssertGreaterThan(allergens.frame.minY, method.frame.minY)
         XCTAssertFalse(app.staticTexts["Servings and times may include estimates. Adjust for your kitchen."].exists)
         for _ in 0..<6 { if make.isHittable && make.frame.maxY < app.tabBars.firstMatch.frame.minY { break }; app.swipeUp() }
         make.tap(); XCTAssertTrue(app.navigationBars["Rank My Version"].waitForExistence(timeout:8))

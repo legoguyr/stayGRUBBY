@@ -17,19 +17,19 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 
 - [x] Backend `20261224001332_tag_tickets` deployed (additive): `tag-tickets.test.mjs` and full backend suite pass.
 - [x] Privacy Policy says what a tag shares (effective December 23); bundled-policy test updated.
-- [ ] Mac build, `SharedCookingTests`, `RecipeIntakeTests`, `SocialEndpointAllowlistTests`, `SharedSocialUITests`.
+- [x] Mac build with 53 focused unit tests and 13 focused UI tests, including those suites (December 24; two test-only expectation fixes).
 - [ ] Owner physical acceptance on iPhone.
 
 ## Remake and Recipe credit — December 23, 2026
 
 - [x] Backend `20261223210221_remake_original_creator` deployed (additive); backend tests pass.
-- [ ] Mac build and `SocialCookingAttributionTests`.
+- [x] Mac build and `SocialCookingAttributionTests` (December 24).
 - [ ] Owner physical acceptance on iPhone.
 
 ## Tag a Sous Chef ordered by most tagged — December 19, 2026
 
 - [x] Backend `20261219014006_sous_chef_tag_order` deployed (read-only, additive); backend tests pass.
-- [ ] Mac build and `SocialEndpointAllowlistTests`.
+- [x] Mac build and `SocialEndpointAllowlistTests` (December 24).
 - [ ] Owner physical acceptance on iPhone.
 
 ## Retry pop-up, discard warning, AI choices on one line — December 18, 2026
