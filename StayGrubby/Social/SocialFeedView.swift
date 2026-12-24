@@ -275,8 +275,8 @@ struct RemakeCreditLine: View {
     }
 }
 
-/// A cook's Shared Cooking credit. The server includes the creator only while the viewer may see them
-/// (current Sous Chefs, no block); otherwise nothing is shown.
+/// A cook's Shared Cooking credit. The server includes the creator only while the viewer may open
+/// both posts and nobody is blocked (owner decision, December 24, 2026); otherwise nothing is shown.
 struct SocialPostCredit: View {
     let provenance: SocialProvenance?
     var showPerson: (SocialPerson) -> Void

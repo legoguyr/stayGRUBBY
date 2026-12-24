@@ -61,15 +61,24 @@ try {
  await actor(0);const typed=await rpc('recipes','save',{recipeID:rid,expectedRevision:1,recipe:{title:'Soup',ingredients:['Lemon'],steps:['Cook'],originalCreator:'Grandma'},visibility:'friends'});
  check((await rpc('recipes','save',{recipeID:rid,expectedRevision:typed.revision,recipe:{title:'Soup',ingredients:['Lemon'],steps:['Cook'],originalCreator:'Nana'},visibility:'friends'})).content.originalCreator==='Nana','Your own Recipe\'s creator field stays editable');
 
- // Each person is checked separately, with the existing visibility rule.
- await actor(3);await rpc('social_people','remove',{peerID:users[0].id});
- check(reads(await credit(3,two.postID),1,null),'Someone who is not a Sous Chef of the first creator sees only the last person');
+ // Credit follows the posts (owner decision, December 24, 2026): anyone who can open them sees both people.
+ await actor(3);await rpc('social_people','remove',{peerID:users[0].id});await rpc('social_people','remove',{peerID:users[1].id});
+ check(reads(await credit(3,two.postID),1,0),'Someone who is nobody\'s Sous Chef sees both people on public posts');
+ check((await rpc('social_cooking','own',{targetID:fromAgain.itemID})).origins[0].creator.id===users[1].id,'The Cook page still names a public creator who is not a Sous Chef');
+ // Sous Chefs only hides that person\'s posts, and their credit, from everyone else.
+ await actor(0);await rpc('social_identity','audience',{shareAudience:'sous_chefs'});
+ check(reads(await credit(3,two.postID),1,null),'A Sous Chefs only creator is not named to other people');
+ check(reads(await credit(2,two.postID),1,0),'Their Sous Chefs still see the credit');
+ await actor(0);await rpc('social_identity','audience',{shareAudience:'public'});
+ // A block either way hides only that person.
  await actor(3);await rpc('social_people','block',{peerID:users[1].id});
- check(!(await credit(3,two.postID)),'Neither person shows when neither may be seen');
- await actor(0);await rpc('social_people','remove',{peerID:users[1].id});
- check(reads(await credit(0,two.postID),null,0),'The first creator still shows when only they may be seen');
- await actor(0);await rpc('social_content','retire',{postID:root}).catch(async()=>{await db.exec('reset role');await db.query('update staygrubby.social_posts set deleted_at=now() where id=$1',[root]);});
- check(!(await credit(0,two.postID)),'Removing the first post removes its credit');
+ check(reads(await credit(3,two.postID),null,0),'A blocked person is never named; the other still is');
+ check(!(await rpc('social_cooking','own',{targetID:fromAgain.itemID})).origins[0].creator,'The Cook page never names a blocked person');
+ await actor(0);await rpc('social_people','block',{peerID:users[3].id});
+ check(!(await credit(3,two.postID)),'Neither person shows when both are blocked');
+ // Removing the first post removes its credit.
+ await db.exec('reset role');await db.query('update staygrubby.social_posts set deleted_at=now() where id=$1',[root]);
+ check(reads(await credit(2,two.postID),1,null),'Removing the first post removes its credit');
  await db.exec('reset role');
  check((await db.query("select count(*)::int n from pg_proc p join pg_namespace s on s.oid=p.pronamespace where s.nspname='staygrubby' and p.proname in ('cook_original','cook_credit_person','social_cooking_before_original') and has_function_privilege('authenticated',p.oid,'execute')")).rows[0].n===0,'The helpers are not callable by the app');
 } finally { await finish(); }
