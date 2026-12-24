@@ -23,6 +23,7 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 ## Remake and Recipe credit — December 23, 2026
 
 - [x] Backend `20261223210221_remake_original_creator` deployed (additive); backend tests pass.
+- [x] Credit visible to everyone who can open both posts: `20261224001625_credit_visible_to_everyone` deployed (owner-approved); Privacy Policy sentence added.
 - [ ] Mac build and `SocialCookingAttributionTests`.
 - [ ] Owner physical acceptance on iPhone.
 
