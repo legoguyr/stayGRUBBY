@@ -19,6 +19,8 @@ struct AddCookingView: View {
     /// ranked without a Recipe is known to have none.
     var offersRecipe: Bool? = nil
     let origin: SocialCookingClaim?
+    /// Rank It from a tag: everything the tagger shared, filled in and editable (December 23, 2026).
+    let tagged: TaggedPrefill?
     let onResultClose: () -> Void
     /// Rank a Dish: the owner chose an existing Dish instead of creating one (nil = open the picker).
     var chooseExisting: ((Dish?) -> Void)? = nil
@@ -44,12 +46,14 @@ struct AddCookingView: View {
     /// Cancel with something entered asks first (owner, December 18, 2026).
     @State private var confirmingExit = false
     @State private var startingPoint = ""
+    /// Rank It: whether the tagger's Recipe joins the new Dish (on by default).
+    @State private var addsTaggedRecipe = true
     private var offersRecipeBox: Bool { dish == nil && origin == nil && socialRequest != nil && intake != nil }
 
-    init(list: RankingList, dish: Dish? = nil, newDishID: UUID? = nil, offersRecipe: Bool? = nil, origin: SocialCookingClaim? = nil, onResultClose: @escaping () -> Void = {}, chooseExisting: ((Dish?) -> Void)? = nil) {
-        self.list = list; self.dish = dish; self.newDishID = newDishID; self.offersRecipe = offersRecipe; self.origin = origin; self.onResultClose = onResultClose
+    init(list: RankingList, dish: Dish? = nil, newDishID: UUID? = nil, offersRecipe: Bool? = nil, origin: SocialCookingClaim? = nil, tagged: TaggedPrefill? = nil, onResultClose: @escaping () -> Void = {}, chooseExisting: ((Dish?) -> Void)? = nil) {
+        self.list = list; self.dish = dish; self.newDishID = newDishID; self.offersRecipe = offersRecipe; self.origin = origin; self.tagged = tagged; self.onResultClose = onResultClose
         self.chooseExisting = dish == nil && origin == nil ? chooseExisting : nil
-        var initial = origin?.draft() ?? dish.map { CookingDraft(dish: $0) } ?? CookingDraft()
+        var initial = tagged?.draft ?? origin?.draft() ?? dish.map { CookingDraft(dish: $0) } ?? CookingDraft()
         // A Recipe claim can prefill this cook, but it does not replace the linked Dish's own text.
         if let dish {
             // One Dish identity: a Recipe-origin cook of an existing Dish keeps the Dish's name.
@@ -104,10 +108,11 @@ struct AddCookingView: View {
                 } else {
                     CookingFormScroll(draft: $draft, existingDish: dish != nil, sharingSelection: socialRequest == nil ? nil : $sharing, cookedWith: socialRequest != nil && sharing.configured == true ? $cookedWith : nil,
                                       fallbackCookName: dish?.attempts.isEmpty ?? true ? nil : CookName.fallback(sequence: (dish?.attempts.map(\.sequenceNumber).max() ?? 0) + 1),
-                                      chooseExisting: chooseExisting, recipeText: offersRecipeBox ? $recipeText : nil, recipeManual: offersRecipeBox ? $recipeManual : nil)
+                                      chooseExisting: chooseExisting, recipeText: offersRecipeBox ? $recipeText : nil, recipeManual: offersRecipeBox ? $recipeManual : nil,
+                                      tagged: tagged, addsTaggedRecipe: $addsTaggedRecipe)
                 }
             }
-            .navigationTitle(savedAttempt != nil ? "Ranking Result" : session == nil ? (origin?.kind == "recipe" || origin?.recipeSnapshot != nil ? "Rank My Version" : dish == nil ? "Rank a Dish" : "Cook Again") : "Rank this cook")
+            .navigationTitle(savedAttempt != nil ? "Ranking Result" : session == nil ? (tagged != nil ? "Rank a Dish" : origin?.kind == "recipe" || origin?.recipeSnapshot != nil ? "Rank My Version" : dish == nil ? "Rank a Dish" : "Cook Again") : "Rank this cook")
             .navigationBarTitleDisplayMode(.inline)
             .background(SGTheme.ColorToken.background)
             .toolbar {
@@ -158,7 +163,7 @@ struct AddCookingView: View {
          String(describing: draft.cuisine), draft.category.rawValue, draft.dietary.map(\.rawValue).sorted().joined(separator: ","),
          draft.contains.map(\.rawValue).sorted().joined(separator: ","), draft.customTags.joined(separator: ","),
          String(draft.pendingPhoto != nil), String(draft.removeExistingPhoto), String(describing: draft.source),
-         recipeText.trimmingCharacters(in: .whitespacesAndNewlines), cookedWith.map(\.uuidString).sorted().joined(separator: ",")]
+         recipeText.trimmingCharacters(in: .whitespacesAndNewlines), cookedWith.map(\.uuidString).sorted().joined(separator: ","), String(addsTaggedRecipe)]
             .joined(separator: "\u{1F}")
     }
     /// Anything entered, or ranking already started.
@@ -176,6 +181,9 @@ struct AddCookingView: View {
         discardRecipe()
         if hasRecipeText {
             intakeID = intake?.begin(dishID: plannedDishID, dishName: draft.cleanDishName, raw: recipeText, formatsWithAI: formatsWithAI)
+        }
+        if let recipe = tagged?.recipe, addsTaggedRecipe, dish == nil {
+            intakeID = intake?.begin(dishID: plannedDishID, dishName: draft.cleanDishName, copy: recipe, of: tagged?.sourceRecipeID)
         }
         sharingChoice = sharing.selected; choosingReaction = true
     }

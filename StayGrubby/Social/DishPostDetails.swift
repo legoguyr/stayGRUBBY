@@ -12,6 +12,8 @@ import SwiftData
 struct SocialPostDetailView: View {
     let postID: UUID
     var comments = false
+    /// Opened from a "tagged you" Ticket: the page offers Rank It instead of Make My Version.
+    var tag: PostTag? = nil
     @Environment(\.socialRequest) private var request
     @Environment(\.accountContentCache) private var cache
     @Environment(\.scenePhase) private var phase
@@ -25,12 +27,17 @@ struct SocialPostDetailView: View {
     @State private var route: SocialPostRoute?
     @State private var generation = UUID()
     @State private var openedComments = false
+    @State private var ranking = TaggedRankingModel()
+    @State private var canRank: Bool?
+    @State private var declining = false
+    @State private var declined = false
+    private var activeTag: PostTag? { declined ? nil : tag.map { PostTag(eventID: $0.eventID, canRank: canRank ?? $0.canRank) } }
     var body: some View {
         ScrollView {
             if let post {
                 VStack(alignment: .leading, spacing: SGTheme.Space.group) {
                     ForEach(DishDetailsSection.allCases) { section in
-                        DishDetailsSectionView(section: section, post: post, profile: { person = post.author },
+                        DishDetailsSectionView(section: section, post: post, tag: activeTag, ranking: ranking, decline: { declining = true }, profile: { person = post.author },
                                                delete: { deleting = true }, navigate: { route = $0 }, showPerson: { person = $0 })
                     }
                 }
@@ -53,16 +60,21 @@ struct SocialPostDetailView: View {
                 post = seed
                 if cache?.pass.isFresh() != true { await load() }
             } else if post == nil { await load() }
+            await refreshTag()
             if post != nil, comments, !openedComments { openedComments = true; showingComments = true }
         }
-        .refreshable { await load() }
+        .refreshable { await load(); await refreshTag() }
+        .taggedRanking(ranking) { Task { await refreshTag(); await load() } }
+        .confirmationDialog("Decline this tag?", isPresented: $declining, titleVisibility: .visible) {
+            Button("Decline Tag", role: .destructive) { Task { await decline() } }.accessibilityIdentifier("shared-decline-confirm")
+        } message: { Text("You won’t be shown as cooking this together. Nothing is added to your cooking.") }
         .navigationDestination(item: $route) { SocialPostDestination(route: $0) }
         // Returning to the app refreshes only a copy older than the shared read-cache window.
         .onChange(of: phase) { _, next in
             generation = UUID()
             if next == .active, loadedAt.map({ Date().timeIntervalSince($0) > AccountContentCache.maximumAge }) ?? true { Task { await load() } }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
+        .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load(); await refreshTag() } }
         .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { notice in
             if let updated = SocialEngagementOptimism.post(from: notice), updated.id == postID { post = updated; return }
             Task { await load() }
@@ -87,6 +99,20 @@ struct SocialPostDetailView: View {
             post = next.posts.first; failed = post == nil; loadedAt = Date()
         } catch is CancellationError { } catch { if generation == token { post = nil; failed = true } }
     }
+    /// Whether the tag can still be ranked. Any failure keeps what the Ticket said.
+    private func refreshTag() async {
+        guard let tag, let request,
+              let data = try? await request("social_cooking", "event", .init(eventID: tag.eventID)),
+              let event = try? JSONDecoder().decode(SharedCookingEvent.self, from: data), let next = event.canRank else { return }
+        canRank = next
+    }
+    private func decline() async {
+        guard let request, let tag else { return }
+        do {
+            _ = try await request("social_cooking", "decline", .init(eventID: tag.eventID))
+            declined = true; NotificationCenter.default.post(name: .socialContentChanged, object: nil)
+        } catch { ranking.message = "Couldn’t decline. Check your connection and try again." }
+    }
     private func remove() async {
         guard let request else { return }
         do {
@@ -109,6 +135,9 @@ enum DishDetailsSection: String, CaseIterable, Identifiable {
 private struct DishDetailsSectionView: View {
     let section: DishDetailsSection
     let post: SocialPost
+    let tag: PostTag?
+    let ranking: TaggedRankingModel
+    var decline: () -> Void
     var profile: () -> Void
     var delete: () -> Void
     var navigate: (SocialPostRoute) -> Void
@@ -151,6 +180,7 @@ private struct DishDetailsSectionView: View {
             // Credit to the creator is recorded by the existing remake flow, not by these buttons.
             if active, post.recipeID != nil || !post.isAuthor {
                 VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                    if let tag { tagActions(tag) }
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: SGTheme.Space.small) { postActions }
                         VStack(spacing: SGTheme.Space.small) { postActions }
@@ -179,8 +209,19 @@ private struct DishDetailsSectionView: View {
 }
 
 extension DishDetailsSectionView {
+    /// Tagged in this cook: rank it now with everything filled in, or decline. Ranked already: open it.
+    @ViewBuilder func tagActions(_ tag: PostTag) -> some View {
+        Text("\(post.author.displayName) tagged you in this cook").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            .accessibilityIdentifier("post-tagged-you")
+        RankItButton(tag: .cook(eventID: tag.eventID), creator: post.author, model: ranking, title: tag.canRank ? "Rank It" : "View My Cook")
+            .accessibilityIdentifier("shared-begin")
+        if tag.canRank {
+            Button("Decline Tag", action: decline).font(SGTheme.TypeRole.secondary).buttonStyle(.borderless)
+                .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("shared-decline")
+        }
+    }
     @ViewBuilder var postActions: some View {
-        if !post.isAuthor { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+        if !post.isAuthor, tag == nil { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
         if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
     }
 }

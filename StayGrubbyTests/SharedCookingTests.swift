@@ -12,6 +12,37 @@ import Testing
         #expect(draft.cuisine?.id == "french" && draft.source?.cookbookAuthors == "Recipe Author")
         #expect(draft.notes.isEmpty && draft.contains.isEmpty && draft.dietary.isEmpty && draft.allergy.isEmpty && !draft.hasPhoto)
     }
+    /// Rank It from a tag: everything the tagger shared is filled in, the cook as made wins over the Recipe as
+    /// written, and Private Notes stay empty even if a server ever sent some.
+    @Test func tagClaimFillsEverythingExceptPrivateNotes() throws {
+        let bytes = Data(#"{"id":"10000000-0000-0000-0000-000000000001","itemID":"10000000-0000-0000-0000-000000000002","kind":"together","completed":false,"metadata":{"title":"Soup"},"postID":"10000000-0000-0000-0000-000000000003","recipeID":"10000000-0000-0000-0000-000000000004","recipeSnapshot":{"title":"Lemon Soup","ingredients":[],"steps":[],"dietary":["vegan"],"allergens":{"contains":["wheat"],"possible":[],"reviewIngredients":[]}},"details":{"title":"Lemon soup","course":"soup","cuisine":{"id":"french","label":"French"},"cookName":"Extra lemon","description":"So good","cookedAt":1234,"dietary":["vegetarian"],"contains":["milk"],"tags":["Weeknight"],"source":{"type":"friendFamily","friendName":"Nonna","friendNote":"SECRET"},"privateNotes":"SECRET","notes":"SECRET"}}"#.utf8)
+        let claim = try JSONDecoder().decode(SocialCookingClaim.self, from: bytes), draft = claim.draft()
+        #expect(draft.dishName == "Lemon soup" && draft.category == .soup && draft.cuisine?.id == "french" && draft.versionTitle == "Extra lemon")
+        #expect(draft.publicDescription == "So good" && draft.cookedAt == Date(timeIntervalSinceReferenceDate: 1234) && draft.customTags == ["Weeknight"])
+        #expect(draft.dietary == [.vegetarian] && draft.contains == [.milk] && !draft.prefilledFromRecipe)
+        #expect(draft.source?.type == .friendFamily && draft.source?.friendName == "Nonna" && draft.source?.friendNote == "")
+        #expect(draft.privateNotes.isEmpty && draft.notes.isEmpty && claim.recipeID != nil && claim.postID != nil)
+    }
+    @Test func recipeCopyKeepsTheCreatorsCreditAndNotTheirPhoto() {
+        var recipe = RecipeContent(title: "Soup"); recipe.photoID = UUID()
+        let copy = TaggedPrefill.copy(of: recipe, creatorName: "Friendly Cook")
+        #expect(copy.originalCreator == "Friendly Cook" && copy.photoID == nil && copy.title == "Soup")
+        recipe.originalCreator = "First Cook"
+        #expect(TaggedPrefill.copy(of: recipe, creatorName: "Friendly Cook").originalCreator == "First Cook")
+    }
+    @Test func onlyTagsThatCanStillBeRankedOfferRankIt() throws {
+        let actor = SocialPerson(id: UUID(), displayName: "Friend", username: "friend", relationship: .friends), target = UUID()
+        var notice = SocialNotification(id: UUID(), kind: "invited", actor: actor, targetID: target, postID: nil, createdAt: 1, read: false, title: "Soup", canRank: true)
+        #expect(notice.rankable == .cook(eventID: target) && notice.message == "tagged you in Soup")
+        notice.canRank = false; #expect(notice.rankable == nil)
+        var recipe = SocialNotification(id: UUID(), kind: "recipe_shared", actor: actor, targetID: target, postID: nil, createdAt: 1, read: false, title: "Soup", canRank: true, tagged: true)
+        #expect(recipe.rankable == .recipe(id: target, reservation: recipe.id) && recipe.message == "tagged you in the Recipe Soup")
+        recipe.tagged = nil; #expect(recipe.rankable == nil && recipe.message == "sent you a Recipe")
+        // An older server sends none of the new keys.
+        let legacy = Data(#"{"id":"10000000-0000-0000-0000-000000000001","kind":"invited","actor":{"id":"10000000-0000-0000-0000-000000000002","displayName":"Friend","username":"friend","relationship":"friends"},"targetID":"10000000-0000-0000-0000-000000000003","postID":null,"createdAt":1,"read":false}"#.utf8)
+        let old = try JSONDecoder().decode(SocialNotification.self, from: legacy)
+        #expect(old.rankable == nil && old.message == "tagged you in a shared cook")
+    }
     @Test func journalIsOwnerBoundDurableAndExcludedFromBackup() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), owner = UUID(), item = UUID()
         defer { try? FileManager.default.removeItem(at: root) }

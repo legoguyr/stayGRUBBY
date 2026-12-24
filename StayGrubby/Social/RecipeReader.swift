@@ -157,6 +157,7 @@ struct RecipeReaderContent: View {
                 if let creator = RecipeSharingPolicy.creatorCredit(recipe) {
                     Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-attribution")
                 }
+                RecipeTaggedLine(recipe: recipe)
                 if let description = recipe.content.description, !description.isEmpty { Text(description).font(SGTheme.TypeRole.reading).lineSpacing(6) }
                 // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line
                 // as the Dish page, scoped to this Recipe only (December 10, 2026).

@@ -20,6 +20,9 @@ struct CookingMetadataForm: View {
     var recipeText: Binding<String>? = nil
     /// Rank a Dish only: "Write it myself" keeps the Recipe text out of AI formatting.
     var recipeManual: Binding<Bool>? = nil
+    /// Rank It from a tag: who it came from and the Recipe that joins the new Dish.
+    var tagged: TaggedPrefill? = nil
+    var addsTaggedRecipe: Binding<Bool>? = nil
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.featureFlags) private var flags
     @State private var details = false
@@ -30,6 +33,17 @@ struct CookingMetadataForm: View {
         // Entry order (owner steer, December 13–14, 2026): photo first, then name it, describe it, tag who
         // cooked with you, then the rest. Scope stays visible in each field's caption (FOOD_ARCHITECTURE §7.3).
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+            if let tagged {
+                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                    Label("Filled in from \(tagged.creatorName)’s \(tagged.claim.kind == "recipe" ? "Recipe" : "cook")", systemImage: "person.2")
+                        .font(SGTheme.TypeRole.headline)
+                    Text("Change anything you like. Private Notes start empty.\(tagged.claim.kind == "recipe" ? "" : " Saving shows you two cooked together.")")
+                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    if tagged.photoUnavailable && !draft.hasPhoto {
+                        Text("The photo couldn’t be loaded. You can add your own.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    }
+                }.fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine).accessibilityIdentifier("tagged-prefill")
+            }
             CookingPhotoEditor(draft: $draft)
             SGFormSection(title: "Name") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
@@ -61,6 +75,9 @@ struct CookingMetadataForm: View {
                 }
             }
             if let recipeText { SGFormSection(title: "Recipe") { RecipeIntakeField(text: recipeText, manual: recipeManual).focused($focusedField, equals: .recipe) } }
+            if let recipe = tagged?.recipe, let addsTaggedRecipe {
+                SGFormSection(title: "Recipe") { TaggedRecipeField(recipe: recipe, included: addsTaggedRecipe) }
+            }
             SGFormSection(title: "Notes") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     // One description per cook (November 21, 2026): this cook's own text, the caption The Pass
@@ -166,9 +183,12 @@ struct CookingFormScroll: View {
     var sharedCookCount = 0
     var recipeText: Binding<String>? = nil
     var recipeManual: Binding<Bool>? = nil
+    /// Rank It from a tag: who it came from and the Recipe that joins the new Dish.
+    var tagged: TaggedPrefill? = nil
+    var addsTaggedRecipe: Binding<Bool>? = nil
     var body: some View {
         ScrollView {
-            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText, recipeManual: recipeManual)
+            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText, recipeManual: recipeManual, tagged: tagged, addsTaggedRecipe: addsTaggedRecipe)
                 .frame(maxWidth: SGTheme.Size.contentMaximum)
                 .padding(SGTheme.Space.medium).frame(maxWidth: .infinity)
         }.accessibilityIdentifier("cooking-form").scrollDismissesKeyboard(.interactively).background(SGTheme.ColorToken.background)

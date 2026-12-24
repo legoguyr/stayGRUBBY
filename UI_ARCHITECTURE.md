@@ -53,7 +53,7 @@ Source of truth: `StayGrubby/DesignSystem/StayGrubbyTheme.swift` (`SGTheme`). Ch
 
 **Implemented:** `ContentView` owns three native tabs — **The Pass / Grub Rank (initial) / My Kitchen** (owner decision, December 16, 2026: Food Bible folded into Grub Rank as its **Recipes** view) — each with its own `NavigationStack`. Primary tabs show the compact official wordmark through `SGPrimaryBrandTitle`. Cooking forms are modal sheets. Onboarding/Sign in with Apple and account readiness sit above the shell. No fifth tab.
 
-**Tickets** (in-app notifications, 🎟️): *Decided* — Tickets belongs to the The Pass experience. *Current Build 4 implementation* still also exposes Tickets in the My Kitchen header and puts the unread badge on the **My Kitchen** tab (`ContentView.swift`). Moving the entry point and badge to The Pass is Stage E work; do not add further My Kitchen Tickets surfaces.
+**Tickets** (in-app notifications, 🎟️): *Decided* — Tickets belongs to the The Pass experience. *Current Build 4 implementation* still also exposes Tickets in the My Kitchen header and puts the unread badge on the **My Kitchen** tab (`ContentView.swift`). Moving the entry point and badge to The Pass is Stage E work; do not add further My Kitchen Tickets surfaces. A tag Ticket (December 23, 2026) opens the post and carries one prominent compact **Rank It** button under its text until the tag is ranked or declined; the post shows Rank It and a quiet Decline Tag in place of Make My Version, then View My Cook.
 
 **Run It Back** entry points stay hidden pending redesign. **Want to Cook** has no V1 surface (approved post-V1 feature; see roadmap).
 
