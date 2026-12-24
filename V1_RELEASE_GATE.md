@@ -15,7 +15,7 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 
 ## Rank It from tags; tags in Recipes — December 23, 2026
 
-- [x] Backend `tag_tickets` (additive): `tag-tickets.test.mjs` and full backend suite pass.
+- [x] Backend `20261224001332_tag_tickets` deployed (additive): `tag-tickets.test.mjs` and full backend suite pass.
 - [x] Privacy Policy says what a tag shares (effective December 23); bundled-policy test updated.
 - [ ] Mac build, `SharedCookingTests`, `RecipeIntakeTests`, `SocialEndpointAllowlistTests`, `SharedSocialUITests`.
 - [ ] Owner physical acceptance on iPhone.
