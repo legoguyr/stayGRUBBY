@@ -1,12 +1,8 @@
 import SwiftUI
 
-/// What a visitor who isn't a Sous Chef sees instead of someone's Kitchen content (master UI milestone,
-/// November 18, 2026). Only accepted Sous Chefs receive shared posts and Recipes, so this replaces an empty
-/// content block and skips the request that could only return nothing. The server still enforces access;
-/// this is presentation only.
-///
-/// Reused later by the public/private account model (`FeatureFlag.accountPrivacyFollows`, backend
-/// dependency): a private account shows this to non-followers; a public account shows its public posts.
+/// What a visitor who isn't a Sous Chef sees when a Kitchen is Sous Chefs only (`api.kitchen` refuses it).
+/// Public Kitchens open for anyone signed in (December 25, 2026). The server enforces access; this is
+/// presentation only.
 struct SGLockedKitchenNotice: View {
     let person: SocialPerson
     var body: some View {

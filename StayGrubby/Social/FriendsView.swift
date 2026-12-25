@@ -132,32 +132,45 @@ struct FriendProfileView: View {
     @State private var unavailable = false
     @State private var confirmation: String?
     @State private var socialRoute: SocialPostRoute?
+    /// Pushed from the page, not from inside it, so a refresh never closes the list.
+    @State private var showingSousChefs = false
+    @State private var kitchen: SharedKitchen?
+    /// The server says this Kitchen is for Sous Chefs only.
+    @State private var closed = false
+    @State private var kitchenFailed = false
     var body: some View {
-        SGEditorialList {
+        KitchenPage {
             if unavailable { SGContentState(title: "Person unavailable", symbol: "person.crop.circle.badge.xmark", message: "Their privacy or relationship may have changed.") }
             else {
                 KitchenIdentityPresentation(name: person.displayName, username: person.username, avatarPath: person.avatarPath)
-                    .listRowSeparator(.hidden)
-                Section {
-                    switch person.relationship {
-                    case .none: action("Add Sous Chef", "request")
-                    case .incoming: action("Accept Request", "accept"); action("Decline Request", "decline")
-                    case .outgoing: action("Cancel Request", "cancel")
-                    case .friends: Label("Sous Chef", systemImage: "person.2.fill").foregroundStyle(.secondary)
-                    case .blocked: action("Unblock", "unblock")
-                    }
-                }.disabled(busy)
-                if person.relationship == .friends {
-                    KitchenSharedContent(personID: person.id, open: { socialRoute = .post($0) }) { EmptyView() }
-                        .padding(.vertical, SGTheme.Space.small).listRowSeparator(.hidden)
-                        .listRowBackground(SGTheme.ColorToken.background)
-                } else if person.relationship != .blocked {
-                    // Only Sous Chefs receive shared content: a clear locked Kitchen, no empty fetch.
-                    SGLockedKitchenNotice(person: person).listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background)
+                if let kitchen {
+                    Button { showingSousChefs = true } label: { KitchenSousChefsLabel(count: kitchen.sousChefCount) }
+                        .buttonStyle(.plain).accessibilityIdentifier("kitchen-sous-chefs-open")
                 }
-                if person.relationship != .blocked { SocialReportButton(kind: "profile", targetID: person.id) }
+                relationship.disabled(busy)
             }
-            if error { Text("This action couldn’t complete. Refresh to check the latest relationship.").accessibilityIdentifier("friend-action-error"); Button("Refresh profile") { Task { await refresh() } } }
+        } content: {
+            if !unavailable {
+                if let kitchen { SharedKitchenContent(person: person, kitchen: kitchen) { socialRoute = .post($0) } }
+                else if closed && person.relationship != .blocked { SGLockedKitchenNotice(person: person) }
+                else if kitchenFailed {
+                    VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+                        Text("Couldn’t load this Kitchen. Check your connection and retry.").foregroundStyle(.secondary)
+                        Button("Retry") { Task { await refresh() } }.buttonStyle(SGButtonStyle())
+                    }.accessibilityIdentifier("shared-kitchen-error")
+                } else if person.relationship != .blocked { SGLoadingState(label: "Loading Kitchen") }
+                if kitchen != nil { KitchenSharedContent(personID: person.id, open: { socialRoute = .post($0) }) { EmptyView() } }
+                if person.relationship != .blocked {
+                    SocialReportButton(kind: "profile", targetID: person.id)
+                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).frame(minHeight: SGTheme.Size.minimumTap)
+                }
+            }
+            if error {
+                VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+                    Text("This action couldn’t complete. Refresh to check the latest relationship.").accessibilityIdentifier("friend-action-error")
+                    Button("Refresh profile") { Task { await refresh() } }.buttonStyle(SGButtonStyle())
+                }
+            }
         }
         .navigationTitle("Kitchen").navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -174,6 +187,7 @@ struct FriendProfileView: View {
             }
         }
         .navigationDestination(item: $socialRoute) { SocialPostDestination(route: $0) }
+        .navigationDestination(isPresented: $showingSousChefs) { KitchenSousChefsView(person: person) }
         .refreshable { await refresh() }.task { if person.relationship != .blocked { await refresh() } }
         .onSocialRefresh { if !busy && person.relationship != .blocked { await refresh() } }
         .onChange(of: phase) { _, next in generation = UUID(); unavailable = true; if next == .active { Task { await refresh() } } }
@@ -184,8 +198,24 @@ struct FriendProfileView: View {
             }
         } message: { Text("This changes your social relationship only. Private cooking and rankings are unchanged.") }
     }
+    /// Already Sous Chefs: nothing here, like My Kitchen (Remove Sous Chef is in the ••• menu).
+    private var relationship: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: SGTheme.Space.small) { relationshipActions }
+            VStack(spacing: SGTheme.Space.small) { relationshipActions }
+        }.padding(.top, person.relationship == .friends ? 0 : SGTheme.Space.small)
+    }
+    @ViewBuilder private var relationshipActions: some View {
+        switch person.relationship {
+        case .none: action("Add Sous Chef", "request")
+        case .incoming: action("Accept Request", "accept"); action("Decline Request", "decline")
+        case .outgoing: action("Cancel Request", "cancel")
+        case .friends: EmptyView()
+        case .blocked: action("Unblock", "unblock")
+        }
+    }
     private func action(_ title: String, _ action: String) -> some View {
-        Button(title) { Task { await mutate(action) } }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("friend-action-\(action)")
+        Button(title) { Task { await mutate(action) } }.buttonStyle(SGButtonStyle(prominent: ["request", "accept"].contains(action))).accessibilityIdentifier("friend-action-\(action)")
     }
     private func refresh() async {
         guard let request else { unavailable = true; return }; let token = UUID(); generation = token
@@ -193,7 +223,20 @@ struct FriendProfileView: View {
             let page = try JSONDecoder().decode(SocialPeoplePage.self, from: await request("social_people", "profile", .init(peerID: person.id)))
             guard !Task.isCancelled, generation == token else { return }
             guard let latest = page.people.first else { unavailable = true; return }; person = latest; error = false; unavailable = false
+            await loadKitchen(token, request)
         } catch is CancellationError { } catch { if generation == token { unavailable = true; self.error = true; onChange() } }
+    }
+    /// Their Kitchen opens for Sous Chefs, and for anyone while it is Public; the server decides.
+    private func loadKitchen(_ token: UUID, _ request: SocialRequest) async {
+        do {
+            let next = try await SharedKitchen.load(person.id, request: request)
+            guard !Task.isCancelled, generation == token else { return }
+            kitchen = next; closed = false; kitchenFailed = false
+        } catch is CancellationError {} catch {
+            guard !Task.isCancelled, generation == token else { return }
+            closed = SharedKitchen.isClosed(error); kitchenFailed = !closed
+            if closed { kitchen = nil } // A connection problem keeps what was already shown.
+        }
     }
     private func mutate(_ action: String) async {
         guard let request else { return }; busy = true; error = false
@@ -217,11 +260,7 @@ struct SocialFriendsLink: View {
     var body: some View {
         if request != nil {
             NavigationLink { FriendsView() } label: {
-                HStack(spacing: SGTheme.Space.xSmall) {
-                    if let count { Text("\(count)" + (hasMore ? "+" : "")).fontWeight(.semibold).monospacedDigit() }
-                    Text(count == 1 && !hasMore ? "Sous Chef" : "Sous Chefs")
-                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
-                }.font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+                KitchenSousChefsLabel(count: count, hasMore: hasMore)
             }.buttonStyle(.plain).accessibilityIdentifier("friends-open")
                 .task { await load() }.onSocialRefresh { await load() }
                 .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
