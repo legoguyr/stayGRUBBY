@@ -107,6 +107,7 @@ struct SharedCookingEntryView: View {
     @State private var ranking = TaggedRankingModel()
     @State private var ranked = false
     @State private var shownPerson: SocialPerson?
+    @ScaledMetric(relativeTo: .body) private var stepIconWidth: CGFloat = 28
     var body: some View {
         Group {
             // Make My Version from a post: the same editorial page language as the post itself (owner
@@ -236,7 +237,7 @@ struct SharedCookingEntryView: View {
 
     private func remakeStep(_ symbol: String, _ text: String) -> some View {
         Label { Text(text).font(SGTheme.TypeRole.body) } icon: {
-            Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).frame(width: 24)
+            Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).frame(width: stepIconWidth)
         }
     }
 

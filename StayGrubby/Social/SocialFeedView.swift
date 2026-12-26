@@ -296,13 +296,20 @@ struct SocialPostCookActions: View {
     var body: some View {
         let recipe = post.recipeID, remake = !post.isAuthor
         if recipe != nil || remake {
-            HStack(spacing: SGTheme.Space.small) {
-                if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
-                if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
-                // A single action keeps the pair's width, so every card's buttons line up.
-                if recipe == nil || !remake { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
+            // One under the other when large text can't fit the pair (as on the post page), never cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: SGTheme.Space.small) {
+                    chips(recipe: recipe, remake: remake)
+                    // A single action keeps the pair's width, so every card's buttons line up.
+                    if recipe == nil || !remake { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
+                }
+                VStack(spacing: SGTheme.Space.small) { chips(recipe: recipe, remake: remake) }
             }
         }
+    }
+    @ViewBuilder private func chips(recipe: UUID?, remake: Bool) -> some View {
+        if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
+        if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
     }
 }
 

@@ -94,7 +94,7 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | `SousChefButton`, `SousChefRow` | `Social/SocialSharedControls.swift` | Profiles, locked links, both Sous Chefs lists. Wording: **Request**, **Accept**, *Requested*, *Sous Chef*, *You*; Decline, Cancel Request and Unblock on a profile |
 | `CookedWithLine` | same file | Your Dish page, posts, Recipes: tapping a name opens their Kitchen |
 | `HandsButton`; `.blockPerson`; `.deletePostConfirmation`; `.personSheet` | same file | Posts, comments, profiles |
-| `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove |
+| `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove, stacked when large text needs it |
 | `SGDetailRow` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
 | `SGActionMenuItems` | same file | Every ⋯ menu: edit → share → organize → remove, report or block |
 | `SGLoadFailure`, `SGLoadMore` | same file | A part of a page that couldn't load, and the next page of any list. A whole page still uses `SGContentState` |

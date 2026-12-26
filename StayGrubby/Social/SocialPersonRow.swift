@@ -32,5 +32,7 @@ struct SocialPersonSelectionRow: View {
         }.buttonStyle(.plain).accessibilityLabel("\(person.displayName), \(person.handle)")
             .accessibilityValue(selected ? "Selected" : "Not selected")
             .accessibilityAddTraits(selected ? .isSelected : [])
+            // Every divider starts at the same edge, whatever the row holds.
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }

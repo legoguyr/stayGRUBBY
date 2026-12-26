@@ -16,7 +16,7 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 ## The same pieces everywhere — December 26, 2026
 
 - [x] No migration, privacy, ranking or share-card change.
-- [ ] Mac build with `SharedPiecesTests` and focused UI tests.
+- [x] Mac build, 79 focused unit tests and 51 of 57 focused UI tests (December 26). The other 6 fail the same way on `main`: ConnectedDish 2, DishOrganization 3, Stage4Recipe 1.
 - [ ] Owner iPhone acceptance.
 
 ## One Kitchen page for everyone — December 25, 2026

@@ -232,6 +232,8 @@ struct SocialCommentsView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.borderless).padding(.vertical, SGTheme.Space.xSmall)
+        // Every divider starts at the same edge, whatever the row holds.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .accessibilityElement(children: .contain).accessibilityIdentifier("social-comment-\(comment.id)")
     }
     /// Optimistic: the count flips at once and the server's post replaces it; a failure restores it.
@@ -259,6 +261,7 @@ struct SocialCommentsView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .opacity(0.6).padding(.vertical, SGTheme.Space.xSmall)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         // One quiet element until confirmed; the confirmed row then carries the text, author and actions.
         .accessibilityElement(children: .ignore).accessibilityLabel("Sending your comment").accessibilityIdentifier("social-comment-pending")
     }

@@ -79,16 +79,10 @@ struct SGPhotoControls<Prepared: Sendable>: View {
     @State private var selection: PhotosPickerItem?
     @State private var failed = false
     var body: some View {
-        HStack(spacing: SGTheme.Space.small) {
-            PhotosPicker(selection: $selection, matching: .images) {
-                Label(hasPhoto ? "Replace Photo" : "Choose Photo", systemImage: hasPhoto ? "photo.badge.arrow.down" : "photo.badge.plus")
-                    .frame(minHeight: SGTheme.Size.minimumTap)
-            }.buttonStyle(SGButtonStyle()).disabled(loading).accessibilityIdentifier(chooseIdentifier)
-            if hasPhoto {
-                Button("Remove", role: .destructive) { selection = nil; remove() }
-                    .buttonStyle(SGButtonStyle()).frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier(removeIdentifier)
-            }
-            if loading { ProgressView().accessibilityLabel("Preparing photo") }
+        // Side by side when the words fit, otherwise one under the other (large text never breaks a word).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: SGTheme.Space.small) { controls }
+            VStack(alignment: .leading, spacing: SGTheme.Space.small) { controls }
         }
         .task(id: selection) {
             guard let selection else { return }
@@ -101,5 +95,16 @@ struct SGPhotoControls<Prepared: Sendable>: View {
             } catch is CancellationError {} catch { failed = true }
         }
         .alert("Couldn’t use that photo", isPresented: $failed) { Button("OK", role: .cancel) {} } message: { Text("Choose it again or try another image.") }
+    }
+    @ViewBuilder private var controls: some View {
+        PhotosPicker(selection: $selection, matching: .images) {
+            Label(hasPhoto ? "Replace Photo" : "Choose Photo", systemImage: hasPhoto ? "photo.badge.arrow.down" : "photo.badge.plus")
+                .frame(minHeight: SGTheme.Size.minimumTap)
+        }.buttonStyle(SGButtonStyle()).disabled(loading).accessibilityIdentifier(chooseIdentifier)
+        if hasPhoto {
+            Button("Remove", role: .destructive) { selection = nil; remove() }
+                .buttonStyle(SGButtonStyle()).frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier(removeIdentifier)
+        }
+        if loading { ProgressView().accessibilityLabel("Preparing photo") }
     }
 }

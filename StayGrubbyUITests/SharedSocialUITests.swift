@@ -87,7 +87,8 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
     }
     @MainActor func testDeclineAddsNoPrivateCooking() throws {
         let app = launch(["--test-light"]); invite(app); app.buttons["shared-decline"].tap()
-        XCTAssertTrue(app.staticTexts["Invitation declined. Nothing was added to your cooking history."].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Tag declined"].waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Nothing was added to your cooking history."].exists)
         app.tabBars.buttons["Grub Rank"].tap(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Lemon Chicken Together"].exists)
         // Nothing was ranked, so Rank a Dish offers no existing Dish to add a cook to.
