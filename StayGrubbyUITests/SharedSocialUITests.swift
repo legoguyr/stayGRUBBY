@@ -154,7 +154,7 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         let accept = app.buttons["friend-action-accept"]
         if !accept.waitForExistence(timeout: 3), row.isHittable { row.tap() }
         XCTAssertTrue(accept.waitForExistence(timeout: 8)); accept.tap()
-        XCTAssertTrue(app.staticTexts["Sous Chef"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["kitchen-sous-chefs-open"].waitForExistence(timeout: 8)); XCTAssertFalse(accept.exists)
     }
     @MainActor func testCommentNotificationRoutesAndBlockHidesInaccessibleActivity() throws {
         let app = launch(["--test-dark", "--social-review-comment"]); notifications(app)

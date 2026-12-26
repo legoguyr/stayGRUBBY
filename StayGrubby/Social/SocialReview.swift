@@ -731,6 +731,21 @@ import Supabase
             }
             return Data(#"{"reported":true}"#.utf8)
         }
+        // Mirrors `api.kitchen`: only posts the viewer can open. The fixture's people are Sous Chefs only, so a
+        // non-Sous Chef is refused unless `--public-kitchens`.
+        if endpoint == "kitchen", let peer = payload.peerID {
+            guard let person = people.first(where: { $0.id == peer }), person.relationship != .blocked,
+                  person.relationship == .friends || ProcessInfo.processInfo.arguments.contains("--public-kitchens") else { throw URLError(.userAuthenticationRequired) }
+            let own = SocialPerson(id: UUID(uuidString: "10000000-0000-0000-0000-000000000099")!, displayName: identity.displayName, username: identity.username ?? "review_cook", relationship: .none)
+            let chefs = ([own] + people.filter { $0.id != peer && $0.relationship != .blocked }).sorted { $0.username < $1.username }
+            if action == "sous_chefs" { return try JSONEncoder().encode(SharedSousChefsPage(people: chefs, selfID: own.id)) }
+            let shared = posts.filter { $0.author.id == peer && $0.published }.sorted { $0.createdAt > $1.createdAt }
+            let best = Dictionary(grouping: shared.filter { $0.scoreText != nil }) { $0.dishKey ?? $0.id.uuidString }.values
+                .compactMap { $0.max { (SharedCookOrder.score($0) ?? 0) < (SharedCookOrder.score($1) ?? 0) } }
+                .sorted { (SharedCookOrder.score($0) ?? 0) > (SharedCookOrder.score($1) ?? 0) }
+            return try JSONEncoder().encode(SharedKitchen(sousChefCount: chefs.count, dishCount: Set(shared.map { $0.dishKey ?? $0.id.uuidString }).count,
+                cookCount: shared.count, signature: Array(best.prefix(3)), recent: Array(shared.prefix(3))))
+        }
         guard endpoint == "social_people" else { throw URLError(.unsupportedURL) }
         if let id = payload.peerID, let index = people.firstIndex(where: { $0.id == id }) {
             switch action {

@@ -10,11 +10,10 @@ struct KitchenRecipesSection: View {
         if request != nil {
             if let personID {
                 // A social Kitchen already has native sheet navigation. Keep one modal host.
-                // The visitor Kitchen is a List, whose NavigationLink draws the disclosure chevron.
-                NavigationLink { KitchenRecipeCollection(personID: personID) } label: { control(chevron: false) }
+                NavigationLink { KitchenRecipeCollection(personID: personID) } label: { control }
                     .buttonStyle(.plain).accessibilityIdentifier("kitchen-recipes-open")
             } else {
-                Button { showingRecipes = true } label: { control(chevron: true) }
+                Button { showingRecipes = true } label: { control }
                     .buttonStyle(.plain).accessibilityIdentifier("kitchen-recipes-open")
                     .sheet(isPresented: $showingRecipes) {
                         NavigationStack {
@@ -25,10 +24,10 @@ struct KitchenRecipesSection: View {
             }
         }
     }
-    private func control(chevron: Bool) -> some View {
+    private var control: some View {
         HStack {
             Label("Recipes", systemImage: "book.closed"); Spacer()
-            if chevron { Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true) }
+            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
         }
             .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
     }
