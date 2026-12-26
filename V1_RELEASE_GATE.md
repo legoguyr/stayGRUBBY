@@ -23,7 +23,7 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 
 - [x] Backend `20261225205027_kitchen_pages` deployed (additive, read-only): `kitchen-pages.test.mjs` and full backend suite pass.
 - [x] Privacy Policy says who sees your Sous Chefs list (effective December 25); bundled-policy test updated.
-- [ ] Mac build, focused unit and UI tests.
+- [x] Mac build, 16 focused unit tests and 23 focused UI tests pass (December 26, `e7ecfd2`).
 - [ ] Owner physical acceptance on iPhone.
 
 ## Rank It from tags; tags in Recipes — December 23, 2026

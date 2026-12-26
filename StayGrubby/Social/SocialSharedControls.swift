@@ -88,6 +88,8 @@ struct SousChefRow: View {
             if isYou { SousChefStatus(text: "You") }
             else { SousChefButton(person: person, style: .row, identifier: actionIdentifier, changed: changed) }
         }.padding(.vertical, SGTheme.Space.xSmall)
+            // Every divider starts at the same edge, whatever the row holds.
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }
 
