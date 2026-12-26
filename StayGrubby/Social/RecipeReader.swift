@@ -141,53 +141,37 @@ struct RecipeReaderContent: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.large) {
-            if showsHeader {
-                RecipePhoto(id: recipe.content.photoID, dish: relatedDish, name: recipe.content.title, cook: linkedCook, exactCookLink: recipe.linkedAttemptID != nil)
-                    .sgPhotoFrame(.hero).accessibilityIdentifier("recipe-hero")
-            }
-            VStack(alignment: .leading, spacing: SGTheme.Space.stack) {
-                if cooks == 0 && recipe.isOwner { SGEyebrow(text: "Not cooked yet").accessibilityIdentifier("recipe-not-cooked") }
-                if showsHeader || recipe.content.title != relatedDish?.name {
-                    Text(recipe.content.title).font(showsHeader ? SGTheme.TypeRole.hero : SGTheme.TypeRole.title)
-                        .accessibilityAddTraits(.isHeader).accessibilityIdentifier("recipe-title")
-                }
-                let metadata = [recipe.content.cuisine, recipe.content.course.flatMap { DishCategory(rawValue: $0)?.label }].compactMap { $0 }.joined(separator: " · ")
-                if !metadata.isEmpty { Text(metadata).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
-                if let creator = RecipeSharingPolicy.creatorCredit(recipe) {
-                    Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-attribution")
-                }
-                RecipeTaggedLine(recipe: recipe)
-                if let description = recipe.content.description, !description.isEmpty { Text(description).font(SGTheme.TypeRole.reading).lineSpacing(6) }
-                // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line
-                // as the Dish page, scoped to this Recipe only (December 10, 2026).
-                RecipeStatsRow(recipe: recipe)
-            }
-            // Facts, then the actions, then Ingredients and Method (compact reader, December 9, 2026). The cooks
-            // themselves (with their scores) are listed below; the reader shows no separate count or Recipe score.
-            RecipeReadingBody(content: recipe.content) { actions }
+        RecipePage(content: recipe.content,
+                   hero: showsHeader ? .recipe(RecipePhoto(id: recipe.content.photoID, dish: relatedDish, name: recipe.content.title, cook: linkedCook, exactCookLink: recipe.linkedAttemptID != nil)) : nil,
+                   eyebrow: cooks == 0 && recipe.isOwner ? "Not cooked yet" : nil,
+                   showsTitle: showsHeader || recipe.content.title != relatedDish?.name,
+                   titleFont: showsHeader ? SGTheme.TypeRole.hero : SGTheme.TypeRole.title,
+                   credit: RecipeSharingPolicy.creatorCredit(recipe)) {
+            RecipeTaggedLine(recipe: recipe)
+        } stats: {
+            // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line
+            // as the Dish page, scoped to this Recipe only (December 10, 2026).
+            RecipeStatsRow(recipe: recipe)
+        } actions: { actions } more: {
+            // The cooks themselves, with their scores; the reader shows no separate count or Recipe score.
             if showsHeader, let dish = relatedDish, cooks > 0 {
                 Divider()
                 DishCooksSection(dish: dish, linksByDestination: true, title: "Your cooks of \(dish.name)")
             }
-            Divider()
-            VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                if let source = recipe.content.source, !source.isEmpty { Text("Source · \(source)") }
-                if let url = recipe.content.externalURL.flatMap(URL.init(string:)) { Link("Original source", destination: url) }
-                if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id) }
-                let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")"
-                if recipe.isOwner {
-                    // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).
-                    Button { model.management = .history(recipe) } label: {
-                        HStack(spacing: SGTheme.Space.xSmall) {
-                            Text(status).foregroundStyle(.secondary)
-                            Text("Recipe History").fontWeight(.semibold).foregroundStyle(SGTheme.ColorToken.accent)
-                        }.font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel("\(status). Recipe History").accessibilityIdentifier("recipe-history-link")
-                } else {
-                    Text(status).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                }
-            }.font(SGTheme.TypeRole.body)
+        } footer: {
+            if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id) }
+            let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")"
+            if recipe.isOwner {
+                // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).
+                Button { model.management = .history(recipe) } label: {
+                    HStack(spacing: SGTheme.Space.xSmall) {
+                        Text(status).foregroundStyle(.secondary)
+                        Text("Recipe History").fontWeight(.semibold).foregroundStyle(SGTheme.ColorToken.accent)
+                    }.font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityLabel("\(status). Recipe History").accessibilityIdentifier("recipe-history-link")
+            } else {
+                Text(status).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            }
         }
     }
 }
@@ -204,12 +188,12 @@ struct RecipeReaderToolbar: ToolbarContent {
             RecipeToolbarActions(url: recipe.visibility == "friends" ? AppRoute.recipeURL(recipe.id) : nil, sendContent: recipe.visibility == "friends" ? .recipe(recipe.id) : nil, disabled: model.busy) {
                 DishEditMenuItems(editDish: editDish, editRecipe: recipe.isOwner ? { model.management = .edit(recipe) } : nil,
                                   recipeSymbol: editDish == nil ? "pencil" : "book", dishIdentifier: "recipe-edit-dish", recipeIdentifier: "recipe-edit")
+            } organize: {
                 if recipe.isOwner {
                     Button("Recipe History", systemImage: "clock") { model.management = .history(recipe) }.accessibilityIdentifier("recipe-history")
                     Button("Save as New Recipe", systemImage: "document.on.document") { model.management = .duplicate(recipe) }.accessibilityIdentifier("recipe-save-new")
                     // Unlink is never a destructive action and is listed apart from Delete.
                     if flags.isOn(.recipeRecovery) {
-                        Divider()
                         if recipe.dishID != nil {
                             Button("Unlink from Dish", systemImage: "link") { model.unlinking = true }.accessibilityIdentifier("recipe-unlink")
                         } else {
@@ -217,7 +201,9 @@ struct RecipeReaderToolbar: ToolbarContent {
                             Button("Choose a Dish", systemImage: "fork.knife") { model.management = .link(recipe) }.accessibilityIdentifier("recipe-choose-dish")
                         }
                     }
-                    Divider()
+                }
+            } remove: {
+                if recipe.isOwner {
                     Button("Delete Recipe", systemImage: "trash", role: .destructive) { model.deleting = true }.accessibilityIdentifier("recipe-delete")
                 } else {
                     Button("Report Recipe", systemImage: "flag") {

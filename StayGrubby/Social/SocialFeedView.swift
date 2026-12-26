@@ -52,7 +52,7 @@ struct SocialFeedView: View {
                     SocialFeedCard(post: post, profile: { person = post.author }, delete: { deleting = post; confirmingDelete = true },
                                    navigate: { route = $0 }, showPerson: { person = $0 })
                 }.listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background)
-                if hasMore { Button("Load more posts") { Task { await load(more: true) } }.disabled(loading).accessibilityIdentifier("feed-more") }
+                if hasMore { SGLoadMore(loading: loading, identifier: "feed-more") { Task { await load(more: true) } } }
             }
         }
         .accessibilityIdentifier("grub-list")
@@ -92,18 +92,11 @@ struct SocialFeedView: View {
             else if phase != .active { generation = UUID() }
         }
         .onDisappear { generation = UUID() }
-        .sheet(item: $person, onDismiss: { refresh() }) { person in
-            NavigationStack {
-                FriendProfileView(person: person) { refresh() }
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { self.person = nil } } }
-            }
-        }
+        .personSheet($person) { refresh() }
         .sheet(isPresented: $editingIdentity, onDismiss: { refresh() }) {
             if let identity { SocialIdentityEditor(identity: identity) { self.identity = $0; refresh() } }
         }
-        .confirmationDialog("Delete this Post?", isPresented: $confirmingDelete, titleVisibility: .visible, presenting: deleting) { post in
-            Button("Delete Post", role: .destructive) { Task { await delete(post) } }
-        } message: { _ in Text("This removes the shared post and can’t be undone. Your private cook, photo and ranking stay intact.") }
+        .deletePostConfirmation(isPresented: $confirmingDelete) { if let deleting { Task { await delete(deleting) } } }
     }
     /// `poll`: the 30 s foreground refresh. It re-reads only the first feed page; identity and Sous Chefs
     /// already loaded on this screen are reused (they change through their own screens, which notify).
@@ -287,8 +280,8 @@ struct SocialPostCredit: View {
                                  identifierPrefix: "post", showPerson: showPerson)
                     .padding(.vertical, -SGTheme.Space.small)
             } else {
-                Label(line, systemImage: "person.2").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("post-cooked-with")
+                CookedWithLine(line: line, people: provenance.people ?? [], identifier: "post-cooked-with", showPerson: showPerson)
+                    .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).padding(.vertical, -SGTheme.Space.small)
             }
         }
     }
@@ -303,13 +296,20 @@ struct SocialPostCookActions: View {
     var body: some View {
         let recipe = post.recipeID, remake = !post.isAuthor
         if recipe != nil || remake {
-            HStack(spacing: SGTheme.Space.small) {
-                if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
-                if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
-                // A single action keeps the pair's width, so every card's buttons line up.
-                if recipe == nil || !remake { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
+            // One under the other when large text can't fit the pair (as on the post page), never cut off.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: SGTheme.Space.small) {
+                    chips(recipe: recipe, remake: remake)
+                    // A single action keeps the pair's width, so every card's buttons line up.
+                    if recipe == nil || !remake { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
+                }
+                VStack(spacing: SGTheme.Space.small) { chips(recipe: recipe, remake: remake) }
             }
         }
+    }
+    @ViewBuilder private func chips(recipe: UUID?, remake: Bool) -> some View {
+        if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
+        if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
     }
 }
 
@@ -327,8 +327,7 @@ struct SocialCompactScore: View {
                 SGScore(text: score, role: .pill, identifier: "social-score")
             }
         } else {
-            Image(systemName: "lock").font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
-                .accessibilityLabel("Score locked").accessibilityIdentifier("post-score-locked")
+            LockedScoreIndicator(identifier: "post-score-locked")
         }
     }
 }
@@ -395,12 +394,6 @@ struct SocialPostCaption: View {
             }
         }
     }
-}
-
-/// A presentation of an already-authorized/unlocked server snapshot. No new score policy.
-struct SocialScoreMedallion: View {
-    let text: String
-    var body: some View { SGScore(text: text, role: .medallion, identifier: "social-score") }
 }
 
 /// Icon and text drawn explicitly: a SwiftUI `Label` may collapse to its icon in a tight row, and these

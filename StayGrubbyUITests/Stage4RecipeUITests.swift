@@ -95,10 +95,16 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         for _ in 0..<4 { if cuisine.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(cuisine.isHittable); cuisine.tap()
         XCTAssertTrue(app.buttons["cuisine-clear"].waitForExistence(timeout: 5)); app.buttons["cuisine-clear"].tap()
-        let source = app.textFields["recipe-source-name"]
+        let source = app.buttons["recipe-source"]
         for _ in 0..<4 { if source.isHittable { break }; app.swipeUp() }
-        XCTAssertTrue(source.isHittable); XCTAssertEqual(source.value as? String, "The Home Cookbook")
-        source.tap(); source.typeText(" notes"); app.buttons["recipe-keyboard-done"].tap(); app.buttons["recipe-save"].tap()
+        // The same Source choices as a cook; a Recipe saved before them keeps its wording.
+        XCTAssertTrue(source.isHittable); XCTAssertTrue(source.label.contains("The Home Cookbook"), source.label); source.tap()
+        let cookbook = app.buttons["source-choice-cookbook"]
+        XCTAssertTrue(cookbook.waitForExistence(timeout: 5)); cookbook.tap()
+        let title = app.textFields["source-cookbook-title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 5)); title.tap(); title.typeText("Zahav"); app.buttons["source-done"].tap()
+        XCTAssertTrue(source.waitForExistence(timeout: 5)); XCTAssertTrue(source.label.contains("Cookbook · Zahav"), source.label)
+        app.buttons["recipe-save"].tap()
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8)); photo("Recipe photo")
         shot("Stage 4 exact cook fallback and independent Recipe replacement", app)
     }

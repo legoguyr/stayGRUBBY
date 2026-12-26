@@ -6,6 +6,8 @@ struct ProfileCookingContent: View {
     let snapshot: ProfileSnapshot
     let ranking: RankingList?
     @Environment(\.openGrubRank) private var openGrubRank
+    @Environment(\.socialRequest) private var request
+    @State private var sousRemakes: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.large) {
@@ -20,13 +22,18 @@ struct ProfileCookingContent: View {
     /// every ranked cook (Nov 18, 2026). Counts are verified local data, never cloud estimates.
     private var cookingSnapshot: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: SGTheme.Space.small) {
                 KitchenStatistic(count: snapshot.dishCount, title: "Dishes Ranked", identifier: "profile-dish-count", hint: "Opens Grub Rank") { openGrubRank(.dishes) }
-                    .frame(maxWidth: .infinity).padding(.trailing, SGTheme.Space.small)
                 KitchenStatistic(count: snapshot.rankedEntryCount, title: "Cooks Ranked", identifier: "profile-entry-count", hint: "Opens Grub Rank") { openGrubRank(.cooks) }
-                    .frame(maxWidth: .infinity)
                 // Third tile only when Sous Chefs have remade your cooking (hidden at zero).
-                SousRemakesLabel(scope: .mine, style: .tile)
+                if let sousRemakes, sousRemakes > 0 {
+                    KitchenStatistic(count: sousRemakes, title: sousRemakes == 1 ? "Sous Remake" : "Sous Remakes", identifier: "sous-remakes",
+                                     hint: "Times Sous Chefs cooked their own version of your Dishes and Recipes")
+                }
+            }
+            .task { sousRemakes = await SousRemakeCount.load(.mine, request: request) }
+            .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in
+                SousRemakeCache.clear(); Task { sousRemakes = await SousRemakeCount.load(.mine, request: request) }
             }
             if let last = snapshot.lastCookedAt {
                 Text("Last cooked \(last.formatted(date: .abbreviated, time: .omitted))")

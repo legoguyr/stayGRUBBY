@@ -41,6 +41,9 @@ struct RecipeEditor: View {
     @State private var ordering: RecipeOrderingKind?
     @State private var allergenSelection: RecipeAllergenSelection?
     @State private var choosingDiet = false
+    @State private var choosingSource = false
+    /// What the Source editor is showing; written to the Recipe only when it closes, so a link isn't rewritten mid-typing.
+    @State private var source: DishSourceDraft?
     /// Tag a Sous Chef in this Recipe. `savedTags` is nil until the current tags are known, so an unloaded list
     /// never removes anyone.
     @State private var tags = Set<UUID>()
@@ -149,7 +152,8 @@ struct RecipeEditor: View {
                 }
                 ingredientEntry.forget(corrected.id)
             }
-        }.sheet(isPresented: $choosingDiet) { DietarySelector(selection: $content.dietTags, dietOnly: true) }
+        }.sheet(isPresented: $choosingSource, onDismiss: { RecipeSource.apply(source, to: &content) }) { DishSourceEditor(source: $source, subject: "Recipe") }
+        .sheet(isPresented: $choosingDiet) { DietarySelector(selection: $content.dietTags, dietOnly: true) }
         .sheet(isPresented: $choosingCuisine) {
             CuisinePicker(selection: Binding(get: { content.cuisine.flatMap { CuisineCatalog.resolve($0) } }, set: { content.cuisine = $0?.label }))
         }.sheet(item: $bulkSection) { target in
@@ -295,25 +299,19 @@ struct RecipeEditor: View {
             DisclosureGroup("Details & source") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     Picker("Course", selection: optional(\.course)) { Text("None").tag(""); ForEach(DishCategory.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) } }
-                    Button { choosingCuisine = true } label: {
-                        HStack { Text("Cuisine"); Spacer(); Text(content.cuisine ?? "None").foregroundStyle(.secondary); Image(systemName: "chevron.right") }
-                    }.frame(minHeight: 44).accessibilityIdentifier("recipe-cuisine")
-                    Button { choosingDiet = true } label: {
-                        HStack {
-                            Text("Diet")
-                            Spacer()
-                            Text(content.dietTags.isEmpty ? "None" : CookingProductOptions.diets.filter(content.dietTags.contains).map(\.label).joined(separator: ", "))
-                                .foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-                            Image(systemName: "chevron.right")
-                        }
-                    }.frame(minHeight: 44).accessibilityIdentifier("recipe-diet")
+                    SGDetailRow(title: "Cuisine", value: content.cuisine ?? "None") { choosingCuisine = true }.accessibilityIdentifier("recipe-cuisine")
+                    SGDetailRow(title: "Diet", value: CookingProductOptions.diets.filter(content.dietTags.contains).map(\.label).joined(separator: ", ")) { choosingDiet = true }
+                        .accessibilityIdentifier("recipe-diet")
+                    // The same Source choices as a cook (owner request, December 26, 2026).
+                    SGDetailRow(title: "Source", value: RecipeSource.draft(content).map { RecipeSource.summary($0) } ?? "None") {
+                        source = RecipeSource.draft(content); choosingSource = true
+                    }.accessibilityIdentifier("recipe-source")
                     // A copied Recipe always credits its original creator (the server keeps the name too).
                     if creatorLocked, let creator = RecipeSharingPolicy.originalCreator(content) {
                         LabeledContent("Original creator", value: creator).frame(minHeight: 44).accessibilityIdentifier("recipe-original-creator")
                     } else {
                         TextField("Original creator · optional", text: optional(\.originalCreator))
                     }
-                    ManualSourceFields(name: optional(\.source), url: optional(\.externalURL), identifierPrefix: "recipe-source")
                 }.padding(.top, 12)
             }
             DisclosureGroup("Recipe tips") {

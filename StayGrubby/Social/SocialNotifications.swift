@@ -75,8 +75,7 @@ struct SocialNotificationsView: View {
         SGEditorialList {
             if busy && notifications.isEmpty { SGLoadingState(label: "Loading Tickets") }
             if failed {
-                Text("Tickets unavailable. Check your connection and retry.")
-                Button("Retry Tickets") { Task { await load() } }
+                SGLoadFailure("Tickets unavailable. Check your connection and retry.", identifier: "tickets") { Task { await load() } }
             } else if !busy && notifications.isEmpty {
                 SGContentState(title: "You’re all caught up", symbol: "bell", message: "Sous Chef requests and cooking activity appear here.")
             }
@@ -100,7 +99,7 @@ struct SocialNotificationsView: View {
                 }
                 }
             }
-            if hasMore { Button("Load more Tickets") { Task { await load(more: true) } }.disabled(busy) }
+            if hasMore { SGLoadMore(loading: busy, identifier: "tickets-more") { Task { await load(more: true) } } }
         }.navigationTitle("Tickets").navigationBarTitleDisplayMode(.inline)
             .task { await load() }.refreshable { await load() }
             .onSocialRefresh { if !busy { await load() } }

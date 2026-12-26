@@ -87,7 +87,8 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
     }
     @MainActor func testDeclineAddsNoPrivateCooking() throws {
         let app = launch(["--test-light"]); invite(app); app.buttons["shared-decline"].tap()
-        XCTAssertTrue(app.staticTexts["Invitation declined. Nothing was added to your cooking history."].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Tag declined"].waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Nothing was added to your cooking history."].exists)
         app.tabBars.buttons["Grub Rank"].tap(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Lemon Chicken Together"].exists)
         // Nothing was ranked, so Rank a Dish offers no existing Dish to add a cook to.
@@ -143,9 +144,10 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         for _ in 0..<6 { if participants.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(participants.waitForExistence(timeout: 8))
         XCTAssertTrue(participants.label.contains("Cooked with Friendly Cook"), participants.label); participants.tap()
-        XCTAssertTrue(app.staticTexts["Invited"].waitForExistence(timeout: 8))
-        app.buttons["Remove invitation for Friendly Cook"].tap()
-        XCTAssertTrue(app.staticTexts["Removed"].waitForExistence(timeout: 8))
+        // The names open a menu: their Kitchen, or taking back an invitation they haven't answered.
+        let removal = app.buttons["Remove invitation for Friendly Cook"]
+        XCTAssertTrue(removal.waitForExistence(timeout: 8)); removal.tap()
+        XCTAssertTrue(participants.waitForNonExistence(timeout: 8), "A removed Sous Chef leaves the line")
     }
     @MainActor func testFriendRequestNotificationRoutesToRecipientActions() throws {
         let app = launch(["--test-light"]); notifications(app)

@@ -293,7 +293,7 @@ Each part owns one record and is built by generalizing existing components (AGEN
 | Part | Built from | Used by |
 | --- | --- | --- |
 | `DishIdentityHeader` — name, cook name, score, rank | `SGEyebrow`, `ScoreBadge` | Dish Detail |
-| `DishCooksSection` — cooks with name, rank, gated score, date; Cook Again | `CookVersionIdentity`, `sgPhotoFrame(.compactThumbnail)` | Dish Detail, the Recipe face |
+| `DishCooksSection` — cooks with name, rank, gated score, date; Cook Again | `SGCookRow` | Dish Detail, the Recipe face |
 | `DishRecipeRow` — "View Recipe" (or Add Recipe: Paste / Add Manually) plus the cook's "Recipe used" revision when it differs | `RecipeInlineAction`, `RecipeSnapshotView` | Dish Detail |
 | `CookName` — display-name resolver; the name is edited in Edit Cook | `CookingAttempt.meaningfulVersionLabel` | Every place in §4.2 |
 | `DishEditMenuItems` — Edit Dish, then Edit Recipe (owner's Recipe) or Add Recipe (no Recipe yet) | Dish page ⋯ (both tabs), own post on The Pass ⋯ | December 13, 2026: one edit group wherever a Dish is edited |

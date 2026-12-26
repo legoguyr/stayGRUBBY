@@ -244,7 +244,7 @@ Goal: one short screen recording, under 2 minutes, attached in App Review notes.
    - The Pass → B's post → ⋯ → **Report post** → choose a reason → Send.
    - Open the comment → ⋯ → **Report comment** → Send.
    - Open the attached Recipe → ⋯ → **Report Recipe** → Send.
-   - B's post → ⋯ → **Block account** → confirm. B's content disappears. Also show My Kitchen › Sous Chefs → Blocked Accounts.
+   - B's post → ⋯ → **Block** → **Block Person**. B's content disappears. Also show My Kitchen › Sous Chefs → Blocked Accounts.
    - My Kitchen → Settings → Account & Sync → **Delete account…** → confirm → Apple re-authorization → back at the welcome screen.
 5. **Cleanup:**
    - Delete account B in the app too.

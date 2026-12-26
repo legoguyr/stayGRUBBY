@@ -55,8 +55,7 @@ struct FriendsView: View {
                 }
                 if loading && page.people.isEmpty { SGLoadingState(label: "Loading people") }
                 if let error {
-                    Text(error).foregroundStyle(.secondary).accessibilityIdentifier("friends-error")
-                    Button("Retry") { revision += 1 }
+                    SGLoadFailure(error, identifier: "friends") { revision += 1 }
                 }
                 if !loading && error == nil && page.people.isEmpty {
                     if section == .search, let handle = searchHandle {
@@ -70,14 +69,10 @@ struct FriendsView: View {
                     if section == .friends { Button("Find Sous Chefs") { section = .search }.accessibilityIdentifier("friends-find") }
                 }
                 ForEach(page.people) { person in
-                    Button { selectedPerson = person } label: {
-                        HStack {
-                            SocialPersonLabel(person: person, detail: person.relationship.label)
-                            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        }.padding(.vertical, SGTheme.Space.xSmall)
-                    }.accessibilityIdentifier("friend-person-\(person.username)")
+                    SousChefRow(person: person, identifier: "friend-person-\(person.username)", actionIdentifier: { "friend-row-\($0)-\(person.username)" },
+                                open: { selectedPerson = person }) { _, latest in update(person, to: latest) }
                 }
-                if page.nextCursor != nil { Button("Load more people") { Task { await load(more: true) } }.disabled(loading) }
+                if page.nextCursor != nil { SGLoadMore(loading: loading, identifier: "friends-more") { Task { await load(more: true) } } }
             }
         }
         .navigationTitle(administrative?.title ?? "Sous Chefs").navigationBarTitleDisplayMode(.inline).toolbar(.visible, for: .navigationBar)
@@ -89,15 +84,15 @@ struct FriendsView: View {
             if section == .search { do { try await Task.sleep(for: .milliseconds(300)) } catch { return } }
             await load()
         }
-        .sheet(item: $selectedPerson, onDismiss: { revision += 1 }) { person in
-            NavigationStack {
-                FriendProfileView(person: person) { revision += 1 }
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { selectedPerson = nil } } }
-            }
-        }
+        .personSheet($selectedPerson) { revision += 1 }
         .sheet(isPresented: $editingIdentity) {
             if let identity { SocialIdentityEditor(identity: identity) { self.identity = $0; revision += 1 } }
         }
+    }
+    /// Answered requests leave the list; elsewhere the row shows where things now stand.
+    private func update(_ person: SocialPerson, to latest: SocialPerson?) {
+        guard section != .incoming, let latest, let index = page.people.firstIndex(where: { $0.id == person.id }) else { revision += 1; return }
+        page.people[index].relationship = latest.relationship
     }
     private func load(more: Bool = false) async {
         guard let request else { error = "Connect your account to use Sous Chefs."; return }
@@ -130,7 +125,8 @@ struct FriendProfileView: View {
     @State private var busy = false
     @State private var error = false
     @State private var unavailable = false
-    @State private var confirmation: String?
+    @State private var removing = false
+    @State private var blocking = false
     @State private var socialRoute: SocialPostRoute?
     /// Pushed from the page, not from inside it, so a refresh never closes the list.
     @State private var showingSousChefs = false
@@ -147,17 +143,18 @@ struct FriendProfileView: View {
                     Button { showingSousChefs = true } label: { KitchenSousChefsLabel(count: kitchen.sousChefCount) }
                         .buttonStyle(.plain).accessibilityIdentifier("kitchen-sous-chefs-open")
                 }
-                relationship.disabled(busy)
+                // Already Sous Chefs: nothing here, like My Kitchen (Remove Sous Chef is in the ••• menu).
+                if person.relationship != .friends {
+                    SousChefButton(person: person, changed: { action, _ in await connected(action) }, failed: { await refresh() })
+                        .disabled(busy).padding(.top, SGTheme.Space.small)
+                }
             }
         } content: {
             if !unavailable {
                 if let kitchen { SharedKitchenContent(person: person, kitchen: kitchen) { socialRoute = .post($0) } }
                 else if closed && person.relationship != .blocked { SGLockedKitchenNotice(person: person) }
                 else if kitchenFailed {
-                    VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                        Text("Couldn’t load this Kitchen. Check your connection and retry.").foregroundStyle(.secondary)
-                        Button("Retry") { Task { await refresh() } }.buttonStyle(SGButtonStyle())
-                    }.accessibilityIdentifier("shared-kitchen-error")
+                    SGLoadFailure("Couldn’t load this Kitchen. Check your connection and retry.", identifier: "shared-kitchen") { Task { await refresh() } }
                 } else if person.relationship != .blocked { SGLoadingState(label: "Loading Kitchen") }
                 if kitchen != nil { KitchenSharedContent(personID: person.id, open: { socialRoute = .post($0) }) { EmptyView() } }
                 if person.relationship != .blocked {
@@ -166,10 +163,7 @@ struct FriendProfileView: View {
                 }
             }
             if error {
-                VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                    Text("This action couldn’t complete. Refresh to check the latest relationship.").accessibilityIdentifier("friend-action-error")
-                    Button("Refresh profile") { Task { await refresh() } }.buttonStyle(SGButtonStyle())
-                }
+                SGLoadFailure("That didn’t go through. Check your connection and retry.", identifier: "friend-action") { Task { await refresh() } }
             }
         }
         .navigationTitle("Kitchen").navigationBarTitleDisplayMode(.inline)
@@ -177,8 +171,8 @@ struct FriendProfileView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 if person.relationship != .blocked && !unavailable {
                 Menu {
-                    if person.relationship == .friends { Button("Remove Sous Chef", role: .destructive) { confirmation = "remove" } }
-                    if person.relationship != .blocked { Button("Block", role: .destructive) { confirmation = "block" } }
+                    if person.relationship == .friends { Button("Remove Sous Chef", systemImage: "person.badge.minus", role: .destructive) { removing = true } }
+                    BlockPersonButton { blocking = true }
                 } label: { SGToolbarIcon(symbol: "ellipsis") }
                     .sgUtilityTint()
                     .accessibilityLabel("Sous Chef actions").accessibilityIdentifier("friend-profile-actions")
@@ -192,30 +186,10 @@ struct FriendProfileView: View {
         .onSocialRefresh { if !busy && person.relationship != .blocked { await refresh() } }
         .onChange(of: phase) { _, next in generation = UUID(); unavailable = true; if next == .active { Task { await refresh() } } }
         .onDisappear { generation = UUID() }
-        .confirmationDialog(confirmation == "block" ? "Block this person?" : "Remove this Sous Chef?", isPresented: Binding(get: { confirmation != nil }, set: { if !$0 { confirmation = nil } }), titleVisibility: .visible) {
-            Button(confirmation == "block" ? "Block Person" : "Remove Sous Chef", role: .destructive) {
-                let action = confirmation ?? "remove"; confirmation = nil; Task { await mutate(action) }
-            }
+        .confirmationDialog("Remove this Sous Chef?", isPresented: $removing, titleVisibility: .visible) {
+            Button("Remove Sous Chef", role: .destructive) { Task { await remove() } }
         } message: { Text("This changes your social relationship only. Private cooking and rankings are unchanged.") }
-    }
-    /// Already Sous Chefs: nothing here, like My Kitchen (Remove Sous Chef is in the ••• menu).
-    private var relationship: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: SGTheme.Space.small) { relationshipActions }
-            VStack(spacing: SGTheme.Space.small) { relationshipActions }
-        }.padding(.top, person.relationship == .friends ? 0 : SGTheme.Space.small)
-    }
-    @ViewBuilder private var relationshipActions: some View {
-        switch person.relationship {
-        case .none: action("Add Sous Chef", "request")
-        case .incoming: action("Accept Request", "accept"); action("Decline Request", "decline")
-        case .outgoing: action("Cancel Request", "cancel")
-        case .friends: EmptyView()
-        case .blocked: action("Unblock", "unblock")
-        }
-    }
-    private func action(_ title: String, _ action: String) -> some View {
-        Button(title) { Task { await mutate(action) } }.buttonStyle(SGButtonStyle(prominent: ["request", "accept"].contains(action))).accessibilityIdentifier("friend-action-\(action)")
+        .blockPerson(person, isPresented: $blocking, confirms: false) { onChange(); dismiss() }
     }
     private func refresh() async {
         guard let request else { unavailable = true; return }; let token = UUID(); generation = token
@@ -238,15 +212,18 @@ struct FriendProfileView: View {
             if closed { kitchen = nil } // A connection problem keeps what was already shown.
         }
     }
-    private func mutate(_ action: String) async {
+    /// After Request, Accept, Decline, Cancel Request or Unblock.
+    private func connected(_ action: String) async {
+        onChange()
+        if ["unblock", "decline", "cancel"].contains(action) { dismiss() } else { await refresh() }
+    }
+    private func remove() async {
         guard let request else { return }; busy = true; error = false
         defer { busy = false }
         do {
-            _ = try await request("social_people", action, .init(peerID: person.id))
+            _ = try await request("social_people", "remove", .init(peerID: person.id))
             NotificationCenter.default.post(name: .socialContentChanged, object: nil)
-            onChange()
-            if ["block", "unblock", "remove", "decline", "cancel"].contains(action) { dismiss() }
-            else { await refresh() }
+            onChange(); dismiss()
         } catch is CancellationError { } catch { self.error = true; await refresh() }
     }
 }

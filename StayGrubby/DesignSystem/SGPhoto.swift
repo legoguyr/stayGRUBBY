@@ -62,8 +62,23 @@ private struct SGPhotoFrameModifier: ViewModifier {
                 .overlay { content }
                 .clipShape(shape)
         } else {
+            // Every hero ends in the same quiet fade into its page.
             content.frame(maxWidth: .infinity).frame(height: SGTheme.Size.heroHeight).clipShape(shape)
+                .overlay { SGHeroFade() }
         }
+    }
+}
+
+/// Lightweight semantic fade connecting hero media to its surrounding page.
+struct SGHeroFade: View {
+    var body: some View {
+        LinearGradient(stops: [
+            .init(color: SGTheme.ColorToken.background.opacity(0), location: 0),
+            .init(color: SGTheme.ColorToken.background.opacity(0), location: 0.55),
+            .init(color: SGTheme.ColorToken.background.opacity(0.35), location: 0.78),
+            .init(color: SGTheme.ColorToken.background, location: 1)
+        ], startPoint: .top, endPoint: .bottom)
+        .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 

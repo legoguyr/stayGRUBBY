@@ -89,6 +89,7 @@ struct DishCooksSection: View {
     var revisions: [UUID: Int] = [:]
     var cookAgain: (() -> Void)? = nil
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.scoreUnlockState) private var scores
 
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
@@ -134,30 +135,14 @@ struct DishCooksSection: View {
     }
 
     private func row(_ cook: CookingAttempt, rank: Int, current: Bool, tags: [String]) -> some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            HStack(spacing: SGTheme.Space.small) {
-                // Every row keeps the thumbnail column (placeholder without a photo) so the journal aligns.
-                DishPhoto(media: cook.primaryImage, thumbnail: true, name: cook.meaningfulVersionLabel ?? cook.dish?.name ?? "Dish")
-                    .sgPhotoFrame(.compactThumbnail)
-                if !textSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 2) {
-                        CookVersionIdentity(cook: cook)
-                        CookTags(tags: tags)
-                    }
-                }
-                Spacer(minLength: 0)
-                Text("#\(rank)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                if let item = cook.rankedItem { ScoreBadge(score: item.score) }
-                Image(systemName: current ? "checkmark.circle.fill" : "chevron.right")
-                    .foregroundStyle(current ? SGTheme.ColorToken.accent : .secondary)
-            }
-            if textSize.isAccessibilitySize { CookVersionIdentity(cook: cook); CookTags(tags: tags) }
-        }
-        .padding(.vertical, SGTheme.Space.small).contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(([cook.meaningfulVersionLabel.map { "\($0), cook of \(dish.name)" } ?? dish.name, "rank \(rank)"] + tags).joined(separator: ", "))
-        .accessibilityIdentifier("version-row-\(cook.id)")
-        .accessibilityHint(current ? "Current cook" : "Opens this cook")
+        // Every row keeps the thumbnail column (placeholder without a photo) so the journal aligns.
+        SGCookRow(photo: .cook(cook.primaryImage), title: cook.meaningfulVersionLabel,
+                  detail: cook.cookedAt?.formatted(date: .abbreviated, time: .omitted) ?? "Date unknown", tags: tags, rank: rank,
+                  score: cook.rankedItem.map { .gated(scores.scoreText($0.score)) } ?? .hidden, mark: current ? .current : .opens)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(([cook.meaningfulVersionLabel.map { "\($0), cook of \(dish.name)" } ?? dish.name, "rank \(rank)"] + tags).joined(separator: ", "))
+            .accessibilityIdentifier("version-row-\(cook.id)")
+            .accessibilityHint(current ? "Current cook" : "Opens this cook")
     }
 }
 
@@ -229,15 +214,20 @@ struct DishActions: View {
     var addRecipe: (() -> Void)? = nil
     var body: some View {
         Menu {
-            // Edit Dish opens the cook form (its *This Dish* section, then the shown cook).
-            DishEditMenuItems(editDish: editCook, editRecipe: editRecipe, addRecipe: addRecipe)
-            Button("Re-rank", systemImage: "arrow.triangle.2.circlepath", action: rerank).accessibilityIdentifier("detail-rerank")
-            if let shareWithSousChefs { Button("Post to The Pass", systemImage: "person.2", action: shareWithSousChefs).accessibilityIdentifier("share-with-friends") }
-            Button("Edit Private Notes", systemImage: "lock", action: editDishText).accessibilityIdentifier("dish-text-edit")
-            if let editCollections { Button(DishVariationCopy.plural, systemImage: DishVariationCopy.symbol, action: editCollections).accessibilityIdentifier("dish-collections-edit") }
-            if let combine { Button("Combine with Other Dishes", systemImage: "arrow.triangle.merge", action: combine).accessibilityIdentifier("dish-combine") }
-            if let separateCooks { Button("Separate Cooks", systemImage: "square.split.2x1", action: separateCooks).accessibilityIdentifier("cook-separate") }
-            Button("Delete Cook", systemImage: "trash", role: .destructive, action: delete)
+            SGActionMenuItems {
+                // Edit Dish opens the cook form (its *This Dish* section, then the shown cook).
+                DishEditMenuItems(editDish: editCook, editRecipe: editRecipe, addRecipe: addRecipe)
+                Button("Edit Private Notes", systemImage: "lock", action: editDishText).accessibilityIdentifier("dish-text-edit")
+            } share: {
+                if let shareWithSousChefs { Button("Post to The Pass", systemImage: "person.2", action: shareWithSousChefs).accessibilityIdentifier("share-with-friends") }
+            } organize: {
+                Button("Re-rank", systemImage: "arrow.triangle.2.circlepath", action: rerank).accessibilityIdentifier("detail-rerank")
+                if let editCollections { Button(DishVariationCopy.plural, systemImage: DishVariationCopy.symbol, action: editCollections).accessibilityIdentifier("dish-collections-edit") }
+                if let combine { Button("Combine with Other Dishes", systemImage: "arrow.triangle.merge", action: combine).accessibilityIdentifier("dish-combine") }
+                if let separateCooks { Button("Separate Cooks", systemImage: "square.split.2x1", action: separateCooks).accessibilityIdentifier("cook-separate") }
+            } remove: {
+                Button("Delete Cook", systemImage: "trash", role: .destructive, action: delete)
+            }
         } label: { SGToolbarIcon(symbol: "ellipsis") }
             .sgUtilityTint()
             .accessibilityLabel("More cook actions").accessibilityIdentifier("cook-more-actions")

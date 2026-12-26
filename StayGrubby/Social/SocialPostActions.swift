@@ -35,8 +35,6 @@ struct SocialPostActions: View {
     @Environment(\.accountContentCache) private var cache
     @State private var reporting = false
     @State private var blocking = false
-    @State private var failed = false
-    @State private var blocked = false
     private func openEditor() {
         if let cook = try? PublicDescriptionSync.attempt(owning: post, in: context) { editingCook = cook } else { editing = true }
     }
@@ -63,24 +61,32 @@ struct SocialPostActions: View {
     }
     var body: some View {
         Menu {
-            if post.published && post.moderationState == "active" {
-                SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link")
-                Button("Send to Sous Chefs", systemImage: "person.crop.circle.badge.checkmark") { sending = .post(post.id) }.accessibilityIdentifier("post-send-friend")
-            }
-            if post.isAuthor {
-                if post.published && post.moderationState == "active" {
+            let active = post.published && post.moderationState == "active"
+            let attached = post.recipeID != nil || post.recipeAttachmentPresent == true
+            SGActionMenuItems {
+                if post.isAuthor && active {
                     // The same Edit Dish / Edit Recipe (or Add Recipe) group as the Dish page's ⋯.
-                    let attached = post.recipeID != nil || post.recipeAttachmentPresent == true
                     DishEditMenuItems(editDish: { openEditor() },
                                       editRecipe: post.recipeID != nil ? { Task { await editRecipe() } } : nil,
                                       addRecipe: !attached && post.sourceAttemptID != nil ? { Task { await addRecipe() } } : nil,
                                       dishIdentifier: "post-edit-\(post.id)", recipeIdentifier: "post-recipe-edit")
-                    if attached { Button("Recipe Sharing", systemImage: "book") { sharingRecipe = true }.accessibilityIdentifier("post-recipe-sharing") }
                 }
-                Button("Delete Post", systemImage: "trash", role: .destructive, action: delete).accessibilityIdentifier("feed-delete-\(post.id)")
-            } else {
-                Button("Report post", systemImage: "flag") { reporting = true }.accessibilityIdentifier("social-report-post")
-                Button("Block account", systemImage: "person.crop.circle.badge.xmark", role: .destructive) { blocking = true }
+            } share: {
+                if active {
+                    SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link")
+                    SendToSousChefsButton(identifier: "post-send-friend") { sending = .post(post.id) }
+                }
+            } organize: {
+                if post.isAuthor && active && attached {
+                    Button("Recipe Sharing", systemImage: "book") { sharingRecipe = true }.accessibilityIdentifier("post-recipe-sharing")
+                }
+            } remove: {
+                if post.isAuthor {
+                    Button("Delete Post", systemImage: "trash", role: .destructive, action: delete).accessibilityIdentifier("feed-delete-\(post.id)")
+                } else {
+                    Button("Report Post", systemImage: "flag") { reporting = true }.accessibilityIdentifier("social-report-post")
+                    BlockPersonButton { blocking = true }
+                }
             }
         } label: {
             SGToolbarIcon(symbol: "ellipsis")
@@ -102,20 +108,7 @@ struct SocialPostActions: View {
                 Text("This cook isn’t on this iPhone yet, or the Recipe couldn’t be opened. Check your connection and try again.")
             }
             .sheet(isPresented: $reporting) { SocialReportEditor(kind: "post", targetID: post.id, close: { reporting = false }) }
-            .confirmationDialog("Block this account?", isPresented: $blocking, titleVisibility: .visible) {
-                Button("Block account", role: .destructive) { Task { await block() } }
-            } message: { Text("Their posts will no longer be available to you. Your private cooking is unchanged.") }
-            .alert("Couldn’t block account", isPresented: $failed) { Button("OK", role: .cancel) {} } message: { Text("Check your connection and try again.") }
-            .alert("Account blocked", isPresented: $blocked) {
-                Button("OK", role: .cancel) { NotificationCenter.default.post(name: .socialContentChanged, object: nil) }
-            } message: { Text("You won’t see \(post.author.displayName)’s posts, and they can’t see what you share. Unblock anytime in Settings › Blocked Accounts.") }
-    }
-    private func block() async {
-        guard let request else { return }
-        // The refresh that hides their content runs when the confirmation closes, so the card isn't
-        // removed out from under the alert.
-        do { _ = try await request("social_people", "block", .init(peerID: post.author.id)); blocked = true }
-        catch is CancellationError {} catch { failed = true }
+            .blockPerson(post.author, isPresented: $blocking)
     }
 }
 

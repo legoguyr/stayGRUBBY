@@ -11,6 +11,7 @@ struct SGPhotoViewerItem: Identifiable {
     let source: Source
     let label: String
     static func local(_ media: CookingMedia, label: String) -> Self { .init(id: media.id.uuidString, source: .local(media), label: label) }
+    static func image(_ image: UIImage, label: String) -> Self { .init(id: "image", source: .image(image), label: label) }
     static func post(_ path: String, label: String) -> Self { .init(id: path, source: .post(path: path), label: label) }
 }
 

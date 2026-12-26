@@ -40,8 +40,8 @@ struct RecipeHistoryView: View {
                         }.frame(minHeight: 44)
                     }.accessibilityIdentifier("recipe-version-\(version.revision)")
                 }
-                if more { Button(loading ? "Loading…" : "Load More") { Task { await load() } }.disabled(loading) }
-                if failed { Text("Couldn’t load Recipe History. Your Recipe is unchanged."); Button("Retry") { Task { await load() } } }
+                if failed { SGLoadFailure("Couldn’t load Recipe History. Your Recipe is unchanged.", identifier: "recipe-history") { Task { await load() } } }
+                else if more { SGLoadMore(loading: loading, identifier: "recipe-history-more") { Task { await load() } } }
             }.navigationTitle("Recipe History")
                 .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
                 .task { await load() }
@@ -71,26 +71,27 @@ private struct RecipeVersionReader: View {
     @State private var busy = false
     @State private var confirming = false
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: SGTheme.Space.large) {
-                if let content {
-                    RecipePhoto(id: content.photoID, name: content.title).sgPhotoFrame(.hero)
-                    Text(content.title).font(SGTheme.TypeRole.hero)
-                    if let text = content.description { Text(text) }
-                    RecipeReadingBody(content: content)
-                    if version != recipe.revision { Button("Restore as Current Revision") { confirming = true }.buttonStyle(SGButtonStyle(prominent: true)).disabled(busy).accessibilityIdentifier("recipe-restore") }
-                    Text("Restoring creates a new current revision. Earlier revisions and cooked snapshots stay unchanged.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
-                } else if !failed { ProgressView() }
-                if failed { Text("This revision is unavailable or the Recipe changed. Close Recipe History and refresh before retrying.") }
-            }.padding(SGTheme.Space.readingMargin)
-        }.background(SGTheme.ColorToken.background).navigationTitle("Revision \(version)")
-            .task {
-                guard let request else { failed = true; return }
-                do { content = try JSONDecoder().decode(RecipeRevisionContent.self, from: await request("recipes", "revision", .init(expectedRevision: version, recipeID: recipe.id))).content } catch { failed = true }
-            }
+        FoodPage {
+            if let content {
+                RecipeCopyPage(content: content, note: version == recipe.revision ? "This is the current revision." : "Revision \(version) of this Recipe. The current one is revision \(recipe.revision).") {
+                    if version != recipe.revision {
+                        Button { confirming = true } label: { Label("Restore as Current Revision", systemImage: "clock.arrow.circlepath").frame(maxWidth: .infinity) }
+                            .buttonStyle(SGButtonStyle(prominent: true)).disabled(busy).accessibilityIdentifier("recipe-restore")
+                        Text("Restoring creates a new current revision. Earlier revisions and cooked snapshots stay unchanged.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                    }
+                } footer: { EmptyView() }
+            } else if !failed { SGLoadingState(label: "Loading this revision") }
+            if failed { SGLoadFailure("This revision is unavailable or the Recipe changed. Close Recipe History and refresh before retrying.", identifier: "recipe-revision") { Task { await load() } } }
+        }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
+            .task { await load() }
             .confirmationDialog("Restore Revision \(version)?", isPresented: $confirming, titleVisibility: .visible) {
                 Button("Create New Current Revision") { Task { await restore() } }
             }
+    }
+    private func load() async {
+        guard let request else { failed = true; return }; failed = false
+        do { content = try JSONDecoder().decode(RecipeRevisionContent.self, from: await request("recipes", "revision", .init(expectedRevision: version, recipeID: recipe.id))).content }
+        catch is CancellationError {} catch { failed = true }
     }
     private func restore() async {
         guard let request else { return }; busy = true; defer { busy = false }

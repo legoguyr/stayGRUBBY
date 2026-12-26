@@ -119,9 +119,7 @@ struct ModerationQueueView: View {
                             .accessibilityIdentifier("moderation-report-\(report.id.uuidString)")
                     }
                     if hasMore {
-                        Button { Task { await loadMore() } } label: {
-                            if loadingMore { ProgressView().frame(maxWidth: .infinity) } else { Text("Load More").frame(maxWidth: .infinity) }
-                        }.disabled(loadingMore).accessibilityIdentifier("moderation-load-more")
+                        SGLoadMore(loading: loadingMore, identifier: "moderation-load-more") { Task { await loadMore() } }
                     }
                 } footer: {
                     if let failure { Text(failure).foregroundStyle(SGTheme.ColorToken.destructive) }

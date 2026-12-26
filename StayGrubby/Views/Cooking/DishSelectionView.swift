@@ -91,23 +91,11 @@ struct DishPickerRow: View {
     let dish: Dish
     let accessory: Accessory
     var body: some View {
-        HStack(spacing: SGTheme.Space.small) {
-            DishPhoto(media: dish.attempts.sorted { $0.sequenceNumber > $1.sequenceNumber }.compactMap(\.primaryImage).first,
-                      thumbnail: true, name: dish.name)
-                .sgPhotoFrame(.compactThumbnail)
-            VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                Text(dish.name).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).fixedSize(horizontal: false, vertical: true)
-                Text(dish.attempts.isEmpty ? "Not cooked yet" : dish.attempts.count == 1 ? "1 cook" : "\(dish.attempts.count) cooks")
-                    .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-            }.frame(maxWidth: .infinity, alignment: .leading)
-            switch accessory {
-            case .disclosure: Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
-            case .check(let on):
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title3)
-                    .foregroundStyle(on ? SGTheme.ColorToken.accent : .secondary).accessibilityHidden(true)
-            }
-        }
-        .frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+        SGCookRow(photo: .cook(dish.attempts.sorted { $0.sequenceNumber > $1.sequenceNumber }.compactMap(\.primaryImage).first), title: dish.name,
+                  detail: dish.attempts.isEmpty ? "Not cooked yet" : dish.attempts.count == 1 ? "1 cook" : "\(dish.attempts.count) cooks", mark: mark)
         .accessibilityElement(children: .combine)
+    }
+    private var mark: SGRowMark.Kind {
+        switch accessory { case .disclosure: .opens; case .check(let on): .picked(on) }
     }
 }

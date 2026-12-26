@@ -86,14 +86,13 @@ nonisolated struct SocialCookingClaim: Codable, Identifiable, Sendable {
         var value = metadata.draft()
         if let recipeSnapshot {
             value.cuisine = recipeSnapshot.cuisine.flatMap { CuisineCatalog.resolve($0) } ?? value.cuisine
-            var sourceDraft = DishSourceDraft()
-            if let url = recipeSnapshot.externalURL {
-                sourceDraft.type = .onlineRecipe; sourceDraft.onlineURL = url
-                sourceDraft.onlineWebsite = recipeSnapshot.source ?? URL(string: url)?.host ?? ""
-                sourceDraft.onlineRecipeName = recipeSnapshot.title
-                value.source = sourceDraft
-            } else if let source = recipeSnapshot.source {
-                sourceDraft.type = .other; sourceDraft.otherName = source; value.source = sourceDraft
+            // The Recipe's Source carries over with its choice. Someone's "My Own" is theirs, not the cook's.
+            if var source = RecipeSource.draft(recipeSnapshot), source.type != .original {
+                if source.type == .onlineRecipe {
+                    if source.onlineWebsite.isEmpty { source.onlineWebsite = URL(string: source.onlineURL)?.host ?? "" }
+                    source.onlineRecipeName = recipeSnapshot.title
+                }
+                value.source = source
             }
             // As written → as made (FOOD_ARCHITECTURE §5): preselect Diet and reviewed Contains for the
             // user to confirm. Possible and Certification are never prefilled.
@@ -128,13 +127,19 @@ nonisolated struct SharedCookingEvent: Codable, Identifiable, Sendable {
         let person: SocialPerson
         let state: String
         var id: UUID { person.id }
+        var stateLabel: String {
+            switch state { case "pending": "Invited"; case "joining": "Reviewing"; case "joined": "Joined"; case "declined": "Declined"; default: "Removed" }
+        }
+        /// An invitation can be taken back until the person has joined.
+        var canRemove: Bool { ["pending", "joining"].contains(state) }
     }
 }
 extension SharedCookingEvent {
-    /// D2: tagged Sous Chefs stay visible on Dish Detail ("Cooked with Alex and Sam").
     /// Declined and removed people are not shown; pending invitations are, to the tagger.
+    var active: [Participant] { participants.filter { !["declined", "removed"].contains($0.state) } }
+    /// D2: tagged Sous Chefs stay visible on Dish Detail ("Cooked with Alex and Sam").
     static func collaboratorLine(_ event: SharedCookingEvent) -> String {
-        let names = event.participants.filter { !["declined", "removed"].contains($0.state) }.map(\.person.displayName)
+        let names = event.active.map(\.person.displayName)
         guard !names.isEmpty else { return "Cooked Together · participants" }
         return "Cooked with " + ListFormatter.localizedString(byJoining: names)
     }

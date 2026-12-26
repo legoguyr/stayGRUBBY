@@ -56,6 +56,8 @@ struct RecipePhoto: View {
     var preview: Data? = nil
     /// The frame this photo fills; a cook-photo fallback in a row thumbnail loads the thumbnail rendition.
     var role: SGPhotoRole = .hero
+    /// Page heroes open the full-screen viewer; rows and links own their tap.
+    private var opensViewer = false
     @Environment(\.socialRequest) private var request
     @Environment(\.socialMedia) private var media
     @Environment(\.accountContentCache) private var cache
@@ -75,7 +77,21 @@ struct RecipePhoto: View {
         }
         return nil
     }
+    init(id: UUID?, dish: Dish? = nil, name: String, cook: CookingAttempt? = nil, exactCookLink: Bool = false,
+         preview: Data? = nil, role: SGPhotoRole = .hero) {
+        self.id = id; self.dish = dish; self.name = name; self.cook = cook
+        self.exactCookLink = exactCookLink; self.preview = preview; self.role = role
+    }
+    func openingViewer() -> RecipePhoto { var copy = self; copy.opensViewer = true; return copy }
+    /// What the viewer shows: the Recipe's own photo already on screen, else the cook photo standing in for it.
+    private var viewerItems: [SGPhotoViewerItem] {
+        if let image { return [.image(image, label: name)] }
+        return fallbackCook?.primaryImage.map { [.local($0, label: name)] } ?? []
+    }
     var body: some View {
+        if opensViewer { photo.sgOpensPhotoViewer { viewerItems } } else { photo }
+    }
+    private var photo: some View {
         Group {
             if let image { Image(uiImage: image).resizable().scaledToFill() }
             else if id != nil && !unavailable { SGPhotoPlaceholder().overlay { ProgressView() } }
@@ -110,29 +126,18 @@ struct RecipePhotoEditor: View {
     @Binding var removed: Bool
     @Binding var assetID: UUID
     @Binding var loading: Bool
-    @State private var selection: PhotosPickerItem?
-    @State private var failed = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             RecipePhoto(id: removed ? nil : id, dish: dish, name: name, cook: cook, exactCookLink: exactCookLink, preview: bytes).frame(height: 200).clipShape(RoundedRectangle(cornerRadius: 16))
             #if DEBUG
             if DebugReviewConfiguration.current.storeID != nil && ProcessInfo.processInfo.arguments.contains("--recipe-photo-review") {
                 Button("Use Test Recipe Photo") { bytes = SocialReview.avatarFixture; assetID = UUID(); removed = false }.accessibilityIdentifier("recipe-photo-fixture")
             }
             #endif
-            PhotosPicker(selection: $selection, matching: .images) { Label(bytes != nil || (!removed && id != nil) ? "Replace Recipe Photo" : "Add Recipe Photo", systemImage: "photo") }.disabled(loading).accessibilityIdentifier("recipe-photo-choose")
-            if bytes != nil || (!removed && id != nil) { Button("Remove Recipe Photo", role: .destructive) { bytes = nil; removed = true; selection = nil }.accessibilityIdentifier("recipe-photo-remove") }
-            if loading { ProgressView("Preparing photo") }
-            if failed { Text("Couldn’t prepare this photo. Try another image.").font(SGTheme.TypeRole.footnote) }
+            SGPhotoControls(hasPhoto: bytes != nil || (!removed && id != nil), chooseIdentifier: "recipe-photo-choose", removeIdentifier: "recipe-photo-remove", loading: $loading,
+                            prepare: { try LocalPhotoStore.prepare(data: $0).displayData },
+                            use: { bytes = $0; assetID = UUID(); removed = false }) { bytes = nil; removed = true }
             Text("Recipe photos stay separate from your cook’s photos.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
-        }.task(id: selection) {
-            guard let selection else { return }
-            loading = true; failed = false; defer { loading = false }
-            do {
-                guard let data = try await selection.loadTransferable(type: Data.self) else { throw LocalPhotoStore.PhotoError.unreadableImage }
-                let prepared = try await Task.detached { try LocalPhotoStore.prepare(data: data) }.value
-                try Task.checkCancellation(); bytes = prepared.displayData; assetID = UUID(); removed = false
-            } catch is CancellationError {} catch { failed = true }
         }
     }
 }

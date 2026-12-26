@@ -67,53 +67,30 @@ struct KitchenSousChefsView: View {
     @State private var page = SharedSousChefsPage(people: [])
     @State private var loading = false
     @State private var error: String?
-    @State private var busy: Set<UUID> = []
     @State private var selected: SocialPerson?
     @State private var generation = UUID()
     var body: some View {
         SGEditorialList {
             if loading && page.people.isEmpty { SGLoadingState(label: "Loading Sous Chefs") }
             if let error {
-                Text(error).foregroundStyle(.secondary).accessibilityIdentifier("kitchen-sous-chefs-error")
-                Button("Retry") { Task { await load() } }
+                SGLoadFailure(error, identifier: "kitchen-sous-chefs") { Task { await load() } }
             } else if !loading && page.people.isEmpty {
                 ContentUnavailableView("No Sous Chefs yet", systemImage: "person.2").accessibilityIdentifier("kitchen-sous-chefs-empty")
             }
             ForEach(page.people) { chef in
-                HStack(spacing: SGTheme.Space.small) {
-                    Button { selected = chef } label: { SocialPersonLabel(person: chef) }
-                        .buttonStyle(.plain).disabled(chef.id == page.selfID)
-                        .accessibilityIdentifier("kitchen-sous-chef-\(chef.username)")
-                    connection(chef)
-                }.padding(.vertical, SGTheme.Space.xSmall)
+                SousChefRow(person: chef, isYou: chef.id == page.selfID, identifier: "kitchen-sous-chef-\(chef.username)",
+                            actionIdentifier: { "kitchen-sous-chef-\($0)-\(chef.username)" }, open: { selected = chef }) { _, latest in
+                    guard let latest, let index = page.people.firstIndex(where: { $0.id == chef.id }) else { await load(); return }
+                    page.people[index].relationship = latest.relationship
+                }
             }
-            if page.nextCursor != nil { Button("Load more people") { Task { await load(more: true) } }.disabled(loading) }
+            if page.nextCursor != nil { SGLoadMore(loading: loading, identifier: "kitchen-sous-chefs-more") { Task { await load(more: true) } } }
         }
         .navigationTitle("Sous Chefs").navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $selected) { chef in FriendProfileView(person: chef) { Task { await load() } } }
         .refreshable { await load() }
         .task { if page.people.isEmpty { await load() } }
-        .onSocialRefresh { if !loading && busy.isEmpty { await load() } }
-    }
-    @ViewBuilder private func connection(_ chef: SocialPerson) -> some View {
-        if chef.id == page.selfID { status("You") }
-        else {
-            switch chef.relationship {
-            case .none: button("Request", "request", chef)
-            case .incoming: button("Accept", "accept", chef)
-            case .outgoing: status("Requested")
-            case .friends: status("Sous Chef")
-            case .blocked: EmptyView()
-            }
-        }
-    }
-    private func status(_ text: String) -> some View {
-        Text(text).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).fixedSize()
-    }
-    private func button(_ title: String, _ action: String, _ chef: SocialPerson) -> some View {
-        Button(title) { Task { await connect(action, chef) } }
-            .buttonStyle(SGButtonStyle(prominent: true)).fixedSize().disabled(busy.contains(chef.id))
-            .accessibilityLabel("\(title) \(chef.displayName)").accessibilityIdentifier("kitchen-sous-chef-\(action)-\(chef.username)")
+        .onSocialRefresh { if !loading { await load() } }
     }
     private func load(more: Bool = false) async {
         guard let request else { error = "Connect your account to see Sous Chefs."; return }
@@ -131,16 +108,5 @@ struct KitchenSousChefsView: View {
             if SharedKitchen.isClosed(error) { page = .init(people: []) }
             self.error = SharedKitchen.isClosed(error) ? "This list isn’t available to you." : "Couldn’t load Sous Chefs. Check your connection and retry."
         }
-    }
-    private func connect(_ action: String, _ chef: SocialPerson) async {
-        guard let request else { return }
-        busy.insert(chef.id); defer { busy.remove(chef.id) }
-        do {
-            let result = try JSONDecoder().decode(SocialPeoplePage.self, from: await request("social_people", action, .init(peerID: chef.id)))
-            guard let latest = result.people.first, let index = page.people.firstIndex(where: { $0.id == chef.id }) else { await load(); return }
-            page.people[index].relationship = latest.relationship; error = nil
-            // A new Sous Chef changes The Pass; a sent request changes nothing you can see yet.
-            if latest.relationship == .friends { NotificationCenter.default.post(name: .socialContentChanged, object: nil) }
-        } catch is CancellationError {} catch { self.error = "This request couldn’t be sent. Check your connection and retry." }
     }
 }
