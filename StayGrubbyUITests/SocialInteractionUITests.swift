@@ -14,6 +14,10 @@ final class SocialInteractionUITests: StayGrubbyUITestCase {
         like.tap()
         let unliked = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Give Hands, like this cook' AND value == '0 Hands'"), object: like)
         XCTAssertEqual(XCTWaiter.wait(for: [unliked], timeout: 5), .completed)
+        // Share sits on the same row as Hands and Comments (December 16, 2026).
+        let share = app.buttons["social-share-20000000-0000-0000-0000-000000000001"]
+        XCTAssertTrue(share.exists && share.isHittable, app.debugDescription)
+        XCTAssertEqual(share.label, "Share Post Link")
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Friends Feed dark"; shot.lifetime = .keepAlways; add(shot)
         app.buttons["social-comments-20000000-0000-0000-0000-000000000001"].tap()
         let body = app.textFields["comment-body"]
