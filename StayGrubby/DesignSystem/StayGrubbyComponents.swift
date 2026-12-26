@@ -94,16 +94,27 @@ struct TagChip: View {
     }
 }
 
+/// The one Source block, on your Dish, a shared post and a Recipe.
 struct SourceSummary: View {
-    let source: DishSource
+    let source: FoodSource
+    /// Set by a host that needs the block to read as one element.
+    var identifier: String? = nil
+    init(source: FoodSource, identifier: String? = nil) { self.source = source; self.identifier = identifier }
+    init(source: DishSource) { self.init(source: FoodSource(source)) }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            Label(source.summary, systemImage: "text.book.closed")
-                .font(SGTheme.TypeRole.headline)
-            // The headline already names the source ("Cookbook · Zahav"); don't repeat that value as a row.
-            ForEach(source.detailRows.filter { !source.summary.hasSuffix(" · \($0.value)") }, id: \.label) { row in
-                LabeledContent(row.label, value: row.value)
-                    .font(SGTheme.TypeRole.body)
+            if let identifier { facts.accessibilityElement(children: .combine).accessibilityIdentifier(identifier) } else { facts }
+            if let link = source.link {
+                Link("Open the original", destination: link).font(SGTheme.TypeRole.body)
+                    .frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("source-link")
+            }
+        }
+    }
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+            Label(source.headline, systemImage: "text.book.closed").font(SGTheme.TypeRole.headline)
+            ForEach(source.rows, id: \.label) { row in
+                LabeledContent(row.label, value: row.value).font(SGTheme.TypeRole.body)
             }
         }
     }
@@ -174,7 +185,7 @@ struct SGCenteredActionLabelStyle: LabelStyle {
     }
 }
 
-/// Lightweight semantic fade connects hero media to its surrounding page.
+/// A cook's hero photo with the shared fade (`SGHeroFade`); shorter when there is no photo.
 struct SGHeroMedia: View {
     let media: CookingMedia?
     let name: String
@@ -191,17 +202,8 @@ struct SGHeroMedia: View {
             .frame(maxWidth: .infinity)
             .frame(height: media == nil ? SGTheme.Size.placeholderHeight : SGTheme.Size.heroHeight)
             .clipShape(RoundedRectangle(cornerRadius: SGPhotoRole.hero.cornerRadius, style: .continuous))
-            .overlay {
-                if media != nil {
-                    LinearGradient(stops: [
-                        .init(color: SGTheme.ColorToken.background.opacity(0), location: 0),
-                        .init(color: SGTheme.ColorToken.background.opacity(0), location: 0.55),
-                        .init(color: SGTheme.ColorToken.background.opacity(0.35), location: 0.78),
-                        .init(color: SGTheme.ColorToken.background, location: 1)
-                    ], startPoint: .top, endPoint: .bottom)
-                    .allowsHitTesting(false).accessibilityHidden(true)
-                }
-            }.accessibilityIdentifier(media == nil ? "hero-placeholder" : "hero-photo")
+            .overlay { if media != nil { SGHeroFade() } }
+            .accessibilityIdentifier(media == nil ? "hero-placeholder" : "hero-photo")
     }
 }
 

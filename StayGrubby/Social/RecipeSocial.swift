@@ -76,11 +76,7 @@ struct RecipeShareChoice: View {
         if let recipe = model.recipe {
             Section {
                 NavigationLink {
-                    ScrollView { VStack(alignment: .leading, spacing: SGTheme.Space.group) {
-                        Text(recipe.content.title).font(SGTheme.TypeRole.title)
-                        if let description = recipe.content.description { Text(description) }
-                        RecipeReadingBody(content: recipe.content)
-                    }.padding(SGTheme.Space.readingMargin) }.navigationTitle("Recipe")
+                    FoodPage { RecipeCopyPage(content: recipe.content) }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
                 } label: {
                     VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
                         Label(recipe.content.title, systemImage: "book.closed").font(SGTheme.TypeRole.headline)
@@ -179,41 +175,36 @@ struct SharedRecipeView: View {
     @State private var busy = false
     @State private var generation = UUID()
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: SGTheme.Space.large) {
-                if let value {
-                    if let photoID = value.content.photoID {
-                        RecipePhoto(id: photoID, name: value.content.title).sgPhotoFrame(.hero)
-                    } else { SocialPhoto(path: value.photoPath).sgPhotoFrame(.hero) }
-                    Text(value.content.title).font(SGTheme.TypeRole.hero).accessibilityIdentifier("shared-recipe-title")
-                    if let description = value.content.description { Text(description).accessibilityIdentifier("shared-recipe-description") }
-                    // The original creator only, never who passed it along (owner decision, December 23, 2026).
-                    if let creator = value.credit { Text("Created by \(creator)").font(SGTheme.TypeRole.body).accessibilityIdentifier("shared-recipe-creator") }
-                    Text("Shared revision \(value.revision). The current Recipe may have changed.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+        FoodPage {
+            if let value {
+                RecipeCopyPage(content: value.content, hero: value.content.photoID == nil ? value.photoPath.map { .post(path: $0) } : nil, identifiers: .shared, credit: value.credit,
+                               note: "Shared revision \(value.revision). The current Recipe may have changed.") {
                     // Connected UI: no in-app copies of another creator's Recipe. Open the current Recipe
                     // (live access check) to save a reference or Rank My Version there.
                     NavigationLink { RecipeDetailView(id: value.recipeID) } label: {
-                        Label("Open Recipe to Save", systemImage: "bookmark").frame(maxWidth: .infinity)
+                        Label("Open Current Recipe", systemImage: "book.closed").frame(maxWidth: .infinity)
                     }.buttonStyle(SGButtonStyle()).disabled(busy).accessibilityIdentifier("shared-recipe-open-current")
-                    RecipeReadingBody(content: value.content)
-                    if let source = value.content.source { Text("Source · \(source)") }
+                } footer: {
                     Text("This link opens this post’s shared revision for Sous Chefs who still have access.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
-
-                } else if !failed { SGLoadingState(label: "Loading shared Recipe") }
-                if failed { Text("Recipe unavailable or sharing has changed. Your saved cooking is unchanged.").accessibilityIdentifier("shared-recipe-unavailable"); Button("Retry") { Task { await load() } }; LinkAuthorRequest(target: .post, id: postID) }
-            }.padding(SGTheme.Space.medium).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
-        }.background(SGTheme.ColorToken.background).navigationTitle("Shared Recipe").navigationBarTitleDisplayMode(.inline)
+                }
+            } else if !failed { SGLoadingState(label: "Loading shared Recipe") }
+            if failed {
+                SGLoadFailure("Recipe unavailable or sharing has changed. Your saved cooking is unchanged.", identifier: "shared-recipe") { Task { await load() } }
+                LinkAuthorRequest(target: .post, id: postID)
+            }
+        }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if let value {
                     RecipeToolbarActions(url: AppRoute.sharedRecipeURL(postID: postID), sendContent: .recipe(value.recipeID), sendTitle: "Send Current Recipe to Sous Chefs", disabled: busy) {
-                            NavigationLink { RecipeDetailView(id: value.recipeID) } label: { Label("Current Recipe", systemImage: "book.closed") }
-                            if !value.isAuthor {
-                                Button("Report Recipe", systemImage: "flag") {
-                                    reportTarget = .init(id: value.recipeID, postID: value.postID, revision: value.revision)
-                                }.accessibilityIdentifier("social-report-recipe")
-                            }
+                    } organize: {
+                        NavigationLink { RecipeDetailView(id: value.recipeID) } label: { Label("Current Recipe", systemImage: "book.closed") }
+                    } remove: {
+                        if !value.isAuthor {
+                            Button("Report Recipe", systemImage: "flag") {
+                                reportTarget = .init(id: value.recipeID, postID: value.postID, revision: value.revision)
+                            }.accessibilityIdentifier("social-report-recipe")
                         }
-
+                    }
                 }
             }
             .recipeReportSheet($reportTarget, reload: load)

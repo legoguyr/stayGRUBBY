@@ -207,14 +207,8 @@ struct SeparateCooksSheet: View {
         let cook = row.wrappedValue.cook
         let lastStaying = !row.wrappedValue.separate && rows.filter { !$0.separate }.count == 1
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            HStack(spacing: SGTheme.Space.small) {
-                DishPhoto(media: cook.primaryImage, thumbnail: true, name: cook.displayName).sgPhotoFrame(.compactThumbnail)
-                VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                    Text(cook.versionTitle.flatMap(CookName.normalized) ?? CookName.fallback(sequence: cook.sequenceNumber)).font(SGTheme.TypeRole.headline)
-                    Text([cook.cookedAt?.formatted(date: .abbreviated, time: .omitted), cook.id == recipeCookID ? "Made from the Recipe" : nil].compactMap { $0 }.joined(separator: " · "))
-                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
+            SGCookRow(photo: .cook(cook.primaryImage), title: cook.versionTitle.flatMap(CookName.normalized) ?? CookName.fallback(sequence: cook.sequenceNumber),
+                      detail: [cook.cookedAt?.formatted(date: .abbreviated, time: .omitted), cook.id == recipeCookID ? "Made from the Recipe" : nil].compactMap { $0 }.joined(separator: " · ")) {
                 Toggle("Separate Dish", isOn: row.separate).labelsHidden().disabled(lastStaying)
                     .accessibilityLabel("Make \(cook.displayName) a separate Dish").accessibilityIdentifier("separate-toggle-\(cook.versionTitle ?? String(cook.sequenceNumber))")
             }

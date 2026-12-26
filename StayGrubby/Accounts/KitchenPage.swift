@@ -35,7 +35,6 @@ struct KitchenSousChefsLabel: View {
 
 /// One Dish or cook as a Kitchen shows it: from the local library (yours) or from a shared post (theirs).
 struct KitchenFood: Identifiable {
-    enum Photo { case cook(CookingMedia?), shared(String?) }
     let id: UUID
     let title: String
     let rank: Int?
@@ -43,7 +42,7 @@ struct KitchenFood: Identifiable {
     /// Your own locked score shows the lock; a post shared without a score shows nothing.
     var showsLock = false
     let dateText: String
-    let photo: Photo
+    let photo: SGCookPhotoSource
     let accessibilityLabel: String
 
     @MainActor init(_ food: ProfileSnapshot.Food) {
@@ -105,7 +104,7 @@ private struct KitchenSignatureTile: View {
     @Environment(\.dynamicTypeSize) private var textSize
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            KitchenFoodPhoto(food: food, role: .tile)
+            SGCookPhoto(photo: food.photo, name: food.title, role: .tile)
                 .overlay(alignment: .topLeading) {
                     if let rank = food.rank {
                         Text("#\(rank)").font(.subheadline.bold()).monospacedDigit()
@@ -121,17 +120,6 @@ private struct KitchenSignatureTile: View {
                 .frame(height: titleHeight > 0 ? titleHeight : nil, alignment: .top)
             if food.scoreText != nil || food.showsLock { SGScore(text: food.scoreText, identifier: "profile-score-\(food.rank ?? 0)") }
         }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-    }
-}
-
-private struct KitchenFoodPhoto: View {
-    let food: KitchenFood
-    let role: SGPhotoRole
-    var body: some View {
-        switch food.photo {
-        case .cook(let media): DishPhoto(media: media, thumbnail: role.usesThumbnailRendition, name: food.title).sgPhotoFrame(role)
-        case .shared(let path): SocialPhoto(path: path).sgPhotoFrame(role)
-        }
     }
 }
 
@@ -173,25 +161,15 @@ struct KitchenStatistic: View {
 struct KitchenRecentCooks: View {
     let foods: [KitchenFood]
     var open: ((UUID) -> Void)? = nil
-    @Environment(\.dynamicTypeSize) private var textSize
     var body: some View {
         if !foods.isEmpty {
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
                 SGSectionHeader(title: "Recent Cooks")
                 ForEach(foods) { food in
                     KitchenFoodLink(food: food, open: open) {
-                        HStack(spacing: SGTheme.Space.small) {
-                            KitchenFoodPhoto(food: food, role: .compactThumbnail)
-                            VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                                Text(food.title).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText)
-                                    .lineLimit(textSize.isAccessibilitySize ? nil : 1)
-                                Text(food.dateText).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                            if let rank = food.rank { Text("#\(rank)").font(SGTheme.TypeRole.secondary).monospacedDigit().foregroundStyle(.secondary) }
-                            if food.scoreText != nil || food.showsLock { SGScore(text: food.scoreText, identifier: "profile-recent-score-\(food.id)") }
-                            Image(systemName: "chevron.right").foregroundStyle(.secondary).accessibilityHidden(true)
-                        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+                        SGCookRow(photo: food.photo, title: food.title, detail: food.dateText, rank: food.rank,
+                                  score: food.scoreText != nil || food.showsLock ? .gated(food.scoreText) : .hidden,
+                                  scoreIdentifier: "profile-recent-score-\(food.id)")
                     }
                     .accessibilityElement(children: .ignore).accessibilityLabel(food.accessibilityLabel)
                     .accessibilityHint(open == nil ? "Opens the Dish" : "Opens shared post details")

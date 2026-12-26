@@ -24,8 +24,7 @@ struct SocialProfilePosts: View {
                 Text("Posted to The Pass").font(SGTheme.TypeRole.title).accessibilityAddTraits(.isHeader)
                 if loading && posts.isEmpty { SGLoadingState(label: "Loading posts") }
                 if failed {
-                    Text("Posts unavailable. Check your connection or refresh.")
-                    Button("Retry posts") { revision += 1 }.accessibilityIdentifier("profile-posts-retry")
+                    SGLoadFailure("Posts unavailable. Check your connection and retry.", identifier: "profile-posts") { revision += 1 }
                 } else if !loading && posts.isEmpty {
                     Text(personID == nil ? "Nothing shared yet. Share a cook with your Sous Chefs when you’re ready." : "No shared posts available to you.").foregroundStyle(.secondary).accessibilityIdentifier("profile-posts-empty")
                 }
@@ -43,7 +42,7 @@ struct SocialProfilePosts: View {
                             .accessibilityIdentifier("profile-post-\(post.id)")
                     }
                 }
-                if more { Button("More posts") { Task { await load(nextPage: true) } }.disabled(loading) }
+                if more { SGLoadMore(loading: loading, identifier: "profile-posts-more") { Task { await load(nextPage: true) } } }
             }.frame(maxWidth: .infinity, alignment: .leading)
                 .task(id: revision) { await load() }
                 .onSocialRefresh { await load() }

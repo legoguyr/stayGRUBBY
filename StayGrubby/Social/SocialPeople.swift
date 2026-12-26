@@ -3,7 +3,7 @@ import Foundation
 nonisolated enum SocialRelationship: String, Codable, Sendable {
     case none, incoming, outgoing, friends, blocked
     var label: String {
-        switch self { case .none: "Add Sous Chef"; case .incoming: "Respond"; case .outgoing: "Requested"; case .friends: "Sous Chef"; case .blocked: "Blocked" }
+        switch self { case .none: "Request"; case .incoming: "Respond"; case .outgoing: "Requested"; case .friends: "Sous Chef"; case .blocked: "Blocked" }
     }
 }
 nonisolated struct SocialPerson: Codable, Hashable, Identifiable, Sendable {

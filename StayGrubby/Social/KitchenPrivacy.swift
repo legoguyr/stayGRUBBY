@@ -21,7 +21,7 @@ struct SGLockedKitchenNotice: View {
         switch person.relationship {
         case .outgoing: "Your request is pending. Once accepted, you’ll see the cooks and Recipes they share."
         case .incoming: "Accept their request to see the cooks and Recipes they share."
-        default: "Add them as a Sous Chef to see the cooks and Recipes they share. Their rankings and notes stay private."
+        default: "Request to be Sous Chefs to see the cooks and Recipes they share. Their rankings and notes stay private."
         }
     }
 }
@@ -37,26 +37,17 @@ struct LinkAuthorRequest: View {
     let id: UUID
     @Environment(\.socialRequest) private var request
     @State private var person: SocialPerson?
-    @State private var busy = false
-    @State private var failed = false
     var body: some View {
         Group {
             if let person, person.relationship != .friends, person.relationship != .blocked {
                 VStack(spacing: SGTheme.Space.medium) {
                     SGLockedKitchenNotice(person: person)
-                    switch person.relationship {
-                    case .none: requestButton("Request as Sous Chef", "request")
-                    case .incoming: requestButton("Accept Request", "accept")
-                    default: EmptyView()
+                    if person.relationship != .outgoing {
+                        SousChefButton(person: person, identifier: { "link-author-\($0)" }, changed: { _, _ in await load() })
                     }
-                    if failed { Text("This request couldn’t be sent. Check your connection and retry.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
                 }.accessibilityIdentifier("link-author-request")
             }
         }.task(id: id) { await load() }
-    }
-    private func requestButton(_ title: String, _ action: String) -> some View {
-        Button(title) { Task { await mutate(action) } }.buttonStyle(SGButtonStyle()).disabled(busy)
-            .accessibilityIdentifier("link-author-\(action)")
     }
     private func load() async {
         guard let request else { return }
@@ -64,15 +55,6 @@ struct LinkAuthorRequest: View {
             let page = try JSONDecoder().decode(SocialPeoplePage.self, from: await request("profile_link", "author", .init(targetType: target.rawValue, targetID: id)))
             person = page.isOwn == true ? nil : page.people.first
         } catch { person = nil }
-    }
-    private func mutate(_ action: String) async {
-        guard let request, let person else { return }; busy = true; failed = false
-        defer { busy = false }
-        do {
-            _ = try await request("social_people", action, .init(peerID: person.id))
-            NotificationCenter.default.post(name: .socialContentChanged, object: nil)
-            await load()
-        } catch is CancellationError { } catch { failed = true }
     }
 }
 

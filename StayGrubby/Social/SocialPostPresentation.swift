@@ -20,11 +20,17 @@ nonisolated enum SocialPostPresentation {
     /// One secondary line under the Dish name: Cook Name, then course • cuisine. A Cook Name that only
     /// repeats the Dish name is left out (no repeated metadata).
     static func cookLine(_ post: SocialPost) -> String? {
-        let cook = post.cookName
-        let fold: (String) -> String = { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).trimmingCharacters(in: .whitespacesAndNewlines) }
-        let distinct = cook.flatMap { $0.isEmpty || fold($0) == fold(post.title) ? nil : $0 }
-        let parts = [distinct, metadata(post.metadata)].compactMap { $0 }
+        let parts = [distinctCookName(post), metadata(post.metadata)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+    /// The Cook Name, unless it only repeats the Dish name.
+    static func distinctCookName(_ post: SocialPost) -> String? {
+        let fold: (String) -> String = { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil).trimmingCharacters(in: .whitespacesAndNewlines) }
+        return post.cookName.flatMap { $0.isEmpty || fold($0) == fold(post.title) ? nil : $0 }
+    }
+    /// Course and cuisine for the food page's facts line.
+    static func facts(_ post: SocialPost) -> [String] {
+        [post.metadata?.course.flatMap { DishCategory(rawValue: $0)?.label }, post.metadata?.cuisine?.label].compactMap { $0 }
     }
     /// "Cooked with …" or "Inspired by …" for a post's Shared Cooking provenance.
     static func provenance(_ value: SocialProvenance?) -> String? {

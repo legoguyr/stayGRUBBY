@@ -21,24 +21,21 @@ struct RecipeDetailView: View {
         return recipe?.linkedDishID.flatMap { id in dishes.first { $0.id == id } }
     }
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: SGTheme.Space.section) {
-                if let recipe {
-                    // Connected UI: an owner's Recipe with a local Dish opens into that Dish's page.
-                    if recipe.isOwner, let dish = relatedDish {
-                        Button { openingDish = dish } label: { Label("Open \(dish.name)", systemImage: "rectangle.stack") }
-                            .frame(minHeight: 44).accessibilityIdentifier("recipe-open-dish")
-                    }
-                    RecipeReaderContent(model: model, recipe: recipe, relatedDish: relatedDish, linkedCook: linkedCook)
+        FoodPage {
+            if let recipe {
+                // Connected UI: an owner's Recipe with a local Dish opens into that Dish's page.
+                if recipe.isOwner, let dish = relatedDish {
+                    Button { openingDish = dish } label: { Label("Open \(dish.name)", systemImage: "rectangle.stack") }
+                        .frame(minHeight: 44).accessibilityIdentifier("recipe-open-dish")
                 }
-                else if !model.failed { SGLoadingState(label: "Loading Recipe") }
-                if model.failed {
-                    Text(recipe?.isOwner == true ? "Offline. Showing your previously opened Recipe. Changes need a connection to save." : "Recipe unavailable, changed, or offline. Your cooking history is unchanged.").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-error")
-                    Button("Retry") { Task { await load() } }.buttonStyle(SGButtonStyle())
-                    if recipe == nil { LinkAuthorRequest(target: .recipe, id: id) }
-                }
-            }.padding(SGTheme.Space.medium).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
-        }.background(SGTheme.ColorToken.background).navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
+                RecipeReaderContent(model: model, recipe: recipe, relatedDish: relatedDish, linkedCook: linkedCook)
+            }
+            else if !model.failed { SGLoadingState(label: "Loading Recipe") }
+            if model.failed {
+                SGLoadFailure(recipe?.isOwner == true ? "Offline. Showing your previously opened Recipe. Changes need a connection to save." : "Recipe unavailable, changed, or offline. Your cooking history is unchanged.", identifier: "recipe") { Task { await load() } }
+                if recipe == nil { LinkAuthorRequest(target: .recipe, id: id) }
+            }
+        }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
             .toolbar { RecipeReaderToolbar(model: model) }
             .task(id: id) { await load() }.refreshable { await load() }
             .onSocialRefresh { if !model.busy && recipe?.isOwner != true { await load() } }
@@ -62,11 +59,11 @@ struct RecipeCookingProvenance: View {
             ForEach(cooks) { cook in
                 Text("Recipe · \(cook.snapshot.title)").font(SGTheme.TypeRole.headline)
                 if let creator = cook.credit { Text("Made from \(creator)’s Recipe").font(SGTheme.TypeRole.body) }
-                if let source = cook.snapshot.source { Text("Source · \(source)").font(SGTheme.TypeRole.body) }
+                if let source = FoodSource(cook.snapshot) { SourceSummary(source: source) }
                 Text("Recipe revision \(cook.revision) when this cook began").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                 NavigationLink("View recipe used for this cook") { RecipeSnapshotView(cook: cook) }
             }
-            if failed { Button("Retry recipe provenance") { Task { await load() } } }
+            if failed { SGLoadFailure("Couldn’t load the Recipe used.", identifier: "recipe-provenance") { Task { await load() } } }
         }.task(id: itemID) { await load() }
             .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
             .onChange(of: phase) { _, next in cooks = []; if next == .active { Task { await load() } } }
@@ -77,18 +74,19 @@ struct RecipeCookingProvenance: View {
         catch is CancellationError {} catch { cooks = []; failed = true }
     }
 }
+/// The exact Recipe a cook was made from, on the shared Recipe page.
 struct RecipeSnapshotView: View {
     let cook: RecipeCookSnapshot
     var body: some View {
-        List {
-            Text(cook.snapshot.title).font(.title2.bold())
-            if let creator = cook.credit { Text("Made from \(creator)’s Recipe").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-snapshot-creator") }
-            if let description = cook.snapshot.description { Text(description) }
-            if let source = cook.snapshot.source { Text("Source · \(source)") }
-            RecipeReadingBody(content: cook.snapshot)
-            if let id = cook.recipeID { NavigationLink("Current recipe") { RecipeDetailView(id: id) } }
-            else { Text("Original recipe is no longer available. This is your historical snapshot.") }
-        }.navigationTitle("Recipe used").navigationBarTitleDisplayMode(.inline)
+        FoodPage {
+            RecipeCopyPage(content: cook.snapshot, credit: cook.credit,
+                           note: "Revision \(cook.revision), as it was when you cooked it." + (cook.recipeID == nil ? " The original Recipe is no longer available." : "")) {
+                if let id = cook.recipeID {
+                    NavigationLink { RecipeDetailView(id: id) } label: { Label("Open Current Recipe", systemImage: "book.closed").frame(maxWidth: .infinity) }
+                        .buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-snapshot-open-current")
+                }
+            } footer: { EmptyView() }
+        }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
     }
 }
 

@@ -29,22 +29,13 @@ struct RecipeTaggedLine: View {
         // A container that always exists, so the load runs before there is anything to show.
         VStack(alignment: .leading, spacing: 0) {
             if let line = RecipeTags.line(people) {
-                Menu {
-                    ForEach(people) { tagged in Button(tagged.displayName) { person = tagged } }
-                } label: {
-                    Label(line, systemImage: "person.2").font(SGTheme.TypeRole.body).multilineTextAlignment(.leading)
-                        .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
-                }.foregroundStyle(SGTheme.ColorToken.primaryText).accessibilityIdentifier("recipe-tagged")
+                CookedWithLine(line: line, people: people, identifier: "recipe-tagged") { person = $0 }
+                    .font(SGTheme.TypeRole.body).foregroundStyle(SGTheme.ColorToken.primaryText)
             } else { Color.clear.frame(height: 0).accessibilityHidden(true) }
         }
         .task(id: "\(recipe.id)/\(recipe.revision)/\(recipe.visibility)") { await load() }
         .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
-        .sheet(item: $person) { person in
-            NavigationStack {
-                FriendProfileView(person: person) {}
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { self.person = nil } } }
-            }
-        }
+        .personSheet($person)
     }
     private func load() async {
         guard let request, recipe.visibility == "friends" else { people = []; return }

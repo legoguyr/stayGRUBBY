@@ -175,12 +175,7 @@ struct TaggedRecipeField: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             NavigationLink {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: SGTheme.Space.section) {
-                        Text(recipe.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                        RecipeReadingBody(content: recipe) { EmptyView() }
-                    }.padding(SGTheme.Space.medium).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
-                }.background(SGTheme.ColorToken.background).navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
+                FoodPage { RecipeCopyPage(content: recipe) }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
             } label: {
                 SocialPostLinkLabel(title: recipe.title.isEmpty ? "View Recipe" : recipe.title,
                                     subtitle: recipe.originalCreator.map { "By \($0)" } ?? "View Recipe", symbol: "book.closed")

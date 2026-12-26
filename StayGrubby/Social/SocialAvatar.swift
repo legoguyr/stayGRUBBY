@@ -63,38 +63,16 @@ struct SocialAvatarPicker: View {
     let path: String?
     @Binding var photo: Data?
     @Binding var removePhoto: Bool
-    @State private var selection: PhotosPickerItem?
     @Binding var loading: Bool
-    @State private var loadGeneration = UUID()
-    @State private var failed = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             SocialAvatar(name: name, path: removePhoto ? nil : path, size: 88, preview: photo)
                 .accessibilityHidden(false).accessibilityLabel(photo != nil ? "Selected profile photo preview" : removePhoto || path == nil ? "Profile photo initials fallback" : "Current profile photo")
                 .accessibilityIdentifier("avatar-preview")
-            PhotosPicker(selection: $selection, matching: .images, photoLibrary: .shared()) {
-                Label(photo != nil || (path != nil && !removePhoto) ? "Replace profile photo" : "Choose profile photo", systemImage: "photo")
-            }.disabled(loading).accessibilityIdentifier("avatar-choose")
-            if photo != nil || (path != nil && !removePhoto) {
-                Button("Remove profile photo", role: .destructive) { photo = nil; removePhoto = true; selection = nil }
-                    .accessibilityIdentifier("avatar-remove")
-            }
-            if loading { ProgressView("Preparing profile photo") }
-            if failed { Text("Couldn’t read that photo. Choose it again or try another image.").font(SGTheme.TypeRole.footnote) }
+            SGPhotoControls(hasPhoto: photo != nil || (path != nil && !removePhoto), chooseIdentifier: "avatar-choose", removeIdentifier: "avatar-remove", loading: $loading,
+                            prepare: { try SocialAvatarRules.prepare($0) }, use: { photo = $0; removePhoto = false }) { photo = nil; removePhoto = true }
             Text("Optional. Visible wherever your profile is visible. A circular preview keeps the full photo unchanged.")
                 .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
-        }
-        .buttonStyle(.borderless)
-        .task(id: selection) {
-            guard let selection else { return }
-            let token = UUID(); loadGeneration = token
-            loading = true; failed = false
-            defer { if loadGeneration == token { loading = false } }
-            do {
-                guard let data = try await selection.loadTransferable(type: Data.self) else { throw URLError(.cannotDecodeContentData) }
-                let prepared = try await Task.detached { try SocialAvatarRules.prepare(data) }.value
-                try Task.checkCancellation(); photo = prepared; removePhoto = false
-            } catch is CancellationError { } catch { failed = true }
         }
         #if DEBUG
         .onAppear {

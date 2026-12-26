@@ -13,6 +13,12 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## The same pieces everywhere — December 26, 2026
+
+- [x] No migration, privacy, ranking or share-card change.
+- [ ] Mac build with `SharedPiecesTests` and focused UI tests.
+- [ ] Owner iPhone acceptance.
+
 ## One Kitchen page for everyone — December 25, 2026
 
 - [x] Backend `20261225205027_kitchen_pages` deployed (additive, read-only): `kitchen-pages.test.mjs` and full backend suite pass.
