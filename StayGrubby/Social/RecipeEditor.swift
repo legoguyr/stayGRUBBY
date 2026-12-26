@@ -303,7 +303,7 @@ struct RecipeEditor: View {
                     SGDetailRow(title: "Diet", value: CookingProductOptions.diets.filter(content.dietTags.contains).map(\.label).joined(separator: ", ")) { choosingDiet = true }
                         .accessibilityIdentifier("recipe-diet")
                     // The same Source choices as a cook (owner request, December 26, 2026).
-                    SGDetailRow(title: "Source", value: RecipeSource.draft(content).map(RecipeSource.summary) ?? "None") {
+                    SGDetailRow(title: "Source", value: RecipeSource.draft(content).map { RecipeSource.summary($0) } ?? "None") {
                         source = RecipeSource.draft(content); choosingSource = true
                     }.accessibilityIdentifier("recipe-source")
                     // A copied Recipe always credits its original creator (the server keeps the name too).

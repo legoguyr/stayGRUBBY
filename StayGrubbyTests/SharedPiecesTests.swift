@@ -41,7 +41,7 @@ import Testing
         var online = DishSourceDraft(type: .onlineRecipe); online.onlineURL = " www.example.com/soup "
         var content = RecipeContent(title: "Soup"); RecipeSource.apply(online, to: &content)
         #expect(content.externalURL == "https://www.example.com/soup" && content.source == nil)
-        #expect(RecipeSource.draft(content).map(RecipeSource.summary) == "Online · example.com")
+        #expect(RecipeSource.draft(content).map({ RecipeSource.summary($0) }) == "Online · example.com")
         RecipeSource.apply(DishSourceDraft(type: .original), to: &content)
         #expect(content.externalURL == nil && content.source == "My Own")
         RecipeSource.apply(nil, to: &content); #expect(content.source == nil && RecipeSource.draft(content) == nil)

@@ -10,8 +10,8 @@ import Foundation
     static func draft(_ content: RecipeContent) -> DishSourceDraft? {
         let text = content.source?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let link = content.externalURL ?? ""
-        if let typed = typed(text) {
-            var value = typed
+        if let known = typed(text) {
+            var value = known
             if value.type == .onlineRecipe { value.onlineURL = link }
             return value
         }
