@@ -21,7 +21,6 @@ struct SocialPostActions: View {
     var delete: () -> Void
     @Environment(\.socialRequest) private var request
     @Environment(\.modelContext) private var context
-    @State private var sending: SocialSendContent?
     @State private var editing = false
     /// The exact cook behind the author's post (`sourceAttemptID`), when it is on this device.
     @State private var editingCook: CookingAttempt?
@@ -72,10 +71,7 @@ struct SocialPostActions: View {
                                       dishIdentifier: "post-edit-\(post.id)", recipeIdentifier: "post-recipe-edit")
                 }
             } share: {
-                if active {
-                    SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link")
-                    SendToSousChefsButton(identifier: "post-send-friend") { sending = .post(post.id) }
-                }
+                // Share sits beside Hands and Comments (`SocialEngagementView`; owner, December 28, 2026).
             } organize: {
                 if post.isAuthor && active && attached {
                     Button("Recipe Sharing", systemImage: "book") { sharingRecipe = true }.accessibilityIdentifier("post-recipe-sharing")
@@ -91,7 +87,6 @@ struct SocialPostActions: View {
         } label: {
             SGToolbarIcon(symbol: "ellipsis")
         }.sgUtilityTint().accessibilityLabel("Post actions for \(post.title)").accessibilityIdentifier("post-actions-\(post.id)")
-            .sheet(item: $sending) { SocialSendSheet(content: $0) }
             // Cook descriptions (November 21, 2026): editing opens the cook's own Edit Cook screen; saving
             // there updates this caption through ordinary sync. Without the cook on this device (not synced
             // yet), the exact-cook caption editor below is the fallback.
