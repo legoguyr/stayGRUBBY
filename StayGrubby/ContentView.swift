@@ -5,11 +5,13 @@ struct ContentView: View {
     @Environment(AppLinkRouter.self) private var links
     @Environment(AccountSessionCoordinator.self) private var accountSession
     @State private var activity = SocialActivityCoordinator()
-    @State private var selection: StayGrubbyTab = .rankings
+    /// Every fresh launch opens The Pass (owner decision, December 28, 2026). Returning to a running app keeps its place.
+    @State private var selection = StayGrubbyTab.launch
+    @State private var creating = false
     @State private var grubRankRequest: GrubRankRequest?
 
     var body: some View {
-        TabView(selection: $selection) {
+        TabView(selection: tab) {
             NavigationStack { SocialFeedView(isSelected: selection == .feed).modifier(SGPrimaryTabChrome()) }
                 .tabItem { SGTabLabel(tab: .feed, selected: selection == .feed) }.tag(StayGrubbyTab.feed)
 
@@ -17,12 +19,17 @@ struct ContentView: View {
                 .tabItem { SGTabLabel(tab: .rankings, selected: selection == .rankings) }
                 .tag(StayGrubbyTab.rankings)
 
+            // + is a button in the bar, not a page: `tab` never selects it.
+            SGTheme.ColorToken.background.ignoresSafeArea().modifier(SGPrimaryTabChrome())
+                .tabItem { SGTabLabel(tab: .create, selected: false) }.tag(StayGrubbyTab.create)
+
             NavigationStack {
                 AccountView().modifier(SGPrimaryTabChrome())
             }
             .tabItem { SGTabLabel(tab: .profile, selected: selection == .profile) }.badge(activity.unread).tag(StayGrubbyTab.profile)
         }
         .tint(SGTheme.ColorToken.accent)
+        .modifier(CreateHost(isChoosing: $creating))
         .environment(\.selectTab, { selection = $0 })
         .environment(\.openGrubRank, { section in grubRankRequest = GrubRankRequest(section: section); selection = .rankings })
         .environment(\.grubRankRequest, grubRankRequest)
@@ -40,11 +47,26 @@ struct ContentView: View {
 
     }
 
-
+    /// Tapping + opens the choices and leaves the current tab, and its place, alone.
+    private var tab: Binding<StayGrubbyTab> {
+        Binding(get: { selection }, set: { next in
+            if next == .create { creating = true } else { selection = next }
+        })
+    }
 }
 
-/// Three tabs (owner decision, December 16, 2026): Food Bible folded into Grub Rank as its Recipes view.
-enum StayGrubbyTab: Hashable { case feed, rankings, profile }
+/// Three pages (owner decision, December 16, 2026: Food Bible folded into Grub Rank as its Recipes view) and the
+/// app-wide + between them (owner decision, December 28, 2026): The Pass · Grub Rank · + · My Kitchen.
+enum StayGrubbyTab: Hashable {
+    case feed, rankings, create, profile
+
+    static var launch: StayGrubbyTab {
+        #if DEBUG
+        if DebugReviewConfiguration.current.startsOnGrubRank { return .rankings }
+        #endif
+        return .feed
+    }
+}
 
 /// Switches the root tab.
 private struct SelectTabKey: EnvironmentKey { static let defaultValue: (StayGrubbyTab) -> Void = { _ in } }

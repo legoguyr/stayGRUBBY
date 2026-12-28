@@ -15,7 +15,7 @@ final class ProductStructureUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["bible-entry-60000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["bible-empty-add"].exists)
         XCTAssertFalse(app.segmentedControls["recipe-library-mode"].exists)
-        XCTAssertTrue(app.buttons["create-menu"].exists)
+        XCTAssertTrue(app.createButton.exists)
         XCTAssertFalse(app.buttons["bible-tickets"].exists)
         XCTAssertFalse(app.staticTexts["Want to cook"].exists)
         shot("Cookbook Light, Tickets deferred", app)

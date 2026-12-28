@@ -242,6 +242,8 @@ private struct CombineDishesNameStep: View {
 /// Presents Combine Dishes and, afterwards, a short Undo toast on the same screen.
 struct CombineDishesPresenter: ViewModifier {
     @Binding var request: CombineDishesRequest?
+    /// Room for the tab bar when presented over it, so Undo never covers the tabs.
+    var bottomInset: CGFloat = 0
     @Environment(\.modelContext) private var context
     @Environment(\.socialRequest) private var socialRequest
     @Environment(\.sgReduceMotion) private var reduceMotion
@@ -258,6 +260,7 @@ struct CombineDishesPresenter: ViewModifier {
                 if let done {
                     SGToast(text: "Combined \(done.dishCount) Dishes into \(done.name)", actionTitle: "Undo", actionIdentifier: "toast-undo",
                             busy: undoing, identifier: "combine-toast") { Task { await undo(done) } }
+                        .padding(.bottom, bottomInset)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                         .task(id: done.undo.survivorID) {
                             try? await Task.sleep(for: .seconds(10))
@@ -280,5 +283,7 @@ struct CombineDishesPresenter: ViewModifier {
 }
 
 extension View {
-    func combineDishes(_ request: Binding<CombineDishesRequest?>) -> some View { modifier(CombineDishesPresenter(request: request)) }
+    func combineDishes(_ request: Binding<CombineDishesRequest?>, bottomInset: CGFloat = 0) -> some View {
+        modifier(CombineDishesPresenter(request: request, bottomInset: bottomInset))
+    }
 }

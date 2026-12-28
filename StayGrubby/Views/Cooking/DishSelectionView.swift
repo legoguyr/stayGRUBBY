@@ -7,7 +7,7 @@ struct DishSelectionView: View {
     var selectedCookID: UUID? = nil
     var disabled = false
     var onSelectCook: ((CookingAttempt) -> Void)? = nil
-    /// Overrides the default title (Grub Rank's New Cook picker).
+    /// Overrides the default title (the + sheet's New Cook picker).
     var title: String? = nil
     @State private var search = ""
 

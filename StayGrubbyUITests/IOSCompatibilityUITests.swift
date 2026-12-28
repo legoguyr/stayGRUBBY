@@ -10,7 +10,7 @@ final class IOSCompatibilityUITests: StayGrubbyUITestCase {
         app.tabBars.buttons["The Pass"].tap()
         XCTAssertTrue(app.buttons["post-open-20000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 10))
         app.openRecipes()
-        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.createButton.waitForExistence(timeout: 8))
         app.tabBars.buttons["My Kitchen"].tap()
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 8)); app.buttons["settings-open"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 8))
