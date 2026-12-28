@@ -32,7 +32,7 @@ struct SocialEngagementView<Accessory: View>: View {
     private var current: SocialPost { latest ?? post }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: SGTheme.Space.large) {
+            SGWrapStack(spacing: SGTheme.Space.large) {
                 HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
                 Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
                     .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
@@ -195,10 +195,10 @@ struct SocialCommentsView: View {
     }
     /// What the comments are about, with Hands, so the sheet works on its own (no trip to another screen).
     private func header(_ post: SocialPost) -> some View {
-        HStack(alignment: .center, spacing: SGTheme.Space.small) {
+        SGWrapStack {
             if post.photoPath != nil { SocialPhoto(path: post.photoPath).sgPhotoFrame(.compactThumbnail) }
             VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                Text(post.title).font(SGTheme.TypeRole.headline).lineLimit(2)
+                Text(post.title).font(SGTheme.TypeRole.headline).sgLineLimit(2)
                 Text(post.isAuthor ? "Your cook" : post.author.displayName).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading)
             HandsButton(post: post, identifier: "comments-hands") { Task { await hands(post) } }.buttonStyle(.borderless)

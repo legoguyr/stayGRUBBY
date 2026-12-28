@@ -163,7 +163,7 @@ struct SGSectionHeader<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: Trailing
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: SGTheme.Space.small) {
+        SGWrapStack(alignment: .firstTextBaseline) {
             Text(title).font(SGTheme.TypeRole.section).accessibilityAddTraits(.isHeader)
                 .frame(maxWidth: .infinity, alignment: .leading)
             trailing

@@ -91,6 +91,8 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         let details = app.buttons["Details & source"]
         for _ in 0..<12 { if details.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(details.isHittable); details.tap()
+        let course = app.buttons["recipe-course"]
+        XCTAssertTrue(course.waitForExistence(timeout: 5)); XCTAssertEqual(course.label, "Course")
         let cuisine = app.buttons["recipe-cuisine"]
         for _ in 0..<4 { if cuisine.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(cuisine.isHittable); cuisine.tap()

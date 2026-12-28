@@ -19,6 +19,7 @@ struct CookedWithSelection: View {
         let ids = Set(tagged.map(\.id))
         return tagged + model.ordered.filter { !ids.contains($0.id) }
     }
+    @ScaledMetric(relativeTo: .subheadline) private var personWidth: CGFloat = 76
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             Button { choosing = true } label: {
@@ -42,8 +43,8 @@ struct CookedWithSelection: View {
                                                     .foregroundStyle(SGTheme.ColorToken.onAccent, SGTheme.ColorToken.buttonAccent)
                                             }
                                         }
-                                    Text(person.displayName).font(SGTheme.TypeRole.secondary).lineLimit(1)
-                                }.frame(width: 76).padding(.vertical, SGTheme.Space.xSmall).contentShape(Rectangle())
+                                    Text(person.displayName).font(SGTheme.TypeRole.secondary).sgLineLimit(1)
+                                }.frame(width: personWidth).padding(.vertical, SGTheme.Space.xSmall).contentShape(Rectangle())
                             }.buttonStyle(.plain).accessibilityLabel(inRecipe ? "Tag \(person.displayName)" : "Cooked with \(person.displayName)")
                                 .accessibilityValue(selected.contains(person.id) ? "Selected" : "Not selected")
                                 .accessibilityIdentifier("cooked-with-\(person.id)")

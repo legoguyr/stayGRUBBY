@@ -259,7 +259,7 @@ struct RemakeCreditLine: View {
             Button { showPerson(credit.person) } label: {
                 HStack(spacing: SGTheme.Space.xSmall) {
                     if index == 0 { Image(systemName: "frying.pan").accessibilityHidden(true) }
-                    Text(credit.text).lineLimit(1)
+                    Text(credit.text).sgLineLimit(1)
                 }.frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(credit.text).accessibilityHint("Opens \(credit.person.displayName)’s profile")
@@ -404,7 +404,7 @@ struct SGChipLabel: View {
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).accessibilityHidden(true)
-            Text(title).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).sgLineLimit(1).minimumScaleFactor(0.8)
         }.font(SGTheme.TypeRole.body.weight(.semibold))
     }
 }

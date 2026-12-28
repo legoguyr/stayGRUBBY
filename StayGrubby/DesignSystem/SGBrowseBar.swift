@@ -25,6 +25,7 @@ struct SGCreateSheet: View {
                     Button(action: choice.action) {
                         HStack(spacing: SGTheme.Space.small) {
                             Image(systemName: choice.symbol).font(SGTheme.TypeRole.headline)
+                                .dynamicTypeSize(...DynamicTypeSize.xxxLarge) // Stays inside its circle.
                                 .foregroundStyle(SGTheme.ColorToken.accent)
                                 .frame(width: SGTheme.Size.minimumTap, height: SGTheme.Size.minimumTap)
                                 .background(SGTheme.ColorToken.elevatedSurface, in: Circle())

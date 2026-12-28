@@ -95,7 +95,8 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | `CookedWithLine` | same file | Your Dish page, posts, Recipes: tapping a name opens their Kitchen |
 | `HandsButton`; `.blockPerson`; `.deletePostConfirmation`; `.personSheet` | same file | Posts, comments, profiles |
 | `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove, stacked when large text needs it |
-| `SGDetailRow` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
+| `SGDetailRow` / `SGDetailLabel` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
+| `SGWrapStack`, `sgLineLimit(_:)` | same file | Large text (owner request, December 28, 2026): side-by-side parts stack and text wraps whole words instead of breaking or being cut off; anything taller than its box scrolls. Use these, not a fixed `HStack` or `lineLimit(1)`, wherever words share a row |
 | `SGActionMenuItems` | same file | Every ⋯ menu: edit → share → organize → remove, report or block |
 | `SGLoadFailure`, `SGLoadMore` | same file | A part of a page that couldn't load, and the next page of any list. A whole page still uses `SGContentState` |
 
@@ -349,7 +350,7 @@ Owner direction: one recognizable visual language and interaction convention acr
 ### 13.3 Interaction conventions
 
 - **Tabs** open the same way: header → search → views (segmented) → filters → content.
-- **+** is always the red circle at the header's end and leads to that screen's creation (Grub Rank → New Dish | New Cook menu, or New Dish directly with no Dish yet; Recipes → New Recipe, whose Create with AI / Create Manually choices sit side by side on one line, AI first). No universal menu. `SGLibraryHeader(createChoices:)` turns the same circle into a menu (`SGCreateMenu`) when a screen offers more than one way to create.
+- **+** is always in the tab bar, between Grub Rank and My Kitchen, and opens the same Create sheet everywhere (December 28, 2026). No page has its own +.
 - **Filters** scroll horizontally; one clear X at the end of the chips; **Sort** is the circular button pinned beside them with that screen's options.
 - **Rows and cards** open their exact destination (Dish by ID, folder, post); photos inside a row never steal the row's tap. Photo viewing happens on detail pages.
 - **Utilities** (notifications, people, settings, share, ⋯) are neutral circles; only the create action is red.
