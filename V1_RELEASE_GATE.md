@@ -21,7 +21,8 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 ## Opens on The Pass; app-wide + — December 28, 2026
 
 - [x] No migration, privacy, ranking or share-card change.
-- [ ] Mac build, unit `CreateHostTests` and focused UI tests.
+- [x] Mac build, 11 focused unit tests and 31 of 40 focused UI tests pass; the other 9 can't find an item in an open ⋯ menu on the iOS 27.2 Simulator and fail the same way on `main`, December 28 (CreateAndEditMenu 1, ProductStructure 1, FoodBible 7). What those 9 check after opening the menu is not covered.
+- [ ] Fix the ⋯ menu lookup in those 9 UI tests.
 - [ ] Owner iPhone acceptance.
 
 ## The same pieces everywhere — December 26, 2026
