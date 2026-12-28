@@ -49,20 +49,56 @@ struct SGActionMenuItems<Edit: View, Share: View, Organize: View, Remove: View>:
     }
 }
 
-/// "Source   Cookbook · Zahav ›": one detail and its value, opening its editor.
+/// Side by side at ordinary sizes, one under the other at accessibility text sizes, so a word is never squeezed
+/// into a box too narrow for it (owner request, December 28, 2026). A `Spacer` between the parts is harmless.
+struct SGWrapStack<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = SGTheme.Space.small
+    @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var textSize
+    var body: some View {
+        let layout = textSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing)) : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
+    }
+}
+
+private struct SGLineLimit: ViewModifier {
+    let lines: Int
+    @Environment(\.dynamicTypeSize) private var textSize
+    func body(content: Content) -> some View { content.lineLimit(textSize.isAccessibilitySize ? nil : lines) }
+}
+extension View {
+    /// Keeps lists tidy at ordinary sizes; at accessibility text sizes the text wraps instead of being cut off.
+    func sgLineLimit(_ lines: Int) -> some View { modifier(SGLineLimit(lines: lines)) }
+}
+
+/// "Source   Cookbook · Zahav ›": one detail and its value.
+struct SGDetailLabel: View {
+    let title: String
+    let value: String
+    var symbol = "chevron.right"
+    var body: some View {
+        HStack(spacing: SGTheme.Space.small) {
+            SGWrapStack(spacing: SGTheme.Space.xSmall) {
+                Text(title).foregroundStyle(SGTheme.ColorToken.primaryText).layoutPriority(1) // wraps only when it must
+                Text(value.isEmpty ? "None" : value).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: textAlignment).multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+            }
+            Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+    }
+    @Environment(\.dynamicTypeSize) private var textSize
+    private var textAlignment: Alignment { textSize.isAccessibilitySize ? .leading : .trailing }
+}
+
+/// A detail that opens its editor.
 struct SGDetailRow: View {
     let title: String
     let value: String
     var action: () -> Void
     var body: some View {
-        Button(action: action) {
-            HStack {
-                Text(title).foregroundStyle(SGTheme.ColorToken.primaryText)
-                Spacer()
-                Text(value.isEmpty ? "None" : value).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
-            }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+        Button(action: action) { SGDetailLabel(title: title, value: value) }.buttonStyle(.plain)
     }
 }
 

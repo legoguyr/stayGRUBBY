@@ -164,7 +164,7 @@ struct RecipeReaderContent: View {
             if recipe.isOwner {
                 // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).
                 Button { model.management = .history(recipe) } label: {
-                    HStack(spacing: SGTheme.Space.xSmall) {
+                    SGWrapStack(spacing: SGTheme.Space.xSmall) {
                         Text(status).foregroundStyle(.secondary)
                         Text("Recipe History").fontWeight(.semibold).foregroundStyle(SGTheme.ColorToken.accent)
                     }.font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())

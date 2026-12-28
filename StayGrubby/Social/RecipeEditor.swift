@@ -191,14 +191,10 @@ struct RecipeEditor: View {
     } }
     private var allergenDetails: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.stack) {
-            Button { finishIngredient(); focus = nil; allergenSelection = .contains } label: {
-                HStack { Label("Contains", systemImage: "checklist"); Spacer(); Text("\(content.allergens?.contains.count ?? 0) selected").foregroundStyle(.secondary); Image(systemName: "chevron.right") }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }.accessibilityIdentifier("recipe-allergen-contains")
-            Button { finishIngredient(); focus = nil; allergenSelection = .possible } label: {
-                HStack { Text("Possible · check labels"); Spacer(); Text("\(content.allergens?.possible.count ?? 0) selected").foregroundStyle(.secondary); Image(systemName: "chevron.right") }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }.accessibilityIdentifier("recipe-allergen-possible")
+            SGDetailRow(title: "Contains", value: "\(content.allergens?.contains.count ?? 0) selected") { finishIngredient(); focus = nil; allergenSelection = .contains }
+                .accessibilityIdentifier("recipe-allergen-contains")
+            SGDetailRow(title: "Possible · check labels", value: "\(content.allergens?.possible.count ?? 0) selected") { finishIngredient(); focus = nil; allergenSelection = .possible }
+                .accessibilityIdentifier("recipe-allergen-possible")
             if let review = content.allergens?.reviewIngredients, !review.isEmpty { Text("Check labels and alternatives: " + review.joined(separator: "; ")).font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
         }.accessibilityElement(children: .contain)
     }
@@ -298,7 +294,12 @@ struct RecipeEditor: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.group) {
             DisclosureGroup("Details & source") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
-                    Picker("Course", selection: optional(\.course)) { Text("None").tag(""); ForEach(DishCategory.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) } }
+                    // A labelled row like Cuisine, Diet and Source; choosing happens in its menu.
+                    Menu {
+                        Picker("Course", selection: optional(\.course)) { Text("None").tag(""); ForEach(DishCategory.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) } }
+                    } label: {
+                        SGDetailLabel(title: "Course", value: content.course.flatMap { DishCategory(rawValue: $0)?.label } ?? "None", symbol: "chevron.up.chevron.down")
+                    }.buttonStyle(.plain).accessibilityLabel("Course").accessibilityValue(content.course.flatMap { DishCategory(rawValue: $0)?.label } ?? "None").accessibilityIdentifier("recipe-course")
                     SGDetailRow(title: "Cuisine", value: content.cuisine ?? "None") { choosingCuisine = true }.accessibilityIdentifier("recipe-cuisine")
                     SGDetailRow(title: "Diet", value: CookingProductOptions.diets.filter(content.dietTags.contains).map(\.label).joined(separator: ", ")) { choosingDiet = true }
                         .accessibilityIdentifier("recipe-diet")

@@ -124,10 +124,12 @@ struct CookingMetadataForm: View {
                     }
                     Button { focusedField = nil; details = true } label: {
                         HStack(spacing: SGTheme.Space.small) {
-                            Label("Details", systemImage: "slider.horizontal.3")
-                            Spacer(minLength: SGTheme.Space.small)
-                            Text([draft.category.label, draft.cuisine?.label].compactMap { $0 }.joined(separator: " · "))
-                                .foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                            SGWrapStack {
+                                Label("Details", systemImage: "slider.horizontal.3")
+                                Spacer(minLength: 0)
+                                Text([draft.category.label, draft.cuisine?.label].compactMap { $0 }.joined(separator: " · "))
+                                    .foregroundStyle(.secondary).multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                         }.font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
                     }.buttonStyle(SGButtonStyle(compact: true)).accessibilityIdentifier("cook-details")
@@ -153,8 +155,15 @@ struct CookingMetadataForm: View {
         .sheet(isPresented: $details) { CookingDetailsSheet(draft: $draft, inherited: existingDish && !editing) }
     }
     private var cookedDate: some View {
-        DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0; draft.cookedAtFromPhoto = false }), displayedComponents: .date)
-            .font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
+        // The picker squeezes its own label to one letter a line at the largest text sizes, so the label is ours there.
+        SGWrapStack {
+            if textSize.isAccessibilitySize { Text("Date cooked").accessibilityHidden(true) }
+            datePicker
+        }.font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
+    }
+    @ViewBuilder private var datePicker: some View {
+        let picker = DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0; draft.cookedAtFromPhoto = false }), displayedComponents: .date)
+        if textSize.isAccessibilitySize { picker.labelsHidden() } else { picker }
     }
 }
 

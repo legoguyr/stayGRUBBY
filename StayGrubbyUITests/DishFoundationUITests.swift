@@ -34,14 +34,14 @@ final class DishFoundationUITests: StayGrubbyUITestCase {
         app.buttons["Cancel"].tap()
         app.openRecipes()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "primary-brand-title").firstMatch.waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["create-menu"].exists)
+        XCTAssertTrue(app.createButton.exists)
         shot("Stage 1 Food Bible brand light", app)
     }
     @MainActor func testBrandHeaderAndTextEditorInDarkAccessibilityAppearance() {
         let app = launch(["--test-dark","--test-large-type","--test-reduce-motion"])
         app.openRecipes()
         let brand = app.descendants(matching: .any).matching(identifier:"primary-brand-title").firstMatch
-        XCTAssertTrue(brand.waitForExistence(timeout: 8)); XCTAssertTrue(app.buttons["create-menu"].isHittable)
+        XCTAssertTrue(brand.waitForExistence(timeout: 8)); XCTAssertTrue(app.createButton.isHittable)
         shot("Stage 1 compact brand dark accessibility", app)
         app.tabBars.buttons["Grub Rank"].tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'")).firstMatch

@@ -5,6 +5,7 @@ import SwiftUI
 /// tab bar's tint and highlight, in light and dark mode.
 /// - The Pass: a kitchen ticket rail with order tickets (where food is called and passed).
 /// - Grub Rank: a three-tier podium, tallest in the centre, with a small star.
+/// - Create: the app-wide +, a plain system symbol. It takes no accent so only the open page looks selected.
 /// - My Kitchen: a person with a small chef hat (`SousChefs` uses the same language for two cooks).
 struct SGTabLabel: View {
     let tab: StayGrubbyTab
@@ -16,6 +17,7 @@ struct SGTabLabel: View {
         switch tab {
         case .feed: "The Pass"
         case .rankings: "Grub Rank"
+        case .create: "Create"
         case .profile: "My Kitchen"
         }
     }
@@ -23,6 +25,7 @@ struct SGTabLabel: View {
         switch tab {
         case .feed: Image("TabPassFill").renderingMode(.template)
         case .rankings: Image("TabRankFill").renderingMode(.template)
+        case .create: Image(systemName: "plus.circle.fill")
         case .profile: Image("TabKitchenFill").renderingMode(.template)
         }
     }

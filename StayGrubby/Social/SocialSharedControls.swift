@@ -261,7 +261,7 @@ struct HandsButton: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Text("🙌").scaleEffect(given && !reduceMotion ? 1.12 : 1)
-                Text(given || count > 0 ? SocialHands.count(count) : "Give Hands")
+                Text(given || count > 0 ? SocialHands.count(count) : "Give Hands").fixedSize()
             }.font(SGTheme.TypeRole.body.weight(.semibold)).frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
         }
         .accessibilityLabel(given ? "Remove Hands, unlike post" : "Give Hands, like this cook")

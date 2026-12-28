@@ -7,7 +7,7 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         app.launchArguments = ["--ui-test-store", UUID().uuidString, "--social-review", "--social-review-ready", "--discovery-fixture", "--bible-review", "--stage4-review", "--recipe-photo-review", "--test-reduce-motion"] + extra
         app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
         app.openRecipes()
-        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 8)); return app
+        XCTAssertTrue(app.createButton.waitForExistence(timeout: 8)); return app
     }
     @MainActor private func recipe(_ title: String, _ app: XCUIApplication) {
         let entry = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS %@", title)).firstMatch
@@ -91,6 +91,8 @@ final class Stage4RecipeUITests: StayGrubbyUITestCase {
         let details = app.buttons["Details & source"]
         for _ in 0..<12 { if details.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(details.isHittable); details.tap()
+        let course = app.buttons["recipe-course"]
+        XCTAssertTrue(course.waitForExistence(timeout: 5)); XCTAssertEqual(course.label, "Course")
         let cuisine = app.buttons["recipe-cuisine"]
         for _ in 0..<4 { if cuisine.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(cuisine.isHittable); cuisine.tap()
