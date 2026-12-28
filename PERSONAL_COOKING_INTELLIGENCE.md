@@ -75,7 +75,7 @@ Grounded in SwiftData models, `RecipeContent`, and the 41 `staygrubby` tables ve
 | Comments | ✅ | `social_comments` |
 | Tickets | ✅ | `social_notifications` (nine kinds) with read state |
 | Sous Chef relationships | ✅ | `friendships` (mutual), `social_blocks` |
-| Tagged collaborators | ✅ | `shared_cooks` / `shared_participants`; editable on existing cooks (Build 4); not yet shown on cards |
+| Tagged collaborators | ✅ | `shared_cooks` / `shared_participants`; editable on existing cooks (Build 4); shown on posts (December 28, 2026) |
 | Recipe activity | ✅ | `recipe_activity` (creation/first-share event) |
 | Saved Recipes (bookmarks) | ⛔ / 🗺️ | Not captured. Private copies (`recipe_forks`) exist but are independent copies, not bookmarks. Approved post-V1 |
 | Want to Cook | 🟡 / 🗺️ | Dormant `recipe_tickets(account_id, recipe_id, created_at)` and dormant view; no V1 surface. Approved post-V1 feature |
