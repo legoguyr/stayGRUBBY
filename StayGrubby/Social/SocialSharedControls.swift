@@ -148,18 +148,29 @@ struct BlockPersonButton: View {
     var body: some View { Button("Block", systemImage: "person.crop.circle.badge.xmark", role: .destructive, action: action) }
 }
 
-/// "Cooked with Alex and Sam" on a post, a cook and a Recipe: tapping opens the person, or a short list to
-/// choose from. Your own pending invitations can also be taken back here. Fonts and color come from the host.
+/// "with Alex and Sam" on a post, "Cooked with Alex and Sam" on a cook and a Recipe: tapping opens the person, or a
+/// short list to choose from. Your own pending invitations can also be taken back here. Fonts and color come from the host.
 struct CookedWithLine: View {
-    let line: String
+    let line: AttributedString
     let people: [SocialPerson]
     var identifier: String
+    /// A post shows up to three small photos before the names.
+    var showsAvatars = false
     /// Where an invitation stands, for your own cook ("Invited").
     var states: [UUID: String] = [:]
     var remove: ((SocialPerson) -> Void)? = nil
     var removable: Set<UUID> = []
     var showPerson: (SocialPerson) -> Void
     @Environment(\.accountContentCache) private var cache
+    init(line: AttributedString, people: [SocialPerson], identifier: String, showsAvatars: Bool = false, states: [UUID: String] = [:],
+         remove: ((SocialPerson) -> Void)? = nil, removable: Set<UUID> = [], showPerson: @escaping (SocialPerson) -> Void) {
+        self.line = line; self.people = people; self.identifier = identifier; self.showsAvatars = showsAvatars
+        self.states = states; self.remove = remove; self.removable = removable; self.showPerson = showPerson
+    }
+    init(line: String, people: [SocialPerson], identifier: String, states: [UUID: String] = [:],
+         remove: ((SocialPerson) -> Void)? = nil, removable: Set<UUID> = [], showPerson: @escaping (SocialPerson) -> Void) {
+        self.init(line: AttributedString(line), people: people, identifier: identifier, states: states, remove: remove, removable: removable, showPerson: showPerson)
+    }
     /// Everyone but you: your own name has no Sous Chef page to open.
     private var others: [SocialPerson] {
         let own = cache?.pass.value?.identity.username
@@ -184,7 +195,19 @@ struct CookedWithLine: View {
         }
     }
     private var label: some View {
-        Label(line, systemImage: "person.2").multilineTextAlignment(.leading)
+        Group {
+            if showsAvatars {
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    HStack(spacing: -SGTheme.Space.xSmall) {
+                        ForEach(people.prefix(3)) { person in
+                            SocialAvatar(name: person.displayName, path: person.avatarPath, size: 22)
+                                .background(SGTheme.ColorToken.background, in: Circle())
+                        }
+                    }
+                    Text(line)
+                }
+            } else { Label { Text(line) } icon: { Image(systemName: "person.2") } }
+        }.multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
     }

@@ -568,6 +568,14 @@ import Supabase
                     posts[posts.count - 1].metadata = .init(course: "main", cuisine: CuisineCatalog.resolve("Italian"))
                 }
             }
+            // The post layout review: a remake with two people tagged, or five people tagged (December 28, 2026).
+            if let index = posts.firstIndex(where: { $0.id == UUID(uuidString: "20000000-0000-0000-0000-000000000001")! }), posts[index].provenance == nil, people.count > 4 {
+                if ProcessInfo.processInfo.arguments.contains("--post-layout-review") {
+                    posts[index].provenance = .init(kind: "recreated", creator: people[1], people: [people[2], people[3]], original: people[4])
+                } else if ProcessInfo.processInfo.arguments.contains("--post-many-tags-review") {
+                    posts[index].provenance = .init(kind: "together", people: people)
+                }
+            }
             // The Pass redesign review: a long caption, a source, and the creator's other shared cooks of the
             // same Dish (one with a locked score) plus an unrelated Dish that must not be grouped.
             if !passRedesignSeeded, ProcessInfo.processInfo.arguments.contains("--pass-redesign-review"), let index = posts.firstIndex(where: { $0.id == UUID(uuidString: "20000000-0000-0000-0000-000000000001")! }) {

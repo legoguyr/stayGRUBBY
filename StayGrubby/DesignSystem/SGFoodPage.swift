@@ -66,12 +66,21 @@ struct FoodSummary<Stats: View, Actions: View>: View {
                     }
                 }
             }
-            if let story, !story.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(story).font(SGTheme.TypeRole.reading).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(storyIdentifier)
-            }
+            if let story { FoodStory(text: story, identifier: storyIdentifier) }
             stats
             actions
+        }
+    }
+}
+
+/// A Dish's description on a page; nothing when it is blank.
+struct FoodStory: View {
+    let text: String
+    var identifier = "food-story"
+    var body: some View {
+        if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            Text(text).font(SGTheme.TypeRole.reading).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(identifier)
         }
     }
 }
