@@ -187,7 +187,7 @@ extension DishDetailsSectionView {
                 SocialPostCookActions(post: post, offersRemake: tag == nil, navigate: navigate)
                 if post.recipeID != nil, let revision = post.recipeRevision {
                     // The revision the creator posted, beside the always-current Recipe.
-                    Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
+                    Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)").multilineTextAlignment(.leading) }
                         .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
                         .accessibilityIdentifier("post-recipe-as-posted")
                 }

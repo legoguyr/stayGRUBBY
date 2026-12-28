@@ -197,6 +197,7 @@ struct SocialFeedCard: View {
             if post.moderationState != "active" { Text("Hidden by moderation").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
             if active { SocialEngagementView(post: post) { EmptyView() } }
         }
+        .fixedSize(horizontal: false, vertical: true) // Its natural height: a List row can squeeze large text into overlaps.
         .padding(.top, SGTheme.Space.large).padding(.bottom, SGTheme.Space.small)
         .overlay(alignment: .bottom) { SGTheme.ColorToken.border.frame(height: SGTheme.Size.border) }
         .buttonStyle(.borderless)
@@ -230,11 +231,13 @@ struct SocialPostByline: View {
     var showPerson: (SocialPerson) -> Void
     @Environment(\.dynamicTypeSize) private var textSize
     var body: some View {
-        HStack(alignment: .center, spacing: SGTheme.Space.small) {
+        // Beside a large name on several lines, the avatar and ••• stay level with its first line.
+        let alignment: VerticalAlignment = textSize.isAccessibilitySize ? .top : .center
+        HStack(alignment: alignment, spacing: SGTheme.Space.small) {
             // The name beside it is the same link, so VoiceOver reads it once.
             avatar.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: SGTheme.Space.small) {
+                HStack(alignment: alignment, spacing: SGTheme.Space.small) {
                     if textSize.isAccessibilitySize {
                         VStack(alignment: .leading, spacing: SGTheme.Space.hairline) { name; time }.frame(maxWidth: .infinity, alignment: .leading)
                     } else {
@@ -242,10 +245,10 @@ struct SocialPostByline: View {
                         time.fixedSize()
                     }
                     SocialPostActions(post: post, delete: delete).padding(.vertical, -SGTheme.Space.small)
-                }
+                }.zIndex(1) // The name and ••• keep their taps where the tagged line comes close.
                 if let people = post.provenance?.people, !people.isEmpty {
                     CookedWithLine(line: SocialPostPresentation.taggedLine(people), people: people, identifier: "post-cooked-with", showsAvatars: true, showPerson: showPerson)
-                        .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).padding(.vertical, -SGTheme.Space.small)
+                        .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).padding(.bottom, -SGTheme.Space.stack)
                 }
             }
         }.frame(minHeight: SGTheme.Size.minimumTap)
@@ -258,8 +261,9 @@ struct SocialPostByline: View {
         let text = Text(post.isAuthor ? "You" : post.author.displayName).font(SGTheme.TypeRole.headline)
             .foregroundStyle(SGTheme.ColorToken.primaryText).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         if post.isAuthor { text } else {
-            Button(action: profile) { text.padding(.vertical, SGTheme.Space.small).contentShape(Rectangle()) }.buttonStyle(.plain)
-                .accessibilityLabel("View \(post.author.displayName)’s profile").padding(.vertical, -SGTheme.Space.small)
+            // The tap area grows mostly upward, away from the tagged line.
+            Button(action: profile) { text.padding(.top, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.hairline).contentShape(Rectangle()) }.buttonStyle(.plain)
+                .accessibilityLabel("View \(post.author.displayName)’s profile").padding(.top, -SGTheme.Space.medium).padding(.bottom, -SGTheme.Space.hairline)
         }
     }
     private var time: some View {
@@ -286,7 +290,7 @@ struct RemakeCreditLine: View {
             Button { showPerson(credit.person) } label: {
                 HStack(spacing: SGTheme.Space.xSmall) {
                     if index == 0 { Image(systemName: "frying.pan").accessibilityHidden(true) }
-                    Text(credit.text).sgLineLimit(1)
+                    Text(credit.text).sgLineLimit(1).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }.frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(credit.text).accessibilityHint("Opens \(credit.person.displayName)’s profile")

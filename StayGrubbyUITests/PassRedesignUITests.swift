@@ -88,13 +88,6 @@ final class PassRedesignUITests: StayGrubbyUITestCase {
         charred.tap()
         XCTAssertTrue(app.staticTexts["Charred and smoky"].waitForExistence(timeout: 8), "Each cook opens its own Dish Details")
     }
-}
-
-private extension XCUIElement {
-    func waitForValue(_ value: String, timeout: TimeInterval = 5) -> Bool {
-        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: self)
-        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
-    }
 
     /// The post layout Guy picked (December 28, 2026), on the card and on the post page.
     @MainActor func testPostLayoutShowsTagsCreditAndActionsInOrder() throws {
@@ -137,5 +130,12 @@ private extension XCUIElement {
         many.buttons["cooked-with-person-friend_cook"].tap()
         XCTAssertTrue(many.navigationBars["Cooked with"].waitForNonExistence(timeout: 5))
         XCTAssertTrue(many.staticTexts["@friend_cook"].firstMatch.waitForExistence(timeout: 8), "Their Kitchen opens after the sheet closes")
+    }
+}
+
+private extension XCUIElement {
+    func waitForValue(_ value: String, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: self)
+        return XCTWaiter.wait(for: [expectation], timeout: timeout) == .completed
     }
 }

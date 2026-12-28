@@ -82,7 +82,7 @@ struct SousChefRow: View {
     var open: () -> Void
     var changed: (_ action: String, SocialPerson?) async -> Void
     var body: some View {
-        HStack(spacing: SGTheme.Space.small) {
+        SGWrapStack(spacing: SGTheme.Space.small) {
             Button(action: open) { SocialPersonLabel(person: person) }
                 .buttonStyle(.plain).disabled(isYou).accessibilityIdentifier(identifier)
             if isYou { SousChefStatus(text: "You") }
@@ -209,19 +209,22 @@ struct CookedWithLine: View {
     private var label: some View {
         Group {
             if showsAvatars {
-                HStack(spacing: SGTheme.Space.xSmall) {
+                SGWrapStack(spacing: SGTheme.Space.xSmall) {
                     HStack(spacing: -SGTheme.Space.xSmall) {
                         ForEach(people.prefix(3)) { person in
                             SocialAvatar(name: person.displayName, path: person.avatarPath, size: 22)
                                 .background(SGTheme.ColorToken.background, in: Circle())
                         }
                     }
-                    Text(line)
+                    // The whole width, so names wrap where they were measured to and never spill over their neighbors.
+                    Text(line).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else { Label { Text(line) } icon: { Image(systemName: "person.2") } }
         }.multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+            // On a post the tap area grows downward only, so it never takes the creator's name's taps.
+            .padding(.top, showsAvatars ? SGTheme.Space.hairline : 0).padding(.bottom, showsAvatars ? SGTheme.Space.stack : 0)
+            .frame(minHeight: showsAvatars ? nil : SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
     }
 }
 
