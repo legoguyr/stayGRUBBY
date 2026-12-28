@@ -131,7 +131,11 @@ private extension XCUIElement {
         let tagged = many.descendants(matching: .any).matching(identifier: "post-cooked-with").firstMatch
         XCTAssertTrue(tagged.waitForExistence(timeout: 10)); XCTAssertTrue(tagged.label.contains("with Friendly Cook and 4 other Sous Chefs"), tagged.label)
         shot("Post layout · many tags", many); tagged.tap()
-        XCTAssertTrue(many.buttons["Outgoing Cook"].waitForExistence(timeout: 5), "Everyone is listed")
+        XCTAssertTrue(many.navigationBars["Cooked with"].waitForExistence(timeout: 5), "A sheet slides up")
+        XCTAssertTrue(many.buttons["cooked-with-person-outgoing_cook"].exists, "Everyone is listed")
         shot("Post layout · tag list", many)
+        many.buttons["cooked-with-person-friend_cook"].tap()
+        XCTAssertTrue(many.navigationBars["Cooked with"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(many.staticTexts["@friend_cook"].firstMatch.waitForExistence(timeout: 8), "Their Kitchen opens after the sheet closes")
     }
 }

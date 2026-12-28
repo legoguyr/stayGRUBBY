@@ -148,8 +148,9 @@ struct BlockPersonButton: View {
     var body: some View { Button("Block", systemImage: "person.crop.circle.badge.xmark", role: .destructive, action: action) }
 }
 
-/// "with Alex and Sam" on a post, "Cooked with Alex and Sam" on a cook and a Recipe: tapping opens the person, or a
-/// short list to choose from. Your own pending invitations can also be taken back here. Fonts and color come from the host.
+/// "with Alex and Sam" on a post, "Cooked with Alex and Sam" on a cook and a Recipe: tapping opens the person, or, with
+/// several, a sheet that slides up from the bottom (owner, December 28, 2026). On your own cook a short menu also
+/// takes pending invitations back. Fonts and color come from the host.
 struct CookedWithLine: View {
     let line: AttributedString
     let people: [SocialPerson]
@@ -162,6 +163,9 @@ struct CookedWithLine: View {
     var removable: Set<UUID> = []
     var showPerson: (SocialPerson) -> Void
     @Environment(\.accountContentCache) private var cache
+    @State private var listing = false
+    /// Chosen in the sheet; opened once it has closed, because two sheets can't be up at the same time.
+    @State private var chosen: SocialPerson?
     init(line: AttributedString, people: [SocialPerson], identifier: String, showsAvatars: Bool = false, states: [UUID: String] = [:],
          remove: ((SocialPerson) -> Void)? = nil, removable: Set<UUID> = [], showPerson: @escaping (SocialPerson) -> Void) {
         self.line = line; self.people = people; self.identifier = identifier; self.showsAvatars = showsAvatars
@@ -181,6 +185,14 @@ struct CookedWithLine: View {
         else if others.count == 1, removable.isEmpty, let person = others.first {
             Button { showPerson(person) } label: { label }.buttonStyle(.plain)
                 .accessibilityHint("Opens \(person.displayName)’s Kitchen").accessibilityIdentifier(identifier)
+        } else if removable.isEmpty {
+            Button { listing = true } label: { label }.buttonStyle(.plain)
+                .accessibilityHint("Shows everyone").accessibilityIdentifier(identifier)
+                .sheet(isPresented: $listing, onDismiss: {
+                    if let person = chosen { chosen = nil; showPerson(person) }
+                }) {
+                    CookedWithSheet(people: people, ownUsername: cache?.pass.value?.identity.username) { chosen = $0; listing = false }
+                }
         } else {
             Menu {
                 ForEach(others) { person in
@@ -210,6 +222,31 @@ struct CookedWithLine: View {
         }.multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+    }
+}
+
+/// Everyone tagged, in a half-height sheet. The same rows as every Sous Chefs list: tap someone to open their
+/// Kitchen, or connect with them.
+private struct CookedWithSheet: View {
+    @State var people: [SocialPerson]
+    let ownUsername: String?
+    var open: (SocialPerson) -> Void
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        NavigationStack {
+            List(people) { person in
+                SousChefRow(person: person, isYou: person.username == ownUsername, identifier: "cooked-with-person-\(person.username)",
+                            actionIdentifier: { "cooked-with-\($0)-\(person.username)" }, open: { open(person) }) { _, latest in
+                    guard let latest, let index = people.firstIndex(where: { $0.id == person.id }) else { return }
+                    people[index].relationship = latest.relationship
+                }
+            }
+            .listStyle(.plain).navigationTitle("Cooked with").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.accessibilityIdentifier("cooked-with-list-done") } }
+        }
+        // The line's own small gray text must not carry into the sheet.
+        .font(SGTheme.TypeRole.reading).foregroundStyle(SGTheme.ColorToken.primaryText)
+        .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
     }
 }
 
