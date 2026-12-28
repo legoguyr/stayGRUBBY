@@ -177,6 +177,25 @@ extension XCUIApplication {
 
 // Canonical Recipe actions are native toolbar menu entries, not standalone page buttons.
 extension XCUIApplication {
+    /// Every ⋯ menu item's exact title. iOS 27 no longer passes a menu item's accessibility identifier on to
+    /// XCTest (every item, in every menu section; its label, role and order are intact), so items are found by
+    /// title there. Ids ending in "-" are followed by a post id.
+    private static let menuItemTitles = [
+        "recipe-edit-dish": "Edit Dish", "recipe-edit": "Edit Recipe", "recipe-history": "Recipe History",
+        "recipe-save-new": "Save as New Recipe", "recipe-unlink": "Unlink from Dish", "recipe-choose-dish": "Choose a Dish",
+        "recipe-delete": "Delete Recipe", "social-report-recipe": "Report Recipe", "recipe-send-friend": "Send to Sous Chefs",
+        "detail-edit-cook": "Edit Dish", "dish-edit-recipe": "Edit Recipe", "dish-add-recipe": "Add Recipe",
+        "dish-text-edit": "Edit Private Notes", "share-with-friends": "Post to The Pass", "detail-rerank": "Re-rank",
+        "dish-combine": "Combine with Other Dishes", "cook-separate": "Separate Cooks",
+        "post-edit-": "Edit Dish", "post-recipe-edit": "Edit Recipe", "post-recipe-sharing": "Recipe Sharing",
+        "post-send-friend": "Send to Sous Chefs", "feed-delete-": "Delete Post", "social-report-post": "Report Post"
+    ]
+    /// An item of an open ⋯ menu, by its identifier (iOS 26), or by its exact title when it has none (iOS 27).
+    @MainActor func menuItem(_ id: String) -> XCUIElement {
+        guard #available(iOS 27, *) else { return buttons[id] }
+        guard let title = Self.menuItemTitles.first(where: { $0.key == id || ($0.key.hasSuffix("-") && id.hasPrefix($0.key)) })?.value else { return buttons[id] }
+        return buttons.matching(NSPredicate(format: "identifier == %@ OR (identifier == '' AND label == %@)", id, title)).firstMatch
+    }
     @MainActor func revealRecipeActions(file: StaticString = #filePath, line: UInt = #line) {
         let menu = buttons["recipe-actions"]
         XCTAssertTrue(menu.waitForExistence(timeout: 8), "Recipe actions unavailable", file: file, line: line)
@@ -184,7 +203,7 @@ extension XCUIApplication {
         menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     @MainActor func openRecipeAction(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
-        let action = buttons[id]
+        let action = menuItem(id)
         if !action.isHittable { revealRecipeActions(file: file, line: line) }
         XCTAssertTrue(action.waitForExistence(timeout: 5), "Recipe action unavailable: \(id)", file: file, line: line)
         action.press(forDuration: 0.2)
@@ -194,7 +213,7 @@ extension XCUIApplication {
 // Detail management actions use the same native overflow pattern as Recipes.
 extension XCUIApplication {
     @MainActor func cookAction(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        let action = buttons[id]
+        let action = menuItem(id)
         if !action.isHittable {
             let menu = buttons["cook-more-actions"]
             XCTAssertTrue(menu.waitForExistence(timeout: 8), "Dish actions unavailable", file: file, line: line)

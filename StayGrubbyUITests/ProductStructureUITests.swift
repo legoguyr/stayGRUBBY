@@ -62,12 +62,12 @@ final class ProductStructureUITests: StayGrubbyUITestCase {
         let title = app.staticTexts["Lemon Soup"]
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["post-description-70000000-0000-0000-0000-000000000001"].exists)
-        XCTAssertFalse(app.buttons["feed-delete-70000000-0000-0000-0000-000000000001"].exists)
+        XCTAssertFalse(app.menuItem("feed-delete-70000000-0000-0000-0000-000000000001").exists)
         shot("Owned Post Detail Dark description", app)
         app.buttons["post-actions-70000000-0000-0000-0000-000000000001"].tap()
-        XCTAssertTrue(app.buttons["post-edit-70000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.menuItem("post-edit-70000000-0000-0000-0000-000000000001").waitForExistence(timeout: 5))
         shot("Owned Post Overflow Dark", app)
-        app.buttons["post-edit-70000000-0000-0000-0000-000000000001"].tap()
+        app.menuItem("post-edit-70000000-0000-0000-0000-000000000001").tap()
         let description = app.textFields["post-description-input"]
         XCTAssertTrue(description.waitForExistence(timeout: 8)); description.tap(); description.typeText(" A new shared thought.")
         app.buttons["post-edit-save"].tap()
