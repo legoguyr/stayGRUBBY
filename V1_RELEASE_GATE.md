@@ -15,8 +15,7 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 
 ## Tickets page matches The Pass — December 28, 2026
 
-- [x] `ticket_food` (additive, read-only) passes `tag-tickets.test.mjs` and the full backend suite locally.
-- [ ] `ticket_food` deployed.
+- [x] Backend `20261228134637_ticket_food` deployed (additive): `tag-tickets.test.mjs` and the full backend suite pass.
 - [ ] Mac build and focused tests.
 - [ ] Owner iPhone acceptance.
 
