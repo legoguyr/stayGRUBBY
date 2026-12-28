@@ -95,7 +95,8 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | `CookedWithLine` | same file | Your Dish page, posts, Recipes: tapping a name opens their Kitchen |
 | `HandsButton`; `.blockPerson`; `.deletePostConfirmation`; `.personSheet` | same file | Posts, comments, profiles |
 | `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove, stacked when large text needs it |
-| `SGDetailRow` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
+| `SGDetailRow` / `SGDetailLabel` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
+| `SGWrapStack`, `sgLineLimit(_:)` | same file | Large text (owner request, December 28, 2026): side-by-side parts stack and text wraps whole words instead of breaking or being cut off; anything taller than its box scrolls. Use these, not a fixed `HStack` or `lineLimit(1)`, wherever words share a row |
 | `SGActionMenuItems` | same file | Every ⋯ menu: edit → share → organize → remove, report or block |
 | `SGLoadFailure`, `SGLoadMore` | same file | A part of a page that couldn't load, and the next page of any list. A whole page still uses `SGContentState` |
 

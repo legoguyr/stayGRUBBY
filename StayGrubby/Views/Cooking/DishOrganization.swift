@@ -354,7 +354,7 @@ struct FolderCard: View {
             DishPhoto(media: summary.members.lazy.compactMap { $0.best?.attempt.primaryImage ?? $0.dish.attempts.compactMap(\.primaryImage).first }.first,
                       thumbnail: true, name: summary.label)
                 .frame(maxWidth: .infinity).aspectRatio(4/3, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: SGTheme.Radius.card))
-            Label(summary.label, systemImage: DishVariationCopy.symbol).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).lineLimit(2)
+            Label(summary.label, systemImage: DishVariationCopy.symbol).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).sgLineLimit(2)
             Text(summary.dishCountText).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             Text(summary.averageText(scores)).font(SGTheme.TypeRole.secondary.weight(.semibold))
                 .foregroundStyle(summary.averageScore == nil ? .secondary : SGTheme.ColorToken.primaryText)
@@ -395,8 +395,8 @@ struct KitchenCollectionsSection: View {
             DishPhoto(media: summary.members.lazy.compactMap { $0.best?.attempt.primaryImage ?? $0.dish.attempts.compactMap(\.primaryImage).first }.first,
                       thumbnail: true, name: summary.label)
                 .frame(width: 150, height: 112).clipShape(RoundedRectangle(cornerRadius: SGTheme.Radius.field))
-            Text(summary.label).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).lineLimit(1)
-            Text("\(summary.dishCountText) · \(summary.averageText(scores))").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(2)
+            Text(summary.label).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).sgLineLimit(1)
+            Text("\(summary.dishCountText) · \(summary.averageText(scores))").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(2)
         }.frame(width: 150, alignment: .leading)
     }
 }

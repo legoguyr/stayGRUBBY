@@ -45,7 +45,7 @@ struct SharedKitchenContent: View {
                 }
             }
             VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                HStack(alignment: .top, spacing: SGTheme.Space.small) {
+                SGWrapStack(alignment: .top) {
                     KitchenStatistic(count: kitchen.dishCount, title: "Dishes Posted", identifier: "profile-dish-count")
                     KitchenStatistic(count: kitchen.cookCount, title: "Cooks Posted", identifier: "profile-entry-count")
                 }

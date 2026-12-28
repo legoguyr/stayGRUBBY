@@ -107,8 +107,8 @@ struct AddRecipeFlow: View {
     private func sourceTile(_ title: String, _ subtitle: String, _ symbol: String) -> some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             Image(systemName: symbol).font(.title3).foregroundStyle(SGTheme.ColorToken.accent).accessibilityHidden(true)
-            Text(title).font(SGTheme.TypeRole.headline).lineLimit(1)
-            Text(subtitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(1)
+            Text(title).font(SGTheme.TypeRole.headline).sgLineLimit(1)
+            Text(subtitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, SGTheme.Space.medium)
     }
 
