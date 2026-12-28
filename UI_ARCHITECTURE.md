@@ -53,6 +53,8 @@ Source of truth: `StayGrubby/DesignSystem/StayGrubbyTheme.swift` (`SGTheme`). Ch
 
 **Implemented:** `ContentView` owns three native tabs — **The Pass / Grub Rank (initial) / My Kitchen** (owner decision, December 16, 2026: Food Bible folded into Grub Rank as its **Recipes** view) — each with its own `NavigationStack`. Primary tabs show the compact official wordmark through `SGPrimaryBrandTitle`. Cooking forms are modal sheets. Onboarding/Sign in with Apple and account readiness sit above the shell. No fifth tab.
 
+**Tickets page (owner request, December 28, 2026: match The Pass).** Two parts, *N New Tickets* and *Earlier*; without new ones, just the list. The New part lasts the whole visit even though opening the page marks everything read. An opened Ticket stays in place and loses its dot. No empty photo frame when there is no photo. Refreshing never dims or blanks the list; loading, empty and error states are the shared ones.
+
 **Tickets** (in-app notifications, 🎟️): *Decided* — Tickets belongs to the The Pass experience. *Current Build 4 implementation* still also exposes Tickets in the My Kitchen header and puts the unread badge on the **My Kitchen** tab (`ContentView.swift`). Moving the entry point and badge to The Pass is Stage E work; do not add further My Kitchen Tickets surfaces. A tag Ticket (December 23, 2026) opens the post and carries one prominent compact **Rank It** button under its text until the tag is ranked or declined; the post shows Rank It and a quiet Decline Tag in place of Make My Version, then View My Cook.
 
 **Run It Back** entry points stay hidden pending redesign. **Want to Cook** has no V1 surface (approved post-V1 feature; see roadmap).
@@ -92,9 +94,10 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | Cook row: `SGCookRow` | `DesignSystem/SGFoodPage.swift` | All Cooks, Recent Cooks, Previous Cooks, Separate Cooks, cook pickers |
 | `SousChefPicker` | `Social/SousChefPicker.swift` | Tag a Sous Chef (cook and Recipe), Send to Sous Chefs. Most tagged first in both |
 | `SousChefButton`, `SousChefRow` | `Social/SocialSharedControls.swift` | Profiles, locked links, both Sous Chefs lists. Wording: **Request**, **Accept**, *Requested*, *Sous Chef*, *You*; Decline, Cancel Request and Unblock on a profile |
-| Post parts: `SocialPostByline`, `SocialPostCredit`, `SocialPostCookActions` | `Social/SocialFeedView.swift` | The Pass card and the post page (Dish Details), same order (December 28, 2026) |
 | `CookedWithLine` | same file | Your Dish page, posts, Recipes: tapping a name opens their Kitchen; several people slide up in a *Cooked with* sheet of `SousChefRow`s (December 28, 2026) |
-| `HandsButton`; `.blockPerson`; `.deletePostConfirmation`; `.personSheet` | same file | Posts, comments, profiles |
+| Post parts: `SocialPostByline`, `SocialPostCredit`, `SocialPostCookActions` | `Social/SocialFeedView.swift` | The Pass card and the post page (Dish Details), same order (December 28, 2026) |
+| `TicketRow` | `Social/SocialNotifications.swift` | Every Ticket: avatar with a small mark of what happened (opens their Kitchen), one sentence naming the Dish with its age, the food on the right, then Rank It or Accept |
+| `HandsButton`; `.blockPerson`; `.deletePostConfirmation`; `.personSheet` | `Social/SocialSharedControls.swift` | Posts, comments, profiles |
 | `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove, stacked when large text needs it |
 | `SGDetailRow` / `SGDetailLabel` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
 | `SGWrapStack`, `sgLineLimit(_:)` | same file | Large text (owner request, December 28, 2026): side-by-side parts stack and text wraps whole words instead of breaking or being cut off; anything taller than its box scrolls. Use these, not a fixed `HStack` or `lineLimit(1)`, wherever words share a row |
@@ -107,6 +110,7 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | --- | --- | --- | --- |
 | `.thumbnail` | 86 pt square | 12 | Grub Rank rows, Recipe rows (Grub Rank → Recipes, Saved, Kitchen Recipes) |
 | `.compactThumbnail` | 44 pt square | 10 | Dish/version selection, Dish Detail version rows |
+| `.ticket` | 56 pt square | 10 | The food a Ticket is about |
 | `.tile` | square, flexible width | 12 | Signature Dishes, Kitchen post grid |
 | `.card` | 4:3, flexible width | 18 | The Pass posts |
 | `.hero` | full width × 260 pt | 18 | Recipe reader, shared Recipe reader, Recipe history (Dish hero uses `SGHeroMedia` with the same corner) |

@@ -118,8 +118,8 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '0 unread'"), object: bell)
         XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 8), .completed)
         bell.tap()
-        let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '0 New Tickets'"), object: unread)
-        XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 8), .completed)
+        XCTAssertTrue(app.buttons["notification-50000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
+        XCTAssertFalse(unread.exists, "The next visit has no New section")
     }
     @MainActor func testCookedWithOnlyCurrentFriendsQueuesAfterRanking() throws {
         let app = launch(["--test-dark"]); app.revealCreation(); app.buttons["new-dish"].tap()
@@ -158,6 +158,25 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         XCTAssertTrue(accept.waitForExistence(timeout: 8)); accept.tap()
         XCTAssertTrue(app.buttons["kitchen-sous-chefs-open"].waitForExistence(timeout: 8)); XCTAssertFalse(accept.exists)
     }
+    /// Tickets match The Pass (owner request, December 28, 2026): the Dish by name, its food, the person's
+    /// Kitchen from the avatar, and a request answered in place.
+    @MainActor func testTicketsNameTheDishOpenKitchensAndAcceptInPlace() throws {
+        for appearance in ["--test-light", "--test-dark"] {
+            let app = launch([appearance]); notifications(app)
+            let like = app.buttons["notification-50000000-0000-0000-0000-000000000004"]
+            XCTAssertTrue(like.waitForExistence(timeout: 8), app.debugDescription)
+            XCTAssertTrue(like.label.contains("Hands") && !like.label.contains("your cooking"), like.label)
+            XCTAssertEqual(like.value as? String, "New")
+            let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Tickets \(appearance)"; shot.lifetime = .keepAlways; add(shot)
+            app.buttons["notification-person-50000000-0000-0000-0000-000000000004"].tap()
+            XCTAssertTrue(app.buttons["friend-profile-actions"].waitForExistence(timeout: 8), app.debugDescription)
+            app.buttons["Done"].firstMatch.tap()
+            let accept = app.buttons["notification-accept-50000000-0000-0000-0000-000000000002"]
+            XCTAssertTrue(accept.waitForExistence(timeout: 8)); XCTAssertGreaterThanOrEqual(accept.frame.height, 44); accept.tap()
+            XCTAssertTrue(accept.waitForNonExistence(timeout: 8)); XCTAssertTrue(like.exists)
+            app.terminate()
+        }
+    }
     @MainActor func testCommentNotificationRoutesAndBlockHidesInaccessibleActivity() throws {
         let app = launch(["--test-dark", "--social-review-comment"]); notifications(app)
         let row = app.buttons["notification-50000000-0000-0000-0000-000000000005"]
@@ -174,6 +193,6 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["notification-50000000-0000-0000-0000-000000000001"].exists)
-        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "0 New Tickets")
+        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "1 New Ticket", "Only the other person's request is left")
     }
 }

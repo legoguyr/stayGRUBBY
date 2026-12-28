@@ -25,6 +25,12 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [ ] Fix the ⋯ menu lookup in those 9 UI tests.
 - [ ] Owner iPhone acceptance.
 
+## Tickets page matches The Pass — December 28, 2026
+
+- [x] Backend `20261228134637_ticket_food` deployed (additive): `tag-tickets.test.mjs` and the full backend suite pass.
+- [x] Mac build, 18 focused unit tests and 15 of 15 focused UI tests pass (iOS 26.5 Simulator); light, dark and largest-text pages inspected, December 28.
+- [ ] Owner iPhone acceptance.
+
 ## The same pieces everywhere — December 26, 2026
 
 - [x] No migration, privacy, ranking or share-card change.

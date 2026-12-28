@@ -29,6 +29,20 @@ try {
  await rpc('social_content','prepare',{postID,attemptID:a.attempts[0],confirmed:true,expectedRevision:0,includeAttribution:true});
  await actor(1); ticket=(await invited())[0];
  check(ticket.postID===postID,'The Ticket opens the tagger\'s post of that cook');
+ // Tickets show the food they are about (owner request, December 28, 2026), once its photo is ready.
+ check(ticket.title==='Private fixture soup'&&ticket.photoPath===undefined,'A post without a ready photo names the Dish only');
+ await db.exec('reset role'); const photoPath=owner+'/'+postID+'.jpg';
+ const photoBefore=(await db.query('select photo_path,photo_ready from staygrubby.social_posts where id=$1',[postID])).rows[0];
+ await db.query('update staygrubby.social_posts set photo_path=$1,photo_ready=true where id=$2',[photoPath,postID]);
+ await actor(1); check((await invited())[0].photoPath===photoPath,'A posted photo comes with the Ticket');
+ await rpc('social_interactions','like',{postID}); const commentID=randomUUID();
+ await rpc('social_interactions','comment',{postID,commentID,body:'SECRET comment words'});
+ await actor(0); const food=(await rpc('social_notifications','page')).notifications.filter(n=>['like','comment'].includes(n.kind));
+ check(food.length===2&&food.every(n=>n.title==='Private fixture soup'&&n.photoPath===photoPath&&n.postID===postID)&&!JSON.stringify(food).includes('SECRET'),'Hands and comments name the Dish and its photo, never the comment text');
+ await rpc('social_send','send',{targetType:'post',targetID:postID,peerID:users[2].id,originID:randomUUID()});
+ await actor(2); const sent=(await rpc('social_notifications','page')).notifications.find(n=>n.kind==='post_shared');
+ check(sent.title==='Private fixture soup'&&sent.photoPath===photoPath,'A sent post shows its food');
+ await db.exec('reset role'); await db.query('update staygrubby.social_posts set photo_path=$1,photo_ready=$2 where id=$3',[photoBefore.photo_path,photoBefore.photo_ready,postID]); await actor(1);
  check((await rpc('social_cooking','event',{eventID:event})).postID===postID,'The event names the same post');
 
  const claim=await rpc('social_cooking','claim',{eventID:event}), d=claim.details;
@@ -102,7 +116,7 @@ try {
  await set([users[2].id]); await actor(1); check((await recipeTickets()).length===0,'Untagging removes the Ticket');
  // An ordinary send is not a tag.
  await actor(0); await rpc('social_send','send',{targetType:'recipe',targetID:soup,peerID:users[1].id,originID:randomUUID()});
- await actor(1); rt=await recipeTickets(); check(rt.length===1&&rt[0].tagged===undefined&&rt[0].canRank===undefined,'Send to Sous Chefs stays a plain share');
+ await actor(1); rt=await recipeTickets(); check(rt.length===1&&rt[0].tagged===undefined&&rt[0].canRank===undefined&&rt[0].title==='Uncooked soup','Send to Sous Chefs stays a plain share');
  await actor(0); await rpc('social_people','block',{peerID:users[2].id});
  check((await rpc('recipe_tags','get',{recipeID:soup})).people.length===0,'A blocked person is no longer shown');
  await db.exec('reset role;set role authenticated'); await rejects(()=>db.query('select * from staygrubby.recipe_tags'));
