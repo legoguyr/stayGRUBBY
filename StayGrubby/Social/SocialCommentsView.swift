@@ -11,16 +11,15 @@ nonisolated struct SocialComment: Codable, Identifiable, Sendable {
 }
 nonisolated struct SocialCommentsPage: Codable, Sendable { let comments: [SocialComment] }
 
-/// Hands, comments and an optional trailing accessory (the card's compact Recipe entry) on one row.
+/// Hands and comments, with Share at the right end of the row (owner, December 28, 2026).
 /// Reused by The Pass card and Dish Details.
 ///
 /// Hands are optimistic (speed pass, December 16, 2026): the tap flips the state and count at once,
 /// the request runs behind it, and the server's post replaces the guess. A failed request puts the
 /// previous state back and says so. Taps during a request are ignored rather than queued, and the row
 /// is never dimmed while a request runs.
-struct SocialEngagementView<Accessory: View>: View {
+struct SocialEngagementView: View {
     let post: SocialPost
-    @ViewBuilder var accessory: Accessory
     @Environment(\.socialRequest) private var request
     @State private var latest: SocialPost?
     @State private var busy = false
@@ -32,12 +31,17 @@ struct SocialEngagementView<Accessory: View>: View {
     private var current: SocialPost { latest ?? post }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SGWrapStack(spacing: SGTheme.Space.large) {
-                HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
-                Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
-                    .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
+            // Bottom-aligned: at accessibility text sizes Hands and comments stack, and Share stays on the last line.
+            HStack(alignment: .bottom, spacing: SGTheme.Space.large) {
+                SGWrapStack(spacing: SGTheme.Space.large) {
+                    HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
+                    Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
+                        .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
+                }
                 Spacer(minLength: 0)
-                accessory
+                // The link confers no access; opening it still checks who may see the post.
+                SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link", compact: true)
+                    .accessibilityIdentifier("post-share-\(post.id)")
             }.disabled(failed).frame(minHeight: 44)
             if handsFailed && !failed {
                 Text("Couldn’t update Hands. Try again.").font(SGTheme.TypeRole.footnote).foregroundStyle(SGTheme.ColorToken.destructive)
@@ -89,10 +93,6 @@ nonisolated enum SocialEngagementOptimism {
     }
     /// The fresh post a `socialEngagementChanged` notice carries, when it carries one.
     static func post(from notification: Notification) -> SocialPost? { notification.object as? SocialPost }
-}
-
-extension SocialEngagementView where Accessory == EmptyView {
-    init(post: SocialPost) { self.init(post: post) { EmptyView() } }
 }
 
 struct SocialCommentsView: View {

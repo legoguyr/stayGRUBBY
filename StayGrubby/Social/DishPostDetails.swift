@@ -166,7 +166,7 @@ private struct DishDetailsSectionView: View {
             if !post.published { Text("Unpublished photo draft").foregroundStyle(.secondary) }
             else if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
             else {
-                SocialEngagementView(post: post) { EmptyView() }
+                SocialEngagementView(post: post)
                     .overlay(alignment: .top) { SGTheme.ColorToken.border.frame(height: SGTheme.Size.border).offset(y: -SGTheme.Space.small) }
             }
         case .source:
