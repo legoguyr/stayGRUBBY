@@ -4,12 +4,12 @@ import XCTest
 /// Details with the creator's other shared cooks (Recent / Highest Rated, locked scores never ranked).
 final class PassRedesignUITests: StayGrubbyUITestCase {
     private let postID = "20000000-0000-0000-0000-000000000001"
-    @MainActor private func launch() -> XCUIApplication {
+    @MainActor private func launch(extra: [String] = [], recipe: Bool = true) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-store", UUID().uuidString, "--social-review", "--social-review-ready", "--social-review-feed",
-                               "--social-review-comment", "--pass-redesign-review", "--recipes-review", "--recipes-review-feed",
-                               "--test-reduce-motion", "--test-light"]
+                               "--social-review-comment", "--pass-redesign-review", "--recipes-review",
+                               "--test-reduce-motion", "--test-light"] + (recipe ? ["--recipes-review-feed"] : []) + extra
         app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
         app.tabBars.buttons["The Pass"].tap()
         return app
@@ -87,6 +87,49 @@ final class PassRedesignUITests: StayGrubbyUITestCase {
         shot("Dish Details other cooks highest rated", app)
         charred.tap()
         XCTAssertTrue(app.staticTexts["Charred and smoky"].waitForExistence(timeout: 8), "Each cook opens its own Dish Details")
+    }
+
+    /// The post layout Guy picked (December 28, 2026), on the card and on the post page.
+    @MainActor func testPostLayoutShowsTagsCreditAndActionsInOrder() throws {
+        let app = launch(extra: ["--post-layout-review"])
+        let open = app.buttons["post-open-\(postID)"]; XCTAssertTrue(open.waitForExistence(timeout: 10))
+        try checkLayout(app, title: open, page: false); shot("Post layout · card", app)
+        open.tap(); XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8))
+        try checkLayout(app, title: app.staticTexts["post-title"], page: true); shot("Post layout · page", app)
+    }
+    @MainActor private func checkLayout(_ app: XCUIApplication, title: XCUIElement, page: Bool) throws {
+        let tagged = app.descendants(matching: .any).matching(identifier: "post-cooked-with").firstMatch
+        XCTAssertTrue(tagged.waitForExistence(timeout: 8)); XCTAssertTrue(tagged.label.contains("with Outgoing Cook and Blocked Cook"), tagged.label)
+        let time = app.staticTexts["post-time"].firstMatch, name = app.buttons["View Friendly Cook’s profile"].firstMatch
+        XCTAssertTrue(time.exists && name.exists)
+        XCTAssertGreaterThan(time.frame.minX, app.frame.midX, "The time is on the right")
+        XCTAssertGreaterThan(tagged.frame.midY, name.frame.midY, "Tags sit under the name")
+        let make = app.buttons["recreate-\(postID)"], recipe = app.buttons["post-recipe"], story = app.staticTexts["post-description-\(postID)"]
+        reach(make, app)
+        let credit = app.buttons["post-inspired-by"]; XCTAssertTrue(credit.exists && app.buttons["post-original-by"].exists, "Tags never hide the credit")
+        XCTAssertLessThan(credit.frame.midY, make.frame.minY); XCTAssertGreaterThan(credit.frame.midY, page ? title.frame.maxY : title.frame.midY)
+        XCTAssertLessThan(make.frame.maxX, recipe.frame.minX, "Make My Version left, View Recipe right")
+        XCTAssertGreaterThanOrEqual(story.frame.minY, make.frame.maxY, "The description is under the actions")
+    }
+    @MainActor func testPostWithoutRecipeOrTagsLeavesNoGapsAndManyTagsAreCounted() throws {
+        let plain = launch(recipe: false)
+        let make = plain.buttons["recreate-\(postID)"]; reach(make, plain)
+        XCTAssertFalse(plain.buttons["post-recipe"].exists)
+        XCTAssertGreaterThan(make.frame.width, plain.frame.width * 0.85, "Make My Version fills the bar")
+        XCTAssertFalse(plain.buttons["post-inspired-by"].exists)
+        XCTAssertEqual(plain.descendants(matching: .any).matching(identifier: "post-cooked-with").count, 0)
+        shot("Post layout · nothing extra", plain); plain.terminate()
+
+        let many = launch(extra: ["--post-many-tags-review"])
+        let tagged = many.descendants(matching: .any).matching(identifier: "post-cooked-with").firstMatch
+        XCTAssertTrue(tagged.waitForExistence(timeout: 10)); XCTAssertTrue(tagged.label.contains("with Friendly Cook and 4 other Sous Chefs"), tagged.label)
+        shot("Post layout · many tags", many); tagged.tap()
+        XCTAssertTrue(many.navigationBars["Cooked with"].waitForExistence(timeout: 5), "A sheet slides up")
+        XCTAssertTrue(many.buttons["cooked-with-person-outgoing_cook"].exists, "Everyone is listed")
+        shot("Post layout · tag list", many)
+        many.buttons["cooked-with-person-friend_cook"].tap()
+        XCTAssertTrue(many.navigationBars["Cooked with"].waitForNonExistence(timeout: 5))
+        XCTAssertTrue(many.staticTexts["@friend_cook"].firstMatch.waitForExistence(timeout: 8), "Their Kitchen opens after the sheet closes")
     }
 }
 

@@ -143,8 +143,8 @@ private struct DishDetailsSectionView: View {
             FoodIdentityBlock(title: post.title, subtitle: SocialPostPresentation.distinctCookName(post),
                               titleIdentifier: "post-title", subtitleIdentifier: "post-cook-name") { SocialPostScore(post: post) }
         case .summary:
-            FoodSummary(facts: SocialPostPresentation.facts(post), story: post.postDescription,
-                        factsIdentifier: "post-course-cuisine", storyIdentifier: "post-description-\(post.id)") {
+            FoodSummary(facts: SocialPostPresentation.facts(post), factsIdentifier: "post-course-cuisine") {
+                SocialPostCredit(provenance: post.provenance, showPerson: showPerson).padding(.top, -SGTheme.Space.medium)
                 // The creation's community statistic: how many Sous Remakes it has, never anyone's personal scores
                 // or cooking history. Shown only above zero; one request per opened post, none per card.
                 if active {
@@ -157,7 +157,11 @@ private struct DishDetailsSectionView: View {
                     Label(achievement, systemImage: "trophy").font(SGTheme.TypeRole.secondary.weight(.medium)).foregroundStyle(SGTheme.ColorToken.accent)
                         .accessibilityIdentifier("dish-fact-Milestone")
                 }
-            } actions: { cookActions }
+            } actions: {
+                // The description sits under the actions, as on the card.
+                cookActions
+                if let story = post.postDescription { FoodStory(text: story, identifier: "post-description-\(post.id)") }
+            }
         case .engagement:
             if !post.published { Text("Unpublished photo draft").foregroundStyle(.secondary) }
             else if post.moderationState != "active" { Text("Hidden by moderation").foregroundStyle(.secondary) }
@@ -174,20 +178,16 @@ private struct DishDetailsSectionView: View {
 }
 
 extension DishDetailsSectionView {
-    /// Two compact actions side by side, the same chips as the feed card (December 10, 2026): Make My Version
-    /// (someone else's post) and View Recipe (only when the post carries a Recipe; access is checked on open).
+    /// The card's own Make My Version / View Recipe pair, after Rank It when the post was opened from a tag.
     /// Credit to the creator is recorded by the existing remake flow, not by these buttons.
     @ViewBuilder var cookActions: some View {
         if active, post.recipeID != nil || !post.isAuthor {
             VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
                 if let tag { tagActions(tag) }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: SGTheme.Space.small) { postActions }
-                    VStack(spacing: SGTheme.Space.small) { postActions }
-                }
+                SocialPostCookActions(post: post, offersRemake: tag == nil, navigate: navigate)
                 if post.recipeID != nil, let revision = post.recipeRevision {
                     // The revision the creator posted, beside the always-current Recipe.
-                    Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)") }
+                    Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)").multilineTextAlignment(.leading) }
                         .font(SGTheme.TypeRole.footnote).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
                         .accessibilityIdentifier("post-recipe-as-posted")
                 }
@@ -204,10 +204,6 @@ extension DishDetailsSectionView {
             Button("Decline Tag", action: decline).font(SGTheme.TypeRole.secondary).buttonStyle(.borderless)
                 .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("shared-decline")
         }
-    }
-    @ViewBuilder var postActions: some View {
-        if !post.isAuthor, tag == nil { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
-        if let recipeID = post.recipeID { SocialRecipeChip(recipeID: recipeID, navigate: navigate) }
     }
 }
 
@@ -289,26 +285,6 @@ nonisolated enum SharedCookOrder: String, CaseIterable, Identifiable, Sendable {
                 }
             }
         }
-    }
-}
-
-/// Author identity used by the feed card and Dish Details.
-struct SocialPostAuthor: View {
-    let post: SocialPost
-    var profile: () -> Void
-    var body: some View {
-        if post.isAuthor { label }
-        else { Button(action: profile) { label }.buttonStyle(.plain).accessibilityLabel("View \(post.author.displayName)’s profile") }
-    }
-    private var label: some View {
-        HStack(spacing: SGTheme.Space.small) {
-            SocialAvatar(name: post.author.displayName, path: post.author.avatarPath, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(post.isAuthor ? "You" : post.author.displayName).font(SGTheme.TypeRole.headline)
-                    .foregroundStyle(SGTheme.ColorToken.primaryText)
-                Text(SocialPostPresentation.timestamp(post.date)).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-            }
-        }.frame(minHeight: SGTheme.Size.minimumTap)
     }
 }
 

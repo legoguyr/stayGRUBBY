@@ -162,10 +162,11 @@ struct SocialFeedView: View {
     }
 }
 
-/// One cook on The Pass (post redesign, November 29, 2026; UI_ARCHITECTURE "The Pass"). Food first:
-/// creator (with tappable *Inspired by* / *Cooked with* credit) → photo → Dish name with the score →
-/// Cook Name · course • cuisine → caption → **View Recipe** / **Make My Version** as one labelled pair →
-/// Hands and Comments. Tapping the photo or Dish name opens the post page; nothing writes until the viewer acts.
+/// One cook on The Pass (post layout, owner decision, December 28, 2026; UI_ARCHITECTURE "The Pass"):
+/// creator with the people tagged, time and ••• → photo → Dish name with the score → Cook Name · course •
+/// cuisine → *Inspired by* / *Original by* → **Make My Version** and **View Recipe** → description → Hands and
+/// Comments. A part with nothing to say takes no room. The post page uses the same pieces in the same order.
+/// Tapping the photo or Dish name opens the post page; nothing writes until the viewer acts.
 struct SocialFeedCard: View {
     let post: SocialPost
     var profile: () -> Void
@@ -177,11 +178,15 @@ struct SocialFeedCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.stack) {
             SocialPostByline(post: post, profile: profile, delete: delete, showPerson: showPerson)
-            Button { navigate(.post(post.id)) } label: { foodIdentity }
-                .buttonStyle(.plain).accessibilityLabel("Open Dish Details: \(post.title)")
-                .accessibilityValue([post.cookName, post.scoreText.map { "Score \($0)" + (post.sharedRankText.map { ", rank at sharing \($0)" } ?? "") } ?? "Score locked",
-                                     post.photoPath != nil ? "Food photo" : nil].compactMap { $0 }.joined(separator: ", "))
-                .accessibilityIdentifier("post-open-\(post.id)")
+            VStack(alignment: .leading, spacing: 0) {
+                Button { navigate(.post(post.id)) } label: { foodIdentity }
+                    .buttonStyle(.plain).accessibilityLabel("Open Dish Details: \(post.title)")
+                    .accessibilityValue([post.cookName, post.scoreText.map { "Score \($0)" + (post.sharedRankText.map { ", rank at sharing \($0)" } ?? "") } ?? "Score locked",
+                                         post.photoPath != nil ? "Food photo" : nil].compactMap { $0 }.joined(separator: ", "))
+                    .accessibilityIdentifier("post-open-\(post.id)")
+                SocialPostCredit(provenance: post.provenance, showPerson: showPerson)
+            }
+            if active { SocialPostCookActions(post: post, navigate: navigate) }
             if let description = post.postDescription, !description.isEmpty {
                 SocialPostCaption(post: post, description: description)
             }
@@ -190,13 +195,9 @@ struct SocialFeedCard: View {
             }
             if !post.published { Text("Unpublished photo draft").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
             if post.moderationState != "active" { Text("Hidden by moderation").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
-            if active {
-                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    SocialPostCookActions(post: post, navigate: navigate)
-                    SocialEngagementView(post: post) { EmptyView() }
-                }
-            }
+            if active { SocialEngagementView(post: post) { EmptyView() } }
         }
+        .fixedSize(horizontal: false, vertical: true) // Its natural height: a List row can squeeze large text into overlaps.
         .padding(.top, SGTheme.Space.large).padding(.bottom, SGTheme.Space.small)
         .overlay(alignment: .bottom) { SGTheme.ColorToken.border.frame(height: SGTheme.Size.border) }
         .buttonStyle(.borderless)
@@ -221,23 +222,53 @@ struct SocialFeedCard: View {
     }
 }
 
-/// The creator line shared by the card and the post page: avatar, name and age, the post's ••• actions,
-/// and the cook's credit underneath — *Inspired by @last · Original by @first* (each opens that person) for a
-/// Make My Version cook, *Cooked with …* for a tagged Sous Chef cook.
+/// The creator line shared by the card and the post page: avatar and name, the time and ••• always on the
+/// right, and the tagged Sous Chefs underneath (owner decision, December 28, 2026).
 struct SocialPostByline: View {
     let post: SocialPost
     var profile: () -> Void
     var delete: () -> Void
     var showPerson: (SocialPerson) -> Void
+    @Environment(\.dynamicTypeSize) private var textSize
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: SGTheme.Space.small) {
-                SocialPostAuthor(post: post, profile: profile)
-                Spacer(minLength: SGTheme.Space.xSmall)
-                SocialPostActions(post: post, delete: delete)
+        // Beside a large name on several lines, the avatar and ••• stay level with its first line.
+        let alignment: VerticalAlignment = textSize.isAccessibilitySize ? .top : .center
+        HStack(alignment: alignment, spacing: SGTheme.Space.small) {
+            // The name beside it is the same link, so VoiceOver reads it once.
+            avatar.accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: alignment, spacing: SGTheme.Space.small) {
+                    if textSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: SGTheme.Space.hairline) { name; time }.frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        name.frame(maxWidth: .infinity, alignment: .leading)
+                        time.fixedSize()
+                    }
+                    SocialPostActions(post: post, delete: delete).padding(.vertical, -SGTheme.Space.small)
+                }.zIndex(1) // The name and ••• keep their taps where the tagged line comes close.
+                if let people = post.provenance?.people, !people.isEmpty {
+                    CookedWithLine(line: SocialPostPresentation.taggedLine(people), people: people, identifier: "post-cooked-with", showsAvatars: true, showPerson: showPerson)
+                        .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).padding(.bottom, -SGTheme.Space.stack)
+                }
             }
-            SocialPostCredit(provenance: post.provenance, showPerson: showPerson)
+        }.frame(minHeight: SGTheme.Size.minimumTap)
+    }
+    @ViewBuilder private var avatar: some View {
+        let picture = SocialAvatar(name: post.author.displayName, path: post.author.avatarPath, size: 40)
+        if post.isAuthor { picture } else { Button(action: profile) { picture }.buttonStyle(.plain) }
+    }
+    @ViewBuilder private var name: some View {
+        let text = Text(post.isAuthor ? "You" : post.author.displayName).font(SGTheme.TypeRole.headline)
+            .foregroundStyle(SGTheme.ColorToken.primaryText).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        if post.isAuthor { text } else {
+            // The tap area grows mostly upward, away from the tagged line.
+            Button(action: profile) { text.padding(.top, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.hairline).contentShape(Rectangle()) }.buttonStyle(.plain)
+                .accessibilityLabel("View \(post.author.displayName)’s profile").padding(.top, -SGTheme.Space.medium).padding(.bottom, -SGTheme.Space.hairline)
         }
+    }
+    private var time: some View {
+        Text(SocialPostPresentation.timestamp(post.date)).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            .accessibilityIdentifier("post-time")
     }
 }
 
@@ -259,7 +290,7 @@ struct RemakeCreditLine: View {
             Button { showPerson(credit.person) } label: {
                 HStack(spacing: SGTheme.Space.xSmall) {
                     if index == 0 { Image(systemName: "frying.pan").accessibilityHidden(true) }
-                    Text(credit.text).sgLineLimit(1)
+                    Text(credit.text).sgLineLimit(1).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }.frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(credit.text).accessibilityHint("Opens \(credit.person.displayName)’s profile")
@@ -268,48 +299,40 @@ struct RemakeCreditLine: View {
     }
 }
 
-/// A cook's Shared Cooking credit. The server includes the creator only while the viewer may open
+/// Who a remake came from, under its Dish name. The server includes a creator only while the viewer may open
 /// both posts and nobody is blocked (owner decision, December 24, 2026); otherwise nothing is shown.
 struct SocialPostCredit: View {
     let provenance: SocialProvenance?
     var showPerson: (SocialPerson) -> Void
     var body: some View {
-        if let provenance, let line = SocialPostPresentation.provenance(provenance) {
-            if provenance.kind == "recreated" {
-                RemakeCreditLine(credits: SocialPostPresentation.remakeCredits(creator: provenance.creator, original: provenance.original),
-                                 identifierPrefix: "post", showPerson: showPerson)
-                    .padding(.vertical, -SGTheme.Space.small)
-            } else {
-                CookedWithLine(line: line, people: provenance.people ?? [], identifier: "post-cooked-with", showPerson: showPerson)
-                    .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).padding(.vertical, -SGTheme.Space.small)
-            }
+        let credits = SocialPostPresentation.remakeCredits(provenance)
+        if !credits.isEmpty {
+            RemakeCreditLine(credits: credits, identifierPrefix: "post", showPerson: showPerson).padding(.bottom, -SGTheme.Space.small)
         }
     }
 }
 
-/// View Recipe and Make My Version as one equal-width, always-labelled pair (owner acceptance,
-/// November 29, 2026: never an unlabelled icon, never squeezed beside Hands). Make My Version
-/// (November 28, 2026) cooks someone else's Dish yourself, ranked in your own Grub Rank with credit to them.
+/// Make My Version, then View Recipe, always labelled, on the card and the post page. Either one alone fills
+/// the whole bar (owner decision, December 28, 2026). Make My Version (November 28, 2026) cooks someone else's
+/// Dish yourself, ranked in your own Grub Rank with credit to them.
 struct SocialPostCookActions: View {
     let post: SocialPost
+    /// Off when the post was opened from a tag: Rank It takes its place.
+    var offersRemake = true
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
-        let recipe = post.recipeID, remake = !post.isAuthor
-        if recipe != nil || remake {
-            // One under the other when large text can't fit the pair (as on the post page), never cut off.
+        if post.recipeID != nil || remake {
+            // One under the other when large text can't fit the pair, never cut off.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: SGTheme.Space.small) {
-                    chips(recipe: recipe, remake: remake)
-                    // A single action keeps the pair's width, so every card's buttons line up.
-                    if recipe == nil || !remake { Color.clear.frame(maxWidth: .infinity, maxHeight: 1).accessibilityHidden(true) }
-                }
-                VStack(spacing: SGTheme.Space.small) { chips(recipe: recipe, remake: remake) }
+                HStack(spacing: SGTheme.Space.small) { chips }
+                VStack(spacing: SGTheme.Space.small) { chips }
             }
         }
     }
-    @ViewBuilder private func chips(recipe: UUID?, remake: Bool) -> some View {
-        if let recipe { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
+    private var remake: Bool { offersRemake && !post.isAuthor }
+    @ViewBuilder private var chips: some View {
         if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+        if let recipe = post.recipeID { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
     }
 }
 

@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 nonisolated enum SocialPostPresentation {
     /// No ticking Text(date, style: .relative): age changes only on an ordinary view refresh.
@@ -32,15 +32,24 @@ nonisolated enum SocialPostPresentation {
     static func facts(_ post: SocialPost) -> [String] {
         [post.metadata?.course.flatMap { DishCategory(rawValue: $0)?.label }, post.metadata?.cuisine?.label].compactMap { $0 }
     }
-    /// "Cooked with …" or "Inspired by …" for a post's Shared Cooking provenance.
-    static func provenance(_ value: SocialProvenance?) -> String? {
-        guard let value else { return nil }
-        if value.kind == "recreated" {
-            let credits = remakeCredits(creator: value.creator, original: value.original)
-            return credits.isEmpty ? nil : credits.map(\.text).joined(separator: " · ")
+    /// The people tagged in a post, under its creator: "with Alex, Sam and Jo", or past three
+    /// "with Alex and 4 other Sous Chefs". Names are emphasized; tapping lists everyone.
+    static func taggedLine(_ people: [SocialPerson]) -> AttributedString {
+        var names = people.map(\.displayName)
+        if names.count > 3 { names = [names[0], "\(names.count - 1) other Sous Chefs"] }
+        var line = AttributedString("with ")
+        for (index, name) in names.enumerated() {
+            if index > 0 { line += AttributedString(index == names.count - 1 ? " and " : ", ") }
+            var part = AttributedString(name)
+            part.inlinePresentationIntent = .stronglyEmphasized
+            part.foregroundColor = .primary
+            line += part
         }
-        if let people = value.people, !people.isEmpty { return "Cooked with " + ListFormatter.localizedString(byJoining: people.map(\.displayName)) }
-        return nil
+        return line
+    }
+    /// A remake's credits; none for a cook that isn't one.
+    static func remakeCredits(_ value: SocialProvenance?) -> [RemakeCredit] {
+        value?.kind == "recreated" ? remakeCredits(creator: value?.creator, original: value?.original) : []
     }
     nonisolated struct RemakeCredit: Identifiable {
         let text: String
