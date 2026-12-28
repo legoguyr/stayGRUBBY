@@ -13,6 +13,13 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## Tickets page matches The Pass — December 28, 2026
+
+- [x] `ticket_food` (additive, read-only) passes `tag-tickets.test.mjs` and the full backend suite locally.
+- [ ] `ticket_food` deployed.
+- [ ] Mac build and focused tests.
+- [ ] Owner iPhone acceptance.
+
 ## The same pieces everywhere — December 26, 2026
 
 - [x] No migration, privacy, ranking or share-card change.

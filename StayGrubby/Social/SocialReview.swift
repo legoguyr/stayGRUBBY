@@ -455,7 +455,13 @@ import Supabase
                 notices = notices.map { var n = $0; n.read = n.read || action == "readAll" || n.id == payload.targetID; return n }
             }
             let visible = notices.filter { n in people.contains { $0.id == n.actor.id && $0.relationship != .blocked && $0.relationship != .none && (n.kind != "request" || $0.relationship == .incoming) } }
-            return try JSONEncoder().encode(SocialNotificationsPage(notifications: visible.filter { n in payload.beforeTime == nil || n.createdAt < payload.beforeTime! }.prefix(25).map { $0 }, unread: visible.filter { !$0.read }.count))
+            // Like the server: a Ticket about a post names its Dish and photo.
+            let page = visible.filter { n in payload.beforeTime == nil || n.createdAt < payload.beforeTime! }.prefix(25).map { notice in
+                var n = notice
+                if let post = posts.first(where: { $0.id == (n.postID ?? (n.kind == "post_shared" ? n.targetID : nil)) }) { n.title = n.title ?? post.title; n.photoPath = post.photoPath }
+                return n
+            }
+            return try JSONEncoder().encode(SocialNotificationsPage(notifications: page, unread: visible.filter { !$0.read }.count))
         }
         if endpoint == "social_cooking" {
             if action == "eligible_selection" {
