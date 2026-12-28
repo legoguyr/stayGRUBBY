@@ -188,7 +188,7 @@ extension XCUIApplication {
         "dish-text-edit": "Edit Private Notes", "share-with-friends": "Post to The Pass", "detail-rerank": "Re-rank",
         "dish-combine": "Combine with Other Dishes", "cook-separate": "Separate Cooks",
         "post-edit-": "Edit Dish", "post-recipe-edit": "Edit Recipe", "post-recipe-sharing": "Recipe Sharing",
-        "post-send-friend": "Send to Sous Chefs", "feed-delete-": "Delete Post", "social-report-post": "Report Post"
+        "feed-delete-": "Delete Post", "social-report-post": "Report Post"
     ]
     /// An item of an open ⋯ menu, by its identifier (iOS 26), or by its exact title when it has none (iOS 27).
     @MainActor func menuItem(_ id: String) -> XCUIElement {

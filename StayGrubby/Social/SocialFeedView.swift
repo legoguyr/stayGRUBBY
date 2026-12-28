@@ -195,7 +195,7 @@ struct SocialFeedCard: View {
             }
             if !post.published { Text("Unpublished photo draft").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
             if post.moderationState != "active" { Text("Hidden by moderation").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
-            if active { SocialEngagementView(post: post) { EmptyView() } }
+            if active { SocialEngagementView(post: post) }
         }
         .fixedSize(horizontal: false, vertical: true) // Its natural height: a List row can squeeze large text into overlaps.
         .padding(.top, SGTheme.Space.large).padding(.bottom, SGTheme.Space.small)
