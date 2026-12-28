@@ -205,8 +205,9 @@ struct TicketRow: View {
     var open: () -> Void
     var showPerson: () -> Void
     var changed: () async -> Void
-    @ScaledMetric(relativeTo: .caption) private var badge: CGFloat = 20
     private static let avatar: CGFloat = 44
+    /// Fixed like the avatar and the symbol inside, so large text never pushes it over the initials.
+    private static let badge: CGFloat = 20
     private var sentence: Text { Text(notice.actor.displayName).fontWeight(.semibold) + Text(" ") + Text(notice.message) }
     var body: some View {
         SGWrapStack(alignment: .top, spacing: SGTheme.Space.stack) {
@@ -234,7 +235,7 @@ struct TicketRow: View {
                     if let symbol = notice.symbol { Image(systemName: symbol).font(.system(size: 10, weight: .bold)) }
                     else { Text("🙌").font(.system(size: 11)) }
                 }
-                .frame(width: min(badge, 24), height: min(badge, 24))
+                .frame(width: Self.badge, height: Self.badge)
                 .background(SGTheme.ColorToken.elevatedSurface, in: Circle())
                 .overlay(Circle().stroke(SGTheme.ColorToken.background, lineWidth: 2))
                 .foregroundStyle(SGTheme.ColorToken.primaryText)
