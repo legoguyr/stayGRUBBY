@@ -65,7 +65,7 @@ Checked against the repository, the hosted project (`ayjflxstqmnuoiphbyek`, read
 5. **App Privacy**: enter §3's table, Tracking No, and add Other Purposes on Other User Content (unpaid Gemini).
 6. **Age Rating**: answer §4; set 18+.
 7. **Version 1.0 page**: paste promotional text, description and keywords (§6a); Support and Marketing URLs; upload 6.9" screenshots (1320×2868) with your own food photos; select the new build.
-8. **App Review Information**: paste the §2 notes (with one of your public post links), add your contact name, phone and email, "Sign in with Apple — use your own Apple ID", and attach the Report/Block recording (§5a; record it with two throwaway accounts, or use the fixture recording).
+8. **App Review Information**: paste the §2 notes (the public post link is already in them), add your contact name, phone and email, "Sign in with Apple — use your own Apple ID", and attach the Report/Block recording (§5a; record it with two throwaway accounts, or use the fixture recording).
 9. Version Release: Manually release. Then tell Claude "submit approved", or press Submit for Review yourself.
 
 ## 0. Legal scope for launch (owner decision, November 24, 2026)
@@ -107,7 +107,7 @@ Bare minimum for App Store approval. No iOS, Gemini or backend change.
 >
 > **User-generated content safeguards (Guideline 1.2):** There is no public feed: The Pass shows only accepted Sous Chefs. Shared cooks and Recipes from Public accounts open for any signed-in user through a link. Every post, comment, shared Recipe and Kitchen (profile) page has ⋯ → Report; Block is in the ⋯ menu of a post and of a person's Kitchen page (Settings › Blocked Accounts to undo). Reports go to a staff review queue with audited hide/dismiss; text is screened server-side. Zero-tolerance Community Guidelines: https://staygrubby.com/community-guidelines. Contact: support@staygrubby.com.
 >
-> **To see Report and Block without a second account:** after signing in, open this public demo post on the device: [Owner: paste a https://staygrubby.com/p/… link to one of your public posts]. Use ⋯ → Report post, then ⋯ → Block → Block Person. A screen recording is attached as well.
+> **To see Report and Block without a second account:** after signing in, open this public demo post on the device: https://staygrubby.com/p/c81aa594-16f9-4c35-975f-06cca99b0edc (owner-supplied December 28, 2026; a real public post, not test data). Use ⋯ → Report post, then ⋯ → Block → Block Person. A screen recording is attached as well.
 >
 > **Moderation:** Reports go to StayGrubby staff, who review them in the app's staff-only Moderation screen and can hide content or dismiss the report; every decision is recorded. Reviewers don't need staff access.
 >
