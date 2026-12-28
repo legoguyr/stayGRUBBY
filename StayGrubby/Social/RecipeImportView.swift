@@ -35,10 +35,10 @@ struct RecipeImportView: View {
                     } else {
                         // AI first, manual beside it on one line (owner, December 18, 2026); stacked at very large text sizes.
                         SGSideBySide {
-                            Button { format() } label: { Text("Create Recipe").lineLimit(1).frame(maxWidth: .infinity) }.buttonStyle(SGButtonStyle(prominent: true))
+                            Button { format() } label: { Text("Create Recipe").sgLineLimit(1).frame(maxWidth: .infinity) }.buttonStyle(SGButtonStyle(prominent: true))
                                 .disabled(raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !cloudConsent)
                                 .accessibilityIdentifier("recipe-import-format")
-                            Button { review(RecipeImportValidation.manual(raw, dishTitle: dish?.name ?? "Recipe")) } label: { Text("Write It Myself").lineLimit(1).frame(maxWidth: .infinity) }
+                            Button { review(RecipeImportValidation.manual(raw, dishTitle: dish?.name ?? "Recipe")) } label: { Text("Write It Myself").sgLineLimit(1).frame(maxWidth: .infinity) }
                                 .buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-import-manual")
                         }
                         if let failure { Text(failure.message).font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-import-error") }

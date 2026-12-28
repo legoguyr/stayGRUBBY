@@ -248,7 +248,7 @@ struct SGFilterGroupLink<Destination: View>: View {
                 Text(summary ?? (count > 0 ? "\(count) selected" : "Any"))
                     .font(SGTheme.TypeRole.body)
                     .foregroundStyle(count > 0 || summary != nil ? SGTheme.ColorToken.accent : SGTheme.ColorToken.subdued)
-                    .multilineTextAlignment(.trailing).lineLimit(2)
+                    .multilineTextAlignment(.trailing).sgLineLimit(2)
                 Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
             }
             .padding(.horizontal, SGTheme.Space.medium).frame(minHeight: SGTheme.Size.minimumTap)
