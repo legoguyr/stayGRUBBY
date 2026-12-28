@@ -106,10 +106,10 @@ final class CreateAndEditMenuUITests: StayGrubbyUITestCase {
         XCTAssertTrue(tabs.buttons["Recipe"].isSelected)
         let recipeMenu = app.buttons["recipe-actions"]
         XCTAssertTrue(recipeMenu.waitForExistence(timeout: 10)); recipeMenu.tap()
-        XCTAssertTrue(app.buttons["recipe-edit-dish"].waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(app.buttons["recipe-edit"].exists)
+        XCTAssertTrue(app.menuItem("recipe-edit-dish").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.menuItem("recipe-edit").exists)
         shot("Recipe tab ⋯ · Edit Dish and Edit Recipe", app)
-        app.buttons["recipe-edit-dish"].tap()
+        app.menuItem("recipe-edit-dish").tap()
         XCTAssertTrue(app.navigationBars["Edit Dish"].waitForExistence(timeout: 10))
         app.buttons["Cancel"].firstMatch.tap()
 
@@ -117,11 +117,11 @@ final class CreateAndEditMenuUITests: StayGrubbyUITestCase {
         XCTAssertTrue(tabs.waitForExistence(timeout: 10)); tabs.buttons["Dish"].tap()
         let dishMenu = app.buttons["cook-more-actions"]
         XCTAssertTrue(dishMenu.waitForExistence(timeout: 10)); dishMenu.tap()
-        XCTAssertTrue(app.buttons["detail-edit-cook"].waitForExistence(timeout: 5))
-        XCTAssertEqual(app.buttons["detail-edit-cook"].label, "Edit Dish")
-        XCTAssertTrue(app.buttons["dish-edit-recipe"].exists, app.debugDescription)
+        XCTAssertTrue(app.menuItem("detail-edit-cook").waitForExistence(timeout: 5))
+        XCTAssertEqual(app.menuItem("detail-edit-cook").label, "Edit Dish")
+        XCTAssertTrue(app.menuItem("dish-edit-recipe").exists, app.debugDescription)
         shot("Dish tab ⋯ · Edit Dish and Edit Recipe", app)
-        app.buttons["dish-edit-recipe"].tap()
+        app.menuItem("dish-edit-recipe").tap()
         XCTAssertTrue(app.navigationBars["Edit Recipe"].waitForExistence(timeout: 10), app.debugDescription)
     }
 }
