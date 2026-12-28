@@ -31,17 +31,17 @@ struct SocialEngagementView: View {
     private var current: SocialPost { latest ?? post }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Bottom-aligned: at accessibility text sizes Hands and comments stack, and Share stays on the last line.
-            HStack(alignment: .bottom, spacing: SGTheme.Space.large) {
-                SGWrapStack(spacing: SGTheme.Space.large) {
-                    HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
+            // At accessibility text sizes Hands takes its own full-width line; Share stays level with comments.
+            SGWrapStack(spacing: SGTheme.Space.large) {
+                HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
+                HStack(spacing: SGTheme.Space.large) {
                     Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
                         .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
+                    Spacer(minLength: 0)
+                    // The link confers no access; opening it still checks who may see the post.
+                    SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link", compact: true)
+                        .accessibilityIdentifier("post-share-\(post.id)")
                 }
-                Spacer(minLength: 0)
-                // The link confers no access; opening it still checks who may see the post.
-                SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link", compact: true)
-                    .accessibilityIdentifier("post-share-\(post.id)")
             }.disabled(failed).frame(minHeight: 44)
             if handsFailed && !failed {
                 Text("Couldn’t update Hands. Try again.").font(SGTheme.TypeRole.footnote).foregroundStyle(SGTheme.ColorToken.destructive)
