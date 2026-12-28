@@ -65,6 +65,16 @@ struct SGDestinationLabel: View {
         }.padding(.vertical, SGTheme.Space.small).frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
     }
 }
+/// Two equal choices on one line (AI first, manual second), stacked when large text no longer fits.
+struct SGSideBySide<Content: View>: View {
+    @ViewBuilder var content: Content
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: SGTheme.Space.small) { content }
+            VStack(alignment: .leading, spacing: SGTheme.Space.small) { content }
+        }
+    }
+}
 struct SGListPresentation: ViewModifier {
     func body(content: Content) -> some View {
         content.listStyle(.plain).scrollContentBackground(.hidden)

@@ -29,7 +29,7 @@ final class CombineDishesUITests: StayGrubbyUITestCase {
         rankDish("Pea Risotto", prefer: "Mushroom Risotto", app)
 
         // + → Combine Dishes: tick both, then type a new name.
-        let menu = app.buttons["create-menu"]
+        let menu = app.createButton
         XCTAssertTrue(menu.waitForExistence(timeout: 8))
         let combine = app.buttons["combine-dishes"]
         for _ in 0..<3 where !combine.exists { menu.tap(); _ = combine.waitForExistence(timeout: 3) }

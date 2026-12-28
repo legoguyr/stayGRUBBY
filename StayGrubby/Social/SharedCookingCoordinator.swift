@@ -28,8 +28,8 @@ import SwiftData
         guard participants.count <= 8, Set(participants).count == participants.count else { throw AccountFoundationError.invalidResolution }
         if let index = intents.firstIndex(where: { $0.id == itemID }) {
             if ((try? context?.fetch(FetchDescriptor<CookingAttempt>())) ?? []).contains(where: { $0.rankedItemID == itemID }) { return }
-            intents[index] = .init(id: itemID, eventID: intents[index].eventID, participants: participants, originID: originID, recipeOriginID: recipeOriginID)
-        } else { intents.append(.init(id: itemID, eventID: itemID, participants: participants, originID: originID, recipeOriginID: recipeOriginID)) }
+            intents[index] = .init(id: itemID, eventID: intents[index].eventID, participants: participants, originID: originID, recipeOriginID: recipeOriginID, sharesDetails: true)
+        } else { intents.append(.init(id: itemID, eventID: itemID, participants: participants, originID: originID, recipeOriginID: recipeOriginID, sharesDetails: true)) }
         try persist()
     }
     var pendingSavedCooks: [CookingAttempt] {
@@ -75,7 +75,7 @@ import SwiftData
                 if intent.cancelRequested != true && intents.first(where: { $0.id == intent.id })?.cancelRequested == true { continue }
                 if !intent.participants.isEmpty && intent.cancelRequested != true {
                     var payload = SocialPayload(attemptID: cook.id, confirmed: true)
-                    payload.eventID = intent.eventID; payload.participantIDs = intent.participants
+                    payload.eventID = intent.eventID; payload.participantIDs = intent.participants; payload.shareDetails = intent.sharesDetails
                     _ = try await request("social_cooking", "create", payload)
                 }
                 guard token == generation, !Task.isCancelled else { return }

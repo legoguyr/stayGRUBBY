@@ -4,7 +4,7 @@ import Supabase
 
 /// Grub Rank → Recipes (owner decision, December 16, 2026; formerly the Food Bible tab): independent authorized
 /// Recipes, cooked or not; optional cooking links never define Recipe identity. Grub Rank supplies the header
-/// (brand title with +, search and the Dishes · All Cooks · Recipes selector) and the shared search text.
+/// (brand title, search and the Dishes · All Cooks · Recipes selector) and the shared search text.
 struct FoodBibleView<Header: View>: View {
     @Binding var query: String
     @ViewBuilder var header: Header
@@ -208,7 +208,7 @@ struct SavedRecipeRow: View {
             RecipePhoto(id: recipe.content.photoID, name: recipe.content.title, role: .thumbnail).sgPhotoFrame(.thumbnail).accessibilityHidden(true)
         } identity: {
             CookbookRowTitle(text: recipe.content.title)
-            if let creator { Text("by \(creator)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(1) }
+            if let creator { Text("by \(creator)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
         }.accessibilityElement(children: .ignore)
             .accessibilityLabel([recipe.content.title, creator.map { "by \($0)" }].compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint("Opens the saved Recipe")
@@ -291,8 +291,8 @@ struct CookbookRow: View {
                         exactCookLink: entry.linkedAttemptID != nil, role: .thumbnail).sgPhotoFrame(.thumbnail).accessibilityHidden(true)
         } identity: {
             CookbookRowTitle(text: title)
-            if title != entry.recipeTitle { Text(entry.recipeTitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(1) }
-            if !metadata.isEmpty { Text(metadata).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(1) }
+            if title != entry.recipeTitle { Text(entry.recipeTitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
+            if !metadata.isEmpty { Text(metadata).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
             // The Dish's verified local cook count (same wording as the Dish page header).
             if let status { Text(status).font(.caption.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("bible-cook-status-\(entry.recipeID)") }
         } trailing: {

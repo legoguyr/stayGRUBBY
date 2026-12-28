@@ -2,6 +2,38 @@
 
 Status: **DRAFT, updated December 11, 2026 (readiness audit below; earlier sections from November 24). Not legal advice, and not entered in App Store Connect.** The owner reviews and enters everything below. Legal scope is §0. Release requirements live in [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md).
 
+## Readiness update — December 28, 2026 (last changes before the release build)
+
+Owner (December 28): the changes being built now are the last before the App Store release; the post-launch update is paused. Re-checked against `main` `43f337e` (PRs 31–37: tag ordering, Tag Tickets with Rank It, remake credit, one shared Kitchen page, shared components, tagged people on posts right away).
+
+| Item | State |
+| --- | --- |
+| Apple requirements (deletion, Sign in with Apple only, Report/Block/screening/moderation, live pages, manifest, export compliance) | Still met. Block now also sits on every Kitchen page; Report covers Kitchen pages. No new permission prompt or required-reason API |
+| Privacy Policy | Other threads kept it current through December 25 (Kitchen pages, remake credit, what a tag shares). **December 28:** tagged Sous Chefs show on a post right away (to that person and their Sous Chefs). Merging publishes it |
+| Review notes §2 | Updated: no claim about the opening screen (the build in progress opens on The Pass with + in the bottom bar), Block wording "Block → Block Person", Block on Kitchen pages |
+| Description §6a | Still accurate; adds one line on tagging |
+| Screenshots | Capture **only after** the last UI work lands (new Pass post layout, Tickets page, bottom-bar +, large-text wrapping); frame designs in `Marketing/stay-grubby/` wait on them |
+| Build | Not archived. Next archive is 1.0 (12) or higher once the in-progress threads merge; TestFlight upload and submission each need the owner's explicit go |
+
+## Readiness update — December 19, 2026 (build 1.0 (11) on TestFlight)
+
+What changed since the December 11 audit and what it means for submission. Every Apple requirement from December 11 still holds (account deletion, Sign in with Apple only, Report/Block/screening/moderation, live pages, privacy manifest, export compliance).
+
+| Change since Dec 11 | Effect on submission | Done |
+| --- | --- | --- |
+| Public by default (Dec 13): shared cooks and Recipes of Public accounts open for any signed-in user; every profile findable | Review notes no longer say "private by default"; a reviewer can reach Report/Block on a public post link without a second account | §2 rewritten; owner pastes one public post link |
+| Food Bible folded into Grub Rank (Dec 16); Recipe box while ranking, auto-accepted (Dec 17) | Privacy Policy said AI results always open as a draft and save only on Save; the Recipe box now saves the formatted Recipe to the new Dish automatically (shared under the Public setting by default) | Policy corrected (effective December 19; needs owner approval to publish, §8). Consent sheet copy updated ("review it anytime on the Dish's Recipe tab") |
+| AI cuisine sorting (`cuisine-classify`, Dec 13) | Same Google Gemini processor and data category (Dish names = Other User Content, Other purpose) | Already in the Privacy Policy; labels unchanged |
+| Description said Food Bible and "private by default" | Inaccurate listing | §6a updated |
+
+**Which build to submit:** the in-app Privacy Policy is bundled, so 1.0 (11) carries the December 17 text and the old consent line. The website copy is what App Store Connect links. Recommended: archive **1.0 (12)** after the Tag a Sous Chef ordering lands, so the in-app policy, consent copy and that feature ship together. 1.0 (11) is acceptable if speed matters more (the in-app policy links the corrected website copy).
+
+**Blockers left (all owner):**
+1. Approve publishing the corrected Privacy Policy (merging to `main` redeploys the website).
+2. Pick the build: 1.0 (12) after tag ordering (recommended) or 1.0 (11) now.
+3. App Store Connect entries (steps below): privacy labels, 18+ age rating, availability, listing text from §6a, 6.9" screenshots with real food photos (`Marketing/stay-grubby/` has frame designs waiting on them), review notes §2 with a public post link, Report/Block recording.
+4. Explicit "submit approved".
+
 ## Readiness audit — December 11, 2026 (owner: no more TestFlight; next build goes to App Store review)
 
 Checked against the repository, the hosted project (`ayjflxstqmnuoiphbyek`, read-only queries) and the live website. Nothing here is submitted; submission still needs the owner's explicit approval.
@@ -20,20 +52,20 @@ Checked against the repository, the hosted project (`ayjflxstqmnuoiphbyek`, read
 | Store listing, privacy labels, age rating | **Owner** | Drafts in §3, §4, §6a; owner enters in App Store Connect |
 | Baseline test failures | See [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md#app-store-readiness-audit--december-11-2026) | |
 
-**Build number:** build 1.0 (9) is the last upload. The project file still carries `CURRENT_PROJECT_VERSION = 4`, so set the build to **10 or higher** (above every upload so far) in Xcode when archiving; version stays 1.0.
+**Build number (updated December 18, 2026):** 1.0 (11) is the latest upload (TestFlight, from `main` `d2ab7c6`); archive the next build as 12 or higher. Earlier note: build 1.0 (9) was the last upload. The project file still carries `CURRENT_PROJECT_VERSION = 4`, so set the build to **10 or higher** (above every upload so far) in Xcode when archiving; version stays 1.0.
 
 **Residual review risk (unchanged, §0):** App Review can ask that users *agree* to zero-tolerance terms. The no-new-build fix is ready: publish `/terms` and turn on `legal_terms`.
 
 ### Owner steps to submit (in order)
 
-1. Do the iPhone check of the current Debug build (thread report) and say "go" for the submission build.
-2. In Xcode: set Build to 10 or higher, Product → Archive, Distribute → App Store Connect → Upload.
+1. Check the TestFlight build on your iPhone and pick the submission build (1.0 (12) recommended, see December 19 update).
+2. In Xcode (only for a new build): set Build to 12 or higher, Product → Archive, Distribute → App Store Connect → Upload.
 3. App Store Connect → the app → **App Information**: subtitle, category Food & Drink, content rights "contains third-party content: Yes" (§6, §6a).
 4. **Pricing and Availability**: Free, all territories.
 5. **App Privacy**: enter §3's table, Tracking No, and add Other Purposes on Other User Content (unpaid Gemini).
 6. **Age Rating**: answer §4; set 18+.
 7. **Version 1.0 page**: paste promotional text, description and keywords (§6a); Support and Marketing URLs; upload 6.9" screenshots (1320×2868) with your own food photos; select the new build.
-8. **App Review Information**: paste the §2 notes, add your contact name, phone and email, "Sign in with Apple — use your own Apple ID", and attach the Report/Block recording (§5a; record it with two throwaway accounts, or use the fixture recording).
+8. **App Review Information**: paste the §2 notes (the public post link is already in them), add your contact name, phone and email, "Sign in with Apple — use your own Apple ID", and attach the Report/Block recording (§5a; record it with two throwaway accounts, or use the fixture recording).
 9. Version Release: Manually release. Then tell Claude "submit approved", or press Submit for Review yourself.
 
 ## 0. Legal scope for launch (owner decision, November 24, 2026)
@@ -65,21 +97,21 @@ Bare minimum for App Store approval. No iOS, Gemini or backend change.
   - `PrivacyManifestTests` keeps this list in step with the code.
 - **Legal links, dormant.** The server flag `legal_terms` (off, and not part of launch; §0) controls Settings links to `staygrubby.com/terms` and `/community-guidelines` and a kitchen-setup agreement line. Unchanged in the app; never enable it unless both pages are live.
 
-## 2. Draft App Review notes
+## 2. Draft App Review notes (updated December 28, 2026 for the release build)
 
-> StayGrubby is a personal cooking journal. You log each time you cook a Dish (a "cook"), rank it through quick this-or-that comparisons (Grub Rank), keep Recipes (Food Bible) and optionally share cooks with mutual friends ("Sous Chefs") on The Pass.
+> StayGrubby is a personal cooking journal. You log each time you cook a Dish (a "cook"), rank it through quick this-or-that comparisons (Grub Rank), keep Recipes (Grub Rank → Recipes) and share cooks on The Pass with mutual friends ("Sous Chefs").
 >
-> **Sign-in:** Sign in with Apple only; please use your own Apple ID. A new account goes through a short kitchen setup (name and @username, private by default) and an optional four-page tour, then lands on an empty Grub Rank with "Rank a Dish".
+> **Sign-in:** Sign in with Apple only; please use your own Apple ID. A new account goes through a short kitchen setup (name and @username, then Public or Sous Chefs only for what you share, then an optional photo).
 >
-> **Try it:** Rank a Dish → enter a name → Liked it. Add a second Dish to see a comparison. Scores unlock after 10 ranked cooks; until then the order is shown. Food Bible → + → Add a Recipe (typed, or paste text to organize it).
+> **Try it:** Tap + → New Dish → enter a name → Continue → Liked it. Add a second Dish to see a comparison. Scores unlock after 10 ranked cooks; until then the order is shown. While ranking a Dish you can paste a Recipe into the Recipe box; it is formatted in the background and added to the Dish. + → New Recipe adds a Recipe on its own.
 >
-> **User-generated content safeguards (Guideline 1.2):** Sharing reaches only accepted Sous Chefs; profiles are private by default and there is no public feed. Every post, comment and shared Recipe has ⋯ → Report; Block is in a post's ⋯ menu and on each person in My Kitchen › Sous Chefs. Reports go to a staff review queue with audited hide/dismiss; text is screened server-side. Zero-tolerance Community Guidelines: https://staygrubby.com/community-guidelines. Contact: support@staygrubby.com.
+> **User-generated content safeguards (Guideline 1.2):** There is no public feed: The Pass shows only accepted Sous Chefs. Shared cooks and Recipes from Public accounts open for any signed-in user through a link. Every post, comment, shared Recipe and Kitchen (profile) page has ⋯ → Report; Block is in the ⋯ menu of a post and of a person's Kitchen page (Settings › Blocked Accounts to undo). Reports go to a staff review queue with audited hide/dismiss; text is screened server-side. Zero-tolerance Community Guidelines: https://staygrubby.com/community-guidelines. Contact: support@staygrubby.com.
+>
+> **To see Report and Block without a second account:** after signing in, open this public demo post on the device: https://staygrubby.com/p/c81aa594-16f9-4c35-975f-06cca99b0edc (owner-supplied December 28, 2026; a real public post, not test data). Use ⋯ → Report post, then ⋯ → Block → Block Person. A screen recording is attached as well.
 >
 > **Moderation:** Reports go to StayGrubby staff, who review them in the app's staff-only Moderation screen and can hide content or dismiss the report; every decision is recorded. Reviewers don't need staff access.
 >
 > **Account deletion:** My Kitchen → Settings → Account & Sync → Delete account… (confirmed, with Apple re-authorization).
->
-> **Note:** The Pass, Sous Chefs, comments and Report/Block need a second account that is a Sous Chef. [Owner: attach the screen recording or demo details chosen in §5.]
 
 ## 3. Proposed privacy-label answers (App Store Connect › App Privacy)
 
@@ -225,7 +257,7 @@ Goal: one short screen recording, under 2 minutes, attached in App Review notes.
    - The Pass → B's post → ⋯ → **Report post** → choose a reason → Send.
    - Open the comment → ⋯ → **Report comment** → Send.
    - Open the attached Recipe → ⋯ → **Report Recipe** → Send.
-   - B's post → ⋯ → **Block account** → confirm. B's content disappears. Also show My Kitchen › Sous Chefs → Blocked Accounts.
+   - B's post → ⋯ → **Block** → **Block Person**. B's content disappears. Also show My Kitchen › Sous Chefs → Blocked Accounts.
    - My Kitchen → Settings → Account & Sync → **Delete account…** → confirm → Apple re-authorization → back at the welcome screen.
 5. **Cleanup:**
    - Delete account B in the app too.
@@ -247,7 +279,7 @@ Status November 23, 2026: archive **StayGrubby 1.0 (9)** is in Xcode Organizer (
 | App Privacy | §3 table **plus Other Purposes on User Content › Other User Content** (unpaid Gemini); Tracking No | Owner enters |
 | Export compliance | Uses only exempt encryption (HTTPS); `ITSAppUsesNonExemptEncryption = false` is in the build | Ready |
 | Pricing and availability | Free; **all territories**, including the EU, UK and Switzerland (owner, November 23) | Owner enters |
-| Screenshots | iPhone 6.9" portrait 1320×2868. **Draft set captured November 23** in `AppStoreDrafts/` (local, git-ignored): Grub Rank, The Pass, Food Bible, Recipe, from the isolated `--development-persona` kitchen (fictional cook and Sous Chefs; Debug build, no production data). The persona has no food photos, so images show the StayGrubby placeholder: final screenshots need owner-supplied food photos (no fabricated imagery) and a This-or-That frame | Owner photos needed |
+| Screenshots | iPhone 6.9" portrait 1320×2868. **Draft set captured November 23** in `AppStoreDrafts/` (local, git-ignored): Grub Rank, The Pass, Food Bible, Recipe, from the isolated `--development-persona` kitchen (fictional cook and Sous Chefs; Debug build, no production data). The persona has no food photos, so images show the StayGrubby placeholder: final screenshots need owner-supplied food photos (no fabricated imagery) and a This-or-That frame. **Branded frames (December 18):** `Marketing/stay-grubby/` renders six 1320×2868 designs (feature headline, a #stayGRUBBY line, the app in a device): drop the real captures into `Marketing/stay-grubby/screens/` and re-render | Owner photos needed |
 | Promotional text / description / keywords | §6a | Drafted; owner pastes |
 | App Review information | Notes §2; attach the Report/Block recording (draft `AppStoreDrafts/report-block-demo.mp4`, about 40 s on the fixture kitchen: Report post → Send → Report sent; Block account → confirm → posts removed; the §5a two-account TestFlight recording remains the stronger option and also shows account deletion); contact name, phone, email; sign-in: "Sign in with Apple — use your own Apple ID" (no demo credentials) | Recording pending |
 | Version release | Manual release after approval recommended | Owner choice |
@@ -269,7 +301,7 @@ Lengths checked against App Store Connect limits. No health, allergen or nutriti
 | Privacy Policy URL | https://staygrubby.com/privacy | live, November 24; wording refresh effective December 11 |
 | What's New | Not shown for a first version | — |
 
-**Description** (1203 / 4000):
+**Description** (1318 / 4000; updated December 28 for Tag a Sous Chef):
 
 ```text
 StayGrubby is a cooking journal that ranks what you make.
@@ -280,11 +312,11 @@ Log a cook, say how it went, then pick between two things you made. No stars, no
 EVERY COOK IN ONE PLACE
 Each Dish keeps every time you made it, with photos, notes and the date. Cook Again to log the next one and see whether it beat the last.
 
-FOOD BIBLE
-Keep the Recipes worth making again. Type a Recipe, or paste one and StayGrubby organizes it into an editable draft you review before saving. Adjust servings, link a Recipe to a Dish and keep its history.
+RECIPES
+Keep the Recipes worth making again, right in Grub Rank. Paste a Recipe while you rank a Dish and StayGrubby formats it into ingredients and steps you can edit anytime, or type it yourself. Adjust servings and keep its history.
 
 THE PASS
-Post a cook to The Pass for your Sous Chefs, the friends you choose. They can Give Hands 🙌 and comment. Your profile is private by default, and your Grub Rank, notes and unshared cooks always stay private.
+Post a cook to The Pass for your Sous Chefs, the friends you choose. They can Give Hands 🙌 and comment, and anyone you cooked with can be tagged so they can rank the same Dish in a tap. Choose Public or Sous Chefs only for what you share; your Grub Rank, notes and unshared cooks always stay private.
 
 SAFE BY DESIGN
 Report and block from any post, comment, shared Recipe or profile. Reports are reviewed by the StayGrubby team.
@@ -313,3 +345,4 @@ Community Guidelines: https://staygrubby.com/community-guidelines
 5. Age-rating answers (§4), especially the messaging question.
 6. Reviewer demonstration (§5a): two disposable TestFlight accounts recommended, with the fixture recording as fallback.
 7. Who handles reports, and response times (open in V1_RELEASE_GATE).
+8. **Privacy Policy correction, December 19 (pending owner approval):** the Recipe box section now says the formatted Recipe is saved to the new Dish automatically and starts shared under the Public setting; Create with AI still saves only on Save; Food Bible wording replaced. Publishing happens when the change merges to `main`.

@@ -8,8 +8,10 @@ final class PublicDescriptionUITests: StayGrubbyUITestCase {
         app.descendants(matching: .any).matching(identifier: "cook-dish-description").firstMatch
     }
     @MainActor private func replace(_ field: XCUIElement, with text: String, _ app: XCUIApplication) {
-        for _ in 0..<6 where !(field.exists && field.isHittable) { app.swipeUp() }
-        XCTAssertTrue(field.waitForExistence(timeout: 8)); field.tap()
+        // Clear of the fixed Continue/Save bar: XCTest calls a field behind that bar hittable, then taps the bar.
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        for _ in 0..<8 { if app.cookingFieldIsVisible(field) { break }; app.scrollCookingFormToward(field) }
+        XCTAssertTrue(app.cookingFieldIsVisible(field), "The field must scroll clear of the bottom bar"); field.tap()
         let current = (field.value as? String) ?? ""
         if !current.isEmpty, !current.hasPrefix("A few words") {
             field.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
@@ -63,11 +65,12 @@ final class PublicDescriptionUITests: StayGrubbyUITestCase {
         let caption = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'post-description-'")).firstMatch
         XCTAssertTrue(caption.waitForExistence(timeout: 10)); XCTAssertTrue(caption.label.hasSuffix("Second pot, smoky"), caption.label)
         let menu = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'post-actions-'")).firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 8)); menu.tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: 8))
+        let postID = menu.identifier.replacingOccurrences(of: "post-actions-", with: ""); menu.tap()
         // The same Edit Dish / Edit Recipe (or Add Recipe) group as the Dish page's ⋯ (December 13, 2026).
         XCTAssertTrue(app.buttons["Edit Dish"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["dish-add-recipe"].exists || app.buttons["post-recipe-edit"].exists, "Edit Recipe or Add Recipe sits beside Edit Dish")
-        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'post-edit-'")).firstMatch.tap()
+        XCTAssertTrue(app.menuItem("dish-add-recipe").exists || app.menuItem("post-recipe-edit").exists, "Edit Recipe or Add Recipe sits beside Edit Dish")
+        app.menuItem("post-edit-\(postID)").tap()
         let edit = description(app)
         XCTAssertTrue(edit.waitForExistence(timeout: 8), "Edit Description opens Edit Cook")
         XCTAssertEqual(edit.value as? String, "Second pot, smoky")

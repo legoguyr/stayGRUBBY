@@ -23,6 +23,12 @@ final class SeededLibraryReview: StayGrubbyUITestCase {
     @MainActor private func capture(_ title: String, _ app: XCUIApplication) {
         let image = XCTAttachment(screenshot: app.screenshot()); image.name = title; image.lifetime = .keepAlways; add(image)
     }
+    /// The real development store opens on The Pass like any launch.
+    @MainActor private func openGrubRank(_ app: XCUIApplication) {
+        let tab = app.tabBars.buttons["Grub Rank"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15)); tab.tap()
+        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+    }
     @MainActor private func row(_ name: String, _ app: XCUIApplication) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS %@", name)).firstMatch
     }
@@ -39,7 +45,7 @@ final class SeededLibraryReview: StayGrubbyUITestCase {
     @MainActor func testSavedDevelopmentDiscoveryVersionsAndCanceledRerank() throws {
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication(); app.launchArguments = [] // Actual seeded development store.
-        app.launch(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+        app.launch(); openGrubRank(app)
         capture("Seeded Rankings", app)
         search("harissa", app); count(2, app)
         XCTAssertTrue(row("Smoky Sunday", app).exists); XCTAssertTrue(row("Oven-Roasted Batch", app).exists)
@@ -73,7 +79,7 @@ final class SeededLibraryReview: StayGrubbyUITestCase {
         tap(app.buttons["Cancel"], app)
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 10))
         app.terminate(); app.launch()
-        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+        openGrubRank(app)
         search("harissa", app); count(2, app)
         tap(app.buttons["header-clear-search"], app); tap(app.buttons["search-done"], app)
     }
@@ -82,7 +88,7 @@ final class SeededLibraryReview: StayGrubbyUITestCase {
         _ = try XCTUnwrap(UUID(uuidString: cloneToken))
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication(); app.launchArguments = ["--ui-test-store", cloneToken]
-        app.launch(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+        app.launch(); openGrubRank(app)
         func fill(_ id: String, _ text: String) {
             let field = app.textFields[id]; tap(field, app)
             let focused = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
@@ -114,7 +120,7 @@ final class SeededLibraryReview: StayGrubbyUITestCase {
         XCTAssertTrue(app.staticTexts["1 new answers. Saved history is kept."].waitForExistence(timeout: 10))
         transition(app.buttons["Save Answers"], app.buttons["Edit Cook"], app)
         app.terminate(); app.launch()
-        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+        openGrubRank(app)
         search("Review-only", app)
         XCTAssertTrue(app.staticTexts["2 of 17 ranked cooks · Global ranks"].waitForExistence(timeout: 10))
         XCTAssertTrue(row("Clone first cook", app).exists); XCTAssertTrue(row("Clone second cook", app).exists)

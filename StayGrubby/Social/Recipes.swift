@@ -58,6 +58,8 @@ nonisolated struct RecipeCookSnapshot: Codable, Identifiable {
     var creatorName: String? = nil
     var snapshot: RecipeContent
     var revision: Int
+    /// A Recipe credits its original creator only, however many copies it passed through.
+    var credit: String? { RecipeSharingPolicy.originalCreator(snapshot) ?? creatorName }
 }
 nonisolated struct RecipeCooksPage: Codable { var cooks: [RecipeCookSnapshot] }
 

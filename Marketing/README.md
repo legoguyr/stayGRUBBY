@@ -69,6 +69,8 @@ A larger pool to choose launch favourites from. It uses the same design system p
 
 **Real Cooking campaign.** A separate @grubwithguy real-data campaign lives in [real-cooking/](real-cooking/README.md).
 
+**#stayGRUBBY line campaign (December 18, 2026).** 30 feed posts, 4 Stories and 6 App Store screenshot designs built on the website's #stayGRUBBY line bank, with captions and the Instagram automation recommendation: [stay-grubby/](stay-grubby/README.md). This is the current campaign; the launch set and library above still say Food Bible and Join the beta.
+
 ## Editing and re-rendering
 
 1. Edit copy in `campaign.json`.

@@ -31,10 +31,10 @@ Use established vocabulary where appropriate:
 | Ranking / #1 / Top 3 | Grub Rank / Signature Dish / Signature Dishes |
 | Friends Feed / Profile | The Pass / My Kitchen |
 | Friends / friend requests | Sous Chefs / Requests |
-| Cooked Together tagging | Tag a Sous Chef 🧑‍🍳 |
+| Cooked Together tagging / rank from a tag | Tag a Sous Chef 🧑‍🍳 (in a cook or a Recipe) / Rank It, Decline Tag (owner request, December 23, 2026) |
 | Likes / Like action | Hands 🙌 / Give Hands 🙌 |
 | Notifications / new notification | Tickets 🎟️ / New Ticket |
-| Cook someone else's shared Dish / credit / impact count | Make My Version (owner decision, November 28, 2026; replaces the hidden Run It Back entry) / Inspired by @username, Made from [name]’s Recipe / Sous Remakes ("28 Sous Remakes") |
+| Cook someone else's shared Dish / credit / impact count | Make My Version (owner decision, November 28, 2026; replaces the hidden Run It Back entry) / Inspired by @username · Original by @username (owner decision, December 23, 2026: the last person and the first creator; one name when they are the same), Made from [name]’s Recipe (the original creator only) / Sous Remakes ("28 Sous Remakes") |
 | Internal publish / external share | Post to The Pass / Posted to The Pass / Share |
 | Cook from a Recipe | Rank My Version |
 | Cooking Attempt / its name / unnamed fallback | cook ("3 cooks") / Cook Name / Cook N (owner-requested UX pass, November 29, 2026; was "Version N") |
@@ -42,7 +42,7 @@ Use established vocabulary where appropriate:
 | Delete | **Delete** for every basic action — Delete Cook/Recipe/Comment/Post, "Delete this Cook?" (owner decision, November 18, 2026; replaces "86"). A Recipe's Dish association is removed with **Unlink from Dish**, never Delete; deleted Recipes go to **Recently Deleted** (30 days; Restore / Delete Permanently) |
 | Future achievements / intention list | Stars ⭐ / Want to Cook (approved post-V1) |
 | Dish organization labels / repair a mis-logged cook / join Dishes | Grub Folders (owner decision, December 10, 2026; hidden in the app December 16, 2026, not deleted; replaces Dish Variations; internally Smart Collections / `collections`) — Add to Folder, New Folder, Edit Folder, Remove from Folder / Separate Cooks / Combine Dishes ([DISH_ORGANIZATION_PLAN.md](DISH_ORGANIZATION_PLAN.md)). A different take on a Dish is a cook with a Cook Name, not a separate Dish |
-| Grub Rank + choices / views / Dish page edits | New Dish / New Cook / New Recipe (owner steer, December 10 and 16, 2026; New Dish opens Rank a Dish, New Cook picks a Dish then Cook Again, New Recipe adds a Recipe then asks Rank it now?) · Dishes · All Cooks · Recipes (December 16, 2026: the Food Bible tab folded into Grub Rank as **Recipes**; tab bar The Pass · Grub Rank · My Kitchen) / Edit Dish and Edit Recipe, together on both Dish page tabs |
+| App-wide + choices / Grub Rank views / Dish page edits | New Dish / New Cook / New Recipe / Combine Dishes (owner steers, December 10, 16 and 28, 2026; + is in the tab bar and the app opens on The Pass; New Dish opens Rank a Dish, New Cook picks a Dish then Cook Again, New Recipe adds a Recipe then asks Rank it now?) · Dishes · All Cooks · Recipes (December 16, 2026: the Food Bible tab folded into Grub Rank as **Recipes**; tab bar The Pass · Grub Rank · + · My Kitchen) / Edit Dish and Edit Recipe, together on both Dish page tabs |
 
 **The Pass** (owner decision, November 11, 2026; formerly "Grub List") is intentionally shared Cook activity from Sous Chefs; Recipes never appear there merely because they were created, imported or edited. Internal API/table/identifier names (`social_feed`, `activity_page`, `feed-*`, `StayGrubbyTab.feed`) stay stable.
 

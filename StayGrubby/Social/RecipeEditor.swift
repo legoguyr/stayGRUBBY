@@ -41,6 +41,17 @@ struct RecipeEditor: View {
     @State private var ordering: RecipeOrderingKind?
     @State private var allergenSelection: RecipeAllergenSelection?
     @State private var choosingDiet = false
+    @State private var choosingSource = false
+    /// What the Source editor is showing; written to the Recipe only when it closes, so a link isn't rewritten mid-typing.
+    @State private var source: DishSourceDraft?
+    /// Tag a Sous Chef in this Recipe. `savedTags` is nil until the current tags are known, so an unloaded list
+    /// never removes anyone.
+    @State private var tags = Set<UUID>()
+    @State private var savedTags: Set<UUID>?
+    @State private var taggedPeople: [SocialPerson] = []
+    /// The Recipe is saved but its tags aren't yet: Save retries from the saved revision.
+    @State private var savedRecipe: Recipe?
+    @State private var creatorLocked = false
     @FocusState private var focus: RecipeField?
     init(recipe: Recipe? = nil, dishID: UUID? = nil, attemptID: UUID? = nil, title: String = "", course: String? = nil, cuisine: String? = nil, draft: RecipeDraft? = nil, importReview: RecipeImportReview? = nil, initiallyShared: Bool? = nil, onSave: @escaping (Recipe) -> Void) {
         self.importReview = importReview; self.recipe = recipe; self.dishID = dishID; self.attemptID = attemptID; self.onSave = onSave
@@ -52,7 +63,13 @@ struct RecipeEditor: View {
         _content = State(initialValue: value); _shared = State(initialValue: originallyShared)
         _recipeID = State(initialValue: recipe?.id ?? UUID())
     }
-    private var dirty: Bool { content != original || shared != originallyShared || ingredientEntry.hasChanges || photoBytes != nil || photoRemoved }
+    private func loadCreatorLock() async {
+        guard let recipe, recipe.isOwner, let request,
+              let data = try? await request("recipes", "fork_provenance", .init(recipeID: recipe.id)),
+              let page = try? JSONDecoder().decode(RecipeForkProvenancePage.self, from: data) else { return }
+        creatorLocked = page.provenance != nil
+    }
+    private var dirty: Bool { content != original || shared != originallyShared || ingredientEntry.hasChanges || photoBytes != nil || photoRemoved || (shared && savedTags != nil && tags != savedTags) }
     private var parts: [RecipeComponent] { content.components ?? [] }
     private var dish: Dish? { dishes.first { $0.id == (dishID ?? recipe?.linkedDishID) } ?? cook?.dish }
     private var cook: CookingAttempt? { dishes.lazy.flatMap(\.attempts).first { $0.id == (attemptID ?? recipe?.linkedAttemptID) } }
@@ -135,16 +152,18 @@ struct RecipeEditor: View {
                 }
                 ingredientEntry.forget(corrected.id)
             }
-        }.sheet(isPresented: $choosingDiet) { DietarySelector(selection: $content.dietTags, dietOnly: true) }
+        }.sheet(isPresented: $choosingSource, onDismiss: { RecipeSource.apply(source, to: &content) }) { DishSourceEditor(source: $source, subject: "Recipe") }
+        .sheet(isPresented: $choosingDiet) { DietarySelector(selection: $content.dietTags, dietOnly: true) }
         .sheet(isPresented: $choosingCuisine) {
             CuisinePicker(selection: Binding(get: { content.cuisine.flatMap { CuisineCatalog.resolve($0) } }, set: { content.cuisine = $0?.label }))
         }.sheet(item: $bulkSection) { target in
             PasteIngredientsView(capacity: max(0, 100 - parts.reduce(0) { $0 + $1.ingredients.count })) { raw in ingredientEntry.appendBulk(raw, to: target.id, in: &content) }
         }.interactiveDismissDisabled(dirty || saving)
-            .alert("Discard your recipe changes?", isPresented: $discard) {
+            .task { await loadCreatorLock(); await loadTags() }
+            .alert(recipe == nil ? "Discard this Recipe?" : "Discard your recipe changes?", isPresented: $discard) {
                 Button("Discard Changes", role: .destructive) { dismiss() }
                 Button("Keep Editing", role: .cancel) {}
-            } message: { Text("Your saved recipe stays unchanged.") }
+            } message: { Text(recipe == nil ? "Your progress won’t be saved." : "Your saved recipe stays unchanged.") }
             .confirmationDialog("Delete this section and its ingredients and steps?", isPresented: Binding(get: { deleteSection != nil }, set: { if !$0 { deleteSection = nil } }), titleVisibility: .visible) {
                 Button("Delete Section", role: .destructive) { if let id = deleteSection { content.components?.removeAll { $0.id == id } }; deleteSection = nil }
             }
@@ -172,14 +191,10 @@ struct RecipeEditor: View {
     } }
     private var allergenDetails: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.stack) {
-            Button { finishIngredient(); focus = nil; allergenSelection = .contains } label: {
-                HStack { Label("Contains", systemImage: "checklist"); Spacer(); Text("\(content.allergens?.contains.count ?? 0) selected").foregroundStyle(.secondary); Image(systemName: "chevron.right") }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }.accessibilityIdentifier("recipe-allergen-contains")
-            Button { finishIngredient(); focus = nil; allergenSelection = .possible } label: {
-                HStack { Text("Possible · check labels"); Spacer(); Text("\(content.allergens?.possible.count ?? 0) selected").foregroundStyle(.secondary); Image(systemName: "chevron.right") }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-            }.accessibilityIdentifier("recipe-allergen-possible")
+            SGDetailRow(title: "Contains", value: "\(content.allergens?.contains.count ?? 0) selected") { finishIngredient(); focus = nil; allergenSelection = .contains }
+                .accessibilityIdentifier("recipe-allergen-contains")
+            SGDetailRow(title: "Possible · check labels", value: "\(content.allergens?.possible.count ?? 0) selected") { finishIngredient(); focus = nil; allergenSelection = .possible }
+                .accessibilityIdentifier("recipe-allergen-possible")
             if let review = content.allergens?.reviewIngredients, !review.isEmpty { Text("Check labels and alternatives: " + review.joined(separator: "; ")).font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
         }.accessibilityElement(children: .contain)
     }
@@ -279,27 +294,35 @@ struct RecipeEditor: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.group) {
             DisclosureGroup("Details & source") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
-                    Picker("Course", selection: optional(\.course)) { Text("None").tag(""); ForEach(DishCategory.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) } }
-                    Button { choosingCuisine = true } label: {
-                        HStack { Text("Cuisine"); Spacer(); Text(content.cuisine ?? "None").foregroundStyle(.secondary); Image(systemName: "chevron.right") }
-                    }.frame(minHeight: 44).accessibilityIdentifier("recipe-cuisine")
-                    Button { choosingDiet = true } label: {
-                        HStack {
-                            Text("Diet")
-                            Spacer()
-                            Text(content.dietTags.isEmpty ? "None" : CookingProductOptions.diets.filter(content.dietTags.contains).map(\.label).joined(separator: ", "))
-                                .foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-                            Image(systemName: "chevron.right")
-                        }
-                    }.frame(minHeight: 44).accessibilityIdentifier("recipe-diet")
-                    TextField("Original creator · optional", text: optional(\.originalCreator))
-                    ManualSourceFields(name: optional(\.source), url: optional(\.externalURL), identifierPrefix: "recipe-source")
+                    // A labelled row like Cuisine, Diet and Source; choosing happens in its menu.
+                    Menu {
+                        Picker("Course", selection: optional(\.course)) { Text("None").tag(""); ForEach(DishCategory.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) } }
+                    } label: {
+                        SGDetailLabel(title: "Course", value: content.course.flatMap { DishCategory(rawValue: $0)?.label } ?? "None", symbol: "chevron.up.chevron.down")
+                    }.buttonStyle(.plain).accessibilityLabel("Course").accessibilityValue(content.course.flatMap { DishCategory(rawValue: $0)?.label } ?? "None").accessibilityIdentifier("recipe-course")
+                    SGDetailRow(title: "Cuisine", value: content.cuisine ?? "None") { choosingCuisine = true }.accessibilityIdentifier("recipe-cuisine")
+                    SGDetailRow(title: "Diet", value: CookingProductOptions.diets.filter(content.dietTags.contains).map(\.label).joined(separator: ", ")) { choosingDiet = true }
+                        .accessibilityIdentifier("recipe-diet")
+                    // The same Source choices as a cook (owner request, December 26, 2026).
+                    SGDetailRow(title: "Source", value: RecipeSource.draft(content).map { RecipeSource.summary($0) } ?? "None") {
+                        source = RecipeSource.draft(content); choosingSource = true
+                    }.accessibilityIdentifier("recipe-source")
+                    // A copied Recipe always credits its original creator (the server keeps the name too).
+                    if creatorLocked, let creator = RecipeSharingPolicy.originalCreator(content) {
+                        LabeledContent("Original creator", value: creator).frame(minHeight: 44).accessibilityIdentifier("recipe-original-creator")
+                    } else {
+                        TextField("Original creator · optional", text: optional(\.originalCreator))
+                    }
                 }.padding(.top, 12)
             }
             DisclosureGroup("Recipe tips") {
                 TextField("Anything helpful for next time…", text: optional(\.tips), axis: .vertical).padding(.vertical, SGTheme.Space.stack)
             }
             Toggle("Share with Sous Chefs", isOn: $shared).accessibilityIdentifier("recipe-sharing")
+            // The same Tag a Sous Chef control as a cook. A private Recipe can't be opened by anyone tagged.
+            if shared && savedTags != nil && request != nil {
+                CookedWithSelection(selected: $tags, editing: true, existingPeople: taggedPeople, inRecipe: true)
+            }
         }
     }
     private func rowActions(_ part: RecipeComponent, rowID: UUID, ingredient: Bool) -> some View {
@@ -339,13 +362,19 @@ struct RecipeEditor: View {
     }
     private func step(_ part: UUID, _ id: UUID) -> Binding<String> { Binding(get: { parts.first { $0.id == part }?.steps.first { $0.id == id }?.instruction ?? "" }, set: { value in update(part) { if let i = $0.steps.firstIndex(where: { $0.id == id }) { $0.steps[i].instruction = value } } }) }
     private func optional(_ path: WritableKeyPath<RecipeContent,String?>) -> Binding<String> { Binding(get: { content[keyPath:path] ?? "" }, set: { content[keyPath:path] = $0.isEmpty ? nil : $0 }) }
+    private func loadTags() async {
+        guard savedTags == nil, let request else { return }
+        guard let recipe, recipe.visibility == "friends" else { savedTags = []; return }
+        guard let people = try? await RecipeTags.load(recipe.id, request: request), !Task.isCancelled else { return }
+        taggedPeople = people; tags = Set(people.map(\.id)); savedTags = tags
+    }
     private func save() async {
         let defaultFailure = "Couldn’t save. Your draft is safe here. Check your connection and cooking sync, then try Save again. If it changed elsewhere, keep your draft while you review that change."
         guard let request else { saveMessage = defaultFailure; return }
         saving = true; saveMessage = nil
         defer { saving = false }
         do {
-            var payload = SocialPayload(); payload.recipeID = recipeID; payload.recipeDishID = newDishIdentity; payload.attemptID = recipe == nil ? attemptID : nil; payload.expectedRevision = recipe?.revision
+            var payload = SocialPayload(); payload.recipeID = recipeID; payload.recipeDishID = newDishIdentity; payload.attemptID = recipe == nil ? attemptID : nil; payload.expectedRevision = (savedRecipe ?? recipe)?.revision
             var saved = ingredientEntry.prepared(content)
             if let photoBytes {
                 guard let media else { throw AccountFoundationError.accountNotResolved }
@@ -353,9 +382,15 @@ struct RecipeEditor: View {
             } else if photoRemoved { saved.photoID = nil; payload.removeRecipePhoto = true }
             payload.recipe = saved; payload.visibility = shared ? "friends" : "private"
             let next = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload))
+            savedRecipe = next
             // Dish and Recipe are one Dish: a new Food Bible Recipe gets its local Dish immediately,
             // only once the server confirms the identity (an older server leaves it Recipe-only).
             if createsDish, let id = newDishIdentity, next.dishID == id { try? DishIdentityStore.ensureDish(id: id, for: next.content, context: modelContext) }
+            if shared, let known = savedTags, tags != known {
+                do { try await RecipeTags.save(tags, recipeID: next.id, request: request); savedTags = tags }
+                catch is CancellationError { throw CancellationError() }
+                catch { saveMessage = "Your Recipe is saved, but the tags weren’t sent. Tap Save to try again."; onSave(next); return }
+            }
             try Task.checkCancellation(); PostRecipeRecovery.recipeChanged()
             NotificationCenter.default.post(name: .socialContentChanged, object: nil); onSave(next); dismiss()
         } catch is CancellationError {

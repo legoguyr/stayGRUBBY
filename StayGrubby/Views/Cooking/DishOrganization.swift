@@ -207,14 +207,8 @@ struct SeparateCooksSheet: View {
         let cook = row.wrappedValue.cook
         let lastStaying = !row.wrappedValue.separate && rows.filter { !$0.separate }.count == 1
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            HStack(spacing: SGTheme.Space.small) {
-                DishPhoto(media: cook.primaryImage, thumbnail: true, name: cook.displayName).sgPhotoFrame(.compactThumbnail)
-                VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                    Text(cook.versionTitle.flatMap(CookName.normalized) ?? CookName.fallback(sequence: cook.sequenceNumber)).font(SGTheme.TypeRole.headline)
-                    Text([cook.cookedAt?.formatted(date: .abbreviated, time: .omitted), cook.id == recipeCookID ? "Made from the Recipe" : nil].compactMap { $0 }.joined(separator: " · "))
-                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
+            SGCookRow(photo: .cook(cook.primaryImage), title: cook.versionTitle.flatMap(CookName.normalized) ?? CookName.fallback(sequence: cook.sequenceNumber),
+                      detail: [cook.cookedAt?.formatted(date: .abbreviated, time: .omitted), cook.id == recipeCookID ? "Made from the Recipe" : nil].compactMap { $0 }.joined(separator: " · ")) {
                 Toggle("Separate Dish", isOn: row.separate).labelsHidden().disabled(lastStaying)
                     .accessibilityLabel("Make \(cook.displayName) a separate Dish").accessibilityIdentifier("separate-toggle-\(cook.versionTitle ?? String(cook.sequenceNumber))")
             }
@@ -360,7 +354,7 @@ struct FolderCard: View {
             DishPhoto(media: summary.members.lazy.compactMap { $0.best?.attempt.primaryImage ?? $0.dish.attempts.compactMap(\.primaryImage).first }.first,
                       thumbnail: true, name: summary.label)
                 .frame(maxWidth: .infinity).aspectRatio(4/3, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: SGTheme.Radius.card))
-            Label(summary.label, systemImage: DishVariationCopy.symbol).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).lineLimit(2)
+            Label(summary.label, systemImage: DishVariationCopy.symbol).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).sgLineLimit(2)
             Text(summary.dishCountText).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             Text(summary.averageText(scores)).font(SGTheme.TypeRole.secondary.weight(.semibold))
                 .foregroundStyle(summary.averageScore == nil ? .secondary : SGTheme.ColorToken.primaryText)
@@ -401,8 +395,8 @@ struct KitchenCollectionsSection: View {
             DishPhoto(media: summary.members.lazy.compactMap { $0.best?.attempt.primaryImage ?? $0.dish.attempts.compactMap(\.primaryImage).first }.first,
                       thumbnail: true, name: summary.label)
                 .frame(width: 150, height: 112).clipShape(RoundedRectangle(cornerRadius: SGTheme.Radius.field))
-            Text(summary.label).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).lineLimit(1)
-            Text("\(summary.dishCountText) · \(summary.averageText(scores))").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).lineLimit(2)
+            Text(summary.label).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText).sgLineLimit(1)
+            Text("\(summary.dishCountText) · \(summary.averageText(scores))").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(2)
         }.frame(width: 150, alignment: .leading)
     }
 }

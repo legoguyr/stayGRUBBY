@@ -4,6 +4,86 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## App Store readiness re-check — December 28, 2026
+
+- [x] Re-checked after PRs 31–37 ([details](APP_STORE_SUBMISSION.md#readiness-update--december-28-2026-last-changes-before-the-release-build)): Apple requirements still met; Privacy Policy updated for tagged people on posts (effective December 28); review notes and description updated.
+- [ ] Release build after the in-progress UI threads merge (large-text wrapping, bottom-bar + and opening on The Pass, Tickets page, Pass post layout); screenshots from that build; owner approves upload and submission.
+
+## App Store readiness update — December 19, 2026
+
+Owner restarted App Store release prep on 1.0 (11). Details and the remaining owner steps: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#readiness-update--december-19-2026-build-10-11-on-testflight).
+
+- [x] Re-audit after public-by-default sharing, Recipes in Grub Rank and the auto-accepted Recipe box: every Apple requirement still met.
+- [x] Privacy Policy corrected for the auto-saved Recipe box, Create with AI and Recipes vocabulary (effective December 19); bundled-policy test updated. Consent sheet copy matches the auto-accept flow.
+- [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
+- [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
+
+## Opens on The Pass; app-wide + — December 28, 2026
+
+- [x] No migration, privacy, ranking or share-card change.
+- [x] Mac build, 11 focused unit tests and 31 of 40 focused UI tests pass on the iOS 27.2 Simulator, December 28.
+- [x] The other 9 (CreateAndEditMenu 1, ProductStructure 1, FoodBible 7) and `PublicDescriptionUITests.testEachCookKeepsItsOwnDescriptionAndThePassEditsTheExactCook` fixed in the tests, no app change: all 10 pass on iOS 27.2 and 26.5. iOS 27 no longer gives XCTest a menu item's identifier, so tests use `menuItem(_:)`.
+- [ ] Other UI tests that look up ⋯ menu items directly (FoodBibleV2, DishOrganization, Stage5Polish, RecipeSocial and more) still need `menuItem(_:)` to be reliable on iOS 27; run them on iOS 26.5 until then.
+- [ ] Owner iPhone acceptance.
+
+## Tickets page matches The Pass — December 28, 2026
+
+- [x] Backend `20261228134637_ticket_food` deployed (additive): `tag-tickets.test.mjs` and the full backend suite pass.
+- [x] Mac build, 18 focused unit tests and 15 of 15 focused UI tests pass (iOS 26.5 Simulator); light, dark and largest-text pages inspected, December 28.
+- [ ] Owner iPhone acceptance.
+
+## The same pieces everywhere — December 26, 2026
+
+- [x] No migration, privacy, ranking or share-card change.
+- [x] Mac build, 79 focused unit tests and 51 of 57 focused UI tests (December 26). The other 6 fail the same way on `main`: ConnectedDish 2, DishOrganization 3, Stage4Recipe 1.
+- [ ] Owner iPhone acceptance.
+
+## One Kitchen page for everyone — December 25, 2026
+
+- [x] Backend `20261225205027_kitchen_pages` deployed (additive, read-only): `kitchen-pages.test.mjs` and full backend suite pass.
+- [x] Privacy Policy says who sees your Sous Chefs list (effective December 25); bundled-policy test updated.
+- [x] Mac build, 16 focused unit tests and 23 focused UI tests pass (December 26, `e7ecfd2`).
+- [ ] Owner physical acceptance on iPhone.
+
+## Rank It from tags; tags in Recipes — December 23, 2026
+
+- [x] Backend `20261224001332_tag_tickets` deployed (additive): `tag-tickets.test.mjs` and full backend suite pass.
+- [x] Privacy Policy says what a tag shares (effective December 23); bundled-policy test updated.
+- [x] Mac build with 53 focused unit tests and 13 focused UI tests, including those suites (December 24; two test-only expectation fixes).
+- [ ] Owner physical acceptance on iPhone.
+
+## Remake and Recipe credit — December 23, 2026
+
+- [x] Backend `20261223210221_remake_original_creator` deployed (additive); backend tests pass.
+- [x] Credit visible to everyone who can open both posts: `20261224001625_credit_visible_to_everyone` deployed (owner-approved); Privacy Policy sentence added.
+- [x] Mac build and `SocialCookingAttributionTests` (December 24).
+- [ ] Owner physical acceptance on iPhone.
+
+## Tag a Sous Chef ordered by most tagged — December 19, 2026
+
+- [x] Backend `20261219014006_sous_chef_tag_order` deployed (read-only, additive); backend tests pass.
+- [x] Mac build and `SocialEndpointAllowlistTests` (December 24).
+- [ ] Owner physical acceptance on iPhone.
+
+## Retry pop-up, discard warning, AI choices on one line — December 18, 2026
+
+- [x] Implemented with UI tests (`StageFAddRecipeUITests` format-failure, discard and one-line tests).
+- [x] **1.0 (11) uploaded to TestFlight** December 18, 2026 (owner: "great new testflight upload now"), Release archive of `main` `d2ab7c6`, build number set at archive time only (checked-in value unchanged), release check PASS, automatic signing; not submitted for review. Previous archive on the Mac: 1.0 (10).
+- [ ] Owner TestFlight check of 1.0 (11).
+
+## Recipe formatting on the first tap, round 2 — December 18, 2026
+
+- [x] Root cause (logs 15:58–15:59 UTC): Flash-Lite 503 for about a minute; two in-request retries were not enough. Now five bounded retries in a 45 s deadline with a second Flash model alternated in. Handler tests 36/36 (new fallback test), Gemini-first 26/26, diagnostic review 9/9.
+- [x] `recipe-import` version 8 deployed December 18, 2026 (ezbr `8d2d83bc…`, recorded in supabase/README.md).
+- [ ] Owner iPhone check: format the French toast text on the first tap.
+
+## Recipe formatting reliability — December 18, 2026
+
+- [x] Root cause from `recipe-import` logs: Gemini 503 UNAVAILABLE on roughly half of first attempts. Edge Function retries a 500/502/503/504 at most twice in-request (one reservation); app background retry capped at six. Prompt: time-aware ordering and named long phases with durations. Handler tests 35/35 (new bounded-retry test), Gemini-first 26/26, diagnostic review 9/9 (Node type stripping with a `Deno.test` shim).
+- [x] `recipe-import` version 7 deployed December 18 (owner standing rule "just do the recommended one", plus his request to fix formatting); hash recorded in supabase/README.
+- [x] Mac build (no errors) and focused tests at `0c81d51`, December 18: unit `RecipeIntakeTests` 5/5; UI `StageFAddRecipeUITests` 7/7 including `testRecipeBoxWriteItMyselfSkipsAI`. Merged in PR 25.
+- [ ] Owner iPhone check (see thread checklist).
+
 ## Recipe box polish — December 17, 2026
 
 - [x] Client: automatic acceptance with toast, retry with backoff and on reconnect, ranking result reduced to Dish + Share with toasts. Edge Function `recipe-import`: prompt-only change for efficient step order.
@@ -21,14 +101,14 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] Implemented client-only (no migration, Edge Function, ranking or calibration change). External-AI consent unchanged: the existing one-time notice shows before the first background format; declining keeps the text unformatted and never sends it.
 - [ ] Mac build, new unit `RecipeIntakeTests`, updated `DishOrganizationTests` and the UI tests moved from the Food Bible tab to Grub Rank → Recipes (`openRecipes()` / `tapNewRecipe()`), plus new `StageFAddRecipeUITests.testRankADishRecipeBoxKeepsTextAndGoesStraightToRanking`. Not compiled in the cloud container (no Xcode).
-- [ ] Owner iPhone check: tab bar is The Pass · Grub Rank · My Kitchen; Grub Rank shows Dishes · All Cooks · Recipes; + offers New Dish · New Cook · New Recipe; Rank a Dish with pasted Recipe text → ranking starts at once → review card (title, servings, counts) → Looks good / Edit; Dish name unchanged; airplane-mode text formats after reconnecting; skipped review shows Review Recipe on the Dish page.
-- [x] Website copy tracks the current app (December 18, 2026): no Food Bible tab, Recipes in Grub Rank, the one Recipe box, cuisines, cook date from the photo, public-by-default sharing. Marketing (Instagram kit) copy still says Food Bible; update before posting.
+- [ ] Owner iPhone check: tab bar is The Pass · Grub Rank · My Kitchen; Grub Rank shows Dishes · All Cooks · Recipes; + offers New Dish · New Cook · New Recipe; Rank a Dish with pasted Recipe text → ranking starts at once → review card (title, servings, counts) → Looks good / Edit; Dish name unchanged; skipped review shows Review Recipe on the Dish page.
+- [x] Website copy tracks the current app (December 18, 2026): no Food Bible tab, Recipes in Grub Rank, the one Recipe box, cuisines, cook date from the photo, public-by-default sharing. The older Instagram kit still says Food Bible; the December 18 #stayGRUBBY line campaign (`Marketing/stay-grubby/`) uses current vocabulary and has App Store screenshot designs waiting on real screenshots.
 
 ## Reliable background posting to The Pass — December 13, 2026
 
 - [x] Cause: automatic share raced post-save sync commits (server `PT409` "Wait for cooking sync") and was failed on the first try; now waits for drained sync, retries with bounded backoff and reports with a light toast. Client only; no migration or Edge Function.
 - [x] Unit `SocialPublicationTests` (new sync-race retry, exhausted→failed→user Retry, waits for journal, retry classification), `AutomaticPostRecipeTests`, `SharedCookingTests`: 23/23. UI (iPhone 17 Simulator, iOS 27.2): `CombineDishesUITests` (shared toast Undo), `SocialUXUITests.testDefaultOnOverrideOffAndNewVersionUsesCurrentDefault`, `PublicDescriptionUITests.testEachCookKeepsItsOwnDescriptionAndThePassEditsTheExactCook`, `StageFAddRecipeUITests.testCookAgainStartOffersTheDishRecipeOrWithout` pass. `SocialUXUITests.testDefaultOffCanShareCompletedCookWithLockedScore` fails at line 81 ("Score locked" after opening the first My Kitchen post, which is the review fixture post) — identical on unchanged `main` `ae36e48`, so pre-existing and not caused by this change; queued for test triage.
-- [ ] Owner iPhone check: New Dish with Share on → "Dish posted" toast, post on The Pass; a New Dish saved in airplane mode stays quietly pending (no failure) and posts with "Dish posted" after reconnecting.
+- [ ] Owner iPhone check: New Dish with Share on → "Dish posted" toast, post on The Pass.
 
 ## App Store readiness audit — December 11, 2026
 

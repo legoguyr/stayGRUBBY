@@ -1,0 +1,64 @@
+/* #stayGRUBBY line campaign. Loads after Website/site.css (tokens) — same red/cream/charcoal, system type. */
+html, body { margin: 0; }
+.c { position: relative; overflow: hidden; box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+  text-align: center; -webkit-font-smoothing: antialiased; font-family: -apple-system, "SF Pro Display", Inter, system-ui, sans-serif; }
+.red { background: var(--red); color: var(--white); }
+.red .tag { color: var(--ink); }
+.cream, .photo { background: var(--cream); color: var(--ink); }
+.cream .tag, .photo .tag { color: var(--red); }
+.mark { display: block; height: auto; }
+.line { margin: 0; font-weight: 850; letter-spacing: -.045em; line-height: 1.02; text-wrap: balance; }
+.line .lead, .line .tag { display: block; }
+.line .tail { display: block; font-weight: 700; letter-spacing: -.025em; margin-top: .35em; font-size: .52em; line-height: 1.15; }
+.url { font-size: 26px; font-weight: 750; letter-spacing: .02em; opacity: .8; }
+
+/* Feed 1080×1350 and Story 1080×1920: type cards */
+.type { justify-content: space-between; padding: 84px 84px 72px; }
+.type .mark { width: 170px; }
+.type .line { font-size: 118px; max-width: 900px; }
+.type .line.long { font-size: 96px; }
+.type .line.xlong { font-size: 82px; }
+.type .line .tag { margin-top: .12em; }
+.type .mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 56px; }
+.type .rule { width: 72px; height: 8px; border-radius: 8px; background: currentColor; opacity: .9; }
+.red .rule { background: var(--ink); }
+.cream .rule { background: var(--red); }
+
+/* Photo cards: owner photo inset as a rounded frame, line underneath, everything centred */
+.photo { padding: 48px 48px 56px; gap: 0; }
+.photo .shot { width: 100%; flex: 0 0 auto; border-radius: 40px; background-size: cover; background-position: center; }
+.feed.photo .shot { height: 760px; }
+.photo .copy { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 28px 12px 0; }
+.photo .line { font-size: 88px; }
+.photo .line.long { font-size: 74px; }
+.photo .line.xlong { font-size: 62px; }
+.photo .line .tail { font-size: .6em; }
+.photo .foot { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 0 8px; }
+.photo .foot .mark { width: 120px; }
+
+/* Story: keep type out of the top 220px and bottom 300px (Instagram overlays) */
+.story.type { padding: 240px 84px 320px; }
+.story.type .line { font-size: 128px; }
+.story.type .line.long { font-size: 104px; }
+.story.photo { padding: 220px 56px 320px; }
+.story.photo .shot { height: 900px; }
+.story .sticker { position: absolute; left: 140px; right: 140px; bottom: 96px; height: 160px; border: 4px dashed currentColor; border-radius: 28px;
+  display: grid; place-items: center; font-size: 28px; font-weight: 700; opacity: .55; }
+
+/* App Store 6.9" 1320×2868 */
+.store { padding: 150px 90px 0; }
+.store .kicker { margin: 0 0 26px; font-size: 40px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.store.red .kicker { color: rgb(255 255 255 / .85); }
+.store.cream .kicker { color: var(--red); }
+.store h1 { margin: 0; font-size: 132px; font-weight: 850; letter-spacing: -.05em; line-height: .98; text-wrap: balance; max-width: 1100px; }
+.store .line { margin-top: 40px; font-size: 58px; font-weight: 750; letter-spacing: -.02em; }
+.store .line .lead, .store .line .tag { display: inline; }
+.store .stage { position: absolute; left: 90px; right: 90px; top: 790px; bottom: 0; }
+.store .device { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 860px; height: 1866px; padding: 26px; border-radius: 124px;
+  background: var(--ink); box-shadow: 0 40px 90px rgb(31 31 31 / .35); box-sizing: border-box; }
+.store .screen { width: 100%; height: 100%; border-radius: 100px; overflow: hidden; background: var(--white); position: relative; }
+.store .screen img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.store .screen .ill { position: absolute; inset: 0; display: grid; place-items: center; background: #f6f2ee; }
+.store .screen .ill .card { zoom: 2.15; width: 330px; }
+.store .draft { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; background: var(--ink); color: var(--white); padding: 14px 26px;
+  border-radius: 999px; font-size: 26px; font-weight: 750; white-space: nowrap; }

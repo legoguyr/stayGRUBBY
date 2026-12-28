@@ -71,7 +71,8 @@ final class DesignReviewUITests: StayGrubbyUITestCase {
         reach(tag, app)
         for _ in 0..<5 { if tag.frame.maxY < app.windows.firstMatch.frame.maxY - 140 { break }; app.swipeUp() }
         tag.tap(); XCTAssertEqual(tag.value as? String, "Selected"); shot("18 Tag a Sous Chef Accessibility", app)
-        app.buttons["Cancel"].tap()
+        app.buttons["Cancel"].tap(); let discard = app.alerts.buttons.matching(identifier: "cook-discard").firstMatch
+        XCTAssertTrue(discard.waitForExistence(timeout: 5)); discard.tap()
     }
     @MainActor func testComparisonCompletionAndEmptyHistoryVisualReview() {
         let app = launch(["--test-dark", "--test-reduce-motion"])

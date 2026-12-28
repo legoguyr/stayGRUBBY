@@ -36,7 +36,9 @@ final class FriendsUITests: StayGrubbyUITestCase {
         let friend = app.buttons["friend-person-friend_cook"]
         XCTAssertTrue(friend.waitForExistence(timeout: 5)); friend.tap()
         XCTAssertTrue(app.staticTexts["@friend_cook"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Signature Dishes"].exists)
+        // The same Kitchen page as yours, filled only from what they posted.
+        XCTAssertTrue(app.staticTexts["Signature Dishes"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["Dishes Ranked"].exists)
         XCTAssertFalse(app.buttons["Edit Cook"].exists)
         app.buttons["friend-profile-actions"].tap(); app.buttons["Remove Sous Chef"].tap(); app.buttons["Remove Sous Chef"].tap()
         XCTAssertTrue(app.navigationBars["Sous Chefs"].waitForExistence(timeout: 5))
@@ -49,7 +51,7 @@ final class FriendsUITests: StayGrubbyUITestCase {
         XCTAssertTrue(locked.waitForExistence(timeout: 5)); XCTAssertTrue(locked.label.contains("Accept their request"), locked.label)
         XCTAssertFalse(app.staticTexts["profile-posts-empty"].exists)
         app.buttons["friend-action-accept"].tap()
-        XCTAssertTrue(app.staticTexts["Sous Chef"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["kitchen-sous-chefs-open"].waitForExistence(timeout: 5)); XCTAssertFalse(locked.exists)
         app.buttons["friend-profile-actions"].tap()
         app.buttons["Block"].tap(); app.buttons["Block Person"].tap()
         XCTAssertTrue(app.navigationBars["Sous Chefs"].waitForExistence(timeout: 5))
@@ -63,6 +65,30 @@ final class FriendsUITests: StayGrubbyUITestCase {
         let outgoing = app.buttons["friend-person-outgoing_cook"]
         XCTAssertTrue(outgoing.waitForExistence(timeout: 5)); outgoing.tap(); app.buttons["friend-action-cancel"].tap()
         XCTAssertTrue(app.navigationBars["Sent Requests"].waitForExistence(timeout: 5)); XCTAssertFalse(outgoing.exists)
+    }
+    @MainActor func testSousChefKitchenMatchesMineAndListsTheirSousChefs() throws {
+        let app = launch(["--test-dark", "--social-review-feed", "--public-kitchens"])
+        // The fixture seeds a shared cook when The Pass first loads.
+        app.tabBars.buttons["The Pass"].tap()
+        XCTAssertTrue(app.staticTexts["Harissa Chicken with Roasted Peppers"].waitForExistence(timeout: 8))
+        app.buttons["View Friendly Cook’s profile"].tap()
+        func element(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+        XCTAssertTrue(element("profile-top-food-1").waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertEqual(element("profile-top-food-1").label, "Rank 1, Harissa Chicken with Roasted Peppers, Grilled with lemon, score 8.6")
+        XCTAssertEqual(element("profile-dish-count").label, "1 dish posted")
+        XCTAssertEqual(element("profile-entry-count").label, "1 cook posted")
+        XCTAssertTrue(app.staticTexts["Recent Cooks"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Sous Chef Kitchen"; shot.lifetime = .keepAlways; add(shot)
+        app.buttons["kitchen-sous-chefs-open"].tap()
+        XCTAssertTrue(app.staticTexts["You"].waitForExistence(timeout: 5))
+        let list = XCTAttachment(screenshot: app.screenshot()); list.name = "Their Sous Chefs"; list.lifetime = .keepAlways; add(list)
+        let ask = app.buttons["kitchen-sous-chef-request-new_cook"]
+        XCTAssertTrue(ask.exists); ask.tap()
+        XCTAssertTrue(ask.waitForNonExistence(timeout: 5)); XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == 'Requested'")).count, 2)
+        // Every person opens the same Kitchen page.
+        app.buttons["kitchen-sous-chef-new_cook"].tap()
+        XCTAssertTrue(app.buttons["friend-action-cancel"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["kitchen-sous-chefs-open"].waitForExistence(timeout: 5))
     }
     @MainActor func testSearchAtLightAccessibilitySize() throws {
         let app = launch(["--test-light", "--test-large-type"])

@@ -13,7 +13,10 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: "staygrubby-header-rankings").firstMatch
     }
     @MainActor var rankingSearchField: XCUIElement { textFields["ranking-search-field"] }
-    @MainActor func launchWithReviewOptions() {
+    /// The app-wide + in the tab bar (December 28, 2026).
+    @MainActor var createButton: XCUIElement { tabBars.buttons["Create"] }
+    /// The app opens on The Pass. Most tests are about Grub Rank, so they start there unless `onGrubRank` is false.
+    @MainActor func launchWithReviewOptions(onGrubRank: Bool = true) {
         guard let storeIndex = launchArguments.firstIndex(of: "--ui-test-store"),
               launchArguments.indices.contains(storeIndex + 1), UUID(uuidString: launchArguments[storeIndex + 1]) != nil else {
             XCTFail("Review presentation requires an isolated test-store UUID")
@@ -25,17 +28,17 @@ extension XCUIApplication {
         var index = 0
         while index < launchArguments.count {
             if launchArguments[index] == "-UIPreferredContentSizeCategoryName" { index += 2 }
+            else if launchArguments[index] == "--start-grub-rank" { index += 1 }
             else { cleaned.append(launchArguments[index]); index += 1 }
         }
         let category = cleaned.contains("--test-large-type") ?
             "UICTContentSizeCategoryAccessibilityLarge" : "UICTContentSizeCategoryL"
-        launchArguments = cleaned + ["-UIPreferredContentSizeCategoryName", category]
+        launchArguments = cleaned + (onGrubRank ? ["--start-grub-rank"] : []) + ["-UIPreferredContentSizeCategoryName", category]
         launch()
     }
-    /// Grub Rank's + (December 10, 2026): with no Dish yet it is New Dish itself (`new-dish`); otherwise it is a
-    /// menu (`create-menu`) offering New Dish (`new-dish`) and New Cook (`new-cook`). This leaves New Dish visible.
+    /// + opens its sheet of choices. This leaves New Dish (`new-dish`) visible.
     @MainActor func revealCreation() {
-        let direct = buttons["new-dish"], menu = buttons["create-menu"]
+        let direct = buttons["new-dish"], menu = createButton
         let deadline = Date().addingTimeInterval(15)
         while Date() < deadline {
             if direct.exists { return }
@@ -116,9 +119,9 @@ extension XCUIApplication {
         sections.buttons["Recipes"].tap()
         XCTAssertTrue(textFields["bible-search"].waitForExistence(timeout: 8), debugDescription)
     }
-    /// Grub Rank + → New Recipe (replaces Food Bible's +).
+    /// + → New Recipe.
     @MainActor func tapNewRecipe() {
-        let menu = buttons["create-menu"]
+        let menu = createButton
         XCTAssertTrue(menu.waitForExistence(timeout: 8), debugDescription); menu.tap()
         let choice = buttons["new-recipe"]
         XCTAssertTrue(choice.waitForExistence(timeout: 5), debugDescription); choice.tap()
@@ -174,6 +177,25 @@ extension XCUIApplication {
 
 // Canonical Recipe actions are native toolbar menu entries, not standalone page buttons.
 extension XCUIApplication {
+    /// Every ⋯ menu item's exact title. iOS 27 no longer passes a menu item's accessibility identifier on to
+    /// XCTest (every item, in every menu section; its label, role and order are intact), so items are found by
+    /// title there. Ids ending in "-" are followed by a post id.
+    private static let menuItemTitles = [
+        "recipe-edit-dish": "Edit Dish", "recipe-edit": "Edit Recipe", "recipe-history": "Recipe History",
+        "recipe-save-new": "Save as New Recipe", "recipe-unlink": "Unlink from Dish", "recipe-choose-dish": "Choose a Dish",
+        "recipe-delete": "Delete Recipe", "social-report-recipe": "Report Recipe", "recipe-send-friend": "Send to Sous Chefs",
+        "detail-edit-cook": "Edit Dish", "dish-edit-recipe": "Edit Recipe", "dish-add-recipe": "Add Recipe",
+        "dish-text-edit": "Edit Private Notes", "share-with-friends": "Post to The Pass", "detail-rerank": "Re-rank",
+        "dish-combine": "Combine with Other Dishes", "cook-separate": "Separate Cooks",
+        "post-edit-": "Edit Dish", "post-recipe-edit": "Edit Recipe", "post-recipe-sharing": "Recipe Sharing",
+        "feed-delete-": "Delete Post", "social-report-post": "Report Post"
+    ]
+    /// An item of an open ⋯ menu, by its identifier (iOS 26), or by its exact title when it has none (iOS 27).
+    @MainActor func menuItem(_ id: String) -> XCUIElement {
+        guard #available(iOS 27, *) else { return buttons[id] }
+        guard let title = Self.menuItemTitles.first(where: { $0.key == id || ($0.key.hasSuffix("-") && id.hasPrefix($0.key)) })?.value else { return buttons[id] }
+        return buttons.matching(NSPredicate(format: "identifier == %@ OR (identifier == '' AND label == %@)", id, title)).firstMatch
+    }
     @MainActor func revealRecipeActions(file: StaticString = #filePath, line: UInt = #line) {
         let menu = buttons["recipe-actions"]
         XCTAssertTrue(menu.waitForExistence(timeout: 8), "Recipe actions unavailable", file: file, line: line)
@@ -181,7 +203,7 @@ extension XCUIApplication {
         menu.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     @MainActor func openRecipeAction(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
-        let action = buttons[id]
+        let action = menuItem(id)
         if !action.isHittable { revealRecipeActions(file: file, line: line) }
         XCTAssertTrue(action.waitForExistence(timeout: 5), "Recipe action unavailable: \(id)", file: file, line: line)
         action.press(forDuration: 0.2)
@@ -191,7 +213,7 @@ extension XCUIApplication {
 // Detail management actions use the same native overflow pattern as Recipes.
 extension XCUIApplication {
     @MainActor func cookAction(_ id: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        let action = buttons[id]
+        let action = menuItem(id)
         if !action.isHittable {
             let menu = buttons["cook-more-actions"]
             XCTAssertTrue(menu.waitForExistence(timeout: 8), "Dish actions unavailable", file: file, line: line)

@@ -5,21 +5,21 @@ struct CookedWithSelection: View {
     @Binding var selected: Set<UUID>
     var editing = false
     var existingPeople: [SocialPerson] = []
+    /// Tagging in a Recipe (December 23, 2026): the same control, with what a Recipe tag does.
+    var inRecipe = false
     @Environment(\.sgReduceMotion) private var reduceMotion
     @Environment(\.socialRequest) private var request
-    @State private var people: [SocialPerson] = []
-    @State private var loading = false
-    @State private var failed = false
-    @State private var cursor: String?
-    @State private var revision = 0
+    /// Most-tagged Sous Chefs first (owner request, December 19, 2026). The server applies the same Sous Chef
+    /// eligibility to both lists.
+    @State private var model = SousChefPickerModel(sharesEligibility: true)
     @State private var choosing = false
     @State private var query = ""
-    @State private var searching = false
     private var previewPeople: [SocialPerson] {
         let tagged = existingPeople.filter { selected.contains($0.id) }
         let ids = Set(tagged.map(\.id))
-        return tagged + people.filter { !ids.contains($0.id) }
+        return tagged + model.ordered.filter { !ids.contains($0.id) }
     }
+    @ScaledMetric(relativeTo: .subheadline) private var personWidth: CGFloat = 76
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             Button { choosing = true } label: {
@@ -43,45 +43,34 @@ struct CookedWithSelection: View {
                                                     .foregroundStyle(SGTheme.ColorToken.onAccent, SGTheme.ColorToken.buttonAccent)
                                             }
                                         }
-                                    Text(person.displayName).font(SGTheme.TypeRole.secondary).lineLimit(1)
-                                }.frame(width: 76).padding(.vertical, SGTheme.Space.xSmall).contentShape(Rectangle())
-                            }.buttonStyle(.plain).accessibilityLabel("Cooked with \(person.displayName)")
+                                    Text(person.displayName).font(SGTheme.TypeRole.secondary).sgLineLimit(1)
+                                }.frame(width: personWidth).padding(.vertical, SGTheme.Space.xSmall).contentShape(Rectangle())
+                            }.buttonStyle(.plain).accessibilityLabel(inRecipe ? "Tag \(person.displayName)" : "Cooked with \(person.displayName)")
                                 .accessibilityValue(selected.contains(person.id) ? "Selected" : "Not selected")
                                 .accessibilityIdentifier("cooked-with-\(person.id)")
                         }
                     }
                 }
             }
-            if failed { Text("Sous Chefs unavailable. Open to retry.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
+            if model.failed { Text("Sous Chefs unavailable. Open to retry.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
         }
         .animation(reduceMotion ? nil : SGTheme.Motion.quick, value: selected)
         .sensoryFeedback(.selection, trigger: selected)
-        .task(id: "\(revision):\(editing ? query : "")") { await load() }
+        .task(id: editing ? query : "") { await load() }
         .sheet(isPresented: $choosing) {
-            NavigationStack {
-                SGEditorialList {
-                    Section {
-                        Text(editing ? "Add or remove up to eight Sous Chefs. New invitations are sent when you save." : "Invite up to eight Sous Chefs after ranking. They choose whether to add their own cook.")
+            SousChefPicker(title: "Tag a Sous Chef", model: model, query: $query, rowIdentifier: "sous-chef-selection", doneIdentifier: "cooked-with-done",
+                           isSelected: { selected.contains($0.id) }, toggle: toggle, load: { await load(after: $0) }, done: { choosing = false }) {
+                Section {
+                    Text(inRecipe ? "Tag up to eight Sous Chefs in this Recipe. New tags are sent when you save." : editing ? "Add or remove up to eight Sous Chefs. New invitations are sent when you save." : "Invite up to eight Sous Chefs after ranking. They choose whether to add their own cook.")
+                        .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                    DisclosureGroup(inRecipe ? "What tags share" : "What invitations share") {
+                        Text(inRecipe ? "They get a Ticket that opens this Recipe and can rank it with the Recipe filled in, keeping its credit. Anyone who can open the Recipe sees the people they already know in it. Your cooks, scores and Private Notes are never shared." : "The people you tag can rank this cook with your details filled in: Dish and Cook Name, description, date, course, cuisine, diet, allergens, tags and source. They also get your Recipe if you share it with them, and your photo if you post this cook. Private Notes are never shared. Tagging does not post to The Pass.")
                             .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
-                        DisclosureGroup("What invitations share") {
-                            Text("Dish title, Course, Cuisine and public source attribution. Private notes, allergens and photos stay private. Tagging does not post to The Pass.")
-                                .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
-                        }
                     }
-                    if loading { SGLoadingState(label: "Loading Sous Chefs") }
-                    if failed { Button("Retry Sous Chefs") { revision += 1 } }
-                    ForEach(people.filter { query.isEmpty || $0.displayName.localizedCaseInsensitiveContains(query) || $0.username.localizedCaseInsensitiveContains(query) }) { person in
-                        SocialPersonSelectionRow(person: person, selected: selected.contains(person.id)) { toggle(person); searching = false }
-                            .accessibilityLabel("Cooked with \(person.displayName)")
-                            .accessibilityIdentifier("sous-chef-selection-\(person.id)")
-                    }
-                    if let cursor { Button("More Sous Chefs") { Task { await load(after: cursor) } }.disabled(loading) }
-                    if people.isEmpty && !loading && !failed { Text("Your current Sous Chefs will appear here.").foregroundStyle(.secondary) }
                 }
-                .searchable(text: $query, isPresented: $searching, prompt: "Search your Sous Chefs")
-                .navigationTitle("Tag a Sous Chef").navigationBarTitleDisplayMode(.inline)
-                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { choosing = false }.accessibilityIdentifier("cooked-with-done") } }
-                .safeAreaInset(edge: .bottom) { Text("\(selected.count) of 8 selected").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).padding().frame(maxWidth: .infinity).background(SGTheme.ColorToken.background) }
+            } footer: {
+                Text("\(selected.count) of 8 selected").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
+                    .padding().frame(maxWidth: .infinity).background(SGTheme.ColorToken.background)
             }
         }
     }
@@ -90,17 +79,12 @@ struct CookedWithSelection: View {
         else if selected.count < 8 { selected.insert(person.id) }
     }
     private func load(after: String? = nil) async {
-        guard let request else { return }; loading = true; failed = false
-        defer { loading = false }
-        do {
-            let response = try await request(editing ? "social_cooking" : "social_people",
-                                             editing ? "eligible_selection" : "friends",
-                                             .init(query: editing ? String(query.prefix(50)) : nil, afterUsername: after))
-            let page = try JSONDecoder().decode(SocialPeoplePage.self, from: response)
-            try Task.checkCancellation()
-            if after == nil { people = [] }
-            let ids = Set(people.map(\.id)); people += page.people.filter { !ids.contains($0.id) }; cursor = page.nextCursor
-        } catch is CancellationError { } catch { failed = true; if after == nil { people = [] } }
+        guard let request else { return }
+        await model.load(after: after, request: request) { cursor in
+            try JSONDecoder().decode(SocialPeoplePage.self, from: await request(editing ? "social_cooking" : "social_people",
+                                                                                editing ? "eligible_selection" : "friends",
+                                                                                .init(query: editing ? String(query.prefix(50)) : nil, afterUsername: cursor)))
+        }
     }
 }
 
@@ -121,11 +105,25 @@ struct SharedCookingEntryView: View {
     @State private var declined = false
     @State private var completed = false
     @State private var generation = UUID()
+    @State private var ranking = TaggedRankingModel()
+    @State private var ranked = false
+    @State private var shownPerson: SocialPerson?
+    @ScaledMetric(relativeTo: .body) private var stepIconWidth: CGFloat = 28
     var body: some View {
         Group {
             // Make My Version from a post: the same editorial page language as the post itself (owner
-            // acceptance, November 29, 2026). Cooked Together invitations keep their list.
-            if postID != nil && eventID == nil && !failed { makeMyVersionPage } else { invitationList }
+            // acceptance, November 29, 2026), and the same parts as every Dish page (December 26, 2026).
+            if failed {
+                FoodPage {
+                    SGContentState(title: "Cooking activity unavailable", symbol: "wifi.exclamationmark", message: "Your access may have changed or the connection was interrupted.") {
+                        Button("Retry") { Task { await load() } }.buttonStyle(SGButtonStyle())
+                    }
+                }
+            } else if declined {
+                FoodPage { SGContentState(title: "Tag declined", symbol: "person.2.slash", message: "Nothing was added to your cooking history.") }
+            } else if postID != nil && eventID == nil { makeMyVersionPage }
+            else if let event { if event.isOwner { ownerPage(event) } else { taggedPage(event) } }
+            else { FoodPage { SGLoadingState(label: "Loading cooking activity") } }
         }.navigationTitle(eventID == nil ? "Make My Version" : "Cooked Together").navigationBarTitleDisplayMode(.inline)
             .task { await load() }.refreshable { await load() }
             .onSocialRefresh { if !busy { await load() } }
@@ -134,33 +132,22 @@ struct SharedCookingEntryView: View {
             .sheet(item: $claim, onDismiss: { Task { await load() } }) { claim in
                 if let list { AddCookingView(list: list, origin: claim) }
             }
+            // On the container, so a refresh while ranking never closes the form.
+            .taggedRanking(ranking) { ranked = hasRanked; Task { await load() } }
+            .personSheet($shownPerson)
             .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
     }
 
     @ViewBuilder private var makeMyVersionPage: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
-                if let post {
-                    if let path = post.photoPath {
-                        SocialPhoto(path: path).sgPhotoFrame(.hero).accessibilityIdentifier("remake-photo")
-                    }
-                    VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                        SGEyebrow(text: "Make My Version")
-                        Text(post.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader).accessibilityIdentifier("remake-title")
-                        if let line = SocialPostPresentation.cookLine(post) {
-                            Text(line).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                        }
-                    }
-                    HStack(spacing: SGTheme.Space.small) {
-                        SocialAvatar(name: post.author.displayName, path: post.author.avatarPath, size: 40)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Inspired by \(post.author.handle)").font(SGTheme.TypeRole.headline)
-                            Text("\(post.author.displayName) gets the credit on your cook").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
-                        }
-                    }.frame(minHeight: SGTheme.Size.minimumTap).accessibilityElement(children: .combine)
+        FoodPage {
+            if let post {
+                if let path = post.photoPath { FoodHero(photo: .post(path: path), name: post.title, identifier: "remake-photo") }
+                personLine(post.author, title: "Inspired by \(post.author.handle)", detail: "\(post.author.displayName) gets the credit on your cook", opens: !post.isAuthor)
+                FoodIdentityBlock(eyebrow: "Make My Version", title: post.title, subtitle: SocialPostPresentation.distinctCookName(post),
+                                  titleIdentifier: "remake-title", subtitleIdentifier: "remake-cook-name") { SocialPostScore(post: post) }
+                FoodSummary(facts: SocialPostPresentation.facts(post), story: post.postDescription) { EmptyView() } actions: {
                     if post.recipeID != nil {
-                        NavigationLink { SharedRecipeView(postID: post.id) } label: { SocialRecipeLinkLabel(subtitle: "Cook from \(post.author.displayName)’s Recipe") }
+                        NavigationLink { SharedRecipeView(postID: post.id) } label: { SocialRecipeLinkLabel(subtitle: "Cook from this Recipe") }
                             .buttonStyle(.plain).accessibilityIdentifier("remake-view-recipe")
                     }
                     if let existing {
@@ -182,64 +169,79 @@ struct SharedCookingEntryView: View {
                         .buttonStyle(SGButtonStyle(prominent: true, prominentColor: SGTheme.ColorToken.buttonAccent))
                         .accessibilityIdentifier("shared-begin").disabled(busy)
                     }
-                } else if busy {
-                    SGLoadingState(label: "Opening the post").frame(maxWidth: .infinity).padding(.top, SGTheme.Space.xLarge)
+                }
+                if let source = FoodSource(post.metadata?.source) { SourceSummary(source: source) }
+            } else if busy { SGLoadingState(label: "Opening the post") }
+        }
+    }
+    /// The person a page is about, tappable to their Kitchen.
+    @ViewBuilder private func personLine(_ person: SocialPerson, title: String, detail: String, opens: Bool = true) -> some View {
+        let line = HStack(spacing: SGTheme.Space.small) {
+            SocialAvatar(name: person.displayName, path: person.avatarPath, size: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText)
+                Text(detail).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            }.multilineTextAlignment(.leading)
+        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle()).accessibilityElement(children: .combine)
+        if opens { Button { shownPerson = person } label: { line }.buttonStyle(.plain).accessibilityHint("Opens \(person.displayName)’s Kitchen") }
+        else { line }
+    }
+
+    /// Tagged in a cook that isn't on The Pass (or that this viewer can't open): the same page language as a
+    /// post, with Rank It filling in everything the tagger shared (December 23, 2026).
+    private func taggedPage(_ event: SharedCookingEvent) -> some View {
+        let done = ranked || event.canRank == false
+        return FoodPage {
+            personLine(event.owner, title: "\(event.owner.displayName) tagged you", detail: "This cook isn’t posted to The Pass")
+            eventIdentity(event)
+            FoodSummary(facts: facts(event.metadata)) { EmptyView() } actions: {
+                RankItButton(tag: .cook(eventID: event.id), creator: event.owner, model: ranking, title: done ? "View My Cook" : "Rank It")
+                    .accessibilityIdentifier("shared-begin")
+                if !done {
+                    Text("Opens with \(event.owner.displayName)’s details filled in. Change anything you like; saving shows you two cooked together.")
+                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    Button("Decline Tag") { Task { await decline() } }.font(SGTheme.TypeRole.secondary).buttonStyle(.borderless)
+                        .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap)
+                        .accessibilityIdentifier("shared-decline").disabled(busy)
                 }
             }
-            .frame(maxWidth: SGTheme.Size.contentMaximum)
-            .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.xLarge)
-            .frame(maxWidth: .infinity)
+            if let source = FoodSource(event.metadata.source) { SourceSummary(source: source) }
         }
-        .background(SGTheme.ColorToken.background)
+    }
+    private func eventIdentity(_ event: SharedCookingEvent) -> some View {
+        FoodIdentityBlock(eyebrow: "Cooked Together", title: event.metadata.title ?? "Shared cook", titleIdentifier: "tagged-title") { EmptyView() }
+    }
+    private func facts(_ metadata: SharedCookingMetadata) -> [String] {
+        [metadata.course.flatMap { DishCategory(rawValue: $0)?.label }, metadata.cuisine?.label].compactMap { $0 }
+    }
+    /// Your own cook, opened from a Ticket: who you tagged and where each invitation stands.
+    private func ownerPage(_ event: SharedCookingEvent) -> some View {
+        FoodPage {
+            eventIdentity(event)
+            FoodMetaLine(parts: facts(event.metadata))
+            VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+                SGSectionHeader(title: "Cooked with")
+                ForEach(event.participants) { participant in
+                    Button { shownPerson = participant.person } label: { SocialPersonLabel(person: participant.person, detail: participant.stateLabel) }.buttonStyle(.plain)
+                    if participant.canRemove {
+                        Button("Remove invitation for \(participant.person.displayName)", role: .destructive) { Task { await remove(participant.person.id) } }
+                            .buttonStyle(SGButtonStyle())
+                    }
+                }
+            }
+        }
+    }
+    private var hasRanked: Bool {
+        guard let item = ranking.lastItemID else { return false }
+        return ((try? context.fetch(FetchDescriptor<CookingAttempt>())) ?? []).contains { $0.rankedItemID == item }
     }
 
     private func remakeStep(_ symbol: String, _ text: String) -> some View {
         Label { Text(text).font(SGTheme.TypeRole.body) } icon: {
-            Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).frame(width: 24)
+            Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).frame(width: stepIconWidth)
         }
     }
 
-    private var invitationList: some View {
-        SGEditorialList {
-            if failed {
-                SGContentState(title: "Cooking activity unavailable", symbol: "wifi.exclamationmark", message: "Your access may have changed or the connection was interrupted.")
-                Button("Retry") { Task { await load() } }
-            } else if declined { Text("Invitation declined. Nothing was added to your cooking history.") }
-            else {
-                if busy { SGLoadingState(label: "Loading cooking activity") }
-                if let event {
-                    Text(event.metadata.title ?? "Cooked Together").font(.title2.bold())
-                    Label(event.owner.displayName, systemImage: "person.2")
-                    ForEach(event.participants) { participant in
-                        HStack {
-                            SocialAvatar(name: participant.person.displayName, path: participant.person.avatarPath, size: 32)
-                            Text(participant.person.displayName); Spacer(); Text(stateLabel(participant.state)).foregroundStyle(.secondary)
-                        }
-                        if event.isOwner && ["pending", "joining"].contains(participant.state) {
-                            Button("Remove invitation for \(participant.person.displayName)", role: .destructive) { Task { await remove(participant.person.id) } }
-                        }
-                    }
-                }
-                if let post {
-                    Text(post.title).font(.title2.bold()); Text("Your own version of \(post.author.displayName)’s cook")
-                    if post.recipeID != nil { NavigationLink("View Recipe") { SharedRecipeView(postID: post.id) } }
-                }
-                if let existing {
-                    NavigationLink("View my saved cook") { AttemptDetailView(attempt: existing) }
-                } else if completed { Text("Already added to your cooking. Let your account finish restoring to see it here.") }
-                else if event?.isOwner != true && (event != nil || post != nil) {
-                    Text("Cook it your way and rank it in your own Grub Rank. \(post?.author.displayName ?? "The original cook") gets the credit; their score, notes and photos are never copied.")
-                    if event != nil { Text("Joining confirms you cooked together. Participation may appear to mutual Sous Chefs when either cook is shared.").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary) }
-                    Button(event != nil ? "Add to My Cooking" : "Make My Version") { Task { await begin() } }
-                        .accessibilityIdentifier("shared-begin").disabled(busy)
-                    if event != nil { Button("Decline invitation", role: .destructive) { Task { await decline() } }.accessibilityIdentifier("shared-decline").disabled(busy) }
-                }
-            }
-        }
-    }
-    private func stateLabel(_ state: String) -> String {
-        switch state { case "pending": "Invited"; case "joining": "Reviewing"; case "joined": "Joined"; case "declined": "Declined"; default: "Removed" }
-    }
     private func load() async {
         guard !declined else { return }
         guard let request else { return }; let token = UUID(); generation = token; busy = true; failed = false; event = nil; post = nil
@@ -293,41 +295,50 @@ struct CookingProvenanceView: View {
     @State private var failed = false
     @State private var generation = UUID()
     @State private var creditPerson: SocialPerson?
+    @State private var removeFailed = false
     var body: some View {
         if request != nil {
             VStack(alignment: .leading, spacing: 8) {
                 if let page {
                     ForEach(page.origins) { origin in
-                        // Tappable credit to the original cook (Make My Version, November 28, 2026).
-                        if origin.kind == "recreated", let creator = origin.creator {
-                            Button { creditPerson = creator } label: {
-                                Label("Inspired by \(creator.handle)", systemImage: "person.crop.circle").font(SGTheme.TypeRole.body)
-                                    .frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading)
-                            }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("cook-inspired-by")
+                        // Tappable credit to the person it was made from and the first creator.
+                        let credits = SocialPostPresentation.remakeCredits(creator: origin.creator, original: origin.original)
+                        if origin.kind == "recreated", !credits.isEmpty {
+                            RemakeCreditLine(credits: credits, identifierPrefix: "cook") { creditPerson = $0 }
                         } else {
-                            Text(origin.kind == "recreated" ? "Original cooking activity unavailable" : origin.creator.map { "Cooked with \($0.displayName)" } ?? "Cooked Together · original activity unavailable")
-                                .font(SGTheme.TypeRole.body)
+                            if origin.kind != "recreated", let creator = origin.creator {
+                                CookedWithLine(line: "Cooked with \(creator.displayName)", people: [creator], identifier: "cook-together-with", showPerson: { creditPerson = $0 })
+                                    .font(SGTheme.TypeRole.body)
+                            } else {
+                                Text(origin.kind == "recreated" ? "Original cooking activity unavailable" : "Cooked Together · original activity unavailable")
+                                    .font(SGTheme.TypeRole.body)
+                            }
                         }
                     }
-                    ForEach(page.events) { event in
-                        NavigationLink(SharedCookingEvent.collaboratorLine(event)) { SharedCookingEntryView(eventID: event.id) }
-                            .accessibilityIdentifier("cook-collaborators")
+                    ForEach(page.events.filter { !$0.active.isEmpty }) { event in
+                        // The same tappable names as a post and a Recipe; your pending invitations can be taken back here.
+                        CookedWithLine(line: SharedCookingEvent.collaboratorLine(event), people: event.active.map(\.person), identifier: "cook-collaborators",
+                                       states: Dictionary(uniqueKeysWithValues: event.active.map { ($0.id, $0.stateLabel) }),
+                                       remove: { person in Task { await remove(person, from: event) } },
+                                       removable: event.isOwner ? Set(event.active.filter(\.canRemove).map(\.id)) : [],
+                                       showPerson: { creditPerson = $0 }).font(SGTheme.TypeRole.body)
                     }
                 }
-                if failed { Button("Retry cooking provenance") { Task { await load() } }.font(SGTheme.TypeRole.footnote) }
+                if failed { SGLoadFailure("Couldn’t load who you cooked with.", identifier: "cook-provenance") { Task { await load() } } }
                 if includesRecipe { RecipeCookingProvenance(itemID: itemID) }
                 SharedCookingPending(itemID: itemID)
             }.task(id: itemID) { await load() }
                 .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
                 .onChange(of: phase) { _, next in generation = UUID(); page = nil; if next == .active { Task { await load() } } }
                 .onDisappear { generation = UUID() }
-                .sheet(item: $creditPerson) { person in
-                    NavigationStack {
-                        FriendProfileView(person: person) {}
-                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { creditPerson = nil } } }
-                    }
-                }
+                .personSheet($creditPerson)
+                .alert("Couldn’t remove the invitation", isPresented: $removeFailed) { Button("OK", role: .cancel) {} } message: { Text("Check your connection and try again.") }
         }
+    }
+    private func remove(_ person: SocialPerson, from event: SharedCookingEvent) async {
+        guard let request else { return }
+        do { _ = try await request("social_cooking", "remove", .init(peerID: person.id, eventID: event.id)); await load() }
+        catch is CancellationError {} catch { removeFailed = true }
     }
     private func load() async {
         guard let request else { return }; let token = UUID(); generation = token; page = nil; failed = false

@@ -22,7 +22,7 @@ struct DishSourceFields: View {
         case .friendFamily:
             TextField("Person / source name (optional)", text: $source.friendName).sgField()
         case .other:
-            ManualSourceFields(name: $source.otherName)
+            TextField("Source name", text: $source.otherName).accessibilityIdentifier("source-name").sgField()
         }
     }
 }
@@ -30,11 +30,13 @@ struct DishSourceFields: View {
 struct DishSourceEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var source: DishSourceDraft?
+    /// "dish" or "Recipe": the choices are the same for both.
+    var subject = "dish"
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                    Text("Where did this dish come from?").font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+                    Text("Where did this \(subject) come from?").font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
                     SGSelectionRow(title: "No source", selected: source == nil) { source = nil; dismiss() }
                     ForEach(CookingProductOptions.sources) { choice in
                         SGSelectionRow(title: choice.label, selected: source.map { SourceChoice(type: $0.type) == choice } ?? false) {
@@ -54,20 +56,5 @@ struct DishSourceEditor: View {
             .navigationTitle("Source").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.accessibilityIdentifier("source-done") } }
         }.presentationDetents([.large]).presentationDragIndicator(.visible)
-    }
-}
-
-/// Shared manual attribution fields; storage/ownership remains domain-specific.
-struct ManualSourceFields: View {
-    var name: Binding<String>? = nil
-    var url: Binding<String>? = nil
-    var nameTitle = "Source name"
-    var identifierPrefix = "source"
-    var body: some View {
-        if let name { TextField(nameTitle, text: name).sgField().accessibilityIdentifier("\(identifierPrefix)-name") }
-        if let url {
-            TextField("Source URL", text: url).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                .sgField().accessibilityIdentifier("\(identifierPrefix)-url")
-        }
     }
 }

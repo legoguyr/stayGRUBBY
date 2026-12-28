@@ -109,7 +109,7 @@ struct EditCookingView: View {
             if let request, let selection, participants != selection.selectedIDs {
                 var payload = SocialPayload(attemptID: attempt.id, confirmed: true)
                 payload.participantIDs = participants.sorted { $0.uuidString < $1.uuidString }
-                payload.selectionToken = selection.selectionToken
+                payload.selectionToken = selection.selectionToken; payload.shareDetails = true
                 _ = try await request("social_cooking", "update_selection", payload)
                 try Task.checkCancellation()
                 NotificationCenter.default.post(name: .socialContentChanged, object: nil)

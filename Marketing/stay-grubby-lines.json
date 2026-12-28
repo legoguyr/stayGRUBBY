@@ -36,6 +36,14 @@
     {"lead": "Fancy night?", "dish": "with seared duck breast."},
     {"lead": "Big game?", "dish": "with wings."},
     {"lead": "Pantry looking sad?", "dish": "with spaghetti aglio e olio."},
-    {"lead": "Rainy day?", "dish": "with tomato soup and grilled cheese."}
+    {"lead": "Rainy day?", "dish": "with tomato soup and grilled cheese."},
+    {"lead": "Lazy Sunday?", "dish": "with braised short rib."},
+    {"lead": "Date night in?", "dish": "with herb-crusted lamb chops."},
+    {"lead": "Rainy day?", "dish": "with butternut squash risotto."},
+    {"lead": "Payday?", "dish": "with a chimichurri steak sandwich."},
+    {"lead": "Same five dinners?", "dish": "with kale radiatori."},
+    {"lead": "Craving something?", "dish": "with tandoori chicken."},
+    {"lead": "Guests coming over?", "dish": "with honey glazed duck."},
+    {"lead": "Don’t know what’s for dinner? How about", "dish": "with Bolognese."}
   ]
 }

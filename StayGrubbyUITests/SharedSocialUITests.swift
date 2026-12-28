@@ -41,14 +41,54 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         finish(app, title: "Lemon Chicken Together")
         app.buttons["ranking-result-close"].tap()
         XCTAssertTrue(app.buttons["shared-begin"].waitForExistence(timeout: 8)); app.buttons["shared-begin"].tap()
-        XCTAssertTrue(app.buttons["View my saved cook"].waitForExistence(timeout: 8), app.debugDescription)
-        XCTAssertTrue(app.staticTexts["Joined"].waitForExistence(timeout: 8))
-        XCTAssertFalse(app.textFields["dish-name"].exists)
+        // Tapping again opens the saved cook instead of a second form.
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Lemon Chicken Together'")).firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertFalse(app.textFields["dish-name"].waitForExistence(timeout: 2))
         let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Shared cook saved independently, duplicate join prevented"; shot.lifetime = .keepAlways; add(shot)
+    }
+    /// A tag Ticket opens the actual post (owner request, December 23, 2026).
+    @MainActor func testTagTicketOpensThePostWithRankIt() throws {
+        let app = launch(["--test-light", "--tag-ticket-review"]); notifications(app)
+        let row = app.buttons["notification-50000000-0000-0000-0000-000000000001"]
+        XCTAssertTrue(row.waitForExistence(timeout: 8)); XCTAssertTrue(row.label.contains("tagged you in Harissa Chicken"), row.label); row.tap()
+        XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8), app.debugDescription)
+        let rank = app.buttons["shared-begin"]
+        for _ in 0..<4 where !(rank.exists && rank.isHittable) { app.swipeUp() }
+        XCTAssertTrue(rank.exists && rank.label == "Rank It"); XCTAssertTrue(app.buttons["shared-decline"].exists)
+        XCTAssertFalse(app.buttons["recreate-20000000-0000-0000-0000-000000000001"].exists)
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Tag Ticket opens the post"; shot.lifetime = .keepAlways; add(shot)
+        rank.tap(); XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 8))
+    }
+    /// Rank It on the Ticket itself: everything is filled in except Private Notes, and it all stays editable.
+    @MainActor func testRankItFromTicketFillsEverythingExceptPrivateNotes() throws {
+        let app = launch(["--test-light", "--tag-ticket-review"]); notifications(app)
+        let rank = app.buttons["notification-rank-50000000-0000-0000-0000-000000000001"]
+        XCTAssertTrue(rank.waitForExistence(timeout: 8), app.debugDescription); XCTAssertGreaterThanOrEqual(rank.frame.height, 44)
+        let tickets = XCTAttachment(screenshot: app.screenshot()); tickets.name = "Rank It on the Ticket"; tickets.lifetime = .keepAlways; add(tickets)
+        rank.tap()
+        let name = app.textFields["dish-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertEqual(name.value as? String, "Harissa Chicken with Roasted Peppers")
+        XCTAssertEqual(app.textFields["version-title"].value as? String, "Grilled with lemon")
+        let form = XCTAttachment(screenshot: app.screenshot()); form.name = "Filled-in ranking form"; form.lifetime = .keepAlways; add(form)
+        let scroll = app.scrollViews["cooking-form"]
+        let recipe = app.buttons["tagged-recipe"]
+        for _ in 0..<5 where !(recipe.exists && recipe.isHittable) { scroll.swipeUp() }
+        XCTAssertTrue(recipe.exists && recipe.label.contains("Harissa Chicken"))
+        func field(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
+        for _ in 0..<5 where !field("cook-dish-private-notes").exists { scroll.swipeUp() }
+        XCTAssertEqual(field("cook-dish-description").value as? String, "Charred hard and finished with lemon")
+        // An empty multi-line field reports an empty value, not its placeholder.
+        XCTAssertEqual(field("cook-dish-private-notes").value as? String, "", "Private Notes start empty")
+        finish(app, title: "Harissa Chicken with Roasted Peppers"); app.buttons["ranking-result-close"].tap()
+        XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8))
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: rank)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 12), .completed, "A ranked tag has no Rank It")
     }
     @MainActor func testDeclineAddsNoPrivateCooking() throws {
         let app = launch(["--test-light"]); invite(app); app.buttons["shared-decline"].tap()
-        XCTAssertTrue(app.staticTexts["Invitation declined. Nothing was added to your cooking history."].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["Tag declined"].waitForExistence(timeout: 8), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["Nothing was added to your cooking history."].exists)
         app.tabBars.buttons["Grub Rank"].tap(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Lemon Chicken Together"].exists)
         // Nothing was ranked, so Rank a Dish offers no existing Dish to add a cook to.
@@ -78,8 +118,8 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         let cleared = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '0 unread'"), object: bell)
         XCTAssertEqual(XCTWaiter.wait(for: [cleared], timeout: 8), .completed)
         bell.tap()
-        let read = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == '0 New Tickets'"), object: unread)
-        XCTAssertEqual(XCTWaiter.wait(for: [read], timeout: 8), .completed)
+        XCTAssertTrue(app.buttons["notification-50000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
+        XCTAssertFalse(unread.exists, "The next visit has no New section")
     }
     @MainActor func testCookedWithOnlyCurrentFriendsQueuesAfterRanking() throws {
         let app = launch(["--test-dark"]); app.revealCreation(); app.buttons["new-dish"].tap()
@@ -104,9 +144,10 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         for _ in 0..<6 { if participants.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(participants.waitForExistence(timeout: 8))
         XCTAssertTrue(participants.label.contains("Cooked with Friendly Cook"), participants.label); participants.tap()
-        XCTAssertTrue(app.staticTexts["Invited"].waitForExistence(timeout: 8))
-        app.buttons["Remove invitation for Friendly Cook"].tap()
-        XCTAssertTrue(app.staticTexts["Removed"].waitForExistence(timeout: 8))
+        // The names open a menu: their Kitchen, or taking back an invitation they haven't answered.
+        let removal = app.buttons["Remove invitation for Friendly Cook"]
+        XCTAssertTrue(removal.waitForExistence(timeout: 8)); removal.tap()
+        XCTAssertTrue(participants.waitForNonExistence(timeout: 8), "A removed Sous Chef leaves the line")
     }
     @MainActor func testFriendRequestNotificationRoutesToRecipientActions() throws {
         let app = launch(["--test-light"]); notifications(app)
@@ -115,7 +156,26 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         let accept = app.buttons["friend-action-accept"]
         if !accept.waitForExistence(timeout: 3), row.isHittable { row.tap() }
         XCTAssertTrue(accept.waitForExistence(timeout: 8)); accept.tap()
-        XCTAssertTrue(app.staticTexts["Sous Chef"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["kitchen-sous-chefs-open"].waitForExistence(timeout: 8)); XCTAssertFalse(accept.exists)
+    }
+    /// Tickets match The Pass (owner request, December 28, 2026): the Dish by name, its food, the person's
+    /// Kitchen from the avatar, and a request answered in place.
+    @MainActor func testTicketsNameTheDishOpenKitchensAndAcceptInPlace() throws {
+        for appearance in ["--test-light", "--test-dark"] {
+            let app = launch([appearance]); notifications(app)
+            let like = app.buttons["notification-50000000-0000-0000-0000-000000000004"]
+            XCTAssertTrue(like.waitForExistence(timeout: 8), app.debugDescription)
+            XCTAssertTrue(like.label.contains("Hands") && !like.label.contains("your cooking"), like.label)
+            XCTAssertEqual(like.value as? String, "New")
+            let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Tickets \(appearance)"; shot.lifetime = .keepAlways; add(shot)
+            app.buttons["notification-person-50000000-0000-0000-0000-000000000004"].tap()
+            XCTAssertTrue(app.buttons["friend-profile-actions"].waitForExistence(timeout: 8), app.debugDescription)
+            app.buttons["Done"].firstMatch.tap()
+            let accept = app.buttons["notification-accept-50000000-0000-0000-0000-000000000002"]
+            XCTAssertTrue(accept.waitForExistence(timeout: 8)); XCTAssertGreaterThanOrEqual(accept.frame.height, 44); accept.tap()
+            XCTAssertTrue(accept.waitForNonExistence(timeout: 8)); XCTAssertTrue(like.exists)
+            app.terminate()
+        }
     }
     @MainActor func testCommentNotificationRoutesAndBlockHidesInaccessibleActivity() throws {
         let app = launch(["--test-dark", "--social-review-comment"]); notifications(app)
@@ -133,6 +193,6 @@ final class SharedSocialUITests: StayGrubbyUITestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         XCTAssertTrue(app.navigationBars["Tickets"].waitForExistence(timeout: 8))
         XCTAssertFalse(app.buttons["notification-50000000-0000-0000-0000-000000000001"].exists)
-        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "0 New Tickets")
+        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "1 New Ticket", "Only the other person's request is left")
     }
 }

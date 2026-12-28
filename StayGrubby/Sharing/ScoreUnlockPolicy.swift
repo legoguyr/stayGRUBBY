@@ -135,14 +135,16 @@ struct ScoreUnlockProgressBanner: View {
     }
 }
 
+/// The one locked score, on every screen.
 struct LockedScoreIndicator: View {
+    var identifier = "score-locked"
     var body: some View {
         Image(systemName: "lock.fill").font(SGTheme.TypeRole.secondary)
             .foregroundStyle(.secondary)
             .padding(SGTheme.Space.xSmall)
             .accessibilityLabel("Score locked")
             .accessibilityHint("Rank \(ScoreUnlockPolicy.requiredRankedEntryCount) cooks to reveal scores")
-            .accessibilityIdentifier("score-locked")
+            .accessibilityIdentifier(identifier)
     }
 }
 

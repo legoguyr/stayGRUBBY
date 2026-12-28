@@ -4,9 +4,7 @@ import UIKit
 
 struct CookingPhotoEditor: View {
     @Binding var draft: CookingDraft
-    @State private var selection: PhotosPickerItem?
     @State private var loading = false
-    @State private var error: String?
 
     var body: some View {
         let hasPhoto = draft.hasPhoto
@@ -24,36 +22,11 @@ struct CookingPhotoEditor: View {
                     .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                     .accessibilityIdentifier("cook-photo-collection")
             }
-            HStack {
-                PhotosPicker(selection: $selection, matching: .images) {
-                    Label(hasPhoto ? "Replace Photo" : "Choose Photo",
-                          systemImage: hasPhoto ? "photo.badge.arrow.down" : "photo.badge.plus")
-                        .frame(minHeight: SGTheme.Size.minimumTap)
-                }
-                .buttonStyle(SGButtonStyle()).disabled(loading)
-                if hasPhoto {
-                    Button("Remove", role: .destructive) {
-                        draft.pendingPhoto = nil
-                        draft.removeExistingPhoto = true
-                        selection = nil
-                    }.buttonStyle(SGButtonStyle()).frame(minHeight: SGTheme.Size.minimumTap)
-                }
-                if loading { ProgressView().accessibilityLabel("Preparing photo") }
+            SGPhotoControls(hasPhoto: hasPhoto, chooseIdentifier: "cook-photo-choose", removeIdentifier: "cook-photo-remove", loading: $loading,
+                            prepare: { try LocalPhotoStore.prepare(data: $0) }, use: { draft.usePhoto($0) }) {
+                draft.pendingPhoto = nil
+                draft.removeExistingPhoto = true
             }
         }
-        .task(id: selection) {
-            guard let selection else { return }
-            loading = true; defer { loading = false }
-            do {
-                guard let data = try await selection.loadTransferable(type: Data.self) else {
-                    throw LocalPhotoStore.PhotoError.unreadableImage
-                }
-                let prepared = try await Task.detached { try LocalPhotoStore.prepare(data: data) }.value
-                draft.usePhoto(prepared)
-            } catch { self.error = error.localizedDescription }
-        }
-        .alert("Couldn't use that photo", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
-        } message: { Text(error ?? "") }
     }
 }

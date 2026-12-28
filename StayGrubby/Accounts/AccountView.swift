@@ -33,33 +33,26 @@ struct AccountView: View {
     @ViewBuilder private var profile: some View {
         let ranking = sharingRanking
         let snapshot = ProfileSnapshot(context: context, list: ranking, includesCollections: flags.isOn(.dishCollections))
-        ScrollView {
-            VStack(alignment: .leading, spacing: SGTheme.Space.large) {
-                VStack(spacing: 0) { KitchenIdentityHeader(); SocialFriendsLink() }
-                    .frame(maxWidth: .infinity)
-                ProfileCookingContent(snapshot: snapshot, ranking: ranking)
-                KitchenSharedContent(open: { socialRoute = .post($0) }) {
-                    SocialPendingShares()
-                    SharedCookingPending()
-                }
-                #if DEBUG
-                if let endDevelopmentReview {
-                    VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                        Text("Development library").font(SGTheme.TypeRole.headline)
-                        Text("Demo data only. No authenticated account or cloud upload.")
-                            .font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
-                        Button("Exit development library", action: endDevelopmentReview)
-                            .buttonStyle(SGButtonStyle()).accessibilityIdentifier("development-exit")
-                    }.sgCard()
-                }
-                #endif
+        KitchenPage {
+            KitchenIdentityHeader(); SocialFriendsLink()
+        } content: {
+            ProfileCookingContent(snapshot: snapshot, ranking: ranking)
+            KitchenSharedContent(open: { socialRoute = .post($0) }) {
+                SocialPendingShares()
+                SharedCookingPending()
             }
-            .frame(maxWidth: SGTheme.Size.contentMaximum)
-            .padding(SGTheme.Space.medium).padding(.bottom, SGTheme.Space.large)
-            .frame(maxWidth: .infinity, alignment: .center)
+            #if DEBUG
+            if let endDevelopmentReview {
+                VStack(alignment: .leading, spacing: SGTheme.Space.small) {
+                    Text("Development library").font(SGTheme.TypeRole.headline)
+                    Text("Demo data only. No authenticated account or cloud upload.")
+                        .font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
+                    Button("Exit development library", action: endDevelopmentReview)
+                        .buttonStyle(SGButtonStyle()).accessibilityIdentifier("development-exit")
+                }.sgCard()
+            }
+            #endif
         }
-        .accessibilityIdentifier("kitchen-scroll")
-        .background(SGTheme.ColorToken.background)
         .navigationTitle("My Kitchen")
         .sgTabHeader {
             SGLibraryHeader(page: "My Kitchen") {

@@ -1,16 +1,5 @@
 import SwiftUI
 
-/// Shared version identity across Dish Detail and intentional Recipe association.
-struct CookVersionIdentity: View {
-    let cook: CookingAttempt
-    var body: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-            if let version = cook.meaningfulVersionLabel { Text(version).font(SGTheme.TypeRole.headline).fixedSize(horizontal: false, vertical: true) }
-            Text(cook.cookedAt?.formatted(date: .abbreviated, time: .omitted) ?? "Date unknown")
-                .font(SGTheme.TypeRole.secondary).foregroundStyle(SGTheme.ColorToken.subdued)
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
 struct CookVersionSelectionView: View {
     let dishes: [Dish]
     var query = ""
@@ -28,15 +17,9 @@ struct CookVersionSelectionView: View {
                 if cooks.isEmpty { ContentUnavailableView.search(text: query) }
                 ForEach(cooks) { cook in
                     Button { onSelect(cook) } label: {
-                        HStack(spacing: SGTheme.Space.small) {
-                            DishPhoto(media: cook.primaryImage, thumbnail: true, name: cook.dish?.name ?? cook.displayName)
-                                .sgPhotoFrame(.compactThumbnail)
-                            VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                                Text(cook.dish?.name ?? cook.displayName).font(SGTheme.TypeRole.headline)
-                                CookVersionIdentity(cook: cook)
-                            }.frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: cook.id == selectedID ? "checkmark.circle.fill" : "chevron.right").foregroundStyle(.secondary)
-                        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+                        SGCookRow(photo: .cook(cook.primaryImage), title: cook.dish?.name ?? cook.displayName,
+                                  detail: [cook.meaningfulVersionLabel, cook.cookedAt?.formatted(date: .abbreviated, time: .omitted) ?? "Date unknown"].compactMap { $0 }.joined(separator: " · "),
+                                  mark: cook.id == selectedID ? .current : .opens)
                     }.buttonStyle(.plain).disabled(disabled).accessibilityValue(cook.id == selectedID ? "Selected" : "Not selected")
                         .accessibilityIdentifier("choose-cook-\(cook.id)")
                 }

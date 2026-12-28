@@ -34,13 +34,15 @@ struct FoodScoreMark: View {
     let text: String?
     var rank: String? = nil
     var rankIdentifier: String? = nil
+    /// Spoken instead of the rank when it means something else ("Rank at sharing: #3 of 41").
+    var rankLabel: String? = nil
     var body: some View {
         VStack(alignment: .trailing, spacing: SGTheme.Space.xSmall) {
             SGScore(text: text, role: .medallion)
             if let rank {
                 Text(rank).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).monospacedDigit()
                     .multilineTextAlignment(.trailing).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(rankIdentifier ?? "food-rank")
+                    .accessibilityLabel(rankLabel ?? rank).accessibilityIdentifier(rankIdentifier ?? "food-rank")
             }
         }
         .accessibilityElement(children: .combine)

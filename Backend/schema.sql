@@ -8083,3 +8083,597 @@ for each row execute function staygrubby.profile_always_findable();
 
 update staygrubby.profiles set discoverable=true where not discoverable;
 commit;
+-- Tag a Sous Chef lists the people you cook with most first (owner request, December 19, 2026:
+-- "orders them in when you last tagged them or ... how often you tag someone ... not alphabetical").
+--
+-- New read-only RPC api.sous_chef_tags('frequent'): the caller's current, taggable Sous Chefs that
+-- they have tagged before, best first, as the same person cards social_people returns. Each past tag
+-- (a shared_participants row on one of the caller's own shared_cooks, any state but 'removed') is
+-- worth 1 point that halves every 90 days, so someone tagged often or recently ranks high and an old
+-- habit fades. Ties go to the most recent tag, then username. Capped at 20 people.
+--
+-- Additive and read-only: no table, column, index, grant removal or data change. It reads only the
+-- caller's own tagging history and applies the same eligibility as social_cooking eligible_selection
+-- (friends, shared_friends, social_person visible), so it exposes nothing the caller can't already
+-- see. Older app builds never call it; the client falls back to alphabetical order when it fails.
+-- No new table; growth, retention and capacity are unchanged (uses shared_cooks unique(owner_id,…)
+-- and the shared_participants primary key).
+begin;
+create function staygrubby.sous_chef_tags(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare owner uuid := staygrubby.social_actor(); people jsonb;
+begin
+ if action is distinct from 'frequent' or octet_length(coalesce(payload,'{}'::jsonb)::text)>1024
+ then raise exception 'Invalid social request' using errcode='22023'; end if;
+ select coalesce(jsonb_agg(card order by score desc,last_tagged desc,username),'[]'::jsonb) into people from (
+  select p.username,t.score,t.last_tagged,staygrubby.social_person(owner,t.account_id) card
+  from (
+   select s.account_id,
+    sum(power(0.5::float8,greatest(extract(epoch from (now()-e.created_at)),0)/(90*86400.0))) score,
+    max(e.created_at) last_tagged
+   from staygrubby.shared_cooks e join staygrubby.shared_participants s on s.event_id=e.id
+   where e.owner_id=owner and s.account_id<>owner and s.state<>'removed'
+   group by s.account_id
+  ) t join staygrubby.profiles p on p.account_id=t.account_id
+  where p.username is not null and p.deleted_at is null and staygrubby.shared_friends(owner,t.account_id)
+  order by t.score desc,t.last_tagged desc,p.username limit 20
+ ) ranked where card is not null;
+ return jsonb_build_object('people',people);
+end $$;
+revoke all on function staygrubby.sous_chef_tags(text,jsonb) from public,anon;
+grant execute on function staygrubby.sous_chef_tags(text,jsonb) to authenticated;
+create function api.sous_chef_tags(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language sql stable security invoker set search_path='' as $$ select staygrubby.sous_chef_tags(action,payload) $$;
+revoke all on function api.sous_chef_tags(text,jsonb) from public,anon;
+grant execute on function api.sous_chef_tags(text,jsonb) to authenticated;
+notify pgrst,'reload schema';
+commit;
+-- Remakes credit the original creator too (owner decision, Guy, December 23, 2026: "I like the last
+-- person and the creator so 2"). A post made with Make My Version keeps `provenance.creator` (the person
+-- it was made from) and gains `provenance.original`, the first creator of the chain, so the app reads
+-- "Inspired by @sam · Original by @guy". `original` is left out when it is the same person as `creator`
+-- or the post's own author. `social_cooking own` (the Cook page) returns the same extra field.
+--
+-- * cook_original follows the existing links (cooking_origins -> the post it came from -> that cook's own
+--   origin ...) at read time, at most 16 steps. A cook without its own link (Cook Again of a remake) uses
+--   the link of its Dish's first cook, because a remake always starts its own Dish.
+-- * cook_credit_person holds the existing visibility rule for a credited person in one place, unchanged:
+--   the person themselves or their Sous Chefs, while the credited post is viewable and nobody is blocked.
+--   Each credited person is checked on their own, so one can show without the other.
+--
+-- * A copied Recipe (recipe_forks) keeps the original creator's name when its owner edits it ("the recipe
+--   should be kept at the creator and creator only"). fork/fork_post already set originalCreator once and
+--   carry it through every later copy; the trigger only stops an edit from replacing it.
+--
+-- Additive: no table, column, index, grant or change to existing rows (growth: none), and Sous Remakes
+-- counting is unchanged. Older app builds ignore the new field. Never raises 40001/40P01.
+begin;
+create function staygrubby.cook_credit_person(viewer uuid,person uuid,post uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select staygrubby.social_person(viewer,person)
+ where (viewer=person or staygrubby.shared_friends(viewer,person)) and staygrubby.social_can_view(viewer,post)
+$$;
+revoke all on function staygrubby.cook_credit_person(uuid,uuid,uuid) from public,anon,authenticated,service_role;
+
+-- The first link of the chain that `origin` belongs to: who created it, and from which post it spread.
+create function staygrubby.cook_original(origin uuid) returns table(creator_id uuid,post_id uuid)
+language sql stable security definer set search_path='' as $$
+ with recursive chain as (
+  select o.creator_id,o.post_id,1 depth from staygrubby.cooking_origins o
+  where o.id=origin and o.kind='recreated' and o.creator_id is not null and o.post_id is not null
+  union all
+  select up.creator_id,up.post_id,chain.depth+1 from chain
+  join staygrubby.social_posts p on p.id=chain.post_id
+  join staygrubby.cooking_attempts made on made.account_id=p.author_id and made.id=p.source_attempt_id
+  cross join lateral (
+   select o.creator_id,o.post_id from staygrubby.cooking_origins o
+   join staygrubby.cooking_attempts a on a.account_id=o.account_id and a.id=o.attempt_id
+   where o.account_id=p.author_id and o.kind='recreated' and o.completed_at is not null
+    and o.creator_id is not null and o.post_id is not null and a.dish_id=made.dish_id
+    and (a.id=made.id or not exists(select 1 from staygrubby.cooking_attempts earlier
+     where earlier.account_id=a.account_id and earlier.dish_id=a.dish_id and earlier.sequence_number<a.sequence_number))
+   order by (a.id=made.id) desc,o.completed_at limit 1
+  ) up
+  where chain.depth<16
+ )
+ select chain.creator_id,chain.post_id from chain order by depth desc limit 1
+$$;
+revoke all on function staygrubby.cook_original(uuid) from public,anon,authenticated,service_role;
+
+-- Same function as before (November's Shared Cooking layer of the post card) plus `original`.
+create or replace function staygrubby.social_post_card_before_recipes(viewer uuid,post uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare card jsonb:=staygrubby.social_post_card_before_shared(viewer,post); p staygrubby.social_posts%rowtype;
+ origin staygrubby.cooking_origins%rowtype; people jsonb; creator jsonb; original jsonb;
+begin
+ if card is null then return null; end if;
+ select * into p from staygrubby.social_posts where id=post;
+ select * into origin from staygrubby.cooking_origins where account_id=p.author_id and attempt_id=p.source_attempt_id and completed_at is not null;
+ if origin.kind='recreated' then
+  creator:=staygrubby.cook_credit_person(viewer,origin.creator_id,origin.post_id);
+  select staygrubby.cook_credit_person(viewer,o.creator_id,o.post_id) into original from staygrubby.cook_original(origin.id) o
+  where o.creator_id not in (origin.creator_id,p.author_id);
+  if creator is not null or original is not null then
+   card:=card||jsonb_build_object('provenance',jsonb_strip_nulls(jsonb_build_object('kind','recreated','creator',creator,'original',original)));
+  end if;
+ end if;
+ select coalesce(jsonb_agg(staygrubby.social_person(viewer,s.account_id) order by s.account_id),'[]'::jsonb) into people
+ from staygrubby.shared_cooks e join staygrubby.shared_participants s on s.event_id=e.id
+ where e.owner_id=p.author_id and e.source_attempt_id=p.source_attempt_id and s.state='joined'
+ and staygrubby.shared_friends(p.author_id,s.account_id) and (s.account_id=viewer or staygrubby.shared_friends(viewer,s.account_id));
+ if origin.kind='together' and staygrubby.shared_friends(p.author_id,origin.creator_id) and (viewer=origin.creator_id or staygrubby.shared_friends(viewer,origin.creator_id)) then
+  people:=people||jsonb_build_array(staygrubby.social_person(viewer,origin.creator_id));
+ end if;
+ if jsonb_array_length(people)>0 then card:=card||jsonb_build_object('provenance',jsonb_build_object('kind','together','people',people)); end if;
+ return card;
+end $$;
+
+alter function staygrubby.social_cooking(text,jsonb) rename to social_cooking_before_original;
+revoke all on function staygrubby.social_cooking_before_original(text,jsonb) from public,anon,authenticated,service_role;
+create function staygrubby.social_cooking(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare owner uuid; result jsonb:=staygrubby.social_cooking_before_original(action,payload); origins jsonb;
+begin
+ if action is distinct from 'own' then return result; end if;
+ owner:=staygrubby.social_actor();
+ select coalesce(jsonb_agg(e.value||coalesce((
+   select jsonb_build_object('original',staygrubby.cook_credit_person(owner,o.creator_id,o.post_id))
+   from staygrubby.cooking_origins mine cross join lateral staygrubby.cook_original(mine.id) o
+   where mine.id=(e.value->>'id')::uuid and mine.account_id=owner and o.creator_id not in (mine.creator_id,owner)),'{}'::jsonb) order by e.ordinality),'[]'::jsonb)
+ into origins from jsonb_array_elements(result->'origins') with ordinality e(value,ordinality);
+ return result||jsonb_build_object('origins',origins);
+end $$;
+revoke all on function staygrubby.social_cooking(text,jsonb) from public,anon;
+grant execute on function staygrubby.social_cooking(text,jsonb) to authenticated;
+create function staygrubby.keep_recipe_original_creator() returns trigger
+language plpgsql security definer set search_path='' as $$
+begin
+ if old.content->>'originalCreator' is not null and new.content->>'originalCreator' is distinct from old.content->>'originalCreator'
+  and exists(select 1 from staygrubby.recipe_forks f where f.recipe_id=new.id) then
+  new.content:=jsonb_set(new.content,'{originalCreator}',old.content->'originalCreator');
+ end if;
+ return new;
+end $$;
+revoke all on function staygrubby.keep_recipe_original_creator() from public,anon,authenticated,service_role;
+create trigger keep_recipe_original_creator before update of content on staygrubby.recipes
+ for each row execute function staygrubby.keep_recipe_original_creator();
+notify pgrst,'reload schema';
+commit;
+-- Tag Tickets open the post and rank from it (owner request, December 23, 2026: "it should bring them to
+-- the post ... a button for them to just immediately rank ... populate everything except for the private
+-- notes ... picture, title, recipe, source").
+--
+-- 1. social_notifications: an `invited`/`joined` Ticket also returns `postID` (the tagger's post of that exact
+--    cook, only when this viewer can already open it), `title`, and for `invited` `canRank` (not ranked yet).
+-- 2. social_cooking `event` and `claim` return the same `postID`; `event` also returns `canRank` to the person tagged.
+-- 3. social_cooking `create`/`update_selection` accept `shareDetails: true`, sent only by app builds whose Tag a
+--    Sous Chef screen says what a tag shares. It is recorded as `sharesDetails` in shared_cooks.metadata. Tags
+--    made by older builds promised that allergens stay private, so they never gain the new fields.
+-- 4. For those tags only, `claim` adds `details` (the cook as made: names, course, cuisine, cook name,
+--    description, date, diet, contains, custom tags, source) and, when the post carries no Recipe, the cook's own
+--    Recipe if the tagged person can already see it. Any claim with a visible Recipe also names it (`recipeID`),
+--    so the app copies it with the existing credited `fork`. Private Notes, Personal Notes, a Friend/Family source note,
+--    scores, ranking evidence and private photos are never returned.
+--
+-- 5. Tag a Sous Chef on a Recipe (owner request, December 23, 2026: "someone should be able to be tagged in a
+--    recipe as well ... it's the same as a rank"). A cook tag needs a cook, so a Recipe gets its own tags:
+--    new table recipe_tags and RPC api.recipe_tags('get'|'set'). Owner only, up to eight current Sous Chefs, only
+--    while the Recipe is shared. The Ticket reuses the existing `recipe_shared` kind, so older builds open the
+--    Recipe too; the page adds `tagged`, `title` and `canRank`.
+--
+-- Additive: one new table (RLS on, no client grants), new functions and behavior-preserving replacements. No column,
+-- policy or grant removal and no row rewrite. Older builds ignore the new keys and work unchanged.
+-- Growth: one small JSON flag per tagged cook; at most eight ~50-byte recipe_tags rows per Recipe. Canonical
+-- owner choice, retained until the owner untags or the Recipe or account is deleted.
+begin;
+
+create function staygrubby.shared_event_post(viewer uuid,event uuid) returns uuid
+language sql stable security definer set search_path='' as $$
+ select p.id from staygrubby.shared_cooks e
+ join staygrubby.social_posts p on p.author_id=e.owner_id and p.source_attempt_id=e.source_attempt_id
+ where e.id=event and staygrubby.shared_access(viewer,e.id) and staygrubby.social_can_view(viewer,p.id)
+ order by p.created_at desc,p.id desc limit 1
+$$;
+revoke all on function staygrubby.shared_event_post(uuid,uuid) from public,anon,authenticated,service_role;
+
+create function staygrubby.shared_cook_details(owner uuid,attempt uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select jsonb_strip_nulls(jsonb_build_object(
+  'title',left(d.name,200),'course',a.course_code,'cuisine',d.cuisine,'cookName',a.version_title,
+  'description',a.public_description,'cookedAt',a.cooked_at_ref,
+  'dietary',(select jsonb_agg(t.value order by t.value) from staygrubby.attempt_tags x join staygrubby.tags t on t.account_id=x.account_id and t.tag_key=x.tag_key and t.deleted_at is null
+    where x.account_id=owner and x.attempt_id=a.id and x.deleted_at is null and t.kind_code='dietary'),
+  'contains',(select jsonb_agg(t.value order by t.value) from staygrubby.attempt_tags x join staygrubby.tags t on t.account_id=x.account_id and t.tag_key=x.tag_key and t.deleted_at is null
+    where x.account_id=owner and x.attempt_id=a.id and x.deleted_at is null and t.kind_code='contains'),
+  'tags',(select jsonb_agg(t.label order by t.label) from staygrubby.attempt_tags x join staygrubby.tags t on t.account_id=x.account_id and t.tag_key=x.tag_key and t.deleted_at is null
+    where x.account_id=owner and x.attempt_id=a.id and x.deleted_at is null and t.kind_code='custom'),
+  'source',case when s.id is not null then jsonb_build_object('type',s.type_code,
+    'cookbookTitle',s.cookbook_title,'cookbookAuthors',s.cookbook_authors,'cookbookRecipeName',s.cookbook_recipe_name,'cookbookPage',s.cookbook_page,
+    'restaurantName',s.restaurant_name,'restaurantDishName',s.restaurant_dish_name,'restaurantLocation',s.restaurant_location,
+    'onlineRecipeName',s.online_recipe_name,'onlineWebsite',s.online_website,'onlineURL',s.online_url,
+    'socialCreator',s.social_creator,'socialPlatform',s.social_platform,'socialURL',s.social_url,'socialDishName',s.social_dish_name,
+    'friendName',s.friend_name,'otherName',s.other_name,'otherDetails',s.other_details) end))
+ from staygrubby.cooking_attempts a
+ join staygrubby.dishes d on d.account_id=a.account_id and d.id=a.dish_id and d.deleted_at is null
+ left join staygrubby.dish_sources s on s.account_id=d.account_id and s.id=d.source_id and s.deleted_at is null
+ where a.account_id=owner and a.id=attempt and a.deleted_at is null
+$$;
+revoke all on function staygrubby.shared_cook_details(uuid,uuid) from public,anon,authenticated,service_role;
+
+alter function staygrubby.social_cooking(text,jsonb) rename to social_cooking_before_tag_prefill;
+revoke all on function staygrubby.social_cooking_before_tag_prefill(text,jsonb) from public,anon,authenticated,service_role;
+create function staygrubby.social_cooking(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare actor uuid; result jsonb; e staygrubby.shared_cooks%rowtype; r staygrubby.recipes%rowtype;
+ c staygrubby.recipe_cooks%rowtype; pid uuid;
+begin
+ -- Every action is authenticated, authorized and size-checked by the predecessor first.
+ result:=staygrubby.social_cooking_before_tag_prefill(action,payload);
+ if action not in('create','update_selection','event','claim') then return result; end if;
+ actor:=staygrubby.social_actor();
+ if action in('create','update_selection') then
+  if payload->'shareDetails'='true'::jsonb then
+   update staygrubby.shared_cooks set metadata=metadata||'{"sharesDetails":true}'::jsonb
+   where owner_id=actor and source_attempt_id=(payload->>'attemptID')::uuid and metadata->'sharesDetails' is distinct from 'true'::jsonb;
+  end if;
+  return result;
+ end if;
+ select * into e from staygrubby.shared_cooks where id=(payload->>'eventID')::uuid;
+ pid:=staygrubby.shared_event_post(actor,e.id);
+ if pid is not null then result:=result||jsonb_build_object('postID',pid); end if;
+ if action='event' and e.owner_id<>actor then
+  result:=result||jsonb_build_object('canRank',exists(select 1 from staygrubby.shared_participants s
+   where s.event_id=e.id and s.account_id=actor and s.state in('pending','joining')));
+ end if;
+ if action='event' then return result; end if;
+ if e.metadata->'sharesDetails'='true'::jsonb then
+ result:=result||jsonb_build_object('details',staygrubby.shared_cook_details(e.owner_id,e.source_attempt_id));
+ if result->'recipeSnapshot' is null then
+  -- The tagger's own Recipe for this cook: the cook's recorded one, else the Dish's only Recipe.
+  select x.* into r from staygrubby.cooking_attempts a join staygrubby.recipes x on x.owner_id=a.account_id and x.id=a.recipe_id
+   where a.account_id=e.owner_id and a.id=e.source_attempt_id and a.deleted_at is null and staygrubby.recipe_visible(actor,x.id);
+  if r.id is null and (select count(*) from staygrubby.cooking_attempts a join staygrubby.recipes x on x.owner_id=a.account_id and x.dish_id=a.dish_id
+    where a.account_id=e.owner_id and a.id=e.source_attempt_id and a.deleted_at is null and a.recipe_id is null)=1 then
+   select x.* into r from staygrubby.cooking_attempts a join staygrubby.recipes x on x.owner_id=a.account_id and x.dish_id=a.dish_id
+    where a.account_id=e.owner_id and a.id=e.source_attempt_id and a.deleted_at is null and staygrubby.recipe_visible(actor,x.id);
+  end if;
+  if r.id is not null then
+   insert into staygrubby.recipe_cooks(id,account_id,recipe_id,item_id,snapshot,recipe_revision)
+    values((result->>'id')::uuid,actor,r.id,(result->>'itemID')::uuid,r.content,r.revision) on conflict(account_id,item_id) do nothing;
+   select * into c from staygrubby.recipe_cooks where account_id=actor and item_id=(result->>'itemID')::uuid;
+   result:=result||jsonb_build_object('recipeOriginID',c.id,'recipeSnapshot',c.snapshot);
+  end if;
+ end if;
+ end if;
+ -- The Recipe to copy from (recipes `fork` checks access again and keeps the creator's credit).
+ if result->>'recipeOriginID' is not null then
+  select * into c from staygrubby.recipe_cooks where account_id=actor and id=(result->>'recipeOriginID')::uuid;
+  if staygrubby.recipe_visible(actor,c.recipe_id) then result:=result||jsonb_build_object('recipeID',c.recipe_id); end if;
+ end if;
+ return result;
+end $$;
+revoke all on function staygrubby.social_cooking(text,jsonb) from public,anon;
+grant execute on function staygrubby.social_cooking(text,jsonb) to authenticated;
+create or replace function api.social_cooking(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language sql volatile security invoker set search_path='' as $$ select staygrubby.social_cooking(action,payload) $$;
+
+create table staygrubby.recipe_tags (
+ recipe_id uuid not null references staygrubby.recipes(id) on delete cascade,
+ account_id uuid not null references staygrubby.accounts(id) on delete cascade,
+ created_at timestamptz not null default now(),
+ primary key(recipe_id,account_id)
+);
+create index recipe_tags_account on staygrubby.recipe_tags(account_id);
+alter table staygrubby.recipe_tags enable row level security;
+revoke all on staygrubby.recipe_tags from public,anon,authenticated;
+
+create function staygrubby.recipe_tags_api(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare actor uuid:=staygrubby.social_actor(); rid uuid; r staygrubby.recipes%rowtype; desired uuid[]; current_tags uuid[]; peer uuid; people jsonb;
+begin
+ if action is null or action not in('get','set') or octet_length(coalesce(payload,'{}'::jsonb)::text)>4096 then raise exception 'Invalid Recipe tag request' using errcode='22023'; end if;
+ rid:=(payload->>'recipeID')::uuid;
+ if action='set' then
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('staygrubby:recipe:'||rid::text,0));
+  perform 1 from staygrubby.accounts where id=actor and status='active' for share;
+  if not found or staygrubby.social_actor() is distinct from actor then raise exception 'Account unavailable' using errcode='42501'; end if;
+ end if;
+ select * into r from staygrubby.recipes where id=rid;
+ if r.id is null or not staygrubby.recipe_visible(actor,rid) or (action='set' and r.owner_id<>actor) then raise exception 'Recipe unavailable' using errcode='42501'; end if;
+ if action='set' then
+  if jsonb_typeof(payload->'participantIDs') is distinct from 'array' or jsonb_array_length(payload->'participantIDs')>8
+   or payload->'confirmed' is distinct from 'true'::jsonb then raise exception 'Choose up to eight Sous Chefs' using errcode='22023'; end if;
+  select coalesce(array_agg(distinct x::uuid order by x::uuid),array[]::uuid[]) into desired from jsonb_array_elements_text(payload->'participantIDs') x;
+  if cardinality(desired)>0 and r.visibility<>'friends' then raise exception 'Share this Recipe before tagging' using errcode='22023'; end if;
+  select coalesce(array_agg(t.account_id),array[]::uuid[]) into current_tags from staygrubby.recipe_tags t where t.recipe_id=rid;
+  -- Untagging removes its own Ticket as well; tagging again sends a new one.
+  delete from staygrubby.social_notifications n where n.actor_id=actor and n.kind='recipe_shared' and n.target_id=rid
+   and n.recipient_id=any(current_tags) and not(n.recipient_id=any(desired)) and n.dedupe_key='recipe-tag:'||rid::text||':'||n.recipient_id::text;
+  delete from staygrubby.recipe_tags t where t.recipe_id=rid and not(t.account_id=any(desired));
+  for peer in select x from unnest(desired) x where not(x=any(current_tags)) order by x loop
+   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('staygrubby:pair:'||least(actor,peer)::text||':'||greatest(actor,peer)::text,0));
+   if not staygrubby.shared_friends(actor,peer) then raise exception 'Choose current Sous Chefs' using errcode='42501'; end if;
+   -- The same hourly burst bound as Send to Sous Chefs.
+   if (select count(*) from staygrubby.social_notifications where actor_id=actor and kind in('recipe_shared','post_shared') and created_at>now()-interval '1 hour')>=100
+   then raise exception 'Sharing cooldown' using errcode='54000'; end if;
+   insert into staygrubby.recipe_tags(recipe_id,account_id) values(rid,peer);
+   perform staygrubby.social_notice(peer,actor,'recipe_shared',rid,'recipe-tag:'||rid::text||':'||peer::text);
+  end loop;
+ end if;
+ -- The same audience as Cooked with on a post: people the viewer may already see.
+ select coalesce(jsonb_agg(card order by card->>'username'),'[]'::jsonb) into people from (
+  select staygrubby.social_person(actor,t.account_id) card from staygrubby.recipe_tags t
+  where t.recipe_id=rid and staygrubby.shared_friends(r.owner_id,t.account_id)
+   and (t.account_id=actor or staygrubby.shared_friends(actor,t.account_id))) x where card is not null;
+ return jsonb_build_object('people',people);
+end $$;
+revoke all on function staygrubby.recipe_tags_api(text,jsonb) from public,anon;
+grant execute on function staygrubby.recipe_tags_api(text,jsonb) to authenticated;
+create function api.recipe_tags(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language sql volatile security invoker set search_path='' as $$ select staygrubby.recipe_tags_api(action,payload) $$;
+revoke all on function api.recipe_tags(text,jsonb) from public,anon;
+grant execute on function api.recipe_tags(text,jsonb) to authenticated;
+
+create or replace function staygrubby.social_notifications_api(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare owner uuid:=staygrubby.social_actor(); result jsonb; unread integer;
+begin
+ if octet_length(payload::text)>4096 then raise exception 'Invalid notifications request' using errcode='22023'; end if;
+ if action='read' then
+  if not staygrubby.social_notice_visible(owner,(payload->>'targetID')::uuid) then raise exception 'Notification unavailable' using errcode='42501'; end if;
+  update staygrubby.social_notifications set read_at=now() where id=(payload->>'targetID')::uuid and recipient_id=owner and read_at is null;
+ elsif action='readAll' then
+  update staygrubby.social_notifications n set read_at=now() where recipient_id=owner and read_at is null and staygrubby.social_notice_visible(owner,n.id);
+ elsif action='delete' then
+  -- Keep the dedupe tombstone: a delayed source retry must not recreate a dismissed notice.
+  update staygrubby.social_notifications set read_at=now() where id=(payload->>'targetID')::uuid and recipient_id=owner and read_at is null;
+ elsif action<>'page' then raise exception 'Unknown notification action' using errcode='22023'; end if;
+ select count(*) into unread from staygrubby.social_notifications n where recipient_id=owner and read_at is null and staygrubby.social_notice_visible(owner,n.id);
+ select coalesce(jsonb_agg(card order by created_at desc,id desc),'[]'::jsonb) into result from (
+  select n.created_at,n.id,jsonb_build_object('id',n.id,'kind',n.kind,'actor',staygrubby.social_person(owner,n.actor_id),'targetID',n.target_id,
+   'postID',case when n.kind in('like','recreated') then n.target_id when n.kind='comment' then (select post_id from staygrubby.social_comments where id=n.target_id)
+    when n.kind in('invited','joined') then staygrubby.shared_event_post(owner,n.target_id) end,
+   'createdAt',extract(epoch from n.created_at),'read',n.read_at is not null)
+   ||case when n.kind in('invited','joined') then jsonb_build_object('title',(select e.metadata->>'title' from staygrubby.shared_cooks e where e.id=n.target_id)) else '{}'::jsonb end
+   ||case when n.kind='recipe_shared' and exists(select 1 from staygrubby.recipe_tags t join staygrubby.recipes r on r.id=t.recipe_id
+     where t.recipe_id=n.target_id and t.account_id=owner and r.owner_id=n.actor_id and n.dedupe_key='recipe-tag:'||t.recipe_id::text||':'||owner::text)
+    then jsonb_build_object('tagged',true,'title',(select r.content->>'title' from staygrubby.recipes r where r.id=n.target_id),
+     'canRank',not exists(select 1 from staygrubby.recipe_cooks c join staygrubby.cooking_attempts a on a.account_id=c.account_id and a.id=c.attempt_id and a.deleted_at is null
+      where c.account_id=owner and c.recipe_id=n.target_id and c.completed_at is not null)) else '{}'::jsonb end
+   ||case when n.kind='invited' then jsonb_build_object('canRank',exists(select 1 from staygrubby.shared_participants s
+     where s.event_id=n.target_id and s.account_id=owner and s.state in('pending','joining'))) else '{}'::jsonb end card
+  from staygrubby.social_notifications n where recipient_id=owner and staygrubby.social_notice_visible(owner,n.id)
+  and (payload->>'beforeTime' is null or(n.created_at,n.id)<(to_timestamp((payload->>'beforeTime')::double precision),(payload->>'beforeID')::uuid))
+  order by n.created_at desc,n.id desc limit 25) page;
+ return jsonb_build_object('notifications',result,'unread',unread);
+end $$;
+
+notify pgrst,'reload schema';
+commit;
+-- Credit is visible to everyone who can open the posts (owner decision, Guy, December 24, 2026: "Show credit
+-- to everyone" - anyone who can open both posts sees who inspired it; blocked people and private posts stay
+-- hidden). Until now only the credited person and their Sous Chefs saw it, the rule from before sharing
+-- became public by default (December 13, 2026).
+--
+-- * cook_credit_person drops only the Sous Chef condition. The credited post must still be viewable by this
+--   viewer (social_can_view: published, not removed or hidden, its author Public or a Sous Chef, no block)
+--   and social_person still hides blocked, deleted and inactive people. "Cooked with" is unchanged.
+-- * The Cook page (`social_cooking own`) follows the same rule for the person a remake was made from.
+--
+-- Two read-only function bodies: no table, column, index, grant or data change (growth: none). The response
+-- shape is unchanged, so shipped app builds keep working. Never raises 40001/40P01.
+begin;
+create or replace function staygrubby.cook_credit_person(viewer uuid,person uuid,post uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select staygrubby.social_person(viewer,person) where staygrubby.social_can_view(viewer,post)
+$$;
+
+create or replace function staygrubby.social_cooking_before_tag_prefill(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare owner uuid; result jsonb:=staygrubby.social_cooking_before_original(action,payload); origins jsonb;
+begin
+ if action is distinct from 'own' then return result; end if;
+ owner:=staygrubby.social_actor();
+ select coalesce(jsonb_agg(e.value
+  ||coalesce((select jsonb_build_object('creator',credit.person) from staygrubby.cooking_origins mine
+   cross join lateral (select staygrubby.cook_credit_person(owner,mine.creator_id,mine.post_id) person) credit
+   where mine.id=(e.value->>'id')::uuid and mine.account_id=owner and mine.kind='recreated' and credit.person is not null),'{}'::jsonb)
+  ||coalesce((select jsonb_build_object('original',staygrubby.cook_credit_person(owner,o.creator_id,o.post_id))
+   from staygrubby.cooking_origins mine cross join lateral staygrubby.cook_original(mine.id) o
+   where mine.id=(e.value->>'id')::uuid and mine.account_id=owner and o.creator_id not in (mine.creator_id,owner)),'{}'::jsonb) order by e.ordinality),'[]'::jsonb)
+ into origins from jsonb_array_elements(result->'origins') with ordinality e(value,ordinality);
+ return result||jsonb_build_object('origins',origins);
+end $$;
+notify pgrst,'reload schema';
+commit;
+-- One Kitchen page for everyone (owner request, Guy, December 25, 2026: "I want a sous profile page to
+-- look like the one we build ... I can also see who their sous r ... a list of sous and a button to
+-- follow/request ... We have one profile page only").
+--
+-- New read-only RPC api.kitchen for another person's Kitchen:
+--  * 'summary' {peerID}: Signature Dishes (best shared score per Dish, top 3), Dish and cook counts, the
+--    three newest cooks and the Sous Chef count.
+--  * 'sous_chefs' {peerID, afterUsername?}: that person's Sous Chefs as the same person cards
+--    social_people returns, each with the caller's own relationship, 50 per page; the caller is `selfID`.
+--
+-- Who can read it is the existing sharing rule and nothing wider: the person, their Sous Chefs, and any
+-- active signed-in account when their Kitchen is Public (shared_friends / social_public_reader, both of
+-- which refuse a block in either direction). "Sous Chefs only" Kitchens stay closed to everyone else.
+-- Everything cooking-related comes only from posts this viewer can already open (social_can_view), through
+-- the same post card: unshared cooks, the private Grub Rank, its totals, locked scores and notes are never
+-- read. People the caller has blocked, or who blocked them, are left out of the list and the count.
+--
+-- Additive and read-only: no table, column, index, policy, grant removal or data change. Growth: none
+-- (uses social_post_author and the friendships key/index). Older app builds never call it. Never raises
+-- 40001/40P01.
+begin;
+create function staygrubby.kitchen_readable(viewer uuid,target uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select viewer=target or staygrubby.shared_friends(viewer,target) or staygrubby.social_public_reader(viewer,target)
+$$;
+revoke all on function staygrubby.kitchen_readable(uuid,uuid) from public,anon,authenticated,service_role;
+
+create function staygrubby.kitchen_sous_chefs(target uuid) returns table(account_id uuid)
+language sql stable security definer set search_path='' as $$
+ select f.high_id from staygrubby.friendships f where f.low_id=target and f.state='friends'
+ union all
+ select f.low_id from staygrubby.friendships f where f.high_id=target and f.state='friends'
+$$;
+revoke all on function staygrubby.kitchen_sous_chefs(uuid) from public,anon,authenticated,service_role;
+
+create function staygrubby.kitchen(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare viewer uuid:=staygrubby.social_actor(); target uuid; people jsonb; result jsonb;
+begin
+ if action is null or action not in ('summary','sous_chefs') or octet_length(coalesce(payload,'{}'::jsonb)::text)>1024
+  or coalesce(payload->>'peerID','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+ then raise exception 'Invalid Kitchen request' using errcode='22023'; end if;
+ target:=(payload->>'peerID')::uuid;
+ if not staygrubby.kitchen_readable(viewer,target) or staygrubby.social_person(viewer,target) is null
+ then raise exception 'Kitchen unavailable' using errcode='42501'; end if;
+
+ if action='sous_chefs' then
+  select coalesce(jsonb_agg(r.card order by r.username),'[]'::jsonb) into people from (
+   select p.username,c.card from staygrubby.kitchen_sous_chefs(target) s
+   join staygrubby.profiles p on p.account_id=s.account_id
+   cross join lateral (select staygrubby.social_person(viewer,s.account_id) card) c
+   where c.card is not null and p.username>coalesce(payload->>'afterUsername','')
+   order by p.username limit 50) r;
+  return jsonb_build_object('people',people,'selfID',viewer,
+   'nextCursor',case when jsonb_array_length(people)=50 then people->49->>'username' end);
+ end if;
+
+ with visible as materialized (
+  select p.id,p.created_at,p.score_text::numeric score,a.dish_id from staygrubby.social_posts p
+  join staygrubby.cooking_attempts a on a.account_id=p.author_id and a.id=p.source_attempt_id and a.deleted_at is null
+  where p.author_id=target and p.published and p.deleted_at is null and p.moderation_state='active'
+   and staygrubby.social_can_view(viewer,p.id)
+ ), best as (
+  select distinct on (dish_id) id,score,created_at from visible where score is not null
+  order by dish_id,score desc,created_at desc,id desc
+ ), signature as (select id,score,created_at from best order by score desc,created_at desc,id desc limit 3),
+ recent as (select id,created_at from visible order by created_at desc,id desc limit 3)
+ select jsonb_build_object(
+  'sousChefCount',(select count(*) from staygrubby.kitchen_sous_chefs(target) s where staygrubby.social_person(viewer,s.account_id) is not null),
+  'dishCount',(select count(distinct dish_id) from visible),
+  'cookCount',(select count(*) from visible),
+  'signature',(select coalesce(jsonb_agg(staygrubby.social_post_card(viewer,id) order by score desc,created_at desc,id desc),'[]'::jsonb) from signature),
+  'recent',(select coalesce(jsonb_agg(staygrubby.social_post_card(viewer,id) order by created_at desc,id desc),'[]'::jsonb) from recent))
+ into result;
+ return result;
+end $$;
+revoke all on function staygrubby.kitchen(text,jsonb) from public,anon,service_role;
+grant execute on function staygrubby.kitchen(text,jsonb) to authenticated;
+create function api.kitchen(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language sql stable security invoker set search_path='' as $$ select staygrubby.kitchen(action,payload) $$;
+revoke all on function api.kitchen(text,jsonb) from public,anon,service_role;
+grant execute on function api.kitchen(text,jsonb) to authenticated;
+notify pgrst,'reload schema';
+commit;
+-- Tickets show the food they are about (owner request, Guy, December 28, 2026: "the notification page still
+-- looks old, lets update that to match more of the UI/UX of the pass").
+--
+-- social_notifications: every Ticket about a post also returns the post's `title` and `photoPath`, and a Recipe
+-- Ticket returns the Recipe's `title` and `photoID`. Both are read live, only while the recipient can already
+-- open that post or Recipe (social_can_view / recipe_visible); photo bytes stay behind the same Storage checks.
+-- No comment text, score or note is added.
+--
+-- Additive: one behavior-preserving function replacement. No table, column, index, policy, grant or data change.
+-- Older builds ignore the new keys and work unchanged.
+begin;
+
+create or replace function staygrubby.social_notifications_api(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare owner uuid:=staygrubby.social_actor(); result jsonb; unread integer;
+begin
+ if octet_length(payload::text)>4096 then raise exception 'Invalid notifications request' using errcode='22023'; end if;
+ if action='read' then
+  if not staygrubby.social_notice_visible(owner,(payload->>'targetID')::uuid) then raise exception 'Notification unavailable' using errcode='42501'; end if;
+  update staygrubby.social_notifications set read_at=now() where id=(payload->>'targetID')::uuid and recipient_id=owner and read_at is null;
+ elsif action='readAll' then
+  update staygrubby.social_notifications n set read_at=now() where recipient_id=owner and read_at is null and staygrubby.social_notice_visible(owner,n.id);
+ elsif action='delete' then
+  -- Keep the dedupe tombstone: a delayed source retry must not recreate a dismissed notice.
+  update staygrubby.social_notifications set read_at=now() where id=(payload->>'targetID')::uuid and recipient_id=owner and read_at is null;
+ elsif action<>'page' then raise exception 'Unknown notification action' using errcode='22023'; end if;
+ select count(*) into unread from staygrubby.social_notifications n where recipient_id=owner and read_at is null and staygrubby.social_notice_visible(owner,n.id);
+ select coalesce(jsonb_agg(card order by created_at desc,id desc),'[]'::jsonb) into result from (
+  select n.created_at,n.id,jsonb_build_object('id',n.id,'kind',n.kind,'actor',staygrubby.social_person(owner,n.actor_id),'targetID',n.target_id,
+   'postID',case when n.kind in('like','recreated') then n.target_id when n.kind='comment' then (select post_id from staygrubby.social_comments where id=n.target_id)
+    when n.kind in('invited','joined') then staygrubby.shared_event_post(owner,n.target_id) end,
+   'createdAt',extract(epoch from n.created_at),'read',n.read_at is not null)
+   ||case when n.kind in('invited','joined') then jsonb_build_object('title',(select e.metadata->>'title' from staygrubby.shared_cooks e where e.id=n.target_id)) else '{}'::jsonb end
+   ||case when n.kind='recipe_shared' and exists(select 1 from staygrubby.recipe_tags t join staygrubby.recipes r on r.id=t.recipe_id
+     where t.recipe_id=n.target_id and t.account_id=owner and r.owner_id=n.actor_id and n.dedupe_key='recipe-tag:'||t.recipe_id::text||':'||owner::text)
+    then jsonb_build_object('tagged',true,'title',(select r.content->>'title' from staygrubby.recipes r where r.id=n.target_id),
+     'canRank',not exists(select 1 from staygrubby.recipe_cooks c join staygrubby.cooking_attempts a on a.account_id=c.account_id and a.id=c.attempt_id and a.deleted_at is null
+      where c.account_id=owner and c.recipe_id=n.target_id and c.completed_at is not null)) else '{}'::jsonb end
+   -- The post or Recipe a Ticket is about: its name and photo, only while this viewer can open it.
+   ||coalesce((select jsonb_strip_nulls(jsonb_build_object('title',p.title,
+      'photoPath',case when p.photo_ready then p.photo_path end)) from staygrubby.social_posts p
+     where p.id=case when n.kind in('like','recreated','post_shared') then n.target_id
+       when n.kind='comment' then (select c.post_id from staygrubby.social_comments c where c.id=n.target_id)
+       when n.kind in('invited','joined') then staygrubby.shared_event_post(owner,n.target_id) end
+      and staygrubby.social_can_view(owner,p.id)),'{}'::jsonb)
+   ||case when n.kind='recipe_shared' then coalesce((select jsonb_strip_nulls(jsonb_build_object('title',r.content->>'title','photoID',r.content->>'photoID'))
+     from staygrubby.recipes r where r.id=n.target_id and staygrubby.recipe_visible(owner,r.id)),'{}'::jsonb) else '{}'::jsonb end
+   ||case when n.kind='invited' then jsonb_build_object('canRank',exists(select 1 from staygrubby.shared_participants s
+     where s.event_id=n.target_id and s.account_id=owner and s.state in('pending','joining'))) else '{}'::jsonb end card
+  from staygrubby.social_notifications n where recipient_id=owner and staygrubby.social_notice_visible(owner,n.id)
+  and (payload->>'beforeTime' is null or(n.created_at,n.id)<(to_timestamp((payload->>'beforeTime')::double precision),(payload->>'beforeID')::uuid))
+  order by n.created_at desc,n.id desc limit 25) page;
+ return jsonb_build_object('notifications',result,'unread',unread);
+end $$;
+
+notify pgrst,'reload schema';
+commit;
+-- Tagged Sous Chefs show on the post right away (owner request, Guy, December 28, 2026: "I don't see the
+-- tagged people on the pass. Shouldn't it show?"). Until now "Cooked with" waited until the tagged person had
+-- ranked their own cook (`joined`), so a tag that was sent but not ranked yet showed to nobody, not even
+-- its author. Recipe tags already show at once (recipe_tags_api); cook tags now follow the same rule.
+--
+-- * Shown: pending, joining and joined tags. Declining or removing a tag still takes the name off.
+-- * Audience unchanged: the tagged person must still be the author's Sous Chef, and the viewer sees only
+--   themselves or their own Sous Chefs in the line. Blocked, deleted and inactive people stay hidden.
+-- * A remake keeps "Inspired by / Original by" when it also has tags: `provenance` stays `recreated` and
+--   carries `people` beside the credit. Before, the tags replaced the credit. Older app builds ignore the
+--   extra field there and keep showing the credit.
+-- * Each person is named once, also when two people tagged each other for the same cook.
+--
+-- One read-only function body: no table, column, index, grant or data change (growth: none). Never raises
+-- 40001/40P01.
+begin;
+create or replace function staygrubby.social_post_card_before_recipes(viewer uuid,post uuid) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare card jsonb:=staygrubby.social_post_card_before_shared(viewer,post); p staygrubby.social_posts%rowtype;
+ origin staygrubby.cooking_origins%rowtype; people jsonb; creator jsonb; original jsonb; credit jsonb;
+begin
+ if card is null then return null; end if;
+ select * into p from staygrubby.social_posts where id=post;
+ select * into origin from staygrubby.cooking_origins where account_id=p.author_id and attempt_id=p.source_attempt_id and completed_at is not null;
+ if origin.kind='recreated' then
+  creator:=staygrubby.cook_credit_person(viewer,origin.creator_id,origin.post_id);
+  select staygrubby.cook_credit_person(viewer,o.creator_id,o.post_id) into original from staygrubby.cook_original(origin.id) o
+  where o.creator_id not in (origin.creator_id,p.author_id);
+  if creator is not null or original is not null then
+   credit:=jsonb_strip_nulls(jsonb_build_object('kind','recreated','creator',creator,'original',original));
+  end if;
+ end if;
+ select coalesce(jsonb_agg(x.person order by x.person->>'username'),'[]'::jsonb) into people from (
+  select staygrubby.social_person(viewer,t.account_id) person from (
+   select s.account_id from staygrubby.shared_cooks e join staygrubby.shared_participants s on s.event_id=e.id
+   where e.owner_id=p.author_id and e.source_attempt_id=p.source_attempt_id and s.state in('pending','joining','joined')
+   union
+   select origin.creator_id where origin.kind='together'
+  ) t
+  where staygrubby.shared_friends(p.author_id,t.account_id) and (t.account_id=viewer or staygrubby.shared_friends(viewer,t.account_id))
+ ) x where x.person is not null;
+ if credit is not null then
+  card:=card||jsonb_build_object('provenance',credit||case when jsonb_array_length(people)>0 then jsonb_build_object('people',people) else '{}'::jsonb end);
+ elsif jsonb_array_length(people)>0 then
+  card:=card||jsonb_build_object('provenance',jsonb_build_object('kind','together','people',people));
+ end if;
+ return card;
+end $$;
+notify pgrst,'reload schema';
+commit;

@@ -61,6 +61,10 @@ import Testing
         #expect(coordinator.item(id)?.raw == "eggs, tomatoes" && coordinator.item(id)?.stage == .ranking)
         coordinator.cookSaved(id, dishID: dish, dishName: "Shakshuka")
         #expect(coordinator.item(id)?.stage == .needsFix)
+        // Text kept without AI gets the quiet toast, never the "didn’t format" Retry pop-up.
+        #expect(coordinator.failure == nil && coordinator.notice?.failed == true)
+        coordinator.retryFormatting(id)
+        #expect(coordinator.item(id)?.stage == .needsFix, "Retry never sends text the owner kept out of AI")
         let fix = coordinator.fixDraft(try #require(coordinator.item(id)))
         #expect(fix.draft.title == "Shakshuka")
         // Cancelling before the cook is saved keeps nothing; a saved cook's text is never discarded.
@@ -69,6 +73,27 @@ import Testing
         let cancelled = try #require(coordinator.begin(dishID: UUID(), dishName: "Toast", raw: "bread", formatsWithAI: false))
         coordinator.discard(cancelled)
         #expect(coordinator.item(cancelled) == nil)
+        coordinator.disconnect()
+    }
+
+    /// Rank It from a tag: the Recipe waits for the cook, then becomes a private copy on the new Dish.
+    @Test func taggedRecipeIsCopiedPrivatelyOntoTheNewDish() async throws {
+        let root = root(), owner = UUID(), source = UUID(), dish = UUID()
+        defer { try? FileManager.default.removeItem(at: root) }
+        var calls: [(String, SocialPayload)] = []
+        let coordinator = RecipeIntakeCoordinator()
+        coordinator.connect(root: root, owner: owner, request: { _, action, payload in
+            calls.append((action, payload))
+            return try JSONEncoder().encode(Recipe(id: payload.targetID ?? payload.recipeID!, isOwner: true, content: .init(title: "Soup"), visibility: "private", revision: 1, createdAt: 1, updatedAt: 1, saved: false))
+        }, importRequest: nil, scope: nil)
+        let id = try #require(coordinator.begin(dishID: dish, dishName: "My soup", copy: .init(title: "Soup"), of: source))
+        #expect(calls.isEmpty && coordinator.item(id)?.stage == .ranking)
+        coordinator.cookSaved(id, dishID: dish, dishName: "My soup")
+        for _ in 0..<200 where coordinator.item(id)?.stage != .reviewed { try await Task.sleep(for: .milliseconds(10)) }
+        let item = try #require(coordinator.item(id))
+        #expect(item.stage == .reviewed && calls.map(\.0) == ["fork", "set_dish"])
+        #expect(calls.first?.1.recipeID == source && calls.first?.1.targetID == item.recipeID && calls.last?.1.recipeDishID == dish)
+        #expect(coordinator.originalText(recipeID: item.recipeID) == nil, "A copy has no original text of yours")
         coordinator.disconnect()
     }
 }

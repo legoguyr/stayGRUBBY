@@ -190,13 +190,14 @@ final class PublicMVPUITests: StayGrubbyUITestCase {
         let actions = app.buttons["post-actions-20000000-0000-0000-0000-000000000001"]
         XCTAssertTrue(actions.waitForExistence(timeout: 10)); actions.tap()
         XCTAssertTrue(app.buttons["social-report-post"].waitForExistence(timeout: 5), "Report post is offered")
-        app.buttons["Block account"].firstMatch.tap()
-        let confirm = app.sheets.buttons["Block account"].exists ? app.sheets.buttons["Block account"] : app.buttons.matching(NSPredicate(format: "label == 'Block account'")).firstMatch
+        app.buttons["Block"].firstMatch.tap()
+        let confirm = app.buttons["Block Person"].firstMatch
         XCTAssertTrue(confirm.waitForExistence(timeout: 5)); confirm.tap()
-        XCTAssertTrue(app.alerts["Account blocked"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.alerts["Account blocked"].staticTexts.matching(NSPredicate(format: "label CONTAINS 'Blocked Accounts'")).firstMatch.exists)
+        let blocked = app.alerts["Friendly Cook is blocked"]
+        XCTAssertTrue(blocked.waitForExistence(timeout: 8))
+        XCTAssertTrue(blocked.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Blocked Accounts'")).firstMatch.exists)
         shot("Block confirmation", app)
-        app.alerts["Account blocked"].buttons["OK"].tap()
+        blocked.buttons["OK"].tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: actions)
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed, "Their posts are hidden after blocking")
     }

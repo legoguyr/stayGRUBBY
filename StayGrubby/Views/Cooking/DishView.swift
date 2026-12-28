@@ -87,9 +87,7 @@ struct DishView: View {
                     }
                 } header: { tabSlider }
             }
-            .frame(maxWidth: SGTheme.Size.contentMaximum)
-            .padding(.horizontal, SGTheme.Space.medium).padding(.bottom, SGTheme.Space.xLarge)
-            .frame(maxWidth: .infinity)
+            .foodPageColumn()
         }
         .background(SGTheme.ColorToken.background)
         .navigationTitle(tab.navigationTitle).navigationBarTitleDisplayMode(.inline)
@@ -166,15 +164,15 @@ struct DishView: View {
     /// card. Every option is an existing stored asset shown by reference, never a copy.
     @ViewBuilder private var heroPhoto: some View {
         if let media = cook?.primaryImage {
-            SGHeroMedia(media: media, name: dishName, opensViewer: true)
+            FoodHero(photo: .cook(media), name: dishName)
         } else if let value = recipe.recipe {
             // Exactly the Food Bible card's photo: the Recipe's own photo, else its linked/representative cook's.
-            RecipePhoto(id: value.content.photoID, dish: dish, name: dishName, cook: linkedCook(value), exactCookLink: value.linkedAttemptID != nil)
-                .sgPhotoFrame(.hero).accessibilityIdentifier("recipe-hero")
+            FoodHero(photo: .recipe(RecipePhoto(id: value.content.photoID, dish: dish, name: dishName, cook: linkedCook(value), exactCookLink: value.linkedAttemptID != nil)),
+                     name: dishName, identifier: "recipe-hero")
         } else if let media = dish?.cookbookRepresentativeCook?.primaryImage ?? shownCook?.primaryImage {
-            SGHeroMedia(media: media, name: dishName, opensViewer: true)
+            FoodHero(photo: .cook(media), name: dishName)
         } else {
-            SGHeroMedia(media: nil, name: dishName)
+            FoodHero(photo: .cook(nil), name: dishName)
         }
     }
 
@@ -270,7 +268,8 @@ struct DishView: View {
     }
 }
 
-/// The Dish tab (December 9–10, 2026), in the same order as a post on The Pass. First the shown cook — its
+/// The Dish tab (December 9–10, 2026), built from `FoodSummary`, `SourceSummary` and `SGCookRow` in the same
+/// order as a post on The Pass. First the shown cook — its
 /// facts, description, the Dish's statistics, Cook Again and Share, then that cook's Recipe revision,
 /// provenance, source, private notes and allergens. Then the Dish's other parts: every cook in Grub Rank order
 /// (each with its own rank, score, date and the Recipe revision it used, when recorded), Separate Cooks, and
@@ -285,25 +284,15 @@ private struct DishOverviewTab: View {
     var editVariations: (() -> Void)?
     @Environment(\.socialRequest) private var request
     @Environment(\.modelContext) private var context
-    @ScaledMetric(relativeTo: .caption) private var tagColumnWidth = SGTheme.Size.tagColumnWidth
     /// Which Recipe revision each of your cooks used (recorded evidence only; empty when unknown).
     @State private var revisions: [UUID: Int] = [:]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
-            if let cook {
-                FoodMetaLine(parts: [cook.category.label, dish?.cuisine?.label,
-                                     cook.cookedAt?.formatted(date: .abbreviated, time: .omitted)].compactMap { $0 },
-                             identifier: "dish-meta")
-                tags(cook)
-            }
-            if let description, !description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                Text(description).font(SGTheme.TypeRole.reading).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("dish-public-description")
-            }
+        FoodSummary(facts: cook.map { [$0.category.label, dish?.cuisine?.label, $0.cookedAt?.formatted(date: .abbreviated, time: .omitted)].compactMap { $0 } } ?? [],
+                    tags: cook?.dietaryTags.map(\.label).sorted() ?? [], story: description,
+                    factsIdentifier: "dish-meta", storyIdentifier: "dish-public-description") {
             if let dish, cook != nil { DishStatsRow(dish: dish) }
-            actions
-        }
+        } actions: { actions }
         VStack(alignment: .leading, spacing: SGTheme.Space.compact) {
             if request != nil, recipe.recipe == nil, recipe.loaded, dish != nil {
                 Button(action: addRecipe) { Label("Add Recipe", systemImage: "plus").frame(minHeight: 44) }
@@ -373,19 +362,6 @@ private struct DishOverviewTab: View {
                     .font(SGTheme.TypeRole.body).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Button { Task { await recipe.begin(context: context, request: request) } } label: { Label("Rank My Version", systemImage: "fork.knife").frame(maxWidth: .infinity) }
                     .buttonStyle(SGButtonStyle(prominent: true)).disabled(recipe.busy).accessibilityIdentifier("dish-rank-first")
-            }
-        }
-    }
-
-    @ViewBuilder private func tags(_ cook: CookingAttempt) -> some View {
-        let tags = cook.dietaryTags.map(\.label).sorted()
-        if !tags.isEmpty {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: SGTheme.Space.xSmall) { ForEach(tags, id: \.self) { TagChip(title: $0) } }
-                    .fixedSize(horizontal: true, vertical: false)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: tagColumnWidth), alignment: .leading)], alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                    ForEach(tags, id: \.self) { TagChip(title: $0) }
-                }
             }
         }
     }

@@ -65,19 +65,48 @@ final class Stage3SocialUITests: StayGrubbyUITestCase {
         XCTAssertTrue(recipe.waitForExistence(timeout: 8)); recipe.tap()
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8)); XCTAssertEqual(app.recipeReaderTitle, "Lemon Soup Recipe")
         app.navigationBars.buttons["Tickets"].tap()
-        // Opening Tickets already marked every Ticket read (owner decision, December 16, 2026).
-        XCTAssertEqual(app.staticTexts["notifications-unread"].label, "0 New Tickets")
+        // This visit keeps its New section after a Ticket is opened (owner request, December 28, 2026).
+        XCTAssertTrue(app.staticTexts["notifications-unread"].waitForExistence(timeout: 8)); XCTAssertEqual(app.staticTexts["notifications-unread"].label, "2 New Tickets")
         let post = app.buttons["notification-50000000-0000-0000-0000-000000000008"]
         XCTAssertTrue(post.waitForExistence(timeout: 8)); post.tap()
         XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8))
-        let send = app.buttons["post-send-friend"]
-        let actions = app.buttons["post-actions-20000000-0000-0000-0000-000000000001"]
-        XCTAssertTrue(actions.waitForExistence(timeout: 8)); actions.tap()
-        XCTAssertTrue(send.waitForExistence(timeout: 5)); send.tap()
-        let recipient = app.buttons["send-recipient-10000000-0000-0000-0000-000000000001"]
-        XCTAssertTrue(recipient.waitForExistence(timeout: 5)); recipient.tap()
-        app.buttons["social-send-confirm"].tap()
-        XCTAssertTrue(app.descendants(matching: .any)["social-send-success"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["post-actions-20000000-0000-0000-0000-000000000001"].waitForExistence(timeout: 8))
+    }
+    /// Share is at the right end of the Hands and comments row on the card and the post page, never in the ••• menu,
+    /// which no longer offers Send to Sous Chefs either (owner, December 28, 2026). Sending is covered from a Recipe above.
+    @MainActor func testPostShareIsBesideHandsAndCommentsNotInTheMenu() throws {
+        continueAfterFailure = false
+        let id = "20000000-0000-0000-0000-000000000001"
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-store", UUID().uuidString, "--social-review", "--social-review-ready", "--social-review-feed", "--test-light"]
+        app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+        app.tabBars.buttons["The Pass"].tap()
+        let actions = app.buttons["post-actions-\(id)"]; XCTAssertTrue(actions.waitForExistence(timeout: 8)); actions.tap()
+        let report = app.menuItem("social-report-post"); XCTAssertTrue(report.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Send to Sous Chefs"].exists)
+        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "label == 'Share Post Link' AND NOT identifier BEGINSWITH 'post-share-'")).count, 0)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.95)).tap()
+        XCTAssertTrue(report.waitForNonExistence(timeout: 5))
+        checkShareRow(app, id); attach("Share on the card", app)
+        let share = app.buttons["post-share-\(id)"]; share.tap()
+        let copy = app.cells.matching(identifier: "actionGroupCell").matching(NSPredicate(format: "label == 'Copy'")).firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout: 15), "The iPhone share sheet opens"); attach("Share sheet", app)
+        app.terminate(); app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
+        app.tabBars.buttons["The Pass"].tap()
+        let open = app.buttons["post-open-\(id)"].firstMatch; XCTAssertTrue(open.waitForExistence(timeout: 8)); open.tap()
+        XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8))
+        checkShareRow(app, id); attach("Share on the post page", app)
+    }
+    @MainActor private func checkShareRow(_ app: XCUIApplication, _ id: String) {
+        let share = app.buttons["post-share-\(id)"], comments = app.buttons["social-comments-\(id)"], hands = app.buttons["social-like-\(id)"]
+        for _ in 0..<5 where !(share.exists && share.isHittable) { app.swipeUp() }
+        XCTAssertTrue(share.isHittable)
+        XCTAssertEqual(share.frame.midY, comments.frame.midY, accuracy: 3); XCTAssertEqual(share.frame.midY, hands.frame.midY, accuracy: 3)
+        XCTAssertGreaterThan(share.frame.minX, app.frame.width * 0.75, "At the right end")
+        XCTAssertGreaterThanOrEqual(share.frame.width, 43.5); XCTAssertGreaterThanOrEqual(share.frame.height, 43.5)
+    }
+    @MainActor private func attach(_ name: String, _ app: XCUIApplication) {
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = name; shot.lifetime = .keepAlways; add(shot)
     }
 
     @MainActor func testNoPhotoFallbackHasNativeCopyPayload() throws {

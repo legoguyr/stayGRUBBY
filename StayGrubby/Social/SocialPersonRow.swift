@@ -6,15 +6,14 @@ struct SocialPersonLabel: View {
     var detail: String? = nil
     var size: CGFloat = 44
     var body: some View {
-        HStack(alignment: .top, spacing: SGTheme.Space.small) {
+        SGWrapStack(alignment: .top) {
             SocialAvatar(name: person.displayName, path: person.avatarPath, size: size)
             VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
                 Text(person.displayName).font(SGTheme.TypeRole.headline).foregroundStyle(SGTheme.ColorToken.primaryText)
                 Text(person.handle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                 if let detail { Text(detail).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
             }.fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
+        }.frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
     }
 }
 
@@ -32,5 +31,7 @@ struct SocialPersonSelectionRow: View {
         }.buttonStyle(.plain).accessibilityLabel("\(person.displayName), \(person.handle)")
             .accessibilityValue(selected ? "Selected" : "Not selected")
             .accessibilityAddTraits(selected ? .isSelected : [])
+            // Every divider starts at the same edge, whatever the row holds.
+            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 }

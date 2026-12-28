@@ -11,16 +11,15 @@ nonisolated struct SocialComment: Codable, Identifiable, Sendable {
 }
 nonisolated struct SocialCommentsPage: Codable, Sendable { let comments: [SocialComment] }
 
-/// Hands, comments, Share and an optional trailing accessory (the card's compact Recipe entry) on one row.
+/// Hands and comments, with Share at the right end of the row (owner, December 28, 2026).
 /// Reused by The Pass card and Dish Details.
 ///
 /// Hands are optimistic (speed pass, December 16, 2026): the tap flips the state and count at once,
 /// the request runs behind it, and the server's post replaces the guess. A failed request puts the
 /// previous state back and says so. Taps during a request are ignored rather than queued, and the row
 /// is never dimmed while a request runs.
-struct SocialEngagementView<Accessory: View>: View {
+struct SocialEngagementView: View {
     let post: SocialPost
-    @ViewBuilder var accessory: Accessory
     @Environment(\.socialRequest) private var request
     @State private var latest: SocialPost?
     @State private var busy = false
@@ -32,30 +31,23 @@ struct SocialEngagementView<Accessory: View>: View {
     private var current: SocialPost { latest ?? post }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: SGTheme.Space.large) {
-                Button { toggleHands() } label: {
-                    HStack(spacing: 6) {
-                        Text("🙌").scaleEffect(current.liked == true && !reduceMotion ? 1.12 : 1)
-                        Text(current.liked == true || (current.likeCount ?? 0) > 0 ? SocialHands.count(current.likeCount ?? 0) : "Give Hands")
-                    }.font(SGTheme.TypeRole.body.weight(.semibold)).frame(minHeight: 44)
-                }.accessibilityLabel(current.liked == true ? "Remove Hands, unlike post" : "Give Hands, like this cook")
-                    .accessibilityValue(SocialHands.count(current.likeCount ?? 0)).accessibilityIdentifier("social-like-\(post.id)")
-                Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
-                    .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
-                // Share sits right beside Comments so it's easy to find (owner request, December 16, 2026). Only a
-                // published, active post has a link worth sending; the ⋯ menu keeps Send to Sous Chefs.
-                if current.published && current.moderationState == "active" {
-                    SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link", label: "Share")
-                        .accessibilityIdentifier("social-share-\(post.id)")
+            // At accessibility text sizes Hands takes its own full-width line; Share stays level with comments.
+            SGWrapStack(spacing: SGTheme.Space.large) {
+                HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
+                HStack(spacing: SGTheme.Space.large) {
+                    Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
+                        .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")
+                    Spacer(minLength: 0)
+                    // The link confers no access; opening it still checks who may see the post.
+                    SocialLinkShareAction(url: AppRoute.postURL(post.id), title: "Share Post Link", compact: true)
+                        .accessibilityIdentifier("post-share-\(post.id)")
                 }
-                Spacer(minLength: 0)
-                accessory
             }.disabled(failed).frame(minHeight: 44)
             if handsFailed && !failed {
                 Text("Couldn’t update Hands. Try again.").font(SGTheme.TypeRole.footnote).foregroundStyle(SGTheme.ColorToken.destructive)
                     .accessibilityIdentifier("social-hands-error-\(post.id)")
             }
-            if failed { Text("Post unavailable or connection interrupted.").font(SGTheme.TypeRole.footnote); Button("Refresh post") { Task { await update(nil) } } }
+            if failed { SGLoadFailure("Post unavailable or connection interrupted.", identifier: "post-engagement") { Task { await update(nil) } } }
             // The 💬 count opens the comments sheet; no second "View all N comments" line (no repeated metadata).
         }
         .onChange(of: post.commentCount) { _, _ in if !busy { latest = nil } }
@@ -101,10 +93,6 @@ nonisolated enum SocialEngagementOptimism {
     }
     /// The fresh post a `socialEngagementChanged` notice carries, when it carries one.
     static func post(from notification: Notification) -> SocialPost? { notification.object as? SocialPost }
-}
-
-extension SocialEngagementView where Accessory == EmptyView {
-    init(post: SocialPost) { self.init(post: post) { EmptyView() } }
 }
 
 struct SocialCommentsView: View {
@@ -153,14 +141,13 @@ struct SocialCommentsView: View {
                 }
                 if loading && comments.isEmpty && pending.isEmpty { SGLoadingState(label: "Loading comments") }
                 if failed {
-                    Text("Comments unavailable. The post or your access may have changed, or your connection was interrupted.")
-                    Button("Retry") { Task { await load() } }.accessibilityIdentifier("comments-retry")
+                    SGLoadFailure("Comments unavailable. The post or your access may have changed, or your connection was interrupted.", identifier: "comments") { Task { await load() } }
                 } else if !loading && comments.isEmpty && pending.isEmpty {
                     Text("No comments yet. Start a conversation.").foregroundStyle(.secondary).accessibilityIdentifier("comments-empty")
                 }
                 ForEach(pending) { comment in pendingRow(comment) }
                 ForEach(comments) { comment in row(comment) }
-                if hasMore { Button("Load more comments") { Task { await load(more: true) } }.disabled(loading || busy) }
+                if hasMore { SGLoadMore(loading: loading || busy, identifier: "comments-more") { Task { await load(more: true) } } }
             }.navigationTitle("Comments").navigationBarTitleDisplayMode(.inline)
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -189,12 +176,7 @@ struct SocialCommentsView: View {
                 .sheet(item: $reporting) { comment in
                     SocialReportEditor(kind: "comment", targetID: comment.id) { reporting = nil }
                 }
-                .sheet(item: $person, onDismiss: { Task { await load() } }) { person in
-                    NavigationStack {
-                        FriendProfileView(person: person) { Task { await load() } }
-                            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { self.person = nil } } }
-                    }
-                }
+                .personSheet($person) { Task { await load() } }
                 .confirmationDialog("Delete this Comment?", isPresented: $confirmingDelete, titleVisibility: .visible, presenting: deleting) { comment in
                     Button("Delete Comment", role: .destructive) {
                         deletionRequest = comment
@@ -213,22 +195,13 @@ struct SocialCommentsView: View {
     }
     /// What the comments are about, with Hands, so the sheet works on its own (no trip to another screen).
     private func header(_ post: SocialPost) -> some View {
-        HStack(alignment: .center, spacing: SGTheme.Space.small) {
+        SGWrapStack {
             if post.photoPath != nil { SocialPhoto(path: post.photoPath).sgPhotoFrame(.compactThumbnail) }
             VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
-                Text(post.title).font(SGTheme.TypeRole.headline).lineLimit(2)
+                Text(post.title).font(SGTheme.TypeRole.headline).sgLineLimit(2)
                 Text(post.isAuthor ? "Your cook" : post.author.displayName).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
             }.frame(maxWidth: .infinity, alignment: .leading)
-            Button { Task { await hands(post) } } label: {
-                HStack(spacing: 4) {
-                    Text("🙌")
-                    Text("\(post.likeCount ?? 0)").monospacedDigit()
-                }.font(SGTheme.TypeRole.body.weight(.semibold)).padding(.horizontal, SGTheme.Space.small)
-                    .frame(minHeight: SGTheme.Size.minimumTap)
-                    .background(post.liked == true ? SGTheme.ColorToken.selected : SGTheme.ColorToken.surface, in: Capsule())
-            }.buttonStyle(.plain)
-                .accessibilityLabel(post.liked == true ? "Remove Hands" : "Give Hands").accessibilityValue(SocialHands.count(post.likeCount ?? 0))
-                .accessibilityIdentifier("comments-hands")
+            HandsButton(post: post, identifier: "comments-hands") { Task { await hands(post) } }.buttonStyle(.borderless)
         }.padding(.vertical, SGTheme.Space.xSmall)
     }
     /// Row: avatar, the name on its own line, the comment directly under it, then time and quiet actions.
@@ -259,6 +232,8 @@ struct SocialCommentsView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.borderless).padding(.vertical, SGTheme.Space.xSmall)
+        // Every divider starts at the same edge, whatever the row holds.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .accessibilityElement(children: .contain).accessibilityIdentifier("social-comment-\(comment.id)")
     }
     /// Optimistic: the count flips at once and the server's post replaces it; a failure restores it.
@@ -286,6 +261,7 @@ struct SocialCommentsView: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
         }
         .opacity(0.6).padding(.vertical, SGTheme.Space.xSmall)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         // One quiet element until confirmed; the confirmed row then carries the text, author and actions.
         .accessibilityElement(children: .ignore).accessibilityLabel("Sending your comment").accessibilityIdentifier("social-comment-pending")
     }

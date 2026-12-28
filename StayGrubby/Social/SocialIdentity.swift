@@ -64,6 +64,8 @@ nonisolated struct SocialPayload: Codable, Sendable {
     var eventID: UUID?
     var originID: UUID?
     var participantIDs: [UUID]?
+    /// Tagging: the owner saw that everything but Private Notes fills in for the people tagged.
+    var shareDetails: Bool?
     var selectionToken: String?
     var includeAttribution: Bool?
     var dishID: UUID?

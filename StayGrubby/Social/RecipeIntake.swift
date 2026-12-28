@@ -12,10 +12,10 @@ import Network
 ///
 /// - The typed Dish name stays the Dish name; the Recipe's own title never renames the Dish.
 /// - The original text is kept on this device and shown only in Edit Recipe (never published or shared).
-/// - Offline, or while formatting is unavailable, the text waits here and is formatted when the app is back
-///   online. A format failure keeps the text and asks the owner to finish it ("Couldn't format it, tap to fix").
-/// - Formatting retries on its own with backoff and whenever the connection comes back, so the Recipe appears
-///   without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
+/// - While formatting is unavailable, the text waits here. A format failure keeps the text and asks the owner
+///   to finish it ("Couldn't format it, tap to fix").
+/// - Formatting retries on its own with a bounded backoff (and when the connection comes back), so the Recipe
+///   appears without reopening the app. Only text that needs the owner (a real format failure) shows a card on the Dish page.
 ///
 /// Growth: one small entry per Recipe box use, local to one account's library (`RecipeIntake.json` beside the
 /// shared-cooking outbox). Operational, not canonical: the saved Recipe on the server is the canonical record.
@@ -50,6 +50,11 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
     var message: String?
     /// Formatting failed for good (not a connection problem): the owner finishes it.
     var formatFailed = false
+    /// A copy of a tagged Sous Chef's Recipe (Rank It, December 23, 2026): already formatted, always saved
+    /// private with its creator's credit. Nil for the owner's own text.
+    var isCopy: Bool? = nil
+    /// The Recipe being copied, so the server records where the copy came from.
+    var sourceRecipeID: UUID? = nil
 
     var title: String { draft?.title.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? dishName }
     var servings: String? { draft?.yield?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty }
@@ -114,6 +119,28 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     struct Notice: Identifiable, Equatable { let id = UUID(); let text: String; let failed: Bool }
     private(set) var notice: Notice?
     func dismissNotice(_ id: UUID) { if notice?.id == id { notice = nil } }
+    /// The entry whose formatting just failed: a Retry / Cancel pop-up (owner, December 18, 2026). Shown once
+    /// per entry until the owner taps Retry, so bounded background retries never stack pop-ups.
+    private(set) var failure: UUID?
+    @ObservationIgnored private var alerted = Set<UUID>()
+    /// Ranking results showing the pop-up themselves (the app-wide one can't present over their sheet).
+    private(set) var resultsShowing = 0
+    func resultAppeared() { resultsShowing += 1 }
+    func resultDisappeared() { resultsShowing = max(0, resultsShowing - 1) }
+    func dismissFailure() { failure = nil }
+    /// Retry from the pop-up: format again now, with a fresh set of automatic retries.
+    func retryFormatting(_ id: UUID) {
+        failure = nil; alerted.remove(id)
+        update(id) { entry in
+            guard entry.formatsWithAI, entry.draft == nil, entry.stage == .needsFix || entry.stage == .waiting else { return }
+            entry.formatFailed = false; entry.stage = .waiting; entry.message = RecipeIntakeCopy.waiting
+        }
+        scheduled?.cancel(); backoff = 0; retry()
+    }
+    private func alertFailure(_ id: UUID) {
+        guard let item = item(id), item.formatsWithAI, item.draft == nil, item.stage != .ranking, !alerted.contains(id) else { return }
+        alerted.insert(id); notice = nil; failure = id
+    }
 
     func connect(root: URL, owner: UUID, request: @escaping SocialRequest, importRequest: RecipeImportRequest?, scope: String?) {
         disconnect()
@@ -140,6 +167,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         root = nil; owner = nil; request = nil; importRequest = nil; scope = nil
         items = []; working = []; recipes = [:]
         scheduled?.cancel(); scheduled = nil; monitor?.cancel(); monitor = nil; backoff = 0; notice = nil
+        failure = nil; alerted = []
     }
 
     // MARK: Rank a Dish
@@ -156,6 +184,15 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         if formatsWithAI { Task { await format(item.id, holdForCook: true) } }
         return item.id
     }
+    /// Rank It from a tag: the tagger's Recipe is already formatted, so it only waits for the cook.
+    @discardableResult
+    func begin(dishID: UUID, dishName: String, copy: RecipeContent, of source: UUID?) -> UUID? {
+        guard root != nil else { return nil }
+        let item = RecipeIntake(id: UUID(), recipeID: UUID(), dishID: dishID, dishName: dishName, raw: "", createdAt: .now,
+                                stage: .ranking, formatsWithAI: true, draft: copy, message: nil, isCopy: true, sourceRecipeID: source)
+        items.append(item); persist()
+        return item.id
+    }
     /// The cook (and so the Dish) is saved: the Recipe can join it.
     func cookSaved(_ id: UUID, dishID: UUID, dishName: String) {
         update(id) { item in
@@ -168,6 +205,8 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     }
     private func announceFix(_ id: UUID) {
         guard let item = item(id) else { return }
+        // A format that failed gets the Retry / Cancel pop-up instead of a toast.
+        if item.formatsWithAI, item.draft == nil { alertFailure(id); return }
         notice = Notice(text: item.formatsWithAI ? RecipeIntakeCopy.fixToast : RecipeIntakeCopy.finishToast, failed: true)
     }
     /// Cancelled before the cook was saved: nothing is kept.
@@ -190,7 +229,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     }
     func item(_ id: UUID) -> RecipeIntake? { items.first { $0.id == id } }
     /// The owner's original text for Edit Recipe (this device only).
-    func originalText(recipeID: UUID) -> String? { items.last { $0.recipeID == recipeID }?.raw }
+    func originalText(recipeID: UUID) -> String? { items.last { $0.recipeID == recipeID && !$0.raw.isEmpty }?.raw }
     /// A draft for fixing by hand: the formatted draft when there is one, else the whole text in the method.
     func fixDraft(_ item: RecipeIntake) -> RecipeImportResult {
         if let draft = item.draft { return RecipeImportResult(draft: draft, warnings: [], provider: "Gemini") }
@@ -219,15 +258,18 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         for id in items.map(\.id) {
             guard root != nil, let item = item(id) else { return }
             if item.stage == .waiting, item.formatsWithAI {
-                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Offline: try again soon.
+                if await format(id, holdForCook: false) == false { scheduleRetry(); return } // Not reachable right now: try again soon.
             }
             if self.item(id)?.stage == .formatted, await save(id) == false { scheduleRetry(); return }
         }
         backoff = 0
     }
+    /// Bounded: six automatic tries over about six minutes, then the text simply waits for the
+    /// next app open or sync (never an endless loop against the server; owner, December 18, 2026).
     private func scheduleRetry() {
-        let delays: [Double] = [5, 15, 30, 60]
-        let delay = backoff < delays.count ? delays[backoff] : 120
+        let delays: [Double] = [5, 15, 30, 60, 120, 120]
+        guard backoff < delays.count else { return }
+        let delay = delays[backoff]
         backoff += 1
         scheduled?.cancel()
         scheduled = Task { [weak self] in
@@ -256,7 +298,7 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         } catch is CancellationError { return false
         } catch let failure as RecipeImportFailure where RecipeIntakeCopy.isTemporary(failure) {
             update(id) { $0.message = RecipeIntakeCopy.waiting; if $0.stage != .ranking { $0.stage = .waiting } }
-            if holdForCook { scheduleRetry() }
+            if holdForCook { scheduleRetry() } else { alertFailure(id) }
             return false
         } catch {
             update(id) { entry in
@@ -274,10 +316,13 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         working.insert(id); defer { working.remove(id) }
         var payload = SocialPayload(); payload.recipeID = item.recipeID; payload.recipeDishID = item.dishID
         payload.recipe = IngredientEntryDraft().prepared(draft)
-        payload.visibility = RecipeSharingPolicy.initiallyShared(nil) ? "friends" : "private"
+        payload.visibility = item.isCopy != true && RecipeSharingPolicy.initiallyShared(nil) ? "friends" : "private"
         do {
             let recipe: Recipe
-            do { recipe = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload)) }
+            do {
+                if let copied = try await saveCopy(item, request: request) { recipe = copied }
+                else { recipe = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload)) }
+            }
             catch let error as PostgrestError where error.code == "PT422" {
                 // Text that can't be shared still saves privately; the owner can change that in Edit.
                 payload.visibility = "private"
@@ -301,6 +346,17 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
             return false
         }
     }
+    /// Copies the tagger's Recipe with the server's credited copy, then puts it on the new Dish. Nil when there
+    /// is nothing to copy from any more: the Recipe the ranker already saw is saved as their own instead.
+    private func saveCopy(_ item: RecipeIntake, request: SocialRequest) async throws -> Recipe? {
+        guard item.isCopy == true, let source = item.sourceRecipeID else { return nil }
+        do { _ = try await request("recipes", "fork", SocialPayload(targetID: item.recipeID, confirmed: true, recipeID: source)) }
+        catch let error as PostgrestError where error.code == "42501" {
+            // Unavailable to copy now, or already copied by an earlier try.
+            guard (try? await RecipeService.recipe("get", id: item.recipeID, request: request))?.isOwner == true else { return nil }
+        }
+        return try JSONDecoder().decode(Recipe.self, from: await request("recipes", "set_dish", SocialPayload(recipeID: item.recipeID, recipeDishID: item.dishID)))
+    }
     private func update(_ id: UUID, _ change: (inout RecipeIntake) -> Void) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }
         change(&items[index]); persist()
@@ -316,12 +372,17 @@ nonisolated enum RecipeIntakeCopy {
     static let placeholder = "Optional. Paste or type your Recipe any way, we’ll format it while you rank."
     /// Shown inside the empty box under the placeholder (owner, December 18, 2026: the note moved into the box with a tiny example).
     static let example = "Like: Simmer a can of crushed tomatoes with olive oil, garlic and basil for 20 minutes, then salt to taste."
-    static let waiting = "Your Recipe text is saved. We’ll format it when you’re back online."
+    static let manualPlaceholder = "Optional. Type your ingredients and steps. After ranking you’ll finish it in the Recipe editor, no AI."
+    static let waiting = "Your Recipe text is saved. We’ll finish formatting it shortly."
     static let failed = "Couldn’t format it, tap to fix."
     static let declined = "Your Recipe text is saved. Tap to finish it."
     static let added = "Recipe added. Review it anytime on the Dish’s Recipe tab."
     static let fixToast = "Couldn’t format your Recipe. Fix it on the Dish page."
     static let finishToast = "Your Recipe text is saved. Finish it on the Dish page."
+    static let failureTitle = "Recipe didn’t format"
+    static func failureMessage(_ dishName: String) -> String {
+        "Your text for \(dishName) is saved. Tap Retry to try again now, or Cancel to finish it later from the Dish page."
+    }
     static func isTemporary(_ failure: RecipeImportFailure) -> Bool {
         switch failure { case .network, .timeout, .rateLimited, .quota, .session, .configuration, .unavailable: true; default: false }
     }
@@ -374,6 +435,7 @@ struct RecipeIntakeHost: ViewModifier {
                 }
             }
             .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: coordinator.notice?.id)
+            .modifier(RecipeFormatFailureAlert(coordinator: coordinator, active: coordinator.resultsShowing == 0))
     }
     private func connect(root: URL, owner: UUID, request: @escaping SocialRequest) {
         var formatter: RecipeImportRequest?
@@ -384,25 +446,35 @@ struct RecipeIntakeHost: ViewModifier {
 
 // MARK: - Views
 
-/// The Recipe box in Rank a Dish: one optional field, no AI-or-manual choice.
+/// The Recipe box in Rank a Dish: AI formatting first, with a quiet "Write it myself" option
+/// (owner, December 18, 2026) that keeps the text as typed for the owner to finish in the Recipe editor.
 struct RecipeIntakeField: View {
     @Binding var text: String
+    var manual: Binding<Bool>? = nil
+    private var writesItself: Bool { manual?.wrappedValue ?? false }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
             ZStack(alignment: .topLeading) {
                 if text.isEmpty {
                     VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-                        Text(RecipeIntakeCopy.placeholder)
-                        Text(RecipeIntakeCopy.example).italic()
+                        if writesItself { Text(RecipeIntakeCopy.manualPlaceholder) } else {
+                            Text(RecipeIntakeCopy.placeholder)
+                            Text(RecipeIntakeCopy.example).italic()
+                        }
                     }
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 5).padding(.vertical, 8).accessibilityHidden(true).allowsHitTesting(false)
                 }
                 TextEditor(text: $text).frame(minHeight: 120, maxHeight: 220).scrollContentBackground(.hidden)
-                    .accessibilityLabel("Recipe, optional").accessibilityHint(RecipeIntakeCopy.placeholder)
+                    .accessibilityLabel("Recipe, optional").accessibilityHint(writesItself ? RecipeIntakeCopy.manualPlaceholder : RecipeIntakeCopy.placeholder)
                     .accessibilityIdentifier("cook-recipe-text")
             }
             .font(SGTheme.TypeRole.body).sgField()
+            if let manual {
+                Button(manual.wrappedValue ? "Format it with AI instead" : "Write it myself instead") { manual.wrappedValue.toggle() }
+                    .font(SGTheme.TypeRole.secondary).frame(minHeight: SGTheme.Size.minimumTap)
+                    .accessibilityIdentifier("recipe-intake-manual")
+            }
         }
     }
 }
@@ -418,7 +490,7 @@ struct RecipeIntakeConsentSheet: View {
                 VStack(alignment: .leading, spacing: SGTheme.Space.group) {
                     Text("Format your Recipe").font(SGTheme.TypeRole.headline)
                     Text("StayGrubby sends the Recipe text you entered through Supabase to Google Gemini, an external AI service, to format it. Google’s unpaid service may use text and responses to improve its products, and human reviewers may review them. Avoid confidential or personal information.")
-                    Text("You’ll check it after ranking. Without this, your text is kept and you can finish it yourself.").foregroundStyle(.secondary)
+                    Text("It’s added to the Dish when it’s ready; review it anytime on the Dish’s Recipe tab. Without this, your text is kept and you can finish it yourself.").foregroundStyle(.secondary)
                     Button("Continue") { allow() }.buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("recipe-intake-consent")
                     Button("Not Now") { decline() }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-intake-decline")
                     Button("Privacy Policy") { privacy = true }.frame(minHeight: SGTheme.Size.minimumTap)
@@ -524,5 +596,24 @@ struct BackgroundWorkToasts: ViewModifier {
             }
             .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: publication?.notice?.id)
             .animation(reduceMotion ? nil : SGTheme.Motion.standard, value: intake?.notice?.id)
+            .onAppear { intake?.resultAppeared() }
+            .onDisappear { intake?.resultDisappeared() }
+            .modifier(RecipeFormatFailureAlert(coordinator: intake, active: true))
+    }
+}
+
+/// "Recipe didn’t format" with Retry / Cancel (owner, December 18, 2026). Cancel keeps the text for the
+/// Dish page; Retry formats again now. Drawn by the app and by the ranking result, whichever is on top.
+struct RecipeFormatFailureAlert: ViewModifier {
+    let coordinator: RecipeIntakeCoordinator?
+    let active: Bool
+    func body(content: Content) -> some View {
+        let id = coordinator?.failure
+        content.alert(RecipeIntakeCopy.failureTitle, isPresented: Binding(get: { active && id != nil }, set: { if !$0 { coordinator?.dismissFailure() } })) {
+            Button("Retry") { if let id { coordinator?.retryFormatting(id) } }.accessibilityIdentifier("recipe-format-retry")
+            Button("Cancel", role: .cancel) { coordinator?.dismissFailure() }.accessibilityIdentifier("recipe-format-cancel")
+        } message: {
+            Text(RecipeIntakeCopy.failureMessage(id.flatMap { coordinator?.item($0)?.dishName } ?? "this Dish"))
+        }
     }
 }

@@ -23,7 +23,7 @@ struct CookingDetailsSheet: View {
                         LabeledContent("Cuisine", value: draft.cuisine?.label ?? "None").accessibilityIdentifier("inherited-dish-cuisine")
                         LabeledContent("Source", value: draft.source?.summary ?? "None")
                     } else {
-                        row("Cuisine", value: draft.cuisine?.label ?? "None") { cuisine = true }.accessibilityIdentifier("dish-cuisine")
+                        SGDetailRow(title: "Cuisine", value: draft.cuisine?.label ?? "None") { cuisine = true }.accessibilityIdentifier("dish-cuisine")
                         if draft.cuisine == nil {
                             // Offered, never applied silently; the user's own choice always wins.
                             ForEach(CuisineInference.editorSuggestions(for: draft.dishName).prefix(3)) { suggested in
@@ -34,15 +34,15 @@ struct CookingDetailsSheet: View {
                                 }.accessibilityIdentifier("dish-cuisine-suggestion-\(suggested.id)")
                             }
                         }
-                        row("Source", value: draft.source?.summary ?? "None") { source = true }.accessibilityIdentifier("dish-source-type")
+                        SGDetailRow(title: "Source", value: draft.source?.summary ?? "None") { source = true }.accessibilityIdentifier("dish-source-type")
                     }
                 } header: { Text("This Dish") } footer: { Text(inherited ? "Shared by every cook of this Dish. Edit them from Edit Cook." : "Shared by every cook of this Dish.") }
                 Section {
                     Picker("Course", selection: $draft.category) {
                         ForEach(CookingProductOptions.courses) { Text($0.label).tag($0) }
                     }.pickerStyle(.navigationLink).accessibilityIdentifier("cook-course")
-                    row("Dietary", value: draft.dietary.intersection(CookingProductOptions.dietary).map(\.label).sorted().joined(separator: ", ")) { dietary = true }.accessibilityIdentifier("cook-dietary")
-                    row("Contains", value: draft.contains.map(\.label).sorted().joined(separator: ", ")) { contains = true }.accessibilityIdentifier("cook-contains")
+                    SGDetailRow(title: "Dietary", value: draft.dietary.intersection(CookingProductOptions.dietary).map(\.label).sorted().joined(separator: ", ")) { dietary = true }.accessibilityIdentifier("cook-dietary")
+                    SGDetailRow(title: "Contains", value: draft.contains.map(\.label).sorted().joined(separator: ", ")) { contains = true }.accessibilityIdentifier("cook-contains")
                 } header: { Text("This cook") } footer: { Text("As made: what you actually cooked this time.") }
                 if hasExistingCookNotes {
                     Section("Existing notes for this cook") {
@@ -69,18 +69,5 @@ struct CookingDetailsSheet: View {
                 .sheet(isPresented: $dietary) { DietarySelector(selection: $draft.dietary) }
                 .sheet(isPresented: $contains) { ContainsSelector(selection: $draft.contains) }
         }
-    }
-    private func row(_ title: String, value: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            metadataLabel(title, value: value)
-        }.buttonStyle(.plain)
-    }
-    private func metadataLabel(_ title: String, value: String) -> some View {
-        HStack {
-            Text(title).foregroundStyle(SGTheme.ColorToken.primaryText)
-            Spacer()
-            Text(value.isEmpty ? "None" : value).foregroundStyle(.secondary).multilineTextAlignment(.trailing)
-            Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
-        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
     }
 }

@@ -18,6 +18,11 @@ struct CookingMetadataForm: View {
     var sharedCookCount = 0
     /// Rank a Dish only: the optional Recipe box under Name (owner decision, December 16, 2026).
     var recipeText: Binding<String>? = nil
+    /// Rank a Dish only: "Write it myself" keeps the Recipe text out of AI formatting.
+    var recipeManual: Binding<Bool>? = nil
+    /// Rank It from a tag: who it came from and the Recipe that joins the new Dish.
+    var tagged: TaggedPrefill? = nil
+    var addsTaggedRecipe: Binding<Bool>? = nil
     @Environment(\.dynamicTypeSize) private var textSize
     @Environment(\.featureFlags) private var flags
     @State private var details = false
@@ -28,6 +33,17 @@ struct CookingMetadataForm: View {
         // Entry order (owner steer, December 13–14, 2026): photo first, then name it, describe it, tag who
         // cooked with you, then the rest. Scope stays visible in each field's caption (FOOD_ARCHITECTURE §7.3).
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
+            if let tagged {
+                VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                    Label("Filled in from \(tagged.creatorName)’s \(tagged.claim.kind == "recipe" ? "Recipe" : "cook")", systemImage: "person.2")
+                        .font(SGTheme.TypeRole.headline)
+                    Text("Change anything you like. Private Notes start empty.\(tagged.claim.kind == "recipe" ? "" : " Saving shows you two cooked together.")")
+                        .font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    if tagged.photoUnavailable && !draft.hasPhoto {
+                        Text("The photo couldn’t be loaded. You can add your own.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                    }
+                }.fixedSize(horizontal: false, vertical: true).accessibilityElement(children: .combine).accessibilityIdentifier("tagged-prefill")
+            }
             CookingPhotoEditor(draft: $draft)
             SGFormSection(title: "Name") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
@@ -58,7 +74,10 @@ struct CookingMetadataForm: View {
                     }
                 }
             }
-            if let recipeText { SGFormSection(title: "Recipe") { RecipeIntakeField(text: recipeText).focused($focusedField, equals: .recipe) } }
+            if let recipeText { SGFormSection(title: "Recipe") { RecipeIntakeField(text: recipeText, manual: recipeManual).focused($focusedField, equals: .recipe) } }
+            if let recipe = tagged?.recipe, let addsTaggedRecipe {
+                SGFormSection(title: "Recipe") { TaggedRecipeField(recipe: recipe, included: addsTaggedRecipe) }
+            }
             SGFormSection(title: "Notes") {
                 VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
                     // One description per cook (November 21, 2026): this cook's own text, the caption The Pass
@@ -105,10 +124,12 @@ struct CookingMetadataForm: View {
                     }
                     Button { focusedField = nil; details = true } label: {
                         HStack(spacing: SGTheme.Space.small) {
-                            Label("Details", systemImage: "slider.horizontal.3")
-                            Spacer(minLength: SGTheme.Space.small)
-                            Text([draft.category.label, draft.cuisine?.label].compactMap { $0 }.joined(separator: " · "))
-                                .foregroundStyle(.secondary).multilineTextAlignment(.trailing)
+                            SGWrapStack {
+                                Label("Details", systemImage: "slider.horizontal.3")
+                                Spacer(minLength: 0)
+                                Text([draft.category.label, draft.cuisine?.label].compactMap { $0 }.joined(separator: " · "))
+                                    .foregroundStyle(.secondary).multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
+                            }.frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right").font(.caption.weight(.semibold))
                         }.font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
                     }.buttonStyle(SGButtonStyle(compact: true)).accessibilityIdentifier("cook-details")
@@ -134,8 +155,15 @@ struct CookingMetadataForm: View {
         .sheet(isPresented: $details) { CookingDetailsSheet(draft: $draft, inherited: existingDish && !editing) }
     }
     private var cookedDate: some View {
-        DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0; draft.cookedAtFromPhoto = false }), displayedComponents: .date)
-            .font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
+        // The picker squeezes its own label to one letter a line at the largest text sizes, so the label is ours there.
+        SGWrapStack {
+            if textSize.isAccessibilitySize { Text("Date cooked").accessibilityHidden(true) }
+            datePicker
+        }.font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
+    }
+    @ViewBuilder private var datePicker: some View {
+        let picker = DatePicker("Date cooked", selection: Binding(get: { draft.cookedAt ?? .now }, set: { draft.cookedAt = $0; draft.cookedAtFromPhoto = false }), displayedComponents: .date)
+        if textSize.isAccessibilitySize { picker.labelsHidden() } else { picker }
     }
 }
 
@@ -163,9 +191,13 @@ struct CookingFormScroll: View {
     var chooseExisting: ((Dish?) -> Void)? = nil
     var sharedCookCount = 0
     var recipeText: Binding<String>? = nil
+    var recipeManual: Binding<Bool>? = nil
+    /// Rank It from a tag: who it came from and the Recipe that joins the new Dish.
+    var tagged: TaggedPrefill? = nil
+    var addsTaggedRecipe: Binding<Bool>? = nil
     var body: some View {
         ScrollView {
-            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText)
+            CookingMetadataForm(draft: $draft, existingDish: existingDish, editing: editing, sharingSelection: sharingSelection, cookedWith: cookedWith, editingParticipants: editingParticipants, selectedPeople: selectedPeople, fallbackCookName: fallbackCookName, chooseExisting: chooseExisting, sharedCookCount: sharedCookCount, recipeText: recipeText, recipeManual: recipeManual, tagged: tagged, addsTaggedRecipe: addsTaggedRecipe)
                 .frame(maxWidth: SGTheme.Size.contentMaximum)
                 .padding(SGTheme.Space.medium).frame(maxWidth: .infinity)
         }.accessibilityIdentifier("cooking-form").scrollDismissesKeyboard(.interactively).background(SGTheme.ColorToken.background)

@@ -91,7 +91,8 @@ final class Stage2ProductUITests: StayGrubbyUITestCase {
             app.buttons["friends-open"].tap()
             XCTAssertTrue(app.buttons["friend-person-friend_cook"].waitForExistence(timeout: 8)); app.buttons["friend-person-friend_cook"].tap()
             XCTAssertTrue(app.staticTexts["@friend_cook"].waitForExistence(timeout: 8))
-            XCTAssertFalse(app.staticTexts["Signature Dishes"].exists)
+            XCTAssertTrue(app.staticTexts["Signature Dishes"].waitForExistence(timeout: 8))
+            XCTAssertFalse(app.staticTexts["Dishes Ranked"].exists)
             XCTAssertFalse(app.staticTexts["Private Notes"].exists)
             shot("Stage 2 authorized Kitchen \(appearance)", app)
             app.buttons["Done"].tap()
@@ -130,7 +131,7 @@ final class Stage2ProductUITests: StayGrubbyUITestCase {
     }
     @MainActor func testLargeTypePortraitBrandingAndCookEntry() {
         let app = launch(["--test-dark", "--test-large-type", "--score-unlock-fixture", "9"])
-        XCTAssertTrue(app.buttons["create-menu"].isHittable && app.rankingSearchField.isHittable)
+        XCTAssertTrue(app.createButton.isHittable && app.rankingSearchField.isHittable)
         shot("Stage 2 Grub Rank dark accessibility", app)
         select("My Kitchen", app)
         XCTAssertTrue(app.buttons["settings-open"].waitForExistence(timeout: 8)); XCTAssertTrue(app.buttons["notifications-open"].isHittable)

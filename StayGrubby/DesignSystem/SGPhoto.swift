@@ -10,6 +10,8 @@ enum SGPhotoRole {
     case thumbnail
     /// 44 pt square thumbnail in selection/version rows.
     case compactThumbnail
+    /// 56 pt square: the food a Ticket is about.
+    case ticket
     /// Square tile with flexible width (Signature Dishes, Kitchen post grids).
     case tile
     /// 4:3 content card with flexible width (The Pass posts).
@@ -22,14 +24,14 @@ enum SGPhotoRole {
     /// flexible-width frame uses display so a hero, card or tile never stretches a thumbnail.
     var usesThumbnailRendition: Bool {
         switch self {
-        case .thumbnail, .compactThumbnail: true
+        case .thumbnail, .compactThumbnail, .ticket: true
         case .tile, .card, .hero: false
         }
     }
 
     var cornerRadius: CGFloat {
         switch self {
-        case .compactThumbnail: SGTheme.Radius.chip
+        case .compactThumbnail, .ticket: SGTheme.Radius.chip
         case .thumbnail, .tile: SGTheme.Radius.field
         case .card, .hero: SGTheme.Radius.hero
         }
@@ -38,6 +40,7 @@ enum SGPhotoRole {
         switch self {
         case .thumbnail: SGTheme.Size.rowThumbnail
         case .compactThumbnail: SGTheme.Size.versionThumbnail
+        case .ticket: SGTheme.Size.ticketThumbnail
         default: nil
         }
     }
@@ -62,8 +65,23 @@ private struct SGPhotoFrameModifier: ViewModifier {
                 .overlay { content }
                 .clipShape(shape)
         } else {
+            // Every hero ends in the same quiet fade into its page.
             content.frame(maxWidth: .infinity).frame(height: SGTheme.Size.heroHeight).clipShape(shape)
+                .overlay { SGHeroFade() }
         }
+    }
+}
+
+/// Lightweight semantic fade connecting hero media to its surrounding page.
+struct SGHeroFade: View {
+    var body: some View {
+        LinearGradient(stops: [
+            .init(color: SGTheme.ColorToken.background.opacity(0), location: 0),
+            .init(color: SGTheme.ColorToken.background.opacity(0), location: 0.55),
+            .init(color: SGTheme.ColorToken.background.opacity(0.35), location: 0.78),
+            .init(color: SGTheme.ColorToken.background, location: 1)
+        ], startPoint: .top, endPoint: .bottom)
+        .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
