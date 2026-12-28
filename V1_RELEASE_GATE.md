@@ -4,6 +4,11 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## App Store readiness re-check — December 28, 2026
+
+- [x] Re-checked after PRs 31–37 ([details](APP_STORE_SUBMISSION.md#readiness-update--december-28-2026-last-changes-before-the-release-build)): Apple requirements still met; Privacy Policy updated for tagged people on posts (effective December 28); review notes and description updated.
+- [ ] Release build after the in-progress UI threads merge (large-text wrapping, bottom-bar + and opening on The Pass, Tickets page, Pass post layout); screenshots from that build; owner approves upload and submission.
+
 ## App Store readiness update — December 19, 2026
 
 Owner restarted App Store release prep on 1.0 (11). Details and the remaining owner steps: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#readiness-update--december-19-2026-build-10-11-on-testflight).
