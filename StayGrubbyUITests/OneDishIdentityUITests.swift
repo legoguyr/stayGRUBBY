@@ -25,7 +25,7 @@ final class OneDishIdentityUITests: StayGrubbyUITestCase {
         if prefer.waitForExistence(timeout: 8) { prefer.tap() }
         XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 15)); app.buttons["ranking-result-close"].tap()
         XCTAssertTrue(app.buttons["rank-prompt-rank"].waitForNonExistence(timeout: 10), "The Add Recipe flow closes after ranking")
-        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.createButton.waitForExistence(timeout: 10))
         // Two Dishes now exist for one real-world Dish. Recipes lives in Grub Rank, so switch back to Dishes.
         app.tabBars.buttons["Grub Rank"].tap(); app.segmentedControls["grub-rank-sections"].buttons["Dishes"].tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-'"))

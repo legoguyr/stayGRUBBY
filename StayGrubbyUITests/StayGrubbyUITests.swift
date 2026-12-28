@@ -11,8 +11,9 @@ final class StayGrubbyUITests: StayGrubbyUITestCase {
         app.launchWithReviewOptions()
 
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
-        // Grub Rank's circular + is New Dish itself with no Dish yet, else a New Dish | New Cook menu (no Add Recipe here).
-        XCTAssertTrue(app.buttons["new-dish"].exists || app.buttons["create-menu"].exists)
+        // Creating lives behind the tab bar's +; its choices stay closed until it is tapped.
+        XCTAssertTrue(app.createButton.exists)
+        XCTAssertFalse(app.buttons["new-dish"].exists)
         XCTAssertFalse(app.buttons["new-recipe"].exists)
         XCTAssertFalse(app.buttons["new-version"].exists, "Cook Again lives inside Rank a Dish")
         XCTAssertFalse(app.buttons["my-cooking"].exists)

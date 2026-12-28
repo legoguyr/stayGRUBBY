@@ -18,6 +18,13 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## Opens on The Pass; app-wide + — December 28, 2026
+
+- [x] No migration, privacy, ranking or share-card change.
+- [x] Mac build, 11 focused unit tests and 31 of 40 focused UI tests pass; the other 9 can't find an item in an open ⋯ menu on the iOS 27.2 Simulator and fail the same way on `main`, December 28 (CreateAndEditMenu 1, ProductStructure 1, FoodBible 7). What those 9 check after opening the menu is not covered.
+- [ ] Fix the ⋯ menu lookup in those 9 UI tests.
+- [ ] Owner iPhone acceptance.
+
 ## The same pieces everywhere — December 26, 2026
 
 - [x] No migration, privacy, ranking or share-card change.

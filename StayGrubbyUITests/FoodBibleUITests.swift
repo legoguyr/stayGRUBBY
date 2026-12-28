@@ -6,7 +6,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
         let app=XCUIApplication();app.launchArguments=["--ui-test-store",UUID().uuidString,"--social-review","--social-review-ready","--recipes-review","--bible-v2-empty"]+extra
         app.launchWithReviewOptions();XCTAssertTrue(app.rankingHeader.waitForExistence(timeout:20))
         for _ in 0..<3 { app.openRecipes();if app.textFields["bible-search"].waitForExistence(timeout:3){break} }
-        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:8));return app
+        XCTAssertTrue(app.createButton.waitForExistence(timeout:8));return app
     }
     @MainActor private func reach(_ element: XCUIElement, app: XCUIApplication) {
         for _ in 0..<20 {
