@@ -205,12 +205,11 @@ struct TicketRow: View {
     var open: () -> Void
     var showPerson: () -> Void
     var changed: () async -> Void
-    @Environment(\.dynamicTypeSize) private var textSize
     @ScaledMetric(relativeTo: .caption) private var badge: CGFloat = 20
     private static let avatar: CGFloat = 44
     private var sentence: Text { Text(notice.actor.displayName).fontWeight(.semibold) + Text(" ") + Text(notice.message) }
     var body: some View {
-        HStack(alignment: .top, spacing: SGTheme.Space.stack) {
+        SGWrapStack(alignment: .top, spacing: SGTheme.Space.stack) {
             Button(action: showPerson) { portrait }.buttonStyle(.plain)
                 .accessibilityLabel("\(notice.actor.displayName)’s Kitchen").accessibilityIdentifier("notification-person-\(notice.id)")
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
@@ -242,13 +241,7 @@ struct TicketRow: View {
                 .offset(x: 5, y: 4).accessibilityHidden(true)
             }.contentShape(Circle())
     }
-    @ViewBuilder private var summary: some View {
-        if textSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: SGTheme.Space.small) { words; food }
-        } else {
-            HStack(alignment: .top, spacing: SGTheme.Space.stack) { words; food }
-        }
-    }
+    private var summary: some View { SGWrapStack(alignment: .top, spacing: SGTheme.Space.stack) { words; food } }
     private var words: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
             sentence.font(SGTheme.TypeRole.body).fixedSize(horizontal: false, vertical: true)

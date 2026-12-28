@@ -22,7 +22,7 @@ struct ProfileCookingContent: View {
     /// every ranked cook (Nov 18, 2026). Counts are verified local data, never cloud estimates.
     private var cookingSnapshot: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            HStack(alignment: .top, spacing: SGTheme.Space.small) {
+            SGWrapStack(alignment: .top) {
                 KitchenStatistic(count: snapshot.dishCount, title: "Dishes Ranked", identifier: "profile-dish-count", hint: "Opens Grub Rank") { openGrubRank(.dishes) }
                 KitchenStatistic(count: snapshot.rankedEntryCount, title: "Cooks Ranked", identifier: "profile-entry-count", hint: "Opens Grub Rank") { openGrubRank(.cooks) }
                 // Third tile only when Sous Chefs have remade your cooking (hidden at zero).
