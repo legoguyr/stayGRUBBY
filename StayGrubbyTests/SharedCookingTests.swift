@@ -37,11 +37,23 @@ import Testing
         notice.canRank = false; #expect(notice.rankable == nil)
         var recipe = SocialNotification(id: UUID(), kind: "recipe_shared", actor: actor, targetID: target, postID: nil, createdAt: 1, read: false, title: "Soup", canRank: true, tagged: true)
         #expect(recipe.rankable == .recipe(id: target, reservation: recipe.id) && recipe.message == "tagged you in the Recipe Soup")
-        recipe.tagged = nil; #expect(recipe.rankable == nil && recipe.message == "sent you a Recipe")
+        recipe.tagged = nil; #expect(recipe.rankable == nil && recipe.message == "sent you the Recipe Soup")
         // An older server sends none of the new keys.
         let legacy = Data(#"{"id":"10000000-0000-0000-0000-000000000001","kind":"invited","actor":{"id":"10000000-0000-0000-0000-000000000002","displayName":"Friend","username":"friend","relationship":"friends"},"targetID":"10000000-0000-0000-0000-000000000003","postID":null,"createdAt":1,"read":false}"#.utf8)
         let old = try JSONDecoder().decode(SocialNotification.self, from: legacy)
         #expect(old.rankable == nil && old.message == "tagged you in a shared cook")
+    }
+    /// Tickets name the food and show its photo (owner request, December 28, 2026).
+    @Test func ticketsNameTheFoodTheyAreAbout() throws {
+        let json = #"{"id":"10000000-0000-0000-0000-000000000001","kind":"like","actor":{"id":"10000000-0000-0000-0000-000000000002","displayName":"Friend","username":"friend","relationship":"friends"},"targetID":"10000000-0000-0000-0000-000000000003","postID":"10000000-0000-0000-0000-000000000003","createdAt":1,"read":false,"title":"Short Rib","photoPath":"a/b.jpg"}"#
+        var notice = try JSONDecoder().decode(SocialNotification.self, from: Data(json.utf8))
+        #expect(notice.message == "gave your Short Rib Hands 🙌" && notice.photoPath == "a/b.jpg" && notice.symbol == nil)
+        notice.title = " "; #expect(notice.message == "gave your cooking Hands 🙌")
+        for kind in ["request", "accepted", "invited", "joined", "recreated", "comment", "recipe_shared", "post_shared"] {
+            let other = SocialNotification(id: UUID(), kind: kind, actor: notice.actor, targetID: UUID(), postID: nil, createdAt: 1, read: false, title: "Short Rib")
+            #expect(other.symbol != nil)
+            #expect(["request", "accepted"].contains(kind) != other.message.contains("Short Rib"))
+        }
     }
     @Test func journalIsOwnerBoundDurableAndExcludedFromBackup() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString), owner = UUID(), item = UUID()
