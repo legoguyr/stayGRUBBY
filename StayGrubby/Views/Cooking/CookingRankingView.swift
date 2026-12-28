@@ -11,18 +11,8 @@ struct CookingRankingView: View {
     @Environment(\.modelContext) private var context
     @Query private var attempts: [CookingAttempt]
     @Query(sort: \Dish.name) private var dishes: [Dish]
-    @State private var newDish = false
-    @State private var choosingDish = false
-    @State private var selectedDish: Dish?
-    @State private var pendingDish: Dish?
-    /// Rank a Dish → "Add another cook": which Dish (nil = open the picker), applied once the sheet closes.
-    @State private var existingChoice: Dish??
-    /// Combine Dishes (December 10, 2026), from the + menu once there are two Dishes.
-    @State private var combining: CombineDishesRequest?
-    /// New Recipe from the + menu (owner decision, December 16, 2026): a Recipe without cooking it, then Rank it now?
-    @State private var newRecipe = false
+    @Environment(\.rankNewDish) private var rankNewDish
     @Environment(\.featureFlags) private var flags
-    @Environment(\.accountContentCache) private var cache
     /// Dishes | All Cooks | Recipes | Grub Folders (owner, December 11 and 16, 2026). Dishes is the default;
     /// Recipes replaces the Food Bible tab; Folders appears only while the `dish_collections` gate is on.
     @State private var section = GrubRankSection.dishes
@@ -34,7 +24,6 @@ struct CookingRankingView: View {
     @Environment(\.sgReduceMotion) private var reduceMotion
     @Environment(\.scoreUnlockState) private var scores
     @Environment(\.grubRankRequest) private var grubRankRequest
-    private var eligibleDishes: [Dish] { dishes.filter { dish in dish.attempts.contains { $0.rankedItem?.list?.id == list.id } } }
     private var hasSearch: Bool { !TagNormalization.display(searchText).isEmpty }
 
     /// A variation page lists only that variation's Dishes; Grub Rank lists every ranked Dish.
@@ -57,24 +46,6 @@ struct CookingRankingView: View {
             } else { rankingList }
         }
         .sheet(item: $filterGroup) { CookingFilterGroupSheet(filters: $filters, group: $0) }
-        .sheet(isPresented: $newDish, onDismiss: {
-            // Rank a Dish → the owner chose an existing Dish: continue as another cook of it.
-            guard let choice = existingChoice else { return }
-            existingChoice = nil
-            if let dish = choice { selectedDish = dish } else { choosingDish = true }
-        }) {
-            AddCookingView(list: list, chooseExisting: { dish in existingChoice = .some(dish); newDish = false })
-        }
-        .sheet(item: $selectedDish) { CookAgainFlow(list: list, dish: $0) }
-        .sheet(isPresented: $newRecipe) { AddRecipeFlow(context: .library, entries: cache?.cookbook.value ?? []) }
-        .combineDishes($combining)
-        .sheet(isPresented: $choosingDish, onDismiss: {
-            selectedDish = pendingDish; pendingDish = nil
-        }) {
-            DishSelectionView(dishes: eligibleDishes, onSelect: { dish in
-                pendingDish = dish; choosingDish = false
-            }, onCancel: { choosingDish = false }, title: "New Cook")
-        }
         // My Kitchen statistics (Dishes Ranked, Cooks Ranked) open Grub Rank as it is: every ranked cook, with
         // search, filters and sort reset (November 28, 2026). Applied once per request.
         .task(id: grubRankRequest?.id) {
@@ -118,7 +89,7 @@ struct CookingRankingView: View {
                         .accessibilityIdentifier("discovery-result-count")
                 }
                 if list.items.isEmpty {
-                    GrubRankEmptyState { newDish = true }
+                    GrubRankEmptyState { rankNewDish() }
                 } else if entries.isEmpty { noResults }
                 ForEach(entries) { entry in
                     let rank = showsDishes ? dishRank[entry.attempt.id] ?? entry.globalRank : entry.globalRank
@@ -166,15 +137,11 @@ struct CookingRankingView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// Grub Rank's header, shared by every view (Dishes · All Cooks · Recipes): brand title with +, search,
+    /// Grub Rank's header, shared by every view (Dishes · All Cooks · Recipes): brand title, search,
     /// then the view selector. The selector shows as soon as there is a ranked cook or a Recipe could exist,
     /// so Recipes stays reachable before the first cook.
     @ViewBuilder private var header: some View {
-        // Grub Rank's + (owner steer, December 10 and 16, 2026): New Dish (Rank a Dish), New Cook (pick one of
-        // your Dishes, then Cook Again) and New Recipe (a Recipe without cooking it, then Rank it now?).
-        // Combine Dishes joins them once there are two Dishes.
-        SGLibraryHeader(page: "Grub Rank", create: { newDish = true }, createTitle: "Create",
-                        createIdentifier: "create-menu", createChoices: createChoices, identifier: "staygrubby-header-rankings")
+        SGLibraryHeader(page: "Grub Rank", identifier: "staygrubby-header-rankings")
         if !list.items.isEmpty || section == .recipes {
             SGSearchField(placeholder: section == .recipes ? "Dish, ingredient, cuisine…" : "Search dishes and cooks", text: $searchText,
                           identifier: section == .recipes ? "bible-search" : "ranking-search-field",
@@ -235,18 +202,6 @@ struct CookingRankingView: View {
         return "Rank \(rank), \(entry.attempt.displayName), \(detail)"
     }
 
-    private var createChoices: [SGCreateChoice] {
-        let dishCount = eligibleDishes.count
-        var choices = [SGCreateChoice(title: "New Dish", symbol: "fork.knife", identifier: "new-dish") { newDish = true }]
-        if dishCount > 0 {
-            choices.append(SGCreateChoice(title: "New Cook", symbol: "arrow.triangle.2.circlepath", identifier: "new-cook") { choosingDish = true })
-        }
-        choices.append(SGCreateChoice(title: "New Recipe", symbol: "book", identifier: "new-recipe") { newRecipe = true })
-        if dishCount > 1 {
-            choices.append(SGCreateChoice(title: "Combine Dishes", symbol: "arrow.triangle.merge", identifier: "combine-dishes") { combining = CombineDishesRequest() })
-        }
-        return choices
-    }
     private var showsFolders: Bool { section == .folders && flags.isOn(.dishCollections) }
     /// Grub Rank browse controls: the shared filter rail (Course · Cuisine scroll horizontally, clear X at
     /// their end) with the circular Sort beside it. Every ranked cook has its own row (Nov 28, 2026).

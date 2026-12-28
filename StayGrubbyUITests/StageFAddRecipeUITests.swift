@@ -27,7 +27,7 @@ final class StageFAddRecipeUITests: StayGrubbyUITestCase {
 
     @MainActor func testNewDishRecipeOffersRankNowAndRankedDishGetsItsRecipe() throws {
         let app = launch(["--test-light"])
-        app.openRecipes(); XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout: 8))
+        app.openRecipes(); XCTAssertTrue(app.createButton.waitForExistence(timeout: 8))
         // One compact screen: New Dish + Recipe (Paste / Add Manually) or Add to a Ranked Dish.
         app.tapNewRecipe()
         XCTAssertTrue(app.buttons["bible-manual"].waitForExistence(timeout: 8))

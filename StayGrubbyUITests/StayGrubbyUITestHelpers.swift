@@ -13,7 +13,10 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: "staygrubby-header-rankings").firstMatch
     }
     @MainActor var rankingSearchField: XCUIElement { textFields["ranking-search-field"] }
-    @MainActor func launchWithReviewOptions() {
+    /// The app-wide + in the tab bar (December 28, 2026).
+    @MainActor var createButton: XCUIElement { tabBars.buttons["Create"] }
+    /// The app opens on The Pass. Most tests are about Grub Rank, so they start there unless `onGrubRank` is false.
+    @MainActor func launchWithReviewOptions(onGrubRank: Bool = true) {
         guard let storeIndex = launchArguments.firstIndex(of: "--ui-test-store"),
               launchArguments.indices.contains(storeIndex + 1), UUID(uuidString: launchArguments[storeIndex + 1]) != nil else {
             XCTFail("Review presentation requires an isolated test-store UUID")
@@ -25,17 +28,17 @@ extension XCUIApplication {
         var index = 0
         while index < launchArguments.count {
             if launchArguments[index] == "-UIPreferredContentSizeCategoryName" { index += 2 }
+            else if launchArguments[index] == "--start-grub-rank" { index += 1 }
             else { cleaned.append(launchArguments[index]); index += 1 }
         }
         let category = cleaned.contains("--test-large-type") ?
             "UICTContentSizeCategoryAccessibilityLarge" : "UICTContentSizeCategoryL"
-        launchArguments = cleaned + ["-UIPreferredContentSizeCategoryName", category]
+        launchArguments = cleaned + (onGrubRank ? ["--start-grub-rank"] : []) + ["-UIPreferredContentSizeCategoryName", category]
         launch()
     }
-    /// Grub Rank's + (December 10, 2026): with no Dish yet it is New Dish itself (`new-dish`); otherwise it is a
-    /// menu (`create-menu`) offering New Dish (`new-dish`) and New Cook (`new-cook`). This leaves New Dish visible.
+    /// + opens its sheet of choices. This leaves New Dish (`new-dish`) visible.
     @MainActor func revealCreation() {
-        let direct = buttons["new-dish"], menu = buttons["create-menu"]
+        let direct = buttons["new-dish"], menu = createButton
         let deadline = Date().addingTimeInterval(15)
         while Date() < deadline {
             if direct.exists { return }
@@ -116,9 +119,9 @@ extension XCUIApplication {
         sections.buttons["Recipes"].tap()
         XCTAssertTrue(textFields["bible-search"].waitForExistence(timeout: 8), debugDescription)
     }
-    /// Grub Rank + → New Recipe (replaces Food Bible's +).
+    /// + → New Recipe.
     @MainActor func tapNewRecipe() {
-        let menu = buttons["create-menu"]
+        let menu = createButton
         XCTAssertTrue(menu.waitForExistence(timeout: 8), debugDescription); menu.tap()
         let choice = buttons["new-recipe"]
         XCTAssertTrue(choice.waitForExistence(timeout: 5), debugDescription); choice.tap()

@@ -111,6 +111,8 @@ enum SGTheme {
         static let ticketThumbnail: CGFloat = 56
         static let rankWidth: CGFloat = 30
         static let minimumTap: CGFloat = 44
+        /// Keeps an app-wide toast with an action above the tab bar.
+        static let tabBarClearance: CGFloat = 56
         static let heroHeight: CGFloat = 260
         static let placeholderHeight: CGFloat = 96
         static let editorPhotoHeight: CGFloat = 190

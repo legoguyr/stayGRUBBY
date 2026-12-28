@@ -9,7 +9,7 @@ final class FoodBibleV2UITests: StayGrubbyUITestCase {
     }
     @MainActor private func openBible(_ app: XCUIApplication) {
         for _ in 0..<3 { app.openRecipes(); if app.textFields["bible-search"].waitForExistence(timeout:3) { break } }
-        XCTAssertTrue(app.buttons["create-menu"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.createButton.waitForExistence(timeout:8))
     }
     @MainActor private func reach(_ element: XCUIElement, app: XCUIApplication) {
         for _ in 0..<20 {
