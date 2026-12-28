@@ -34,6 +34,7 @@ struct SGBrowseSortMenu<Option: Hashable & Identifiable>: View {
         } label: {
             if circular {
                 Image(systemName: "arrow.up.arrow.down").font(SGTheme.TypeRole.headline)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge) // the circle is a fixed size
                     .frame(width: SGTheme.Size.minimumTap, height: SGTheme.Size.minimumTap)
                     .foregroundStyle(active ? SGTheme.ColorToken.accent : SGTheme.ColorToken.primaryText)
                     .background(active ? SGTheme.ColorToken.selected : SGTheme.ColorToken.surface, in: Circle())

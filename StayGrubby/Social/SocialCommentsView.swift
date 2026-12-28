@@ -32,7 +32,7 @@ struct SocialEngagementView<Accessory: View>: View {
     private var current: SocialPost { latest ?? post }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: SGTheme.Space.large) {
+            SGWrapStack(spacing: SGTheme.Space.large) {
                 HandsButton(post: current, identifier: "social-like-\(post.id)") { toggleHands() }
                 Button { showingComments = true } label: { Label("\(current.commentCount ?? 0)", systemImage: "bubble").frame(minHeight: 44) }
                     .accessibilityLabel("Comments").accessibilityValue((current.commentCount ?? 0) == 1 ? "1 comment" : "\(current.commentCount ?? 0) comments").accessibilityIdentifier("social-comments-\(post.id)")

@@ -81,7 +81,7 @@ struct SGDetailLabel: View {
     var body: some View {
         HStack(spacing: SGTheme.Space.small) {
             SGWrapStack(spacing: SGTheme.Space.xSmall) {
-                Text(title).foregroundStyle(SGTheme.ColorToken.primaryText)
+                Text(title).foregroundStyle(SGTheme.ColorToken.primaryText).layoutPriority(1) // wraps only when it must
                 Text(value.isEmpty ? "None" : value).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: textAlignment).multilineTextAlignment(textSize.isAccessibilitySize ? .leading : .trailing)
             }
