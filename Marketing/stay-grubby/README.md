@@ -6,9 +6,9 @@ The brand tag is always exactly **#stayGRUBBY**. Every line is a short phrase or
 
 ## The lines
 
-Owner mix: about **40% short lines** and **60% problem and Dish lines**, favouring **feature lines** that show what the app does over food suggestions (December 29, 2026). The 30 feed posts are 12 short and 18 problem or Dish lines; 16 show a feature and only one is a food suggestion.
+**Mostly feature posts (owner steer, December 29, 2026, after seeing the App Store frames).** "Those are the lines I want, make it more those types by a lot, because they show functionality." The 30 feed posts are now **20 feature posts** (a line about one feature over a real screenshot or a drawn screen), **5 food photos** and **5 plain lines**; 21 of the 30 lines show what the app does. Each grid row has two feature posts and one photo or line, whose position moves along each row. This replaces the earlier 40% short / 60% problem split and the 10/10/10 mix.
 
-**A whole mix of pictures (owner request, December 29, 2026).** The 30 posts are 10 **app visuals**, 10 **food photos** and 10 **plain lines**. Every grid row is app, photo, line, with the sides swapping each row. The app visuals (`visuals.py`) show what the app looks like using only the owner's own kitchen (his profile, never anyone else's): his Grub Rank top five, Signature Dishes, a real this-or-that, a Recipe, a Recipe scaled to 8 servings, two cooks of one Dish, his Pass posts with real Hands counts, My Kitchen, and the Recipe box. Values come from the read-only Real Cooking snapshot (`Marketing/real-cooking/data.json`, November 24, 2026), and each visual is captioned "From @grubwithguy’s kitchen · Nov 24, 2026". Only the Recipe box's typed text is illustrative. Re-snapshot before reposting later, because rankings move.
+Drawn screens (`visuals.py`) use only the owner's own kitchen (his profile, never anyone else's), with values from the read-only Real Cooking snapshot (`Marketing/real-cooking/data.json`, November 24, 2026), captioned "From @grubwithguy’s kitchen · Nov 24, 2026". Drawn examples that aren't his data (the Recipe box tomato sauce, the + menu, Combine Dishes, tagging) are captioned "Drawn example". Re-snapshot before reposting later, because rankings move.
 
 | Kind | Shape | Examples |
 | --- | --- | --- |
@@ -41,14 +41,29 @@ Supplied December 29, 2026 (owner's iPhone):
 | File in `screens/` | What it shows | Used in |
 | --- | --- | --- |
 | `kitchen` | My Kitchen, top to "Last cooked" (another person in the profile photo is covered by a tighter crop of the owner) | feed 01 |
-| `rank5` | Grub Rank, Dishes view | feed 06, App Store 1 |
-| `versus` | Re-rank this-or-that: Honey-Chili Duck Breast or Ribeye | feed 07, App Store 2 |
-| `dish` | Tandoori Chicken Dish page, photo to date (description and lower page cropped out) | feed 12 |
-| `top3` | The Top 3 share card | feed 13 |
-| `cooks` | Lamb Chops, the All Cooks list only (the tagged friend and private note above it are cropped out) | feed 18, App Store 5 |
-| `crowd` | Pasta alla Norma Recipe at 8 servings, scaled from 4 | feed 30, App Store 3 |
+| `versus` | Re-rank this-or-that: Honey-Chili Duck Breast or Ribeye | feed 02, App Store 2 |
+| `rank5` | Grub Rank, Dishes view | feed 04, App Store 1 |
+| `crowd` | Pasta alla Norma Recipe at 8 servings, scaled from 4 | feed 08, App Store 3 |
+| `versus2` | Re-rank this-or-that with Too Tough: duck or risotto | feed 09 |
+| `top3` | The Top 3 share card | feed 11 |
+| `cooks` | Lamb Chops, the All Cooks list only (the tagged friend and private note above it are cropped out) | feed 13, App Store 5 |
+| `dish` | Tandoori Chicken Dish page, photo to date (description and lower page cropped out) | feed 15 |
+| `sharecard` | The Tandoori Chicken share card | feed 18 |
+| `ingredients` | Pasta alla Norma ingredients | feed 19 |
+| `lambdish` | Lamb Chops Dish page, photo to score (description cropped out) | feed 20 |
 
-Still drawn: `paste` (feed 19, App Store 4) shows the owner's simple tomato sauce typed into the Recipe box and the Recipe it becomes. Swap in two real screenshots once he has made it in the app. `shared` (feed 24) waits for his tandoori post on The Pass. `remake` (feed 25, App Store 6) stays drawn, because Make My Version only appears on someone else's post.
+Still drawn, waiting on a screenshot (same file names):
+
+| File in `screens/` | What to screenshot | Used in |
+| --- | --- | --- |
+| `paste` | Rank a Dish with the simple tomato sauce typed in the Recipe box, and the Recipe it makes | feed 06, App Store 4 |
+| `shared` | The tandoori chicken post on The Pass | feed 10 |
+| `search` | Grub Rank with "duck" typed in Search | feed 22 |
+| `cuisine` | Grub Rank with the Cuisine filter open or set to Italian | feed 24 |
+| `plus` | The menu that opens from the red + | feed 26 |
+| `combine` | Combine Dishes with two Dishes picked | feed 29 |
+
+`tag` (feed 27), `hands` (feed 28) and `remake` (feed 17, App Store 6) stay drawn, because the real screens show other people's names or posts.
 
 **App Store frames are drafts.** Until a real screenshot exists, each phone shows an app visual from `visuals.py` with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
 
