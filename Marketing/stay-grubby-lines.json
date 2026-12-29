@@ -25,7 +25,12 @@
     "Friend’s Dish looks good? Make My Version.", "Your top three: Signature Dishes.",
     "Sous Chef nailed it? Give Hands 🙌", "Which one was better? This or that.", "Cook Again. Rank again.",
     "Feeding a crowd? Scale the servings.", "Every cook, saved.", "Lost the Recipe? It’s on the Dish.",
-    "Make My Version."
+    "Make My Version.", "Rank it in a tap.", "Too close to call? Too Tough.", "Can’t find it? Search every cook.",
+    "Best at Italian? Filter by cuisine.", "Something new? Hit the +.", "Same Dish twice? Combine Dishes.",
+    "Want it on Instagram? Share the card.", "Every Recipe, with its Dish.", "Number one? Signature Dish.",
+    "What are your friends cooking? Check The Pass.", "Tagged in a cook? Rank It.", "Made their Dish? They get the credit.",
+    "Friends on here? Find your Sous Chefs.", "New Ticket? Somebody loved your Dish.", "Your Dish, their kitchen. Sous Remakes.",
+    "Cook what your friends cook.", "Cooked together? Rank it together."
   ],
   "dish": [
     {"lead": "Don’t know what’s for dinner? How about", "dish": "with linguine puttanesca."},
