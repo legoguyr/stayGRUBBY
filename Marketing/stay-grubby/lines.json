@@ -1,5 +1,5 @@
 {
- "note": "#stayGRUBBY line campaign (owner direction, December 18, 2026). Every line carries the brand tag exactly as '#stayGRUBBY', never a #stay___ variant. Mix: ~40% short lines, ~60% problem-then-answer and Dish lines. `tag` marks where the tag sits: lead + #stayGRUBBY + tail. `kind`: short | problem | dish. `style`: red | cream | photo. Posting order is list order.",
+ "note": "#stayGRUBBY line campaign. Every line carries the brand tag exactly as '#stayGRUBBY', never a #stay___ variant, and comes from Marketing/stay-grubby-lines.json. Mix: 12 short lines (40%) and 18 problem or Dish lines (60%). Owner steer, December 29, 2026: favour lines that show what the app does (`feature: true`, 17 of 30) over food suggestions. `style`: red | cream | photo. Posting order is list order.",
  "hashtags": [
   "#stayGRUBBY",
   "#homecooking",
@@ -12,6 +12,7 @@
   {
    "id": "01",
    "kind": "short",
+   "feature": false,
    "style": "red",
    "lead": "Cook it. Rank it.",
    "tail": "",
@@ -19,24 +20,27 @@
   },
   {
    "id": "02",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
-   "photo": "pasta-alla-norma",
-   "lead": "Eggplant on sale?",
-   "tail": "with pasta alla Norma.",
-   "caption": "Eggplant on sale? You know what to do. Fried eggplant, tomato, ricotta salata, basil. A top-ten Dish in our kitchen."
+   "photo": "lamb-chops-herb-crust",
+   "lead": "What’s your best Dish? Your Grub Rank knows.",
+   "tail": "",
+   "caption": "Herb-crusted lamb chops sit at #1 in our Grub Rank. Not because we said so: they won the this-or-that."
   },
   {
    "id": "03",
    "kind": "problem",
+   "feature": true,
    "style": "cream",
-   "lead": "Fridge empty? Time to",
+   "lead": "Can’t pick? This or that.",
    "tail": "",
-   "caption": "Empty fridge, full excuse. Go shopping, cook something good, then rank it."
+   "caption": "No stars, no sliders. Two things you made, one tap, and your Grub Rank sorts itself out."
   },
   {
    "id": "04",
    "kind": "short",
+   "feature": false,
    "style": "cream",
    "lead": "Lick the spoon.",
    "tail": "",
@@ -44,24 +48,27 @@
   },
   {
    "id": "05",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
    "photo": "french-onion-soup",
-   "lead": "Cold out?",
-   "tail": "with French onion soup.",
-   "caption": "Cold out? Onions low and slow until they’re jammy, then a lid of bubbling cheese. Save how you made it so next winter’s pot is even better."
+   "lead": "Messy Recipe? Paste it, we’ll format it.",
+   "tail": "",
+   "caption": "Our French onion soup Recipe started as a note full of typos. Paste or type yours any way you like, and StayGrubby formats it with the steps in cooking order."
   },
   {
    "id": "06",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "red",
-   "lead": "Don’t know what’s for dinner? How about",
-   "tail": "with linguine puttanesca.",
-   "caption": "Olives, capers, anchovy, tomato, 20 minutes. Don’t know what’s for dinner? Now you do."
+   "lead": "Cooked with a friend? Tag a Sous Chef.",
+   "tail": "",
+   "caption": "Cooked it together? Tag a Sous Chef 🧑‍🍳 and they can rank it in their own Grub Rank."
   },
   {
    "id": "07",
    "kind": "short",
+   "feature": false,
    "style": "red",
    "lead": "Garlic.",
    "tail": "",
@@ -69,24 +76,27 @@
   },
   {
    "id": "08",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
    "photo": "braised-short-rib",
-   "lead": "Lazy Sunday?",
-   "tail": "with braised short rib.",
-   "caption": "Lazy Sunday? Put it in the oven and walk away for three hours. Our #2 Dish of all time."
+   "lead": "Made it twice? Rank both cooks.",
+   "tail": "",
+   "caption": "Every cook of a Dish is ranked on its own, so you know which braise was the one. Cook Again, then see where it lands."
   },
   {
    "id": "09",
    "kind": "problem",
+   "feature": true,
    "style": "cream",
-   "lead": "Takeout again? Nah.",
+   "lead": "Proud of it? Post it to The Pass.",
    "tail": "",
-   "caption": "Put the phone down. Pick up a pan. Rank what you make."
+   "caption": "Made something worth showing off? Post it to The Pass for your Sous Chefs."
   },
   {
    "id": "10",
    "kind": "short",
+   "feature": false,
    "style": "cream",
    "lead": "Wash up later.",
    "tail": "",
@@ -94,74 +104,83 @@
   },
   {
    "id": "11",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
    "photo": "shakshuka",
-   "lead": "Rough morning?",
-   "tail": "with shakshuka.",
-   "caption": "Rough morning? Eggs in spicy tomato, bread for dragging. One pan, good day."
+   "lead": "Friend’s Dish looks good? Make My Version.",
+   "tail": "",
+   "caption": "See a Sous Chef’s shakshuka on The Pass? Tap Make My Version, cook it and rank yours. They get the credit."
   },
   {
    "id": "12",
    "kind": "problem",
+   "feature": false,
    "style": "red",
-   "lead": "Burnt it? Try again.",
+   "lead": "Fridge empty? Time to",
    "tail": "",
-   "caption": "Every cook counts, even the crispy ones. Log it, Cook Again, and watch where the next one lands."
+   "caption": "Empty fridge, full excuse. Go shopping, cook something good, then rank it."
   },
   {
    "id": "13",
    "kind": "short",
+   "feature": true,
    "style": "red",
+   "lead": "Your top three: Signature Dishes.",
+   "tail": "",
+   "caption": "Your three best Dishes become your Signature Dishes, right at the top of your Grub Rank."
+  },
+  {
+   "id": "14",
+   "kind": "problem",
+   "feature": true,
+   "style": "photo",
+   "photo": "pasta-alla-norma",
+   "lead": "Forgot how you made it? Not anymore.",
+   "tail": "",
+   "caption": "Every Recipe lives with its Dish. Our pasta alla Norma is one tap away, every time we want it."
+  },
+  {
+   "id": "15",
+   "kind": "problem",
+   "feature": true,
+   "style": "cream",
+   "lead": "Sous Chef nailed it? Give Hands 🙌",
+   "tail": "",
+   "caption": "See something great on The Pass? Give Hands 🙌 and let them know."
+  },
+  {
+   "id": "16",
+   "kind": "short",
+   "feature": false,
+   "style": "cream",
    "lead": "Sauce first.",
    "tail": "",
    "caption": "Priorities."
   },
   {
-   "id": "14",
-   "kind": "dish",
-   "style": "photo",
-   "photo": "lamb-chops-herb-crust",
-   "lead": "Date night in?",
-   "tail": "with herb-crusted lamb chops.",
-   "caption": "Date night in? Herb-crusted lamb chops. Our #1 Dish, and it won the this-or-that against the short rib."
-  },
-  {
-   "id": "15",
-   "kind": "problem",
-   "style": "cream",
-   "lead": "Forgot how you made it? Not anymore.",
-   "tail": "",
-   "caption": "That perfect dinner you can’t remember how you made? Save the Recipe with the Dish. Paste it any way you like, we’ll format it."
-  },
-  {
-   "id": "16",
-   "kind": "short",
-   "style": "cream",
-   "lead": "Butter makes it better.",
-   "tail": "",
-   "caption": "No notes."
-  },
-  {
    "id": "17",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
    "photo": "butternut-squash-risotto",
-   "lead": "Rainy day?",
-   "tail": "with butternut squash risotto.",
-   "caption": "Rainy day? Stir, stir, stir. Butternut beat mushroom in our risotto showdown."
+   "lead": "Which one was better? This or that.",
+   "tail": "",
+   "caption": "Butternut or mushroom? Our two risottos went head to head, and butternut won. One tap settled it."
   },
   {
    "id": "18",
-   "kind": "problem",
+   "kind": "short",
+   "feature": true,
    "style": "red",
-   "lead": "Nailed it? Rank it.",
+   "lead": "Cook Again. Rank again.",
    "tail": "",
-   "caption": "Made something great? This or that, a couple of taps, and it finds its spot in your Grub Rank."
+   "caption": "Made it again? Cook Again on the Dish, rank the new cook, and watch where it lands."
   },
   {
    "id": "19",
    "kind": "short",
+   "feature": false,
    "style": "red",
    "lead": "Crispy edges only.",
    "tail": "",
@@ -169,49 +188,55 @@
   },
   {
    "id": "20",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
    "photo": "chimmi-steak-sandwich",
-   "lead": "Payday?",
-   "tail": "with a chimichurri steak sandwich.",
-   "caption": "Payday? Steak, chimichurri, good bread. Treat yourself, then rank it."
+   "lead": "Friends want the Recipe? Pass it.",
+   "tail": "",
+   "caption": "Post your chimichurri steak sandwich to The Pass. Your Sous Chefs can see it, Give Hands 🙌 and Make My Version."
   },
   {
    "id": "21",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "cream",
-   "lead": "Snow day?",
-   "tail": "with chicken noodle soup.",
-   "caption": "Snow day? Big pot, slow simmer, nowhere to be."
+   "lead": "Feeding a crowd? Scale the servings.",
+   "tail": "",
+   "caption": "Cooking for six instead of two? Change the servings and the Recipe’s quantities follow."
   },
   {
    "id": "22",
    "kind": "short",
+   "feature": true,
    "style": "cream",
-   "lead": "Seconds, please.",
+   "lead": "Every cook, saved.",
    "tail": "",
-   "caption": "The best review a cook can get."
+   "caption": "Every time you make a Dish, it’s saved with its photo and cook date. All Cooks shows them all."
   },
   {
    "id": "23",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": true,
    "style": "photo",
    "photo": "kale-radiatori",
-   "lead": "Same five dinners?",
-   "tail": "with kale radiatori.",
-   "caption": "Bored of the same five dinners? Find a new one, rank it against the old favourites."
+   "lead": "Lost the Recipe? It’s on the Dish.",
+   "tail": "",
+   "caption": "No more digging through screenshots. The Recipe sits right on the Dish, next to every cook."
   },
   {
    "id": "24",
-   "kind": "short",
+   "kind": "dish",
+   "feature": false,
    "style": "red",
-   "lead": "Rise and dine.",
-   "tail": "",
-   "caption": "Breakfast counts. Rank the pancakes."
+   "lead": "Don’t know what’s for dinner? How about",
+   "tail": "with linguine puttanesca.",
+   "caption": "Olives, capers, anchovy, tomato, 20 minutes. Don’t know what’s for dinner? Now you do."
   },
   {
    "id": "25",
    "kind": "short",
+   "feature": false,
    "style": "red",
    "lead": "Taste as you go.",
    "tail": "",
@@ -219,41 +244,46 @@
   },
   {
    "id": "26",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": false,
    "style": "photo",
    "photo": "tandoori-chicken",
-   "lead": "Craving something?",
-   "tail": "with tandoori chicken.",
-   "caption": "Craving something? Charred tandoori chicken with a coconut mint chutney. Recipe saved, ready for next time."
+   "lead": "Nailed it? Rank it.",
+   "tail": "",
+   "caption": "Charred tandoori chicken with a coconut mint chutney. Made something great? A few taps and it finds its spot in your Grub Rank."
   },
   {
    "id": "27",
    "kind": "problem",
+   "feature": false,
    "style": "cream",
-   "lead": "Friends want the Recipe? Pass it.",
+   "lead": "Takeout again? Nah.",
    "tail": "",
-   "caption": "Post it to The Pass. Your Sous Chefs Give Hands 🙌 and can Make My Version."
+   "caption": "Put the phone down. Pick up a pan. Rank what you make."
   },
   {
    "id": "28",
    "kind": "short",
+   "feature": true,
    "style": "cream",
-   "lead": "Clean plate club.",
+   "lead": "Make My Version.",
    "tail": "",
-   "caption": "Members only. Membership: one fork."
+   "caption": "See it on The Pass, cook it yourself, rank your version. The original cook gets the credit."
   },
   {
    "id": "29",
-   "kind": "dish",
+   "kind": "problem",
+   "feature": false,
    "style": "photo",
    "photo": "honey-glazed-duck",
-   "lead": "Guests coming over?",
-   "tail": "with honey glazed duck.",
-   "caption": "Guests coming over? Honey glazed duck looks fancy and is easier than it looks. Our #6."
+   "lead": "Can’t remember your best Dish? Rank it.",
+   "tail": "",
+   "caption": "Is the duck better than the short rib? Your Grub Rank will tell you."
   },
   {
    "id": "30",
    "kind": "short",
+   "feature": false,
    "style": "red",
    "lead": "Born to",
    "tail": "",
@@ -271,10 +301,10 @@
   {
    "id": "s2",
    "style": "photo",
-   "photo": "bolognese",
-   "lead": "Don’t know what’s for dinner? How about",
-   "tail": "with Bolognese.",
-   "sticker": "Poll sticker: Making it tonight? Yes / Tomorrow"
+   "photo": "honey-glazed-duck",
+   "lead": "Can’t pick? This or that.",
+   "tail": "",
+   "sticker": "Poll sticker: Duck or short rib?"
   },
   {
    "id": "s3",
@@ -298,7 +328,7 @@
    "style": "red",
    "eyebrow": "Grub Rank",
    "headline": "Your food, ranked.",
-   "lead": "Best bite wins.",
+   "lead": "Your top three: Signature Dishes.",
    "tail": "",
    "card": "rank",
    "screen": "appstore-rank"
@@ -308,7 +338,7 @@
    "style": "cream",
    "eyebrow": "This or that",
    "headline": "Rank it in a tap.",
-   "lead": "Nailed it? Rank it.",
+   "lead": "Can’t pick? This or that.",
    "tail": "",
    "card": "versus",
    "screen": "appstore-versus"
@@ -328,7 +358,7 @@
    "style": "cream",
    "eyebrow": "One Recipe box",
    "headline": "Paste it. We’ll format it.",
-   "lead": "Write it down.",
+   "lead": "Messy Recipe? Paste it, we’ll format it.",
    "tail": "",
    "card": "paste",
    "screen": "appstore-paste"
@@ -338,7 +368,7 @@
    "style": "red",
    "eyebrow": "All Cooks",
    "headline": "Every cook, remembered.",
-   "lead": "Burnt it? Try again.",
+   "lead": "Made it twice? Rank both cooks.",
    "tail": "",
    "card": "dish",
    "screen": "appstore-cooks"
@@ -348,7 +378,7 @@
    "style": "cream",
    "eyebrow": "The Pass",
    "headline": "Post it. Get Hands 🙌",
-   "lead": "Friends want the Recipe? Pass it.",
+   "lead": "Friend’s Dish looks good? Make My Version.",
    "tail": "",
    "card": "pass",
    "screen": "appstore-pass"

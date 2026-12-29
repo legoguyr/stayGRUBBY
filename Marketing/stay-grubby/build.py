@@ -45,7 +45,7 @@ def check(text):
 def in_bank(p):
     """Every campaign line must come from the shared list, so the site and the socials speak with one voice."""
     tail = p.get("tail", "")
-    ok = {"lead": p["lead"], "dish": tail} in SHARED["dish"] if tail else p["lead"] in SHARED["short"] + SHARED["problem"]
+    ok = {"lead": p["lead"], "dish": tail} in SHARED["dish"] if tail else p["lead"] in SHARED["short"] + SHARED["problem"] + SHARED["feature"]
     if not ok:
         raise ValueError(f"Add this line to Marketing/stay-grubby-lines.json first: {p['lead']} {TAG} {tail}".strip())
 
@@ -73,7 +73,9 @@ def line(p, extra=""):
     size = len(lead) + len(tail)
     cls = "xlong" if size > 44 else "long" if size > 20 else ""
     tail_html = f'<span class="tail">{esc(tail)}</span>' if tail else ""
-    return (f'<p class="line {cls} {extra}"><span class="lead">{esc(lead)}</span> '
+    # A problem line breaks after its question, so the answer reads as its own beat: "Made it twice? / Rank both cooks."
+    lead_html = esc(lead).replace("? ", "?<br>", 1)
+    return (f'<p class="line {cls} {extra}"><span class="lead">{lead_html}</span> '
             f'<span class="tag">{TAG}</span>{tail_html}</p>')
 
 
@@ -105,7 +107,7 @@ def store_frame(p):
         screen = (f'<div class="ill">{CARDS[p["card"]]()}</div>'
                   '<span class="draft">DRAFT · swap in a real screenshot</span>')
     return (f'<main class="c store {p["style"]}"><p class="kicker">{esc(p["eyebrow"])}</p><h1>{esc(p["headline"])}</h1>'
-            f'<p class="line"><span class="lead">{esc(p["lead"])}</span> <span class="tag">{TAG}</span></p>'
+            f'<p class="line"><span class="lead">{esc(p["lead"]).replace("? ", "?<br>", 1)}</span> <span class="tag">{TAG}</span></p>'
             f'<div class="stage"><div class="device"><div class="screen">{screen}</div></div></div></main>')
 
 

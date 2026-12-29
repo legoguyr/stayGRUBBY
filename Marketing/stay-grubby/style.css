@@ -51,7 +51,7 @@ html, body { margin: 0; }
 .store.red .kicker { color: rgb(255 255 255 / .85); }
 .store.cream .kicker { color: var(--red); }
 .store h1 { margin: 0; font-size: 132px; font-weight: 850; letter-spacing: -.05em; line-height: .98; text-wrap: balance; max-width: 1100px; }
-.store .line { margin-top: 40px; font-size: 58px; font-weight: 750; letter-spacing: -.02em; }
+.store .line { text-wrap: balance; max-width: 1100px; margin-top: 40px; font-size: 58px; font-weight: 750; letter-spacing: -.02em; }
 .store .line .lead, .store .line .tag { display: inline; }
 .store .stage { position: absolute; left: 90px; right: 90px; top: 790px; bottom: 0; }
 .store .device { position: absolute; left: 50%; top: 0; translate: -50% 0; width: 860px; height: 1866px; padding: 26px; border-radius: 124px;
