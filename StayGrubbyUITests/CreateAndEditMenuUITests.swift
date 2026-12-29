@@ -54,6 +54,10 @@ final class CreateAndEditMenuUITests: StayGrubbyUITestCase {
         XCTAssertTrue(pass.waitForExistence(timeout: 15)); XCTAssertTrue(pass.isSelected, app.debugDescription)
         XCTAssertFalse(app.rankingHeader.exists)
         XCTAssertEqual(app.tabBars.buttons.count, 4)
+        // + stands apart, to the right of every page.
+        let plus = app.createButton.frame, kitchen = app.tabBars.buttons["My Kitchen"].frame
+        XCTAssertGreaterThanOrEqual(plus.minX, kitchen.maxX, "+ \(plus), My Kitchen \(kitchen)")
+        XCTAssertLessThanOrEqual(plus.maxX, app.frame.maxX)
         shot("Opens on The Pass", app)
 
         app.revealCreation(); app.buttons["new-dish"].tap()

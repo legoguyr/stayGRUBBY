@@ -13,7 +13,7 @@ extension XCUIApplication {
         descendants(matching: .any).matching(identifier: "staygrubby-header-rankings").firstMatch
     }
     @MainActor var rankingSearchField: XCUIElement { textFields["ranking-search-field"] }
-    /// The app-wide + in the tab bar (December 28, 2026).
+    /// The app-wide + to the right of the pages (December 29, 2026).
     @MainActor var createButton: XCUIElement { tabBars.buttons["Create"] }
     /// The app opens on The Pass. Most tests are about Grub Rank, so they start there unless `onGrubRank` is false.
     @MainActor func launchWithReviewOptions(onGrubRank: Bool = true) {
