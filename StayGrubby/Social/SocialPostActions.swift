@@ -2,13 +2,12 @@ import SwiftUI
 import SwiftData
 
 /// One explicit action per button, avoiding competing NavigationLinks in a List row.
-enum SocialPostRoute: Hashable { case post(UUID), recreate(UUID), recipe(UUID), currentRecipe(UUID) }
+enum SocialPostRoute: Hashable { case post(UUID), recipe(UUID), currentRecipe(UUID) }
 struct SocialPostDestination: View {
     let route: SocialPostRoute
     var body: some View {
         switch route {
         case .post(let id): SocialPostDetailView(postID: id)
-        case .recreate(let id): SharedCookingEntryView(postID: id)
         case .recipe(let id): SharedRecipeView(postID: id)
         case .currentRecipe(let id): RecipeDetailView(id: id)
         }

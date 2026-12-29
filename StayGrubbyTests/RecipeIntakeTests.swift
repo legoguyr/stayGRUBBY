@@ -76,24 +76,44 @@ import Testing
         coordinator.disconnect()
     }
 
-    /// Rank It from a tag: the Recipe waits for the cook, then becomes a private copy on the new Dish.
-    @Test func taggedRecipeIsCopiedPrivatelyOntoTheNewDish() async throws {
+    /// Rank It from a tag: the Recipe waits for the cook, then becomes a credited copy on the new Dish,
+    /// shared because the tagger shares theirs, so the ranker's post can offer View Recipe.
+    @Test func taggedRecipeIsCopiedAndSharedOnTheNewDish() async throws {
         let root = root(), owner = UUID(), source = UUID(), dish = UUID()
         defer { try? FileManager.default.removeItem(at: root) }
         var calls: [(String, SocialPayload)] = []
         let coordinator = RecipeIntakeCoordinator()
         coordinator.connect(root: root, owner: owner, request: { _, action, payload in
             calls.append((action, payload))
-            return try JSONEncoder().encode(Recipe(id: payload.targetID ?? payload.recipeID!, isOwner: true, content: .init(title: "Soup"), visibility: "private", revision: 1, createdAt: 1, updatedAt: 1, saved: false))
+            return try JSONEncoder().encode(Recipe(id: payload.targetID ?? payload.recipeID!, isOwner: true, content: .init(title: "Soup"), visibility: payload.visibility ?? "private", revision: 1, createdAt: 1, updatedAt: 1, saved: false))
         }, importRequest: nil, scope: nil)
         let id = try #require(coordinator.begin(dishID: dish, dishName: "My soup", copy: .init(title: "Soup"), of: source))
         #expect(calls.isEmpty && coordinator.item(id)?.stage == .ranking)
         coordinator.cookSaved(id, dishID: dish, dishName: "My soup")
         for _ in 0..<200 where coordinator.item(id)?.stage != .reviewed { try await Task.sleep(for: .milliseconds(10)) }
         let item = try #require(coordinator.item(id))
-        #expect(item.stage == .reviewed && calls.map(\.0) == ["fork", "set_dish"])
-        #expect(calls.first?.1.recipeID == source && calls.first?.1.targetID == item.recipeID && calls.last?.1.recipeDishID == dish)
+        #expect(item.stage == .reviewed && calls.map(\.0) == ["fork", "set_dish", "save"])
+        #expect(calls.first?.1.recipeID == source && calls.first?.1.targetID == item.recipeID && calls[1].1.recipeDishID == dish)
+        #expect(calls.last?.1.recipeID == item.recipeID && calls.last?.1.visibility == "friends" && calls.last?.1.expectedRevision == 1)
         #expect(coordinator.originalText(recipeID: item.recipeID) == nil, "A copy has no original text of yours")
+        coordinator.disconnect()
+    }
+    /// The tagger stopped sharing the Recipe before the copy was made: the ranker's own save stays private.
+    @Test func taggedRecipeNoLongerSharedIsSavedPrivately() async throws {
+        let root = root(), dish = UUID()
+        defer { try? FileManager.default.removeItem(at: root) }
+        var calls: [(String, SocialPayload)] = []
+        let coordinator = RecipeIntakeCoordinator()
+        coordinator.connect(root: root, owner: UUID(), request: { _, action, payload in
+            calls.append((action, payload))
+            if action != "save" { throw PostgrestError(code: "42501", message: "Recipe unavailable") }
+            return try JSONEncoder().encode(Recipe(id: payload.recipeID!, isOwner: true, content: .init(title: "Soup"), visibility: payload.visibility ?? "friends", revision: 1, createdAt: 1, updatedAt: 1, saved: false))
+        }, importRequest: nil, scope: nil)
+        let id = try #require(coordinator.begin(dishID: dish, dishName: "My soup", copy: .init(title: "Soup"), of: UUID()))
+        coordinator.cookSaved(id, dishID: dish, dishName: "My soup")
+        for _ in 0..<200 where coordinator.item(id)?.stage != .reviewed { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(coordinator.item(id)?.stage == .reviewed)
+        #expect(calls.last?.0 == "save" && calls.last?.1.visibility == "private")
         coordinator.disconnect()
     }
 }

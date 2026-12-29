@@ -18,6 +18,9 @@ struct SocialPostDetailView: View {
     @Environment(\.accountContentCache) private var cache
     @Environment(\.scenePhase) private var phase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.socialMedia) private var media
+    @Environment(\.sharedCooking) private var sharedCooking
     @State private var post: SocialPost?
     @State private var loadedAt: Date?
     @State private var failed = false
@@ -36,7 +39,7 @@ struct SocialPostDetailView: View {
         FoodPage {
             if let post {
                 ForEach(DishDetailsSection.allCases) { section in
-                    DishDetailsSectionView(section: section, post: post, tag: activeTag, ranking: ranking, decline: { declining = true }, profile: { person = post.author },
+                    DishDetailsSectionView(section: section, post: post, tag: activeTag, ranking: ranking, remake: { remake(post) }, decline: { declining = true }, profile: { person = post.author },
                                            delete: { deleting = true }, navigate: { route = $0 }, showPerson: { person = $0 })
                 }
             } else if failed {
@@ -77,6 +80,9 @@ struct SocialPostDetailView: View {
         .sheet(isPresented: $showingComments, onDismiss: { Task { await load() } }) { SocialCommentsView(postID: postID) }
         .personSheet($person) { Task { await load() } }
         .deletePostConfirmation(isPresented: $deleting) { Task { await remove() } }
+    }
+    private func remake(_ post: SocialPost) {
+        Task { await ranking.rank(.remake(postID: post.id), creator: post.author, context: modelContext, request: request, media: media, sharedCooking: sharedCooking) }
     }
     private func load() async {
         guard let request else { failed = true; return }; let token = UUID(); generation = token; failed = false
@@ -124,6 +130,7 @@ private struct DishDetailsSectionView: View {
     let post: SocialPost
     let tag: PostTag?
     let ranking: TaggedRankingModel
+    var remake: () -> Void
     var decline: () -> Void
     var profile: () -> Void
     var delete: () -> Void
@@ -144,7 +151,7 @@ private struct DishDetailsSectionView: View {
                               titleIdentifier: "post-title", subtitleIdentifier: "post-cook-name") { SocialPostScore(post: post) }
         case .summary:
             FoodSummary(facts: SocialPostPresentation.facts(post), factsIdentifier: "post-course-cuisine") {
-                SocialPostCredit(provenance: post.provenance, showPerson: showPerson).padding(.top, -SGTheme.Space.medium)
+                SocialPostCredit(provenance: post.provenance, openPost: { navigate(.post($0)) }, showPerson: showPerson).padding(.top, -SGTheme.Space.medium)
                 // The creation's community statistic: how many Sous Remakes it has, never anyone's personal scores
                 // or cooking history. Shown only above zero; one request per opened post, none per card.
                 if active {
@@ -184,7 +191,7 @@ extension DishDetailsSectionView {
         if active, post.recipeID != nil || !post.isAuthor {
             VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
                 if let tag { tagActions(tag) }
-                SocialPostCookActions(post: post, offersRemake: tag == nil, navigate: navigate)
+                SocialPostCookActions(post: post, offersRemake: tag == nil, openingRemake: ranking.working == .remake(postID: post.id), remake: remake, navigate: navigate)
                 if post.recipeID != nil, let revision = post.recipeRevision {
                     // The revision the creator posted, beside the always-current Recipe.
                     Button { navigate(.recipe(post.id)) } label: { Text("Recipe as posted · revision \(revision)").multilineTextAlignment(.leading) }
@@ -297,13 +304,7 @@ struct SocialPostScore: View {
     }
 }
 
-/// The labelled "View Recipe" row shared by the post page and Make My Version.
-struct SocialRecipeLinkLabel: View {
-    var subtitle = "Linked Recipe · always the latest version"
-    var body: some View { SocialPostLinkLabel(title: "View Recipe", subtitle: subtitle, symbol: "book.closed") }
-}
-
-/// One labelled action row on the post page and the Make My Version page: accent symbol, title,
+/// One labelled action row on the post and tag pages: accent symbol, title,
 /// one explanatory line and a chevron, on the shared surface.
 struct SocialPostLinkLabel: View {
     let title: String

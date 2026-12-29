@@ -22,6 +22,9 @@ struct SocialFeedView: View {
     @State private var deleting: SocialPost?
     @State private var confirmingDelete = false
     @State private var route: SocialPostRoute?
+    /// Make My Version opens the ranking form right here (owner request, December 29, 2026).
+    @State private var ranking = TaggedRankingModel()
+    @Environment(\.sharedCooking) private var sharedCooking
     var body: some View {
         SGEditorialList {
             if request == nil {
@@ -50,7 +53,8 @@ struct SocialFeedView: View {
                 }
                 ForEach(posts) { post in
                     SocialFeedCard(post: post, profile: { person = post.author }, delete: { deleting = post; confirmingDelete = true },
-                                   navigate: { route = $0 }, showPerson: { person = $0 })
+                                   navigate: { route = $0 }, showPerson: { person = $0 },
+                                   openingRemake: ranking.working == .remake(postID: post.id), remake: { remake(post) })
                 }.listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background)
                 if hasMore { SGLoadMore(loading: loading, identifier: "feed-more") { Task { await load(more: true) } } }
             }
@@ -66,6 +70,7 @@ struct SocialFeedView: View {
         }
         .safeAreaPadding(.bottom, SGTheme.Space.medium)
         .navigationDestination(item: $route) { SocialPostDestination(route: $0) }
+        .taggedRanking(ranking) {}
         .refreshable { await load() }
         .onSocialRefresh { if isSelected { await load(poll: true) } }
         .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { notice in
@@ -151,6 +156,9 @@ struct SocialFeedView: View {
         posts = snapshot.posts; cursor = snapshot.cursor; hasMore = snapshot.hasMore
         identity = snapshot.identity; friendCount = snapshot.friendCount
     }
+    private func remake(_ post: SocialPost) {
+        Task { await ranking.rank(.remake(postID: post.id), creator: post.author, context: modelContext, request: request, media: media, sharedCooking: sharedCooking) }
+    }
     private func delete(_ post: SocialPost) async {
         guard let request else { return }
         do {
@@ -174,6 +182,8 @@ struct SocialFeedCard: View {
     var navigate: (SocialPostRoute) -> Void = { _ in }
     /// Opens another person's profile (the original creator credited on a remake).
     var showPerson: (SocialPerson) -> Void = { _ in }
+    var openingRemake = false
+    var remake: () -> Void = {}
     private var active: Bool { post.published && post.moderationState == "active" }
     var body: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.stack) {
@@ -184,9 +194,9 @@ struct SocialFeedCard: View {
                     .accessibilityValue([post.cookName, post.scoreText.map { "Score \($0)" + (post.sharedRankText.map { ", rank at sharing \($0)" } ?? "") } ?? "Score locked",
                                          post.photoPath != nil ? "Food photo" : nil].compactMap { $0 }.joined(separator: ", "))
                     .accessibilityIdentifier("post-open-\(post.id)")
-                SocialPostCredit(provenance: post.provenance, showPerson: showPerson)
+                SocialPostCredit(provenance: post.provenance, openPost: { navigate(.post($0)) }, showPerson: showPerson)
             }
-            if active { SocialPostCookActions(post: post, navigate: navigate) }
+            if active { SocialPostCookActions(post: post, openingRemake: openingRemake, remake: remake, navigate: navigate) }
             if let description = post.postDescription, !description.isEmpty {
                 SocialPostCaption(post: post, description: description)
             }
@@ -272,11 +282,13 @@ struct SocialPostByline: View {
     }
 }
 
-/// *Inspired by @last · Original by @first*: each name opens that person's profile. Side by side when both
+/// *Inspired by @last · Original by @first*: each opens that person's post (owner request, December 29, 2026),
+/// or their Kitchen when an older server names no post. Side by side when both
 /// fit, otherwise one under the other (never truncated away).
 struct RemakeCreditLine: View {
     let credits: [SocialPostPresentation.RemakeCredit]
     var identifierPrefix: String
+    var openPost: (UUID) -> Void
     var showPerson: (SocialPerson) -> Void
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -287,13 +299,13 @@ struct RemakeCreditLine: View {
     @ViewBuilder private func names(separated: Bool) -> some View {
         ForEach(Array(credits.enumerated()), id: \.element.id) { index, credit in
             if separated && index > 0 { Text("·").accessibilityHidden(true) }
-            Button { showPerson(credit.person) } label: {
+            Button { if let id = credit.postID { openPost(id) } else { showPerson(credit.person) } } label: {
                 HStack(spacing: SGTheme.Space.xSmall) {
                     if index == 0 { Image(systemName: "frying.pan").accessibilityHidden(true) }
                     Text(credit.text).sgLineLimit(1).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 }.frame(minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).accessibilityLabel(credit.text).accessibilityHint("Opens \(credit.person.displayName)’s profile")
+            .buttonStyle(.plain).accessibilityLabel(credit.text).accessibilityHint(credit.postID == nil ? "Opens \(credit.person.displayName)’s Kitchen" : "Opens \(credit.person.displayName)’s post")
             .accessibilityIdentifier("\(identifierPrefix)-\(credit.identifier)")
         }
     }
@@ -303,25 +315,29 @@ struct RemakeCreditLine: View {
 /// both posts and nobody is blocked (owner decision, December 24, 2026); otherwise nothing is shown.
 struct SocialPostCredit: View {
     let provenance: SocialProvenance?
+    var openPost: (UUID) -> Void
     var showPerson: (SocialPerson) -> Void
     var body: some View {
         let credits = SocialPostPresentation.remakeCredits(provenance)
         if !credits.isEmpty {
-            RemakeCreditLine(credits: credits, identifierPrefix: "post", showPerson: showPerson).padding(.bottom, -SGTheme.Space.small)
+            RemakeCreditLine(credits: credits, identifierPrefix: "post", openPost: openPost, showPerson: showPerson).padding(.bottom, -SGTheme.Space.small)
         }
     }
 }
 
 /// Make My Version, then View Recipe, always labelled, on the card and the post page. Either one alone fills
 /// the whole bar (owner decision, December 28, 2026). Make My Version (November 28, 2026) cooks someone else's
-/// Dish yourself, ranked in your own Grub Rank with credit to them.
+/// Dish yourself, ranked in your own Grub Rank with credit to them; it opens the ranking form at once, or your
+/// own cook when you already made it (December 29, 2026).
 struct SocialPostCookActions: View {
     let post: SocialPost
     /// Off when the post was opened from a tag: Rank It takes its place.
     var offersRemake = true
+    var openingRemake = false
+    var remake: () -> Void
     var navigate: (SocialPostRoute) -> Void
     var body: some View {
-        if post.recipeID != nil || remake {
+        if post.recipeID != nil || canRemake {
             // One under the other when large text can't fit the pair, never cut off.
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: SGTheme.Space.small) { chips }
@@ -329,9 +345,9 @@ struct SocialPostCookActions: View {
             }
         }
     }
-    private var remake: Bool { offersRemake && !post.isAuthor }
+    private var canRemake: Bool { offersRemake && !post.isAuthor }
     @ViewBuilder private var chips: some View {
-        if remake { SocialMakeMyVersionChip(postID: post.id, navigate: navigate) }
+        if canRemake { SocialMakeMyVersionChip(postID: post.id, opening: openingRemake, action: remake) }
         if let recipe = post.recipeID { SocialRecipeChip(recipeID: recipe, navigate: navigate) }
     }
 }
@@ -371,13 +387,15 @@ struct SocialRecipeChip: View {
 
 struct SocialMakeMyVersionChip: View {
     let postID: UUID
-    var navigate: (SocialPostRoute) -> Void
+    var opening = false
+    var action: () -> Void
     var body: some View {
-        Button { navigate(.recreate(postID)) } label: {
+        Button(action: action) {
             SGChipLabel(title: "Make My Version", symbol: "frying.pan").frame(maxWidth: .infinity)
         }
         .buttonStyle(SGButtonStyle(compact: true))
-        .accessibilityHint("Cook and rank your own version, with credit to the original cook")
+        .disabled(opening)
+        .accessibilityHint("Opens ranking for your own version, with credit to the original cook")
         .accessibilityIdentifier("recreate-\(postID)")
     }
 }

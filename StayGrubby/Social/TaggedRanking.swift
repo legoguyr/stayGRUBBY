@@ -9,6 +9,9 @@ nonisolated enum TaggedCook: Hashable, Sendable {
     case cook(eventID: UUID)
     /// A Recipe tag. `reservation` is the Ticket's own id, so tapping twice never starts two cooks.
     case recipe(id: UUID, reservation: UUID)
+    /// Make My Version of someone's post: straight to the form, with the credit recorded (owner request,
+    /// December 29, 2026). Only the post's shared details fill in, never its photo, description or score.
+    case remake(postID: UUID)
 }
 
 /// The tag behind a post opened from its Ticket.
@@ -24,7 +27,7 @@ struct TaggedPrefill: Identifiable {
     let draft: CookingDraft
     let list: RankingList
     let creatorName: String
-    /// The tagger's Recipe, ready to save as the ranker's own private copy. Nil when the cook has none.
+    /// The tagger's Recipe, ready to save as the ranker's own copy. Nil when the cook has none.
     let recipe: RecipeContent?
     var sourceRecipeID: UUID? = nil
     /// The cook had a photo, but it couldn't be loaded: the form still opens and says so.
@@ -52,11 +55,12 @@ struct TaggedPrefill: Identifiable {
 
 @MainActor @Observable final class TaggedRankingModel {
     enum Presentation: Identifiable {
-        case rank(TaggedPrefill), saved(CookingAttempt)
-        var id: UUID { switch self { case .rank(let prefill): prefill.id; case .saved(let cook): cook.id } }
+        case rank(TaggedPrefill), remake(SocialCookingClaim, RankingList), saved(CookingAttempt)
+        var id: UUID { switch self { case .rank(let prefill): prefill.id; case .remake(let claim, _): claim.id; case .saved(let cook): cook.id } }
     }
     var presentation: Presentation?
     var message: String?
+    private(set) var messageTitle = "Rank It"
     private(set) var working: TaggedCook?
     /// The ranked item of the last tag opened, so a page can tell whether it has been ranked since.
     private(set) var lastItemID: UUID?
@@ -65,11 +69,13 @@ struct TaggedPrefill: Identifiable {
               media: SocialMediaRequest?, sharedCooking: SharedCookingCoordinator?) async {
         guard let request, working == nil else { return }
         working = tag; message = nil
+        messageTitle = if case .remake = tag { "Make My Version" } else { "Rank It" }
         defer { working = nil }
         do {
             let claim = switch tag {
             case .cook(let eventID): try JSONDecoder().decode(SocialCookingClaim.self, from: await request("social_cooking", "claim", .init(eventID: eventID)))
             case .recipe(let id, let reservation): try await RecipeService.begin(id: id, reservation: reservation, request: request)
+            case .remake(let postID): try JSONDecoder().decode(SocialCookingClaim.self, from: await request("social_cooking", "recreate", .init(postID: postID)))
             }
             try Task.checkCancellation(); lastItemID = claim.itemID
             let saved = try context.fetch(FetchDescriptor<CookingAttempt>()).first { $0.rankedItemID == claim.itemID }
@@ -81,6 +87,7 @@ struct TaggedPrefill: Identifiable {
                 presentation = .saved(saved); return
             }
             if claim.completed { message = "You already ranked this. It appears once your account finishes restoring."; return }
+            if case .remake = tag { presentation = .remake(claim, try CookingStore.globalRanking(context: context)); return }
             // The photo and post only fill in the form; ranking never waits on them succeeding.
             let post = await Self.post(claim.postID, request: request)
             let photo = await Self.photo(claim: claim, post: post, request: request, media: media)
@@ -149,6 +156,7 @@ private struct TaggedRankingPresentation: ViewModifier {
             .sheet(item: $model.presentation, onDismiss: finished) { presentation in
                 switch presentation {
                 case .rank(let prefill): AddCookingView(list: prefill.list, origin: prefill.claim, tagged: prefill)
+                case .remake(let claim, let list): AddCookingView(list: list, origin: claim)
                 case .saved(let cook):
                     NavigationStack {
                         AttemptDetailView(attempt: cook)
@@ -156,7 +164,7 @@ private struct TaggedRankingPresentation: ViewModifier {
                     }
                 }
             }
-            .alert("Rank It", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
+            .alert(model.messageTitle, isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(model.message ?? "") }
     }
@@ -167,8 +175,9 @@ extension View {
     }
 }
 
-/// Ranking form section: the Recipe that came with the tag. It becomes the ranker's own private copy on their
-/// Dish, with the credit kept, and can be edited there like any Recipe.
+/// Ranking form section: the Recipe that came with the tag. It becomes the ranker's own copy on their Dish,
+/// with the credit kept. It is shared like their other Recipes, so their post offers View Recipe (owner
+/// request, December 29, 2026), and can be edited there like any Recipe.
 struct TaggedRecipeField: View {
     let recipe: RecipeContent
     @Binding var included: Bool
@@ -182,7 +191,7 @@ struct TaggedRecipeField: View {
             }.buttonStyle(.plain).accessibilityIdentifier("tagged-recipe")
             Toggle("Add this Recipe to my Dish", isOn: $included).frame(minHeight: SGTheme.Size.minimumTap)
                 .accessibilityIdentifier("tagged-recipe-include")
-            Text("You get your own private copy. Edit it anytime on the Dish’s Recipe tab.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+            Text("You get your own copy, with the creator’s credit. It’s shared like your other Recipes, so your post can show View Recipe. Change that anytime in Edit Recipe.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
         }
     }
 }

@@ -578,6 +578,8 @@ import Supabase
             if let index = posts.firstIndex(where: { $0.id == UUID(uuidString: "20000000-0000-0000-0000-000000000001")! }), posts[index].provenance == nil, people.count > 4 {
                 if ProcessInfo.processInfo.arguments.contains("--post-layout-review") {
                     posts[index].provenance = .init(kind: "recreated", creator: people[1], people: [people[2], people[3]], original: people[4])
+                    // "Inspired by" opens this fixture post; "Original by" names none, as from an older server.
+                    posts[index].provenance?.creator?.postID = posts[index].id
                 } else if ProcessInfo.processInfo.arguments.contains("--post-many-tags-review") {
                     posts[index].provenance = .init(kind: "together", people: people)
                 }

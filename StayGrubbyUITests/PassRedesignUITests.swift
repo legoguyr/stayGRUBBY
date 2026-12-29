@@ -96,6 +96,13 @@ final class PassRedesignUITests: StayGrubbyUITestCase {
         try checkLayout(app, title: open, page: false); shot("Post layout · card", app)
         open.tap(); XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8))
         try checkLayout(app, title: app.staticTexts["post-title"], page: true); shot("Post layout · page", app)
+        // A credit opens the post it was made from, or the Kitchen when no post is named (December 29, 2026).
+        app.buttons["post-original-by"].tap()
+        let done = app.buttons["Done"]; XCTAssertTrue(done.waitForExistence(timeout: 8), "No post named: the Kitchen opens"); done.tap()
+        XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let credit = app.buttons["post-inspired-by"]; reach(credit, app); credit.tap()
+        XCTAssertTrue(app.navigationBars["Dish Details"].waitForExistence(timeout: 8), "Inspired by opens the post")
     }
     @MainActor private func checkLayout(_ app: XCUIApplication, title: XCUIElement, page: Bool) throws {
         let tagged = app.descendants(matching: .any).matching(identifier: "post-cooked-with").firstMatch

@@ -50,8 +50,8 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
     var message: String?
     /// Formatting failed for good (not a connection problem): the owner finishes it.
     var formatFailed = false
-    /// A copy of a tagged Sous Chef's Recipe (Rank It, December 23, 2026): already formatted, always saved
-    /// private with its creator's credit. Nil for the owner's own text.
+    /// A copy of a tagged Sous Chef's Recipe (Rank It, December 23, 2026): already formatted, saved with
+    /// its creator's credit and shared only when the tagger's own Recipe is. Nil for the owner's own text.
     var isCopy: Bool? = nil
     /// The Recipe being copied, so the server records where the copy came from.
     var sourceRecipeID: UUID? = nil
@@ -350,12 +350,24 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
     /// is nothing to copy from any more: the Recipe the ranker already saw is saved as their own instead.
     private func saveCopy(_ item: RecipeIntake, request: SocialRequest) async throws -> Recipe? {
         guard item.isCopy == true, let source = item.sourceRecipeID else { return nil }
-        do { _ = try await request("recipes", "fork", SocialPayload(targetID: item.recipeID, confirmed: true, recipeID: source)) }
+        // The server copies only a Recipe its owner still shares, so a copy made now may be shared too.
+        var sourceShared = false
+        do { _ = try await request("recipes", "fork", SocialPayload(targetID: item.recipeID, confirmed: true, recipeID: source)); sourceShared = true }
         catch let error as PostgrestError where error.code == "42501" {
             // Unavailable to copy now, or already copied by an earlier try.
             guard (try? await RecipeService.recipe("get", id: item.recipeID, request: request))?.isOwner == true else { return nil }
         }
-        return try JSONDecoder().decode(Recipe.self, from: await request("recipes", "set_dish", SocialPayload(recipeID: item.recipeID, recipeDishID: item.dishID)))
+        let copy = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "set_dish", SocialPayload(recipeID: item.recipeID, recipeDishID: item.dishID)))
+        return sourceShared && RecipeSharingPolicy.initiallyShared(nil) ? try await share(copy, request: request) : copy
+    }
+    /// The server's copy starts private, which kept View Recipe off the ranker's post (owner report, December 29,
+    /// 2026). It is shared like any Recipe added while ranking; text that can't be shared leaves it private.
+    private func share(_ copy: Recipe, request: SocialRequest) async throws -> Recipe {
+        guard copy.visibility != "friends" else { return copy }
+        var payload = SocialPayload(); payload.recipeID = copy.id; payload.expectedRevision = copy.revision
+        payload.recipe = copy.content; payload.visibility = "friends"
+        do { return try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload)) }
+        catch let error as PostgrestError where error.code == "PT422" { return copy }
     }
     private func update(_ id: UUID, _ change: (inout RecipeIntake) -> Void) {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return }

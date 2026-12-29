@@ -123,6 +123,7 @@ private struct BlockPersonModifier: ViewModifier {
         } catch is CancellationError {} catch { failed = true }
     }
 }
+struct ShownPost: Identifiable, Hashable { let id: UUID }
 extension View {
     func blockPerson(_ person: SocialPerson, isPresented: Binding<Bool>, confirms: Bool = true, blocked: @escaping () -> Void = {}) -> some View {
         modifier(BlockPersonModifier(isPresented: isPresented, person: person, blocked: blocked, confirms: confirms))
@@ -131,6 +132,15 @@ extension View {
         confirmationDialog("Delete this Post?", isPresented: isPresented, titleVisibility: .visible) {
             Button("Delete Post", role: .destructive, action: delete)
         } message: { Text("This removes the shared post and can’t be undone. Your private cook, photo and ranking stay intact.") }
+    }
+    /// Someone's post in a sheet, opened from a credit on your own cook.
+    func postSheet(_ post: Binding<ShownPost?>) -> some View {
+        sheet(item: post) { shown in
+            NavigationStack {
+                SocialPostDetailView(postID: shown.id)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { post.wrappedValue = nil } } }
+            }
+        }
     }
     /// Someone's Kitchen in a sheet, opened from their name anywhere.
     func personSheet(_ person: Binding<SocialPerson?>, changed: @escaping () -> Void = {}) -> some View {

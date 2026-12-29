@@ -26,12 +26,15 @@ try {
  // 0 cooks it, 1 remakes 0, 2 remakes 1, 3 remakes 2.
  const root=await publish(0,libraries[0].attempts[0]);
  const one=await remake(1,root),two=await remake(2,one.postID),three=await remake(3,two.postID);
+ const linked=await credit(3,two.postID);
+ check(linked.creator.postID===one.postID&&linked.original.postID===root,'Each credit carries the post it opens');
  check(!(await credit(3,root)),'The first post has no credit');
  check(reads(await credit(3,one.postID),0,null),'A direct remake names one person once');
  check(reads(await credit(3,two.postID),1,0),'A remake of a remake credits the last person and the first creator');
  check(reads(await credit(1,three.postID),2,0),'A longer chain still shows only the last person and the first creator');
  check((await credit(0,two.postID)).original.username==='chain_cook_0','The first creator sees their own credit');
  await actor(2);const own=(await rpc('social_cooking','own',{targetID:two.itemID})).origins;
+ check(own[0].creator.postID===one.postID&&own[0].original.postID===root,'The Cook page carries both posts');
  check(own.length===1&&own[0].creator.id===users[1].id&&own[0].original.id===users[0].id,'The Cook page returns both people');
  await actor(1);check(!(await rpc('social_cooking','own',{targetID:one.itemID})).origins[0].original,'The Cook page names one person once');
 
