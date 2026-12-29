@@ -25,7 +25,10 @@ New since build 11:
 • Remakes credit the person you made it from and the original creator.
 • Every Kitchen page looks the same, with that person's Sous Chefs and a Request button.
 • Large text sizes now wrap whole words across the app.
-Please check: posting, tagging and ranking from a Ticket, Share from a post, and the + button with the keyboard open.
+• Posts ranked from a tag show View Recipe. Make My Version opens the ranking form straight away.
+• Tap "Inspired by" or "Original by" to open that post.
+• Deleting a cook now warns that its post on The Pass, with its comments and Hands, goes too.
+Please check: posting, tagging and ranking from a Ticket, Make My Version, Share from a post, and the + button with the keyboard open.
 ```
 
 ## App Store readiness re-check — December 28, 2026
