@@ -24,3 +24,36 @@ Captions get the same footer as the Buffer posts when scheduled (bio link, @grub
 ## Scheduling limit
 
 Buffer's free plan holds 10 scheduled posts per channel at a time. A daily schedule therefore needs the queue topped up about every 10 days, or a paid Buffer plan.
+
+## Animated Reels (owner steer, December 29, 2026)
+
+Guy asked for Reels that are real animation ("typing stuff in or tapping the ranking"), not stills dissolving. `animate/` holds one HTML page per Reel that draws the app's screens and moves them as a pure function of time; `render.js` steps Chromium frame by frame (30 fps) and pipes the frames into ffmpeg, so every render is identical. Free tools only. Photos come from his Real Cooking photos and every line comes from the shared list.
+
+- Render: `NODE_PATH=$(npm root -g) node animate/render.js animate/r01.html reels/R01.mp4`
+- Check frames: `node animate/still.js animate/r01.html /tmp/r01 1 3.5 9.8`
+- Done so far: R01 (tap this-or-that, Too Tough, Grub Rank fills in) and R04 (type the tomato sauce, Create Recipe, servings 4 → 8). R02, R03 and R05 are still the older dissolve style and wait for Guy's yes on the new style.
+
+## Approved and scheduled (December 29, 2026)
+
+- **R01 animated** (Rank it in a tap) and **R04 animated** (Messy Recipe): approved by Guy ("Bingo these r the ones I want"). Guy said to swap stills for Reels, so in Buffer R01 replaced the still feed 02 and goes out **Thu Dec 31, 5:30 PM Denver**, and R04 replaced the still feed 07 and goes out **Sat Jan 2, 5:30 PM Denver**. Both are silent Reels shared to the feed, with the standard footer. Feed 02 and feed 07 went back to the bank unchanged; their captions and Buffer image ids are in [BANK-RESTORE.md](BANK-RESTORE.md).
+- If Guy approves a sound version before a Reel goes out, it replaces the silent one in Buffer.
+- Buffer's Instagram music search needs the channel to be connected through Facebook Login; it isn't yet, so sounds are mixed into the video instead.
+
+## Sound (sample, December 29, 2026)
+
+Guy asked for music and sound plus a short explanation of the feature. `animate/sound.py` builds everything from scratch (warm electric-piano chords, soft kick and hat, tap, pop and whoosh effects), so there is no outside music to license. It ducks the music under the voice and the final mix is normalized to −14 LUFS. `reels/R01-sound.mp4` is the sample. The on-screen labels say the same words as the voice, so they work as captions.
+
+- The voice is a **placeholder**: Kokoro (Apache-2.0 open model, run locally, voice `am_michael`). It will be replaced by Guy's own recordings: he records the 18 numbered lines in one video and the clips get cut from it.
+- R01 uses line 1, split across the taps ("Which one would you cook again? Tap it." / "Too close to call? Too Tough." / "That's it. Your food's ranked.") and line 15 on the end card.
+
+## Safe areas for Stories, Reels and TikTok
+
+Keep text and taps between y 250 and about 1440 of the 1080×1920 frame, with nothing important in the right-hand 140 px below y 1000. That is where TikTok's buttons and caption go, and TikTok covers the most of the three. New scenes use the shorter `.screen.safe` panel (top 380, height 1040). R01 and R04 were made before this rule. Their bottom bar is a little low for TikTok but fine for Instagram.
+
+## Ranking wording and voice takes (owner steer, December 29, 2026)
+
+- Guy: a ranking pick is about **which one tasted better to you**, not which you'd cook again. Marketing scripts, on-screen text and captions say "tasted better"; the app's own comparison screen still says "Which would you cook again?" (`ComparisonView.swift`, and the sign-in teaser in `AuthenticationGateView.swift`). Changing the app is Guy's call and was not done. Feed 02 (in the bank, not scheduled) is a real screenshot of that screen.
+- R01 was re-rendered with "Which tasted better?" and its Buffer post (Dec 31) now uses the new video and caption.
+- Core message from here on (Guy): make it with your friends, make what your friend made, see how it ranks for each person, share Recipes.
+- What a tag really does (checked in the repo): the tagged Sous Chef gets a Ticket, taps Rank It, and gets the cook filled in (everything but Private Notes) as their own independent cook in their own Grub Rank. Nothing in the app shows the tagger the other person's rank unless that person posts their cook, in which case their post on The Pass shows their score (or a lock if their scores aren't unlocked yet). So no Reel says you can "see where it lands for them" by itself.
+- Voice: feature lines 1–10 in `animate/voice-lines.json` were rewritten as short explainers. Takes: Kokoro (Apache-2.0) and Chatterbox by Resemble AI (MIT, run locally, model from Hugging Face; its built-in audio watermarker isn't available here, so takes have none). Scripts in `animate/voice-takes/`.

@@ -1,0 +1,8 @@
+[{"at": 0.3, "phrases": [["What's your best dish?", 1, 0.3], ["Let's find out.", 1, 0]]},
+ {"at": 3.8, "phrases": [["Snap a photo, give it a name,", 1, 0]]},
+ {"at": 7.1, "phrases": [["say how it was,", 1, 0]]},
+ {"at": 8.8, "phrases": [["then just pick which one tastes better.", 1, 0.2], ["A few picks...", 1, 0]]},
+ {"at": 12.8, "phrases": [["and you get a real score.", 1, 0]]},
+ {"at": 15.5, "phrases": [["It drops right into your Grub Rank.", 1, 0]]},
+ {"at": 17.9, "phrases": [["And your top three?", 1, 0.2], ["Those are your Signature Dishes.", 1, 0]]},
+ {"at": 21.1, "phrases": [["Cook it. Rank it. Stay grubby.", 1, 0]]}]

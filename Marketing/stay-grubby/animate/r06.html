@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+.toast { z-index: 5; top: 24px; }
+/* R06 Post to The Pass: the ranking result → Post to The Pass → the post on The Pass collects Hands (owner's real post: 8.6, 4 Hands). */
+.pane { position: absolute; inset: 0; }
+.res .ph { position: absolute; left: 170px; top: 70px; width: 600px; height: 600px; border-radius: 40px; }
+.res .kick { position: absolute; left: 0; right: 0; top: 700px; text-align: center; }
+.res .nm { position: absolute; left: 0; right: 0; top: 740px; text-align: center; font-size: 52px; font-weight: 850; }
+.res .gold { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font-size: 110px; }
+.res .row2 { position: absolute; left: 40px; right: 40px; top: 920px; display: flex; gap: 20px; } .res .row2 .btn { flex: 1; }
+.feedp { opacity: 0; }
+.hd { position: absolute; left: 40px; top: 36px; font-size: 46px; font-weight: 850; }
+.hand { position: absolute; font-size: 70px; opacity: 0; }
+#hands { font-weight: 800; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Proud of it? Post it to The Pass.</div>
+<div class="label" id="lab1">Nailed it? Rank it.</div>
+<div class="label" id="lab2">Proud of it? Post it.</div>
+<div class="label" id="lab3">Then the Hands roll in 🙌</div>
+<div class="screen safe" id="screen">
+ <div class="pane res" id="res">
+  <div class="toast" id="toast">Posted to The Pass</div>
+  <div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+  <div class="kick">YOUR NEW COOK</div>
+  <div class="nm">Honey Glazed Duck</div>
+  <div class="gold" id="sc" data-v="8.6">8.6</div>
+  <div class="row2"><span class="btn red" id="post">Post to The Pass</span><span class="btn">Share</span></div>
+ </div>
+ <div class="pane feedp" id="feedp">
+  <div class="hd">The Pass</div>
+  <div class="post" style="top:120px" id="p1">
+   <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b><small>Honey Glazed Duck</small></span><span class="time">now</span></div>
+   <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+   <div class="meta"><span>Honey Glazed Duck</span><span class="gold">8.6</span></div>
+   <div class="acts"><span class="btn">Make My Version</span><span class="btn">View Recipe</span></div>
+   <div class="soc"><span id="hands">🙌 0</span><span>💬 0</span></div>
+  </div>
+  <span class="hand" id="h1">🙌</span><span class="hand" id="h2">🙌</span><span class="hand" id="h3">🙌</span><span class="hand" id="h4">🙌</span>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Pass the plate. <span class="tag">#stayGRUBBY</span></div><div class="url">Get the app · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 13;
+const HANDS = [7.0, 7.6, 8.5, 9.3];
+window.render = t => {
+  hook(t, '#hook', .15, 1.8);
+  screenMove(t, 1.9, 10.6);
+  labels(t, [['#lab1', 2.2, 4.0], ['#lab2', 4.1, 6.4], ['#lab3', 6.5, 10.6]]);
+  css('#res .ph', { transform: `scale(${lerp(.85, 1, back(prog(t, 2.3, 2.8)))})` });
+  count('#sc', t, 2.6, 3.6);
+  press($('#post'), t, 4.4);
+  const tt = prog(t, 4.5, 4.8); css('#toast', { opacity: tt * (1 - prog(t, 5.6, 5.8)), transform: `translateX(-50%) translateY(${-40 * (1 - eo(tt))}px)` });
+  const sw = prog(t, 5.8, 6.2); css('#res', { opacity: 1 - sw }); css('#feedp', { opacity: sw });
+  css('#p1', { transform: `translateY(${lerp(-700, 0, eo(prog(t, 5.9, 6.6)))}px)` });
+  // Hands arrive from Sous Chefs: an emoji floats up from the counter and the count ticks
+  const n = HANDS.filter(h => t >= h).length; $('#hands').textContent = '🙌 ' + n;
+  css('#hands', { transform: `scale(${HANDS.some(h => t > h && t < h + .25) ? 1.35 : 1})`, color: n && HANDS.some(h => t > h && t < h + .6) ? '#ff6b5e' : '#ddd' });
+  HANDS.forEach((h, i) => { const k = prog(t, h - .55, h); css('#h' + (i + 1), { left: (80 + i * 26) + 'px', top: lerp(1000, 905, eo(k)) + 'px', opacity: k > 0 && k < 1 ? Math.sin(k * Math.PI) : 0, transform: `scale(${lerp(1.6, .7, k)})` }); });
+  finger(t, [[3.6, 700, 1600], [4.3, 300, 1350], [5.0, 380, 1500]], [4.4]);
+  endCard(t, 10.8);
+};
+render(0);
+</script></body></html>

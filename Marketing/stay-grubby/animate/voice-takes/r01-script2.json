@@ -1,0 +1,4 @@
+[{"at": 0.25, "phrases": [["You know you cook great food.", 1, 0.35], ["But what's your best dish?", 1, 0.0]]},
+ {"at": 4.1, "phrases": [["StayGrubby shows you two,", 1, 0.2], ["and you pick the one that tasted better.", 1, 0.0]]},
+ {"at": 11.9, "phrases": [["A few picks,", 1, 0.15], ["and you've got your own ranking. With real scores.", 1, 0.0]]},
+ {"at": 15.6, "phrases": [["Then tag who you cooked with...", 1, 0.3], ["and they rank it by their own taste.", 1, 0.0]]}]

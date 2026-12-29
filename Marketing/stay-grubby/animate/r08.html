@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+/* R08 Made it twice? Rank both cooks. The owner's real Lamb Chops: Cook 1 Herb Crust 9.6 (#1), Cook 2 Double chop 8.3 (#14). */
+.pane { position: absolute; inset: 0; }
+.hero { position: absolute; left: 0; right: 0; top: 0; height: 460px; background-size: cover; background-position: center 45%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, #121212); }
+.dn { position: absolute; left: 40px; top: 400px; font-size: 60px; font-weight: 850; z-index: 2; }
+.seg { position: absolute; left: 40px; right: 40px; top: 500px; height: 80px; border-radius: 40px; background: #232323; display: flex; font-size: 30px; font-weight: 600; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 40px; } .seg span:first-child { background: #3a3a3a; }
+.h2 { position: absolute; left: 40px; top: 610px; font-size: 38px; font-weight: 800; }
+.cooks { position: absolute; left: 40px; right: 40px; top: 670px; }
+.cooks .row .t em { color: var(--muted); }
+.again { position: absolute; left: 40px; right: 40px; top: 900px; }
+.cmp { opacity: 0; }
+.q { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 52px; font-weight: 800; }
+.card { position: absolute; top: 260px; width: 380px; text-align: center; font-size: 34px; font-weight: 750; } .card .ph { width: 380px; height: 380px; border-radius: 30px; margin-bottom: 20px; outline: 0 solid var(--red); }
+.card.a { left: 40px; } .card.b { right: 40px; } .card.b .ph { background-position: 70% 40%; background-size: 170%; }
+.badge { display: inline-block; margin-left: 12px; padding: 4px 14px; border-radius: 20px; background: var(--red); color: #fff; font-size: 22px; font-weight: 800; vertical-align: middle; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:760px">Made it twice? Rank both cooks.</div>
+<div class="label" id="lab1">Made it again?</div>
+<div class="label" id="lab2">Which time tasted better?</div>
+<div class="label" id="lab3">Every cook, ranked on its own.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="dish">
+  <div class="hero" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div>
+  <div class="dn">Lamb Chops</div>
+  <div class="seg"><span>Dish</span><span>Recipe</span></div>
+  <div class="h2">All Cooks</div>
+  <div class="cooks">
+   <div class="row" id="c1"><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t">Herb Crust<em id="c1sub">Cook 1</em></span><span class="gold" id="c1s" data-v="9.6">9.6</span></div>
+   <div class="row" id="c2" style="opacity:0"><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg);background-position:70% 40%;background-size:170%"></span><span class="t">Double chop<em>Cook 2 · #14 in Grub Rank</em></span><span class="gold" id="c2s" data-v="8.3">8.3</span></div>
+  </div>
+  <div class="again btn red" id="again">Cook Again</div>
+ </div>
+ <div class="pane cmp" id="cmp">
+  <div class="q">Which tastes better?</div>
+  <div class="card a" id="ca"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div>Herb Crust</div>
+  <div class="card b" id="cb"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div>Double chop</div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Cook Again. Rank again. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · staygrubby.com</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 13;
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 10.6);
+  labels(t, [['#lab1', 2.3, 4.6], ['#lab2', 4.7, 7.0], ['#lab3', 7.1, 10.6]]);
+  css('.hero', { transform: `scale(${1.08 - .06 * prog(t, 2.0, 4.6)})` });
+  press($('#again'), t, 4.2);
+  const f = prog(t, 4.5, 4.8), b = prog(t, 6.6, 6.9);
+  css('#dish', { opacity: Math.max(1 - f, b) }); css('#cmp', { opacity: f * (1 - b) });
+  const d = t - 5.9; css('#ca .ph', { outlineWidth: (d > 0 ? 10 : 0) + 'px' });
+  css('#ca', { transform: `scale(${d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})` }); css('#cb', { opacity: 1 - .55 * clamp(d / .3) });
+  // back on the Dish: Cook Again button goes, cook 2 slides in under cook 1, scores count, cook 1 gets its #1
+  css('#again', { opacity: 1 - b });
+  if (t > 6.9) { rise($('#c2'), t, 7.0, .45, 60); count('#c2s', t, 7.1, 8.0); }
+  $('#c1sub').innerHTML = t > 8.1 ? 'Cook 1 · #1 in Grub Rank<span class="badge">Signature Dish</span>' : 'Cook 1';
+  css('#c1', { transform: `scale(${t > 8.1 && t < 8.45 ? 1.04 : 1})` });
+  finger(t, [[3.5, 700, 1500], [4.1, 540, 1330], [4.8, 560, 1420], [5.8, 300, 830], [6.3, 360, 1000]], [4.2, 5.9]);
+  endCard(t, 10.8);
+};
+render(0);
+</script></body></html>
