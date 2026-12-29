@@ -34,6 +34,22 @@ Every line comes from the one shared list, [`Marketing/stay-grubby-lines.json`](
 
 **Photos.** Dish photo posts use the owner-approved Real Cooking photos in `Marketing/real-cooking/photos/`. Caption facts (ranks, this-or-that winners) come from that campaign's November 24 snapshot; refresh them if the Grub Rank has moved.
 
+**Real screenshots (owner request: "pictures from the app itself").** Drop a portrait iPhone screenshot into `screens/` under the visual's name and re-render. It replaces the redrawn visual in a phone frame, in the feed post and the App Store frame that use it. Screenshots come from the owner's own iPhone, because his kitchen needs his sign-in; a screenshot that shows another person's name, photo or post is not used.
+
+| File in `screens/` | What to screenshot | Used in |
+| --- | --- | --- |
+| `kitchen` | My Kitchen, top of the page | feed 01 |
+| `rank5` | Grub Rank, Dishes view, top of the list | feed 06, App Store 1 |
+| `versus` | A this-or-that pick while ranking | feed 07, App Store 2 |
+| `recipe` | The tandoori chicken Recipe | feed 12 |
+| `top3` | Signature Dishes (the top three) | feed 13 |
+| `cooks` | Lamb Chops Dish page, All Cooks | feed 18, App Store 5 |
+| `paste` | Rank a Dish with text typed in the Recipe box | feed 19, App Store 4 |
+| `shared` | The tandoori chicken post on The Pass | feed 24 |
+| `crowd` | Pasta alla Norma Recipe with servings set to 8 | feed 30, App Store 3 |
+
+`remake` (feed 25, App Store 6) stays redrawn: Make My Version only appears on someone else's post, and other people's posts aren't used.
+
 **App Store frames are drafts.** Until a real screenshot exists, each phone shows an app visual from `visuals.py` with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
 
 ## Posting plan (Instagram first)

@@ -99,17 +99,25 @@ def photo_card(p, fmt):
             f'<div class="copy">{line(p)}</div>{foot}{sticker}</main>')
 
 
+def screenshot(*names):
+    """A real app screenshot dropped into screens/ (png or jpg), first name that exists."""
+    return next((f for n in names if n for ext in ("png", "jpg", "jpeg") for f in [SCREENS / f"{n}.{ext}"] if f.is_file()), None)
+
+
 def app_card(p, fmt):
-    """The line on top, then an app-style visual from the owner's own kitchen (visuals.py) with its source."""
-    return (f'<main class="c {fmt} appost {p["style"]}">{line(p)}<div class="stage">{visuals.VISUALS[p["visual"]]()}'
-            f'<p class="src">{esc(visuals.source())}</p></div>'
+    """The line on top, then the app: a real screenshot from screens/<visual>.png in a phone when the owner has supplied
+    one, otherwise an app-style visual from his own kitchen (visuals.py) with its source."""
+    shot = screenshot(p["visual"])
+    art = (f'<figure class="phone-shot"><img src="{shot.as_uri()}" alt=""></figure>' if shot else
+           f'{visuals.VISUALS[p["visual"]]()}<p class="src">{esc(visuals.source())}</p>')
+    return (f'<main class="c {fmt} appost {p["style"]}">{line(p)}<div class="stage">{art}</div>'
             f'<div class="foot2">{mark(p["style"])}<span class="url">staygrubby.com</span></div></main>')
 
 
 def store_frame(p):
     check(p["headline"] + p["lead"])
     in_bank(p)
-    shot = next((s for ext in ("png", "jpg") for s in [SCREENS / f'{p["screen"]}.{ext}'] if s.is_file()), None)
+    shot = screenshot(p["screen"], p.get("visual"))
     if shot:
         screen = f'<img src="{shot.as_uri()}" alt="">'
     else:
