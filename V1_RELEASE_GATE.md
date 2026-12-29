@@ -4,7 +4,7 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
-## TestFlight 1.0 (12) — prepared December 29, 2026 (not archived)
+## TestFlight 1.0 (12) — prepared December 29, 2026 (archived; upload pending in Xcode Organizer)
 
 Owner order (December 29): finish "Rank dishes from tag notifications", quick owner test, then TestFlight. TestFlight only; App Store review is separate and needs its own "submit approved".
 
@@ -12,6 +12,10 @@ Owner order (December 29): finish "Rank dishes from tag notifications", quick ow
 - **Source:** `main` after the tag-notifications PR merges and Guy's quick test passes. Merging also redeploys the website (policy unchanged since December 28).
 - **Steps (Mac, one session, after Guy's go):** pull `main` → `sh DevelopmentTools/check_release_excludes_preview.sh` → `xcodebuild archive -scheme StayGrubby -configuration Release -destination 'generic/platform=iOS' CURRENT_PROJECT_VERSION=12` (automatic signing, Guy's Apple ID already in Xcode) → check the archive with the same script plus the archive path → Xcode Organizer → Distribute App → App Store Connect → Upload (or `xcodebuild -exportArchive` with an App Store Connect upload export). Record the archive commit and upload here.
 - **Only Guy:** the go after his quick test; the Mac awake with Xcode signed in; after processing (about 15–30 minutes) paste the What to Test notes below in App Store Connect → TestFlight → 1.0 (12), and install from TestFlight. Export compliance is answered by `ITSAppUsesNonExemptEncryption = NO`. Internal testers get it automatically; an external group would need Apple's beta review.
+
+- [x] **Archived December 29, 2026** from `main` `47d3d49` (includes PR 54 What to Test and PR 55 rerank-after-delete), built from a clean `git archive` copy. `check_release_excludes_preview.sh` PASS on the source and on the archive. Archive: `CFBundleVersion` 12, `CFBundleShortVersionString` 1.0, `ITSAppUsesNonExemptEncryption` false, `com.guyrettig.StayGrubby`. Archive copied to `~/Library/Developer/Xcode/Archives/2026-12-29/StayGrubby 1.0 (12).xcarchive`.
+- [ ] **Upload.** `xcodebuild -exportArchive` (App Store Connect upload, automatic signing) failed with "Failed to Use Accounts": the Apple ID credentials need an interactive keychain unlock. Guy uploads from Xcode Organizer → StayGrubby 1.0 (12) → Distribute App → App Store Connect → Upload. Tick this when App Store Connect shows the build.
+- Report/Block review recording exists: `Grub Ranked/AppStoreDrafts/report-block-demo.mp4` (November 23, 2026, 54 s, 1320×2868; git-ignored). It predates the December UI changes; re-record before App Store review if it no longer matches.
 
 **What to Test (paste into TestFlight):**
 
