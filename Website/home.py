@@ -147,11 +147,11 @@ assert BRAND_TAG == "#stayGRUBBY"
 
 
 def known(line):
-    """A line from the shared file: a short or problem string, or a (lead, dish) pair."""
+    """A line from the shared file: a short, problem or feature string, or a (lead, dish) pair."""
     if isinstance(line, tuple):
         assert {"lead": line[0], "dish": line[1]} in LINES["dish"], line
     else:
-        assert line in LINES["short"] + LINES["problem"], line
+        assert line in LINES["short"] + LINES["problem"] + LINES["feature"], line
     return line
 
 

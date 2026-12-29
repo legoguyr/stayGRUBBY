@@ -7,17 +7,17 @@ Cook it. Rank it. That’s the whole idea. Every Dish you make, in order, best b
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-02.png  ·  dish
-On the card: Eggplant on sale? #stayGRUBBY with pasta alla Norma.
+## feed-02.png  ·  problem
+On the card: What’s your best Dish? Your Grub Rank knows. #stayGRUBBY
 
-Eggplant on sale? You know what to do. Fried eggplant, tomato, ricotta salata, basil. A top-ten Dish in our kitchen.
+Herb-crusted lamb chops sit at #1 in our Grub Rank. Not because we said so: they won the this-or-that.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-03.png  ·  problem
-On the card: Fridge empty? Time to #stayGRUBBY
+On the card: Can’t pick? This or that. #stayGRUBBY
 
-Empty fridge, full excuse. Go shopping, cook something good, then rank it.
+No stars, no sliders. Two things you made, one tap, and your Grub Rank sorts itself out.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
@@ -28,17 +28,17 @@ Quality control. Somebody has to do it.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-05.png  ·  dish
-On the card: Cold out? #stayGRUBBY with French onion soup.
+## feed-05.png  ·  problem
+On the card: Messy Recipe? Paste it, we’ll format it. #stayGRUBBY
 
-Cold out? Onions low and slow until they’re jammy, then a lid of bubbling cheese. Save how you made it so next winter’s pot is even better.
+Our French onion soup Recipe started as a note full of typos. Paste or type yours any way you like, and StayGrubby formats it with the steps in cooking order.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-06.png  ·  dish
-On the card: Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca.
+## feed-06.png  ·  problem
+On the card: Cooked with a friend? Tag a Sous Chef. #stayGRUBBY
 
-Olives, capers, anchovy, tomato, 20 minutes. Don’t know what’s for dinner? Now you do.
+Cooked it together? Tag a Sous Chef 🧑‍🍳 and they can rank it in their own Grub Rank.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
@@ -49,17 +49,17 @@ Measure it with your heart. Then add two more cloves.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-08.png  ·  dish
-On the card: Lazy Sunday? #stayGRUBBY with braised short rib.
+## feed-08.png  ·  problem
+On the card: Made it twice? Rank both cooks. #stayGRUBBY
 
-Lazy Sunday? Put it in the oven and walk away for three hours. Our #2 Dish of all time.
+Every cook of a Dish is ranked on its own, so you know which braise was the one. Cook Again, then see where it lands.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-09.png  ·  problem
-On the card: Takeout again? Nah. #stayGRUBBY
+On the card: Proud of it? Post it to The Pass. #stayGRUBBY
 
-Put the phone down. Pick up a pan. Rank what you make.
+Made something worth showing off? Post it to The Pass for your Sous Chefs.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
@@ -70,59 +70,59 @@ Dishes can wait. Dinner can’t.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-11.png  ·  dish
-On the card: Rough morning? #stayGRUBBY with shakshuka.
+## feed-11.png  ·  problem
+On the card: Friend’s Dish looks good? Make My Version. #stayGRUBBY
 
-Rough morning? Eggs in spicy tomato, bread for dragging. One pan, good day.
+See a Sous Chef’s shakshuka on The Pass? Tap Make My Version, cook it and rank yours. They get the credit.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-12.png  ·  problem
-On the card: Burnt it? Try again. #stayGRUBBY
+On the card: Fridge empty? Time to #stayGRUBBY
 
-Every cook counts, even the crispy ones. Log it, Cook Again, and watch where the next one lands.
+Empty fridge, full excuse. Go shopping, cook something good, then rank it.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-13.png  ·  short
+On the card: Your top three: Signature Dishes. #stayGRUBBY
+
+Your three best Dishes become your Signature Dishes, right at the top of your Grub Rank.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-14.png  ·  problem
+On the card: Forgot how you made it? Not anymore. #stayGRUBBY
+
+Every Recipe lives with its Dish. Our pasta alla Norma is one tap away, every time we want it.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-15.png  ·  problem
+On the card: Sous Chef nailed it? Give Hands 🙌 #stayGRUBBY
+
+See something great on The Pass? Give Hands 🙌 and let them know.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-16.png  ·  short
 On the card: Sauce first. #stayGRUBBY
 
 Priorities.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-14.png  ·  dish
-On the card: Date night in? #stayGRUBBY with herb-crusted lamb chops.
+## feed-17.png  ·  problem
+On the card: Which one was better? This or that. #stayGRUBBY
 
-Date night in? Herb-crusted lamb chops. Our #1 Dish, and it won the this-or-that against the short rib.
-
-#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
-
-## feed-15.png  ·  problem
-On the card: Forgot how you made it? Not anymore. #stayGRUBBY
-
-That perfect dinner you can’t remember how you made? Save the Recipe with the Dish. Paste it any way you like, we’ll format it.
+Butternut or mushroom? Our two risottos went head to head, and butternut won. One tap settled it.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-16.png  ·  short
-On the card: Butter makes it better. #stayGRUBBY
+## feed-18.png  ·  short
+On the card: Cook Again. Rank again. #stayGRUBBY
 
-No notes.
-
-#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
-
-## feed-17.png  ·  dish
-On the card: Rainy day? #stayGRUBBY with butternut squash risotto.
-
-Rainy day? Stir, stir, stir. Butternut beat mushroom in our risotto showdown.
-
-#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
-
-## feed-18.png  ·  problem
-On the card: Nailed it? Rank it. #stayGRUBBY
-
-Made something great? This or that, a couple of taps, and it finds its spot in your Grub Rank.
+Made it again? Cook Again on the Dish, rank the new cook, and watch where it lands.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
@@ -133,38 +133,38 @@ Corner piece people, this one’s for you.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-20.png  ·  dish
-On the card: Payday? #stayGRUBBY with a chimichurri steak sandwich.
+## feed-20.png  ·  problem
+On the card: Friends want the Recipe? Pass it. #stayGRUBBY
 
-Payday? Steak, chimichurri, good bread. Treat yourself, then rank it.
+Post your chimichurri steak sandwich to The Pass. Your Sous Chefs can see it, Give Hands 🙌 and Make My Version.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-21.png  ·  dish
-On the card: Snow day? #stayGRUBBY with chicken noodle soup.
+## feed-21.png  ·  problem
+On the card: Feeding a crowd? Scale the servings. #stayGRUBBY
 
-Snow day? Big pot, slow simmer, nowhere to be.
+Cooking for six instead of two? Change the servings and the Recipe’s quantities follow.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-22.png  ·  short
-On the card: Seconds, please. #stayGRUBBY
+On the card: Every cook, saved. #stayGRUBBY
 
-The best review a cook can get.
-
-#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
-
-## feed-23.png  ·  dish
-On the card: Same five dinners? #stayGRUBBY with kale radiatori.
-
-Bored of the same five dinners? Find a new one, rank it against the old favourites.
+Every time you make a Dish, it’s saved with its photo and cook date. All Cooks shows them all.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-24.png  ·  short
-On the card: Rise and dine. #stayGRUBBY
+## feed-23.png  ·  problem
+On the card: Lost the Recipe? It’s on the Dish. #stayGRUBBY
 
-Breakfast counts. Rank the pancakes.
+No more digging through screenshots. The Recipe sits right on the Dish, next to every cook.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-24.png  ·  dish
+On the card: Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca.
+
+Olives, capers, anchovy, tomato, 20 minutes. Don’t know what’s for dinner? Now you do.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
@@ -175,31 +175,31 @@ Salt, taste, salt, taste. Repeat until grubby.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-26.png  ·  dish
-On the card: Craving something? #stayGRUBBY with tandoori chicken.
+## feed-26.png  ·  problem
+On the card: Nailed it? Rank it. #stayGRUBBY
 
-Craving something? Charred tandoori chicken with a coconut mint chutney. Recipe saved, ready for next time.
+Charred tandoori chicken with a coconut mint chutney. Made something great? A few taps and it finds its spot in your Grub Rank.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-27.png  ·  problem
-On the card: Friends want the Recipe? Pass it. #stayGRUBBY
+On the card: Takeout again? Nah. #stayGRUBBY
 
-Post it to The Pass. Your Sous Chefs Give Hands 🙌 and can Make My Version.
+Put the phone down. Pick up a pan. Rank what you make.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
 ## feed-28.png  ·  short
-On the card: Clean plate club. #stayGRUBBY
+On the card: Make My Version. #stayGRUBBY
 
-Members only. Membership: one fork.
+See it on The Pass, cook it yourself, rank your version. The original cook gets the credit.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
-## feed-29.png  ·  dish
-On the card: Guests coming over? #stayGRUBBY with honey glazed duck.
+## feed-29.png  ·  problem
+On the card: Can’t remember your best Dish? Rank it. #stayGRUBBY
 
-Guests coming over? Honey glazed duck looks fancy and is easier than it looks. Our #6.
+Is the duck better than the short rib? Your Grub Rank will tell you.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 

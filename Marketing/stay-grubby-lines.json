@@ -1,8 +1,8 @@
 {
   "about": "Every #stayGRUBBY line, for the website, social posts and App Store screenshot captions. Owner direction, December 18, 2026: like the endless lines on the back of a delivery truck, a short phrase always lands on the brand tag. The tag itself never changes: it is always exactly #stayGRUBBY, never a #stay___ variant.",
   "tag": "#stayGRUBBY",
-  "mix": "Use about 40% short lines and 60% problem or Dish lines. Simple stuff, but fun and memorable.",
-  "render": "short and problem: line + ' ' + tag (\"Lick the spoon. #stayGRUBBY\"). dish: lead + ' ' + tag + ' ' + dish (\"Snow day? #stayGRUBBY with chicken noodle soup.\").",
+  "mix": "Use about 40% short lines and 60% problem, feature or Dish lines. Owner steer, December 29, 2026: favour feature lines, which show what the app does, over food suggestions. Simple stuff, but fun and memorable.",
+  "render": "short, problem and feature: line + ' ' + tag (\"Lick the spoon. #stayGRUBBY\"). dish: lead + ' ' + tag + ' ' + dish (\"Snow day? #stayGRUBBY with chicken noodle soup.\").",
   "short": [
     "Cook it. Rank it.", "Lick the spoon.", "Garlic.", "Wash up later.", "Sauce first.", "Butter makes it better.",
     "Seconds, please.", "Crispy edges only.", "Taste as you go.", "Clean plate club.", "Keep calm and", "Born to",
@@ -17,6 +17,15 @@
     "Guests coming over?", "Payday? Steak.", "Broke? Pasta.", "Friends want the Recipe? Pass it.",
     "Bored of the same five dinners?", "Remember to", "Eat this to", "Too tired to cook? Cook anyway.",
     "Craving something?", "Need a hand?", "Lost? Still", "Can’t remember your best Dish? Rank it."
+  ],
+  "feature": [
+    "Can’t pick? This or that.", "What’s your best Dish? Your Grub Rank knows.",
+    "Messy Recipe? Paste it, we’ll format it.", "Cooked with a friend? Tag a Sous Chef.",
+    "Made it twice? Rank both cooks.", "Proud of it? Post it to The Pass.",
+    "Friend’s Dish looks good? Make My Version.", "Your top three: Signature Dishes.",
+    "Sous Chef nailed it? Give Hands 🙌", "Which one was better? This or that.", "Cook Again. Rank again.",
+    "Feeding a crowd? Scale the servings.", "Every cook, saved.", "Lost the Recipe? It’s on the Dish.",
+    "Make My Version."
   ],
   "dish": [
     {"lead": "Don’t know what’s for dinner? How about", "dish": "with linguine puttanesca."},
