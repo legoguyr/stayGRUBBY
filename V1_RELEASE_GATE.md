@@ -21,7 +21,7 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 ## View Recipe on tagged cooks; Make My Version opens the form; credits open their post — December 29, 2026
 
 - [x] Backend `20261229030531_credit_opens_post` deployed (one read-only function body); full backend suite passes. No ranking change. Privacy Policy says a Recipe copied from a tag is shared like your other Recipes (effective December 29); bundled-policy test updated.
-- [ ] Mac build, `RecipeIntakeTests`, `SharedCookingTests`, `AccountDeletionTests`, `RecipesLinksUITests`, `SharedSocialUITests`, `PassRedesignUITests`.
+- [x] Mac build, 55 focused unit tests and 22 focused UI tests pass (iOS 27.2 Simulator, December 29). Two needed a test-data or expectation fix; `testCaptionExpandsAndCommentsSheetWorksWithoutLeavingTheFeed` failed once on a busy Mac and passed on rerun.
 - [ ] Owner iPhone acceptance.
 
 ## Red + to the right of the tab bar — December 29, 2026

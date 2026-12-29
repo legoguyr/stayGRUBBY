@@ -579,7 +579,8 @@ import Supabase
                 if ProcessInfo.processInfo.arguments.contains("--post-layout-review") {
                     posts[index].provenance = .init(kind: "recreated", creator: people[1], people: [people[2], people[3]], original: people[4])
                     // "Inspired by" opens this fixture post; "Original by" names none, as from an older server.
-                    posts[index].provenance?.creator?.postID = posts[index].id
+                    let shown = posts[index].id
+                    posts[index].provenance?.creator?.postID = shown
                 } else if ProcessInfo.processInfo.arguments.contains("--post-many-tags-review") {
                     posts[index].provenance = .init(kind: "together", people: people)
                 }
