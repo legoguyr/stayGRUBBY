@@ -8,6 +8,8 @@ The brand tag is always exactly **#stayGRUBBY**. Every line is a short phrase or
 
 **Mostly feature posts (owner steer, December 29, 2026, after seeing the App Store frames).** "Those are the lines I want, make it more those types by a lot, because they show functionality." The 30 feed posts are now **20 feature posts** (a line about one feature over a real screenshot or a drawn screen), **5 food photos** and **5 plain lines**; 21 of the 30 lines show what the app does. Each grid row has two feature posts and one photo or line, whose position moves along each row. This replaces the earlier 40% short / 60% problem split and the 10/10/10 mix.
 
+**Social posts up front (owner steer, December 29, 2026, later the same day).** "The social feed is the big seller: cook what your friends cook and share it." Feed 31–39 are all social: The Pass, a tag Ticket with Rank It, credit on a remake (Inspired by), finding Sous Chefs, Tickets, Sous Remakes, and two plain lines ("Cook what your friends cook.", "Cooked together? Rank it together.") plus a chimichurri photo. App Store frames 7 and 8 show The Pass and tagging. Social screens that would show another person are drawn from the Sous Chef's side, so the only name in them is the owner's. Feed numbers 01–30 stay fixed because a scheduling batch refers to them; posting order is set in the scheduler, not by file number.
+
 Drawn screens (`visuals.py`) use only the owner's own kitchen (his profile, never anyone else's), with values from the read-only Real Cooking snapshot (`Marketing/real-cooking/data.json`, November 24, 2026), captioned "From @grubwithguy’s kitchen · Nov 24, 2026". Drawn examples that aren't his data (the Recipe box tomato sauce, the + menu, Combine Dishes, tagging) are captioned "Drawn example". Re-snapshot before reposting later, because rankings move.
 
 | Kind | Shape | Examples |
@@ -63,7 +65,7 @@ Still drawn, waiting on a screenshot (same file names):
 | `plus` | The menu that opens from the red + | feed 26 |
 | `combine` | Combine Dishes with two Dishes picked | feed 29 |
 
-`tag` (feed 27), `hands` (feed 28) and `remake` (feed 17, App Store 6) stay drawn, because the real screens show other people's names or posts.
+`tag` (feed 27), `hands` (feed 28), `remake` (feed 17, App Store 6) and the social posts 31–39 (App Store 7–8) stay drawn, because the real screens show other people's names or posts. The owner gave read access to his account on December 29, 2026, so screenshots of his own pages can be made from the app without him; nothing is posted, ranked, tagged or edited on his account, and private notes stay out.
 
 **App Store frames are drafts.** Until a real screenshot exists, each phone shows an app visual from `visuals.py` with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
 

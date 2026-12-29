@@ -39,7 +39,10 @@ def thumb(slot, cls="thumb"):
 
 
 DRAWN = {"paste": f"Drawn example · {HANDLE}’s simple tomato sauce", "plus": "Drawn example · the + button",
-         "combine": "Drawn example · Combine Dishes", "tag": f"Drawn example · {HANDLE}’s lamb chops"}
+         "combine": "Drawn example · Combine Dishes", "tag": f"Drawn example · {HANDLE}’s lamb chops",
+         "tagged": f"Drawn example · what a Sous Chef sees when {HANDLE} tags them",
+         "credit": f"Drawn example · a Sous Chef’s version of {HANDLE}’s Dish",
+         "findsous": f"Drawn example · finding {HANDLE}", "remakes": "Drawn example · Sous Remakes on a Dish"}
 
 
 def source(visual=""):
@@ -190,6 +193,57 @@ def post(dish="Honey Glazed Duck", remake=False, give=False):
                  f'<p class="actions"><span>🙌 {p["hands"]} Hands</span>{comments}{recipe_chip}</p>{action}', f"The Pass post: {dish}")
 
 
+def pass_feed(_=""):
+    """The Pass as a Sous Chef sees it: the owner's two real posts with their Hands counts."""
+    cards = ""
+    for dish in ("Honey Glazed Duck", "Tandoori Chicken with Coconut Mint Chutney"):
+        p = next(x for x in DATA["posts"] if x["dish"] == dish)
+        slot = next(t["photo"] for t in DATA["top20"] if t["dish"] == dish)
+        cards += (f'<div class="feedpost"><p class="byline"><span class="avatar" aria-hidden="true">G</span><b>{esc(HANDLE)}</b>'
+                  f'<span>{esc(p["score_at_sharing"])}</span></p>{thumb(slot, "feed-photo")}<p class="fp-title">{esc(dish)}</p>'
+                  f'<p class="actions"><span>🙌 {p["hands"]}</span><span class="mini-btn">Make My Version</span></p></div>')
+    return frame(f'{head("The Pass")}{cards}', "The Pass: Sous Chef posts")
+
+
+def tagged(_=""):
+    t = TOP[1]
+    return frame(f'{head("Tickets")}<div class="ticket"><span class="avatar" aria-hidden="true">G</span><span><b>{esc(HANDLE)}</b> tagged you in '
+                 f'<b>{esc(t["dish"])}</b><small>Cooked together</small></span>{thumb(t["photo"])}</div>'
+                 '<p class="btnrow"><span class="button">Rank It</span><span class="ghost">Decline Tag</span></p>'
+                 '<p class="foot">Rank It opens the cook with the photo, name and Recipe filled in.</p>', "A tag Ticket with Rank It")
+
+
+def credit(_=""):
+    slot = next(t["photo"] for t in DATA["top20"] if t["dish"].startswith("Tandoori"))
+    return frame(f'<p class="byline"><span class="avatar you" aria-hidden="true">Y</span><b>You</b><span>Posted to The Pass</span></p>'
+                 f'{thumb(slot, "post-photo")}<p class="app-title">Tandoori Chicken</p>'
+                 f'<p class="credit">Inspired by <b>{esc(HANDLE)}</b></p><p class="credit">Made from {esc(HANDLE)}’s Recipe</p>',
+                 "A remake that credits the original cook")
+
+
+def findsous(_=""):
+    return frame(f'{head("Sous Chefs")}<p class="searchbar">🔍 grubwithguy</p>'
+                 f'<div class="ticket"><span class="avatar big" aria-hidden="true">G</span><span><b>Chef Guy</b><small>{esc(HANDLE)}</small></span>'
+                 '<span class="button sm">Request</span></div><p class="foot">Sous Chefs see each other’s cooks on The Pass.</p>',
+                 "Finding a Sous Chef and sending a Request")
+
+
+def tickets(_=""):
+    rows = []
+    for p in DATA["posts"][:4]:
+        if p["hands"]:
+            rows.append(f'<li><span class="emo">🙌</span><span>{p["hands"]} Sous Chefs gave Hands to <b>{esc(p["dish"])}</b></span></li>')
+    rows.insert(1, '<li><span class="emo">💬</span><span>New comment on <b>Chicken Parm</b></span></li>')
+    return frame(f'{head("Tickets")}<ul class="tickets">{"".join(rows[:4])}</ul>', "Tickets: Hands and comments")
+
+
+def remakes(_=""):
+    t = next(x for x in DATA["top20"] if x["dish"] == "Honey Glazed Duck")
+    return frame(f'{thumb(t["photo"], "hero")}<p class="app-title">{esc(t["dish"])}</p>'
+                 '<p class="stats"><span><b>1</b>Your Cooks</span><span><b>3</b>Sous Remakes</span></p>'
+                 '<p class="foot">Every Sous Chef who makes your Dish counts as a Sous Remake.</p>', "Sous Remakes on a Dish")
+
+
 def remake(_=""):
     return post("Honey Glazed Duck", remake=True)
 
@@ -224,4 +278,5 @@ def crowd(_=""):
 VISUALS = {"rank5": rank5, "top3": top3, "versus": versus, "recipe": recipe, "cooks": cooks, "remake": remake,
            "shared": shared, "paste": paste, "kitchen": kitchen, "crowd": crowd, "dish": recipe,
            "search": search, "cuisine": cuisine, "plus": plus, "combine": combine, "tag": tag, "hands": hands,
-           "versus2": versus, "lambdish": top3, "ingredients": crowd, "sharecard": top3}
+           "pass": pass_feed, "tagged": tagged, "credit": credit, "findsous": findsous, "tickets": tickets,
+           "remakes": remakes, "versus2": versus, "lambdish": top3, "ingredients": crowd, "sharecard": top3}

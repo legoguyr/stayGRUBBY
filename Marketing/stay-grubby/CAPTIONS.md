@@ -209,3 +209,66 @@ On the card: Sauce first. #stayGRUBBY
 Bolognese, low and slow. Priorities.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-31.png  ·  problem
+On the card: What are your friends cooking? Check The Pass. #stayGRUBBY
+
+The Pass is what your Sous Chefs are cooking, newest first. See a Dish you want? Make My Version.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-32.png  ·  problem
+On the card: Tagged in a cook? Rank It. #stayGRUBBY
+
+Cooked together? When a Sous Chef tags you, you get a Ticket 🎟️. Tap Rank It and the cook is filled in for you: photo, name and Recipe.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-33.png  ·  short
+On the card: Cook what your friends cook. #stayGRUBBY
+
+Your Sous Chefs are cooking great stuff. Make My Version, rank yours, and see whose is better.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-34.png  ·  problem
+On the card: Made their Dish? They get the credit. #stayGRUBBY
+
+Make a Sous Chef’s Dish and your post says who inspired it, and whose Recipe you used. Credit where it’s due.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-35.png  ·  problem
+On the card: Friends on here? Find your Sous Chefs. #stayGRUBBY
+
+Search for your friends, send a Request, and their cooks show up on your Pass.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-36.png  ·  problem
+On the card: Friends want the Recipe? Pass it. #stayGRUBBY
+
+Chimichurri steak sandwich. Post it to The Pass with the Recipe and your Sous Chefs can make it tonight.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-37.png  ·  problem
+On the card: New Ticket? Somebody loved your Dish. #stayGRUBBY
+
+Hands 🙌, comments and tags land in Tickets 🎟️. Our miso eggplant got 4 Hands.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-38.png  ·  problem
+On the card: Your Dish, their kitchen. Sous Remakes. #stayGRUBBY
+
+Every Sous Chef who makes your Dish counts as a Sous Remake. Watch your best Dish travel.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
+
+## feed-39.png  ·  problem
+On the card: Cooked together? Rank it together. #stayGRUBBY
+
+Tag a Sous Chef 🧑‍🍳 when you cook together. You both rank it in your own Grub Rank.
+
+#stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
