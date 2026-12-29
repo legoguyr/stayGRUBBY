@@ -1,0 +1,165 @@
+"""App-style visuals for the #stayGRUBBY posts (owner request, December 29, 2026: show what a Recipe, a Grub Rank,
+the top three and so on look like, using the owner's own profile only).
+
+Every value comes from the owner's read-only Real Cooking snapshot (Marketing/real-cooking/data.json): his Dish and
+cook names, displayed scores, ranks, Recipes and Hands counts, and his own photos. Nothing is invented and no other
+person's name, photo or post appears. The one exception is `paste`, which shows the Recipe box turning typed text
+into a Recipe; its typed text is illustrative. Each visual is captioned with its source by build.py.
+
+These stand in for real screenshots until the owner captures them; they use the website's card style, which mirrors
+the app's.
+"""
+import html
+import json
+from fractions import Fraction
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DATA = json.loads((HERE.parent / "real-cooking/data.json").read_text())
+PHOTOS = HERE.parent / "real-cooking/photos"
+TOP = {row["rank"]: row for row in DATA["top20"]}
+HANDLE = DATA["handle"]
+
+
+def esc(text):
+    return html.escape(str(text), quote=True)
+
+
+def photo(slot):
+    for ext in ("jpg", "jpeg", "png"):
+        path = PHOTOS / f"{slot}.{ext}"
+        if path.is_file():
+            return path.as_uri()
+    return None
+
+
+def thumb(slot, cls="thumb"):
+    uri = photo(slot)
+    return f'<span class="{cls}" style="background-image:url(\'{uri}\')"></span>' if uri else f'<span class="{cls} none"></span>'
+
+
+def source():
+    return f"From {HANDLE}’s kitchen · {DATA['as_of']}"
+
+
+def frame(body, title):
+    return f'<div class="app" role="img" aria-label="{esc(title)}">{body}</div>'
+
+
+def head(label):
+    return f'<p class="app-head">{esc(label)}</p>'
+
+
+def rank5(_=""):
+    rows = "".join(
+        f'<li><span class="no">{r["rank"]}</span>{thumb(r["photo"])}<span class="name">{esc(r["dish"])}'
+        + (f'<small>{esc(r["cook"])}</small>' if r.get("cook") else "")
+        + ('<em>Signature Dish</em>' if r["rank"] <= 3 else "")
+        + f'</span><span class="score">{r["score"]}</span></li>' for r in (TOP[n] for n in range(1, 6)))
+    return frame(f'{head("Grub Rank")}<p class="segments"><span class="on">Dishes</span><span>All Cooks</span><span>Recipes</span></p>'
+                 f'<ol class="ranks">{rows}</ol><p class="foot">{DATA["ranked_cooks"]} cooks ranked</p>', "Grub Rank, top five")
+
+
+def top3(_=""):
+    tiles = "".join(f'<li>{thumb(r["photo"], "tile")}<span class="badge">#{r["rank"]}</span>'
+                    f'<b>{esc(r["dish"])}</b><span class="score">{r["score"]}</span></li>' for r in (TOP[n] for n in (1, 2, 3)))
+    return frame(f'{head("Signature Dishes")}<ol class="top3">{tiles}</ol>', "Signature Dishes: the top three")
+
+
+def versus(_=""):
+    a, b = TOP[1], TOP[2]  # a real head-to-head: Lamb Chops (Herb Crust) beat Braised Short Rib
+    tile = lambda r, won: (f'<div class="pick{" won" if won else ""}">{thumb(r["photo"], "tile")}<b>{esc(r["dish"])}</b>'
+                           + ('<span class="check" aria-hidden="true">✓</span>' if won else "") + '</div>')
+    return frame(f'<p class="app-title">This or that?</p><div class="duel">{tile(a, True)}<span class="or">or</span>{tile(b, False)}</div>'
+                 '<p class="foot">Tap the better cook. Your Grub Rank does the rest.</p>', "This or that: Lamb Chops or Braised Short Rib")
+
+
+def recipe(name="Tandoori Chicken with Coconut Mint Chutney", scale=1, show=4):
+    r = DATA["recipes"][name]
+    serves = r.get("yield", "")
+    items = r["ingredients"][:show]
+    if scale != 1:
+        n = int("".join(c for c in serves if c.isdigit()))
+        serves = serves.replace(str(n), str(n * scale))
+        items = [scaled(i, scale) for i in items]
+    rows = "".join(f"<li>{esc(i)}</li>" for i in items)
+    meta = " · ".join(x for x in (r.get("time"),) if x)
+    dish = r.get("dish", name)
+    slot = next((t["photo"] for t in DATA["top20"] if t["dish"] == dish), None)
+    hero = thumb(slot, "hero") if slot else ""
+    more = r["ingredients_total"] - len(items)
+    return frame(f'{hero}{head("Recipe")}<p class="app-title">{esc(name)}</p>'
+                 f'<p class="tags"><span>{esc(r["cuisine"])}</span>{f"<span>{esc(meta)}</span>" if meta else ""}</p>'
+                 f'<p class="servings"><span aria-hidden="true">−</span>{esc(serves)}<span aria-hidden="true">+</span></p>'
+                 f'<ul class="ingredients">{rows}</ul>'
+                 f'<p class="foot">{"+ " + str(more) + " more · " if more > 0 else ""}{r["steps"]} steps</p>', f"Recipe: {name}")
+
+
+def scaled(line, k):
+    """Exact quantity scaling for the owner's simple ingredient lines ("1 eggplant", "½ box rigatoni", "3 cloves")."""
+    glyphs = {"½": Fraction(1, 2), "¼": Fraction(1, 4), "¾": Fraction(3, 4)}
+    word, _, rest = line.partition(" ")
+    if word in glyphs:
+        value = glyphs[word]
+    elif word.isdigit():
+        value = Fraction(int(word))
+    else:
+        return line
+    value *= k
+    text = str(value.numerator) if value.denominator == 1 else {Fraction(1, 2): "½"}.get(value, str(value))
+    noun = rest
+    if value > 1 and noun.split(" ")[0] in ("eggplant,", "yellow", "can", "box"):
+        noun = noun.replace("eggplant,", "eggplants,").replace("can ", "cans ").replace("box ", "boxes ")
+        noun = noun.replace("onion,", "onions,")
+    return f"{text} {noun}"
+
+
+def cooks(_=""):
+    t = DATA["two_cooks"]
+    rows = "".join(f'<li><span><b>{esc(c["cook"])}</b><small>Cook {c["order"]}</small></span>'
+                   f'<span class="rankof">#{c["rank"]} of {DATA["ranked_cooks"]}</span><span class="score">{c["score"]}</span></li>'
+                   for c in t["cooks"])
+    return frame(f'{thumb(TOP[1]["photo"], "hero")}{head("Dish")}<p class="app-title">{esc(t["dish"])}</p>'
+                 f'<p class="segments"><span>Dish</span><span class="on">All Cooks</span><span>Recipe</span></p>'
+                 f'<ul class="cooks">{rows}</ul><p class="button">Cook Again</p>', "Lamb Chops: two cooks, each ranked")
+
+
+def post(dish="Honey Glazed Duck", remake=False):
+    p = next(x for x in DATA["posts"] if x["dish"] == dish)
+    slot = next(t["photo"] for t in DATA["top20"] if t["dish"] == dish)
+    comments = f'<span>💬 {p["comments"]}</span>' if p["comments"] else ""
+    recipe_chip = '<span class="chip">Recipe</span>' if p.get("recipe") else ""
+    action = '<p class="button">Make My Version</p>' if remake else ""
+    return frame(f'<p class="byline"><span class="avatar" aria-hidden="true">G</span><b>{esc(HANDLE)}</b><span>Posted to The Pass</span></p>'
+                 f'{thumb(slot, "post-photo")}<p class="app-title">{esc(dish)}<span class="pill">{p["score_at_sharing"]}</span></p>'
+                 f'<p class="actions"><span>🙌 {p["hands"]} Hands</span>{comments}{recipe_chip}</p>{action}', f"The Pass post: {dish}")
+
+
+def remake(_=""):
+    return post("Honey Glazed Duck", remake=True)
+
+
+def shared(_=""):
+    return post("Tandoori Chicken with Coconut Mint Chutney")
+
+
+def paste(_=""):
+    return frame(f'{head("Recipe box")}<p class="typed">french onion soup: 6 onions sliced thin, 4 tbsp butter, cook low 45 min till '
+                 'jammy, splash of sherry, 6 cups beef stock, bread + gruyère on top, broil…</p><p class="down" aria-hidden="true">↓</p>'
+                 f'<div class="done">{thumb(TOP[5]["photo"])}<span><small>Recipe added</small><b>French Onion Soup</b>'
+                 '<em>Ingredients, and steps in cooking order</em></span></div>', "The Recipe box formats typed text into a Recipe")
+
+
+def kitchen(_=""):
+    tiles = "".join(thumb(TOP[n]["photo"], "mini") for n in (1, 2, 3))
+    return frame(f'<p class="profile"><span class="avatar big" aria-hidden="true">G</span><b>{esc(HANDLE)}</b><span>My Kitchen</span></p>'
+                 f'<p class="stats"><span><b>{DATA["ranked_cooks"]}</b>cooks</span><span><b>{DATA["recipe_count"]}</b>Recipes</span></p>'
+                 f'<p class="app-head">Signature Dishes</p><div class="minis">{tiles}</div>', f"My Kitchen for {HANDLE}")
+
+
+def crowd(_=""):
+    return recipe("Pasta alla Norma", scale=2, show=5)
+
+
+VISUALS = {"rank5": rank5, "top3": top3, "versus": versus, "recipe": recipe, "cooks": cooks, "remake": remake,
+           "shared": shared, "paste": paste, "kitchen": kitchen, "crowd": crowd}

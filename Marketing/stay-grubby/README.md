@@ -1,12 +1,14 @@
 # #stayGRUBBY line campaign
 
-**Status (December 29, 2026):** re-rendered with feature lines for owner review. Nothing is posted and no social account was created or changed. Instagram first, then anywhere else.
+**Status (December 29, 2026):** re-rendered with feature lines and app visuals for owner review. Nothing is posted and no social account was created or changed. Instagram first, then anywhere else.
 
 The brand tag is always exactly **#stayGRUBBY**. Every line is a short phrase or pun that lands on it; the tag itself never changes (no #stay___ swaps). `build.py` refuses to render any other #stay spelling, and the website's `Website/test_site.py` enforces the same rule.
 
 ## The lines
 
-Owner mix: about **40% short lines** and **60% problem and Dish lines**. Owner steer, December 29, 2026: favour **feature lines** that show what the app does over food suggestions ("functionality over would you like French onion soup if it’s cold out"). The 30 feed posts are 12 short and 18 problem or Dish lines; 17 of them show a feature (`feature: true` in `lines.json`), and only one is a food suggestion.
+Owner mix: about **40% short lines** and **60% problem and Dish lines**, favouring **feature lines** that show what the app does over food suggestions (December 29, 2026). The 30 feed posts are 12 short and 18 problem or Dish lines; 16 show a feature and only one is a food suggestion.
+
+**A whole mix of pictures (owner request, December 29, 2026).** The 30 posts are 10 **app visuals**, 10 **food photos** and 10 **plain lines**. Every grid row is app, photo, line, with the sides swapping each row. The app visuals (`visuals.py`) show what the app looks like using only the owner's own kitchen (his profile, never anyone else's): his Grub Rank top five, Signature Dishes, a real this-or-that, a Recipe, a Recipe scaled to 8 servings, two cooks of one Dish, his Pass posts with real Hands counts, My Kitchen, and the Recipe box. Values come from the read-only Real Cooking snapshot (`Marketing/real-cooking/data.json`, November 24, 2026), and each visual is captioned "From @grubwithguy’s kitchen · Nov 24, 2026". Only the Recipe box's typed text is illustrative. Re-snapshot before reposting later, because rankings move.
 
 | Kind | Shape | Examples |
 | --- | --- | --- |
@@ -32,7 +34,23 @@ Every line comes from the one shared list, [`Marketing/stay-grubby-lines.json`](
 
 **Photos.** Dish photo posts use the owner-approved Real Cooking photos in `Marketing/real-cooking/photos/`. Caption facts (ranks, this-or-that winners) come from that campaign's November 24 snapshot; refresh them if the Grub Rank has moved.
 
-**App Store frames are drafts.** Until a real screenshot exists, each phone shows the website's illustrative card with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
+**Real screenshots (owner request: "pictures from the app itself").** Drop a portrait iPhone screenshot into `screens/` under the visual's name and re-render. It replaces the redrawn visual in a phone frame, in the feed post and the App Store frame that use it. Screenshots come from the owner's own iPhone, because his kitchen needs his sign-in; a screenshot that shows another person's name, photo or post is not used.
+
+| File in `screens/` | What to screenshot | Used in |
+| --- | --- | --- |
+| `kitchen` | My Kitchen, top of the page | feed 01 |
+| `rank5` | Grub Rank, Dishes view, top of the list | feed 06, App Store 1 |
+| `versus` | A this-or-that pick while ranking | feed 07, App Store 2 |
+| `recipe` | The tandoori chicken Recipe | feed 12 |
+| `top3` | Signature Dishes (the top three) | feed 13 |
+| `cooks` | Lamb Chops Dish page, All Cooks | feed 18, App Store 5 |
+| `paste` | Rank a Dish with text typed in the Recipe box | feed 19, App Store 4 |
+| `shared` | The tandoori chicken post on The Pass | feed 24 |
+| `crowd` | Pasta alla Norma Recipe with servings set to 8 | feed 30, App Store 3 |
+
+`remake` (feed 25, App Store 6) stays redrawn: Make My Version only appears on someone else's post, and other people's posts aren't used.
+
+**App Store frames are drafts.** Until a real screenshot exists, each phone shows an app visual from `visuals.py` with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
 
 ## Posting plan (Instagram first)
 

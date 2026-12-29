@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 KIT, ROOT = HERE.parent, HERE.parent.parent
 sys.path.insert(0, str(ROOT / "Website"))
 import home  # noqa: E402  (the website's illustrative app cards)
+sys.path.insert(0, str(HERE))
+import visuals  # noqa: E402  (app-style visuals from the owner's own kitchen)
 
 # One shared list of #stayGRUBBY lines (Marketing/stay-grubby-lines.json) feeds the website, socials and App Store.
 SHARED = json.loads((KIT / "stay-grubby-lines.json").read_text())
@@ -97,14 +99,30 @@ def photo_card(p, fmt):
             f'<div class="copy">{line(p)}</div>{foot}{sticker}</main>')
 
 
+def screenshot(*names):
+    """A real app screenshot dropped into screens/ (png or jpg), first name that exists."""
+    return next((f for n in names if n for ext in ("png", "jpg", "jpeg") for f in [SCREENS / f"{n}.{ext}"] if f.is_file()), None)
+
+
+def app_card(p, fmt):
+    """The line on top, then the app: a real screenshot from screens/<visual>.png in a phone when the owner has supplied
+    one, otherwise an app-style visual from his own kitchen (visuals.py) with its source."""
+    shot = screenshot(p["visual"])
+    art = (f'<figure class="phone-shot"><img src="{shot.as_uri()}" alt=""></figure>' if shot else
+           f'{visuals.VISUALS[p["visual"]]()}<p class="src">{esc(visuals.source())}</p>')
+    return (f'<main class="c {fmt} appost {p["style"]}">{line(p)}<div class="stage">{art}</div>'
+            f'<div class="foot2">{mark(p["style"])}<span class="url">staygrubby.com</span></div></main>')
+
+
 def store_frame(p):
     check(p["headline"] + p["lead"])
     in_bank(p)
-    shot = next((s for ext in ("png", "jpg") for s in [SCREENS / f'{p["screen"]}.{ext}'] if s.is_file()), None)
+    shot = screenshot(p["screen"], p.get("visual"))
     if shot:
         screen = f'<img src="{shot.as_uri()}" alt="">'
     else:
-        screen = (f'<div class="ill">{CARDS[p["card"]]()}</div>'
+        art = visuals.VISUALS[p["visual"]]() if p.get("visual") else CARDS[p["card"]]()
+        screen = (f'<div class="ill">{art}</div>'
                   '<span class="draft">DRAFT · swap in a real screenshot</span>')
     return (f'<main class="c store {p["style"]}"><p class="kicker">{esc(p["eyebrow"])}</p><h1>{esc(p["headline"])}</h1>'
             f'<p class="line"><span class="lead">{esc(p["lead"]).replace("? ", "?<br>", 1)}</span> <span class="tag">{TAG}</span></p>'
@@ -113,7 +131,7 @@ def store_frame(p):
 
 def jobs():
     for p in DATA["posts"]:
-        body = photo_card(p, "feed") if p["style"] == "photo" else type_card(p, "feed")
+        body = app_card(p, "feed") if p.get("visual") else photo_card(p, "feed") if p["style"] == "photo" else type_card(p, "feed")
         yield f'feed-{p["id"]}', body, (1080, 1350)
     for p in DATA["stories"]:
         body = photo_card(p, "story") if p["style"] == "photo" else type_card(p, "story")

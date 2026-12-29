@@ -62,3 +62,79 @@ html, body { margin: 0; }
 .store .screen .ill .card { zoom: 2.15; width: 330px; }
 .store .draft { position: absolute; left: 50%; bottom: 40px; translate: -50% 0; background: var(--ink); color: var(--white); padding: 14px 26px;
   border-radius: 999px; font-size: 26px; font-weight: 750; white-space: nowrap; }
+
+/* App posts: the line on top, an app-style visual from the owner's own kitchen below (visuals.py) */
+.appost { padding: 72px 72px 56px; }
+.appost.red { background: var(--red); }
+.appost .line { font-size: 72px; }
+.appost .line.long { font-size: 62px; }
+.appost .line.xlong { font-size: 54px; }
+.appost .stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 36px 0 18px; }
+.appost .src { margin: 18px 0 0; font-size: 22px; font-weight: 650; opacity: .75; }
+.appost .foot2 { display: flex; width: 100%; justify-content: space-between; align-items: center; }
+.appost .foot2 .mark { width: 120px; }
+.app { width: 760px; background: var(--white); color: var(--ink); border-radius: 44px; padding: 40px 44px; text-align: left;
+  box-shadow: 0 2px 4px rgb(31 31 31 / .08), 0 40px 80px -30px rgb(31 31 31 / .45); font-size: 30px; line-height: 1.25; }
+.app .app-head { margin: 0 0 14px; font-size: 24px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.app .app-title { margin: 0 0 14px; font-size: 42px; font-weight: 850; letter-spacing: -.02em; line-height: 1.08; display: flex; align-items: center; gap: 16px; justify-content: space-between; }
+.app .segments { display: flex; gap: 4px; background: var(--raised); border-radius: 999px; padding: 6px; margin: 0 0 14px; font-size: 24px; }
+.app .segments span { flex: 1; text-align: center; padding: 8px; border-radius: 999px; color: var(--muted); font-weight: 750; }
+.app .segments .on { background: var(--white); color: var(--ink); box-shadow: 0 1px 4px rgb(31 31 31 / .14); }
+.app .thumb { width: 84px; height: 84px; border-radius: 20px; background-size: cover; background-position: center; flex: none; }
+.app .thumb.none { background: var(--raised); }
+.app .score { flex: none; min-width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-weight: 850; font-size: 28px;
+  background: var(--red); color: var(--white); }
+.app .ranks, .app .cooks, .app .ingredients { list-style: none; margin: 0; padding: 0; }
+.app .ranks li { display: flex; align-items: center; gap: 20px; padding: 14px 0; border-top: 2px solid var(--line); }
+.app .ranks .no { width: 36px; font-size: 40px; font-weight: 850; color: var(--red); text-align: center; flex: none; }
+.app .name { flex: 1; font-weight: 800; display: flex; flex-direction: column; gap: 2px; }
+.app .name small { font-size: 22px; color: var(--muted); font-weight: 650; }
+.app .name em { font-style: normal; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.app .foot { margin: 14px 0 0; font-size: 22px; color: var(--muted); font-weight: 650; }
+.app .top3 { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.app .top3 li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.app .tile { width: 100%; aspect-ratio: 4 / 5; border-radius: 26px; background-size: cover; background-position: center; }
+.app .top3 b { font-size: 24px; line-height: 1.15; }
+.app .top3 .badge { position: absolute; top: 12px; left: 12px; background: var(--white); color: var(--red); font-weight: 850; font-size: 24px; border-radius: 999px; padding: 4px 14px; }
+.app .top3 .score { min-width: 64px; height: 64px; font-size: 24px; }
+.app .duel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
+.app .pick { position: relative; display: flex; flex-direction: column; gap: 12px; text-align: center; padding: 10px; border-radius: 32px; border: 4px solid transparent; }
+.app .pick.won { border-color: var(--red); }
+.app .pick b { font-size: 26px; }
+.app .pick .check { position: absolute; top: 22px; right: 22px; width: 60px; height: 60px; border-radius: 50%; background: var(--red); color: var(--white); display: grid; place-items: center; font-weight: 900; }
+.app .or { font-weight: 800; color: var(--muted); }
+.app .hero { display: block; height: 190px; border-radius: 28px; background-size: cover; background-position: center; margin: 0 0 22px; }
+.app .tags { display: flex; gap: 10px; margin: 0 0 12px; }
+.app .tags span { font-size: 22px; font-weight: 750; color: var(--accent); background: var(--surface); border-radius: 999px; padding: 6px 16px; border: 2px solid var(--line); }
+.app .servings { display: inline-flex; gap: 26px; align-items: center; font-weight: 800; background: var(--raised); border-radius: 999px; padding: 8px 24px; margin: 0 0 8px; }
+.app .servings span { color: var(--accent); font-weight: 900; }
+.app .ingredients li { padding: 12px 0; border-top: 2px solid var(--line); font-weight: 600; font-size: 27px; }
+.app .cooks li { display: flex; align-items: center; gap: 18px; padding: 16px 0; border-top: 2px solid var(--line); }
+.app .cooks li > span:first-child { flex: 1; display: flex; flex-direction: column; }
+.app .cooks small { color: var(--muted); font-size: 22px; font-weight: 650; }
+.app .rankof { color: var(--muted); font-weight: 750; font-size: 24px; }
+.app .button { display: inline-block; margin: 18px 0 0; background: var(--accent); color: var(--white); border-radius: 999px; padding: 16px 30px; font-weight: 800; font-size: 26px; }
+.app .byline, .app .profile { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+.app .byline span:last-child, .app .profile span:last-child { margin-left: auto; color: var(--muted); font-size: 22px; font-weight: 650; }
+.app .avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--red); color: var(--white); display: grid; place-items: center; font-weight: 900; }
+.app .avatar.big { width: 96px; height: 96px; font-size: 44px; }
+.app .post-photo { display: block; height: 420px; border-radius: 28px; background-size: cover; background-position: center; margin: 0 0 18px; }
+.app .pill { font-size: 26px; background: var(--red); color: var(--white); border-radius: 999px; padding: 6px 18px; flex: none; }
+.app .actions { display: flex; gap: 22px; align-items: center; margin: 0; font-weight: 750; font-size: 26px; }
+.app .chip { background: var(--raised); border-radius: 999px; padding: 6px 18px; }
+.app .typed { margin: 0; background: var(--surface); border: 2px dashed var(--line); border-radius: 24px; padding: 22px; font-size: 26px; color: var(--muted); font-style: italic; }
+.app .down { text-align: center; color: var(--red); font-size: 44px; font-weight: 900; margin: 10px 0; }
+.app .done { display: flex; gap: 20px; align-items: center; background: var(--raised); border-radius: 24px; padding: 20px; }
+.app .done span { display: flex; flex-direction: column; gap: 4px; }
+.app .done small { font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 800; }
+.app .done b { font-size: 34px; }
+.app .done em { font-style: normal; color: var(--muted); font-size: 22px; }
+.app .stats { display: flex; gap: 40px; margin: 0 0 24px; }
+.app .stats span { display: flex; flex-direction: column; color: var(--muted); font-weight: 650; font-size: 24px; }
+.app .stats b { color: var(--ink); font-size: 48px; font-weight: 850; }
+.app .minis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.app .mini { aspect-ratio: 1; border-radius: 22px; background-size: cover; background-position: center; }
+
+.store .screen .ill .app { width: 740px; box-shadow: 0 2px 4px rgb(31 31 31 / .08), 0 30px 60px -30px rgb(31 31 31 / .35); }
+.appost .phone-shot { margin: 0; height: 900px; aspect-ratio: 1179 / 2556; padding: 14px; border-radius: 64px; background: var(--ink); box-shadow: 0 30px 70px -24px rgb(31 31 31 / .55); }
+.appost .phone-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 52px; display: block; }
