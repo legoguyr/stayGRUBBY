@@ -1,0 +1,20 @@
+:root { --red: #f10607; --cream: #faf3ec; --ink: #1f1f1f; --dark: #121212; --card: #1d1d1d; --line: #2b2b2b; --muted: #8e8e93; --gold: #e8c56f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif; }
+#stage { position: absolute; inset: 0; background: var(--red); overflow: hidden; }
+.w { display: inline-block; }
+.big { position: absolute; left: 80px; right: 80px; text-align: center; color: #fff; font-size: 120px; font-weight: 900; line-height: 1.02; letter-spacing: -.035em; }
+.big .tag { color: #fff; }
+.label { position: absolute; left: 70px; right: 70px; top: 200px; text-align: center; color: #fff; font-size: 64px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; }
+.screen { position: absolute; left: 60px; right: 60px; top: 420px; height: 1120px; border-radius: 64px; background: var(--dark); color: #fff; overflow: hidden;
+  box-shadow: 0 50px 120px -40px rgb(0 0 0 / .6); }
+.note { position: absolute; left: 0; right: 0; bottom: 330px; text-align: center; color: #fff; opacity: .75; font-size: 26px; font-weight: 650; }
+#finger { position: absolute; width: 120px; height: 120px; border-radius: 50%; background: rgb(255 255 255 / .55); border: 5px solid rgb(255 255 255 / .9);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .35); z-index: 50; pointer-events: none; opacity: 0; }
+#ripple { position: absolute; width: 160px; height: 160px; border-radius: 50%; border: 6px solid #fff; z-index: 49; opacity: 0; }
+.end { position: absolute; inset: 0; background: var(--cream); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 54px; padding: 0 80px 260px; opacity: 0; }
+.end img { width: 380px; }
+.end .big { position: static; color: var(--ink); }
+.end .big .tag { color: var(--red); display: block; margin-top: .12em; }
+.end .url { font-size: 42px; font-weight: 800; color: var(--ink); }
+.thumb { background-size: cover; background-position: center; }

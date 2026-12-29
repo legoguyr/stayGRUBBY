@@ -24,3 +24,11 @@ Captions get the same footer as the Buffer posts when scheduled (bio link, @grub
 ## Scheduling limit
 
 Buffer's free plan holds 10 scheduled posts per channel at a time. A daily schedule therefore needs the queue topped up about every 10 days, or a paid Buffer plan.
+
+## Animated Reels (owner steer, December 29, 2026)
+
+Guy asked for Reels that are real animation ("typing stuff in or tapping the ranking"), not stills dissolving. `animate/` holds one HTML page per Reel that draws the app's screens and moves them as a pure function of time; `render.js` steps Chromium frame by frame (30 fps) and pipes the frames into ffmpeg, so every render is identical. Free tools only. Photos come from his Real Cooking photos and every line comes from the shared list.
+
+- Render: `NODE_PATH=$(npm root -g) node animate/render.js animate/r01.html reels/R01.mp4`
+- Check frames: `node animate/still.js animate/r01.html /tmp/r01 1 3.5 9.8`
+- Done so far: R01 (tap this-or-that, Too Tough, Grub Rank fills in) and R04 (type the tomato sauce, Create Recipe, servings 4 → 8). R02, R03 and R05 are still the older dissolve style and wait for Guy's yes on the new style.
