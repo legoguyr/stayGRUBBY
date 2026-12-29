@@ -1,5 +1,5 @@
 {
- "note": "#stayGRUBBY line campaign. Every line carries the brand tag exactly as '#stayGRUBBY', never a #stay___ variant, and comes from Marketing/stay-grubby-lines.json. Owner steer, December 29, 2026 (after the App Store frames): far more feature posts. 20 of 30 show a feature in the app (`visual`: a real screenshot from screens/ when there is one, else a drawn visual from visuals.py), 5 are food photos and 5 plain lines; 21 of 30 lines show what the app does. `style`: red | cream | photo. Posting order is list order; each grid row has two app posts and one photo or line, whose position moves along each row.",
+ "note": "#stayGRUBBY line campaign. Every line carries the brand tag exactly as '#stayGRUBBY', never a #stay___ variant, and comes from Marketing/stay-grubby-lines.json. Owner steer, December 29, 2026 (after the App Store frames): far more feature posts. 20 of 30 show a feature in the app (`visual`: a real screenshot from screens/ when there is one, else a drawn visual from visuals.py), 5 are food photos and 5 plain lines; 21 of 30 lines show what the app does. `style`: red | cream | photo. Owner steer, December 29, 2026 (later): the social side (The Pass, tagging Sous Chefs, credit, Tickets) is the big seller, so posts 31–39 are all social and App Store frames 7–8 show The Pass and tagging. Feed numbers 01–30 stay fixed because a Buffer batch refers to them. Posting order is list order; each grid row has two app posts and one photo or line, whose position moves along each row.",
  "hashtags": [
   "#stayGRUBBY",
   "#homecooking",
@@ -303,6 +303,94 @@
    "lead": "Sauce first.",
    "tail": "",
    "caption": "Bolognese, low and slow. Priorities."
+  },
+  {
+   "id": "31",
+   "kind": "problem",
+   "feature": true,
+   "style": "red",
+   "visual": "pass",
+   "lead": "What are your friends cooking? Check The Pass.",
+   "tail": "",
+   "caption": "The Pass is what your Sous Chefs are cooking, newest first. See a Dish you want? Make My Version."
+  },
+  {
+   "id": "32",
+   "kind": "problem",
+   "feature": true,
+   "style": "cream",
+   "visual": "tagged",
+   "lead": "Tagged in a cook? Rank It.",
+   "tail": "",
+   "caption": "Cooked together? When a Sous Chef tags you, you get a Ticket 🎟️. Tap Rank It and the cook is filled in for you: photo, name and Recipe."
+  },
+  {
+   "id": "33",
+   "kind": "short",
+   "feature": true,
+   "style": "red",
+   "lead": "Cook what your friends cook.",
+   "tail": "",
+   "caption": "Your Sous Chefs are cooking great stuff. Make My Version, rank yours, and see whose is better."
+  },
+  {
+   "id": "34",
+   "kind": "problem",
+   "feature": true,
+   "style": "red",
+   "visual": "credit",
+   "lead": "Made their Dish? They get the credit.",
+   "tail": "",
+   "caption": "Make a Sous Chef’s Dish and your post says who inspired it, and whose Recipe you used. Credit where it’s due."
+  },
+  {
+   "id": "35",
+   "kind": "problem",
+   "feature": true,
+   "style": "cream",
+   "visual": "findsous",
+   "lead": "Friends on here? Find your Sous Chefs.",
+   "tail": "",
+   "caption": "Search for your friends, send a Request, and their cooks show up on your Pass."
+  },
+  {
+   "id": "36",
+   "kind": "problem",
+   "feature": true,
+   "style": "photo",
+   "photo": "chimmi-steak-sandwich",
+   "lead": "Friends want the Recipe? Pass it.",
+   "tail": "",
+   "caption": "Chimichurri steak sandwich. Post it to The Pass with the Recipe and your Sous Chefs can make it tonight."
+  },
+  {
+   "id": "37",
+   "kind": "problem",
+   "feature": true,
+   "style": "red",
+   "visual": "tickets",
+   "lead": "New Ticket? Somebody loved your Dish.",
+   "tail": "",
+   "caption": "Hands 🙌, comments and tags land in Tickets 🎟️. Our miso eggplant got 4 Hands."
+  },
+  {
+   "id": "38",
+   "kind": "problem",
+   "feature": true,
+   "style": "cream",
+   "visual": "remakes",
+   "lead": "Your Dish, their kitchen. Sous Remakes.",
+   "tail": "",
+   "caption": "Every Sous Chef who makes your Dish counts as a Sous Remake. Watch your best Dish travel."
+  },
+  {
+   "id": "39",
+   "kind": "problem",
+   "feature": true,
+   "style": "cream",
+   "lead": "Cooked together? Rank it together.",
+   "tail": "",
+   "caption": "Tag a Sous Chef 🧑‍🍳 when you cook together. You both rank it in your own Grub Rank."
   }
  ],
  "stories": [
@@ -403,6 +491,28 @@
    "card": "pass",
    "screen": "appstore-pass",
    "visual": "remake"
+  },
+  {
+   "id": "a7",
+   "style": "red",
+   "eyebrow": "The Pass",
+   "headline": "Cook what your friends cook.",
+   "lead": "What are your friends cooking? Check The Pass.",
+   "tail": "",
+   "card": "pass",
+   "screen": "appstore-feed",
+   "visual": "pass"
+  },
+  {
+   "id": "a8",
+   "style": "cream",
+   "eyebrow": "Sous Chefs",
+   "headline": "Cooked together? Rank it together.",
+   "lead": "Tagged in a cook? Rank It.",
+   "tail": "",
+   "card": "pass",
+   "screen": "appstore-tag",
+   "visual": "tagged"
   }
  ]
 }
