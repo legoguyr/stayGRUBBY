@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+.screen .top { position: absolute; left: 0; right: 0; top: 0; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; }
+.screen .top .cancel { position: absolute; left: 34px; top: 30px; padding: 14px 26px; border-radius: 40px; background: #2a2a2a; color: #ff6b5e; font-size: 30px; font-weight: 600; }
+.cmp { position: absolute; inset: 0; }
+.kicker { position: absolute; left: 0; right: 0; top: 200px; text-align: center; color: #ff6b5e; font-size: 28px; font-weight: 700; letter-spacing: .14em; }
+.q { position: absolute; left: 0; right: 0; top: 250px; text-align: center; font-size: 50px; font-weight: 800; letter-spacing: -.01em; }
+.pair { position: absolute; left: 0; right: 0; top: 360px; height: 520px; }
+.card { position: absolute; top: 0; width: 380px; text-align: center; }
+.card.a { left: 40px; } .card.b { right: 40px; }
+.card .ph { width: 380px; height: 380px; border-radius: 34px; background-size: cover; background-position: center; outline: 0 solid var(--red); }
+.card .nm { margin-top: 26px; font-size: 40px; font-weight: 750; line-height: 1.1; }
+.card .tick { position: absolute; right: -14px; top: -14px; width: 84px; height: 84px; border-radius: 50%; background: var(--red); color: #fff; font-size: 50px; font-weight: 900; display: grid; place-items: center; opacity: 0; }
+.or { position: absolute; left: 0; right: 0; top: 180px; text-align: center; color: var(--muted); font-size: 30px; font-weight: 800; }
+.bar { position: absolute; left: 34px; right: 34px; top: 930px; height: 140px; border-radius: 26px; background: #232323; display: flex; justify-content: space-around; align-items: center; font-size: 30px; font-weight: 600; color: #ddd; }
+.bar span { text-align: center; line-height: 1.2; padding: 10px 24px; border-radius: 20px; } .bar i { display: block; font-style: normal; font-size: 40px; }
+.list { position: absolute; inset: 0; opacity: 0; }
+.list .hd { position: absolute; left: 40px; top: 50px; display: flex; align-items: center; gap: 22px; font-size: 48px; font-weight: 800; }
+.list .hd img { width: 150px; }
+.seg { position: absolute; left: 40px; right: 40px; top: 190px; height: 80px; border-radius: 40px; background: #232323; display: flex; font-size: 30px; font-weight: 600; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 40px; } .seg span:first-child { background: #3a3a3a; }
+.hero { position: absolute; left: 40px; right: 40px; top: 300px; height: 470px; }
+.hero .ph { height: 330px; border-radius: 34px; background-size: cover; background-position: center 40%; }
+.rk { color: #ff6b5e; font-size: 26px; font-weight: 800; letter-spacing: .12em; margin-top: 22px; }
+.hero .t { font-size: 48px; font-weight: 800; margin-top: 6px; }
+.score { position: absolute; right: 0; color: var(--gold); font-size: 52px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hero .score { top: 375px; }
+.row { position: absolute; left: 40px; right: 40px; height: 150px; display: flex; align-items: center; gap: 26px; border-top: 2px solid var(--line); }
+.row .n { width: 60px; color: var(--muted); font-size: 44px; font-weight: 300; font-family: Georgia, serif; }
+.row .ph { width: 120px; height: 120px; border-radius: 22px; background-size: cover; background-position: center; }
+.row .t { font-size: 40px; font-weight: 800; line-height: 1.05; } .row .t small { display: block; color: #ff6b5e; font-size: 24px; font-weight: 700; }
+.row .score { top: 46px; font-size: 46px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:760px">Rank it in a tap.</div>
+<div class="label" id="lab1">Pick the one that tasted better.</div>
+<div class="label" id="lab2">Too close to call? Too Tough.</div>
+<div class="label" id="lab3">Your own ranking. Real scores.</div>
+<div class="screen" id="screen">
+ <div class="cmp" id="cmp">
+  <div class="top"><span class="cancel">Cancel</span>Re-rank</div>
+  <div class="kicker">YOUR TASTE DECIDES</div>
+  <div class="q">Which tasted better?</div>
+  <div class="pair" id="p0"><div class="card a"><div class="ph" style="background-image:url(P/braised-short-rib.jpg)"></div><div class="tick">✓</div><div class="nm">Braised Short Rib</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(P/honey-chili-duck.png)"></div><div class="tick">✓</div><div class="nm">Honey-Chili Duck Breast</div></div></div>
+  <div class="pair" id="p1"><div class="card a"><div class="ph" style="background-image:url(P/lamb-chops-herb-crust.jpg)"></div><div class="tick">✓</div><div class="nm">Lamb Chops</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(P/braised-short-rib.jpg)"></div><div class="tick">✓</div><div class="nm">Braised Short Rib</div></div></div>
+  <div class="pair" id="p2"><div class="card a"><div class="ph" style="background-image:url(P/french-onion-soup.jpg)"></div><div class="tick">=</div><div class="nm">French Onion Soup</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(P/honey-glazed-duck.jpg)"></div><div class="tick">=</div><div class="nm">Honey Glazed Duck</div></div></div>
+  <div class="bar"><span><i>↶</i>Undo</span><span id="tough"><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="list" id="list">
+  <div class="hd"><img src="W" alt="">Grub Rank</div>
+  <div class="seg"><span>Dishes</span><span>All Cooks</span><span>Recipes</span></div>
+  <div class="hero" id="r1"><div class="ph" style="background-image:url(P/lamb-chops-herb-crust.jpg)"></div><div class="rk">01 · SIGNATURE DISH</div><div class="t">Lamb Chops</div><div class="score" data-v="9.7">9.7</div></div>
+  <div class="row" id="r2" style="top:790px"><span class="n">02</span><span class="ph" style="background-image:url(P/braised-short-rib.jpg)"></span><span class="t"><small>Signature Dish</small>Braised Short Rib</span><span class="score" data-v="9.6">9.6</span></div>
+  <div class="row" id="r3" style="top:940px"><span class="n">03</span><span class="ph" style="background-image:url(P/honey-chili-duck.png)"></span><span class="t"><small>Signature Dish</small>Honey-Chili Duck</span><span class="score" data-v="9.4">9.4</span></div>
+ </div>
+</div>
+<div class="end" id="end"><img src="W" alt=""><div class="big" id="endline">Cook it. Rank it. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · staygrubby.com</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+document.body.innerHTML = document.body.innerHTML.replaceAll('url(P/', 'url(../../real-cooking/photos/').replaceAll('src="W"', 'src="../../brand/wordmark-red.png"');
+splitWords($('#hook'));
+window.DURATION = 20.5; const STRETCH = 1.45;
+const S = 60, T = 420;                     // screen origin on the stage
+const cards = $$('.pair');
+window.render = T => { const t = T / STRETCH;
+  words('#hook', t, .15, .16);
+  css('#hook', { opacity: 1 - prog(t, 1.7, 2.0), transform: `translateY(${-200 * eio(prog(t, 1.7, 2.1))}px)` });
+  // screen slides up
+  const up = eo(prog(t, 1.8, 2.5)), down = eio(prog(t, 10.6, 11.1));
+  css('#screen', { transform: `translateY(${(1 - up) * 1500 + down * 1700}px)` });
+  // labels
+  [['#lab1', 2.3, 6.2], ['#lab2', 6.4, 8.3], ['#lab3', 8.5, 10.6]].forEach(([s, a, b]) =>
+    css(s, { opacity: Math.min(prog(t, a, a + .3), 1 - prog(t, b - .25, b)), transform: `translateY(${30 * (1 - eo(prog(t, a, a + .3)))}px)` }));
+  // pairs: in at, tap at, winner index
+  const plan = [[2.4, 3.4, 0], [4.4, 5.3, 0], [6.3, 7.4, 2]];
+  plan.forEach(([inn, tap, win], i) => {
+    const out = i < 2 ? plan[i + 1][0] : 8.4, x = (1 - eo(prog(t, inn, inn + .45))) * 1000 - eio(prog(t, out - .1, out + .35)) * 1000;
+    css(cards[i], { transform: `translateX(${x}px)`, opacity: t < inn - .05 ? 0 : 1 });
+    const [ca, cb] = cards[i].querySelectorAll('.card');
+    [ca, cb].forEach((c, k) => {
+      const chosen = win === 2 || win === k, d = t - tap;
+      const pulse = d > 0 && d < .35 ? Math.sin(d / .35 * Math.PI) : 0;
+      css(c, { transform: `scale(${chosen ? 1 + .06 * pulse : 1 - .06 * clamp(d / .3)})`, opacity: chosen || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+      css(c.querySelector('.ph'), { outlineWidth: (chosen && d > 0 ? 10 : 0) + 'px' });
+      const tk = c.querySelector('.tick'); if (chosen) pop(tk, t, tap + .05, .3); else css(tk, { opacity: 0 });
+    });
+  });
+  const td = t - 7.4; css('#tough', { background: td > 0 && td < .8 ? 'rgb(241 6 7 / .9)' : 'transparent', color: td > 0 && td < .8 ? '#fff' : '' });
+  // finger: left card (310, 990), Too Tough (540, 1420)
+  finger(t, [[2.9, 700, 1650], [3.3, 310, 990], [3.9, 330, 1100], [4.9, 360, 1200], [5.2, 310, 990], [5.8, 380, 1200], [7.0, 520, 1480], [7.35, 540, 1420], [7.9, 600, 1600]], [3.4, 5.3, 7.4]);
+  // list phase
+  const lp = prog(t, 8.3, 8.7);
+  css('#cmp', { opacity: 1 - lp }); css('#list', { opacity: lp });
+  [['#r1', 8.7], ['#r2', 9.1], ['#r3', 9.4]].forEach(([s, a]) => {
+    const k = eo(prog(t, a, a + .45)); css(s, { opacity: k, transform: `translateY(${80 * (1 - k)}px)` });
+    const sc = $(s + ' .score'), v = +sc.dataset.v; sc.textContent = (v * eo(prog(t, a, a + .9))).toFixed(1);
+  });
+  // end card
+  const e = prog(t, 10.7, 11.1); css('#end', { opacity: e });
+  css('#end img', { transform: `scale(${lerp(.8, 1, back(prog(t, 10.9, 11.4)))})` });
+  css('#endline', { opacity: prog(t, 11.1, 11.5), transform: `translateY(${40 * (1 - eo(prog(t, 11.1, 11.5)))}px)` });
+};
+render(0);
+</script></body></html>

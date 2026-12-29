@@ -49,3 +49,11 @@ Guy asked for music and sound plus a short explanation of the feature. `animate/
 ## Safe areas for Stories, Reels and TikTok
 
 Keep text and taps between y 250 and about 1440 of the 1080×1920 frame, with nothing important in the right-hand 140 px below y 1000. That is where TikTok's buttons and caption go, and TikTok covers the most of the three. New scenes use the shorter `.screen.safe` panel (top 380, height 1040). R01 and R04 were made before this rule. Their bottom bar is a little low for TikTok but fine for Instagram.
+
+## Ranking wording and voice takes (owner steer, December 29, 2026)
+
+- Guy: a ranking pick is about **which one tasted better to you**, not which you'd cook again. Marketing scripts, on-screen text and captions say "tasted better"; the app's own comparison screen still says "Which would you cook again?" (`ComparisonView.swift`, and the sign-in teaser in `AuthenticationGateView.swift`). Changing the app is Guy's call and was not done. Feed 02 (in the bank, not scheduled) is a real screenshot of that screen.
+- R01 was re-rendered with "Which tasted better?" and its Buffer post (Dec 31) now uses the new video and caption.
+- Core message from here on (Guy): make it with your friends, make what your friend made, see how it ranks for each person, share Recipes.
+- What a tag really does (checked in the repo): the tagged Sous Chef gets a Ticket, taps Rank It, and gets the cook filled in (everything but Private Notes) as their own independent cook in their own Grub Rank. Nothing in the app shows the tagger the other person's rank unless that person posts their cook, in which case their post on The Pass shows their score (or a lock if their scores aren't unlocked yet). So no Reel says you can "see where it lands for them" by itself.
+- Voice: feature lines 1–10 in `animate/voice-lines.json` were rewritten as short explainers. Takes: Kokoro (Apache-2.0) and Chatterbox by Resemble AI (MIT, run locally, model from Hugging Face; its built-in audio watermarker isn't available here, so takes have none). Scripts in `animate/voice-takes/`.

@@ -10,7 +10,7 @@ Cook it. Rank it. That’s the whole idea. My Kitchen keeps your Signature Dishe
 ## feed-02.png  ·  short
 On the card: Rank it in a tap. #stayGRUBBY
 
-No stars, no sliders. Which would you cook again? Tap one and your Grub Rank sorts itself out.
+No stars, no sliders. Which one tasted better? Tap it and your Grub Rank sorts itself out.
 
 #stayGRUBBY #homecooking #whatsfordinner #cookathome #foodie #dinnerideas
 
