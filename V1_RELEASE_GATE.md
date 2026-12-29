@@ -45,6 +45,11 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## Make and rank a deleted cook again — December 29, 2026
+
+- [x] Backend `20261229133323_rerank_after_delete` deployed (one nullable column, four private helpers, five function bodies); `rerank-after-delete.test.mjs` (39) and the full backend suite pass. No app, ranking, privacy or access change; works in shipped builds.
+- [ ] Owner iPhone acceptance.
+
 ## View Recipe on tagged cooks; Make My Version opens the form; credits open their post — December 29, 2026
 
 - [x] Backend `20261229030531_credit_opens_post` deployed (one read-only function body); full backend suite passes. No ranking change. Privacy Policy says a Recipe copied from a tag is shared like your other Recipes (effective December 29); bundled-policy test updated.
