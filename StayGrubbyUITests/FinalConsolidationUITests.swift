@@ -120,8 +120,10 @@ final class FinalConsolidationUITests: StayGrubbyUITestCase {
         XCTAssertGreaterThanOrEqual(make.frame.height, 44)
         XCTAssertFalse(app.staticTexts["Cook it your way and rank it in your Grub Rank"].exists, "No explanatory paragraph")
         shot("Post page · Make My Version | View Recipe", app)
-        // The existing remake flow, with credit to the creator.
+        // Straight to the ranking form for this Dish, with no page in between (owner request, December 29, 2026).
+        // The credit is recorded by the claim the form opens with, and shows on the post.
         make.tap()
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Inspired by'")).firstMatch.waitForExistence(timeout: 10))
+        let name = app.textFields["dish-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 10)); XCTAssertEqual(name.value as? String, "Harissa Chicken with Roasted Peppers")
     }
 }
