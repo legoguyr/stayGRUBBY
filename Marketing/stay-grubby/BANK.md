@@ -19,7 +19,7 @@ Made with `python3 Marketing/stay-grubby/reels.py` from `bank.json` (scenes → 
 | C03 | Carousel: Recipe box before and after | Waiting for review |
 | F03–F39 (except the Buffer ten) | Remaining feed posts | Waiting for review |
 
-Mark an item approved, rejected or changed here when the owner answers, so later scheduling only uses approved pieces.
+Captions get the same footer as the Buffer posts when scheduled (bio link, @grubwithguy, at most 5 hashtags). Mark an item approved, rejected or changed here when the owner answers, so later scheduling only uses approved pieces.
 
 ## Scheduling limit
 
