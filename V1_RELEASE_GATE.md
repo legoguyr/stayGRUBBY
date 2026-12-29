@@ -18,9 +18,9 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
-## View Recipe on tagged cooks; Make My Version opens the form — December 29, 2026
+## View Recipe on tagged cooks; Make My Version opens the form; credits open their post — December 29, 2026
 
-- [x] No migration or ranking change. Privacy Policy says a Recipe copied from a tag is shared like your other Recipes (effective December 29); bundled-policy test updated.
+- [x] Backend `20261229030531_credit_opens_post` deployed (one read-only function body); full backend suite passes. No ranking change. Privacy Policy says a Recipe copied from a tag is shared like your other Recipes (effective December 29); bundled-policy test updated.
 - [ ] Mac build, `RecipeIntakeTests`, `SharedCookingTests`, `AccountDeletionTests`, `RecipesLinksUITests`, `SharedSocialUITests`, `PassRedesignUITests`.
 - [ ] Owner iPhone acceptance.
 
