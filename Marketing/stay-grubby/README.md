@@ -1,20 +1,24 @@
 # #stayGRUBBY line campaign
 
-**Status (December 18, 2026):** rendered for owner review. Nothing is posted and no social account was created or changed. Instagram first, then anywhere else.
+**Status (December 29, 2026):** re-rendered with feature lines for owner review. Nothing is posted and no social account was created or changed. Instagram first, then anywhere else.
 
 The brand tag is always exactly **#stayGRUBBY**. Every line is a short phrase or pun that lands on it; the tag itself never changes (no #stay___ swaps). `build.py` refuses to render any other #stay spelling, and the website's `Website/test_site.py` enforces the same rule.
 
 ## The lines
 
-Owner mix: about **40% short lines** and **60% problem-then-answer and Dish lines**. The 30 feed posts are 12 short, 6 problem and 12 Dish lines.
+Owner mix: about **40% short lines** and **60% problem and Dish lines**. Owner steer, December 29, 2026: favour **feature lines** that show what the app does over food suggestions ("functionality over would you like French onion soup if it’s cold out"). The 30 feed posts are 12 short and 18 problem or Dish lines; 17 of them show a feature (`feature: true` in `lines.json`), and only one is a food suggestion.
 
 | Kind | Shape | Examples |
 | --- | --- | --- |
 | Short | A few words, then the tag | Cook it. Rank it. #stayGRUBBY · Lick the spoon. #stayGRUBBY · Garlic. #stayGRUBBY · Wash up later. #stayGRUBBY |
-| Problem | Something happens, #stayGRUBBY is the answer | Fridge empty? Time to #stayGRUBBY · Takeout again? Nah. #stayGRUBBY · Burnt it? Try again. #stayGRUBBY |
-| Dish | Problem, then #stayGRUBBY with a real Dish | Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca. · Cold out? #stayGRUBBY with French onion soup. |
+| Short feature | A few words naming a feature | Your top three: Signature Dishes. #stayGRUBBY · Cook Again. Rank again. #stayGRUBBY · Make My Version. #stayGRUBBY |
+| Feature | Something happens, a feature is the answer | Made it twice? Rank both cooks. #stayGRUBBY · Messy Recipe? Paste it, we’ll format it. #stayGRUBBY · Cooked with a friend? Tag a Sous Chef. #stayGRUBBY |
+| Problem | Something happens, #stayGRUBBY is the answer | Fridge empty? Time to #stayGRUBBY · Takeout again? Nah. #stayGRUBBY |
+| Dish | Problem, then #stayGRUBBY with a real Dish (use sparingly) | Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca. |
 
-Every line comes from the one shared list, [`Marketing/stay-grubby-lines.json`](../stay-grubby-lines.json), which the website also renders from. `build.py` refuses a line that isn't in it, so add new lines there first. The eight Dish lines matched to the owner's photos (braised short rib, herb-crusted lamb chops, butternut squash risotto and others) were added to it with this campaign.
+Problem and feature lines break after the question on the card, so the answer reads as its own beat.
+
+Every line comes from the one shared list, [`Marketing/stay-grubby-lines.json`](../stay-grubby-lines.json), which the website also renders from. Its `feature` list (December 29) holds the lines that show what the app does. `build.py` refuses a line that isn't in it, so add new lines there first. The eight Dish lines matched to the owner's photos (braised short rib, herb-crusted lamb chops, butternut squash risotto and others) were added to it with this campaign.
 
 ## Deliverables (`export/`)
 

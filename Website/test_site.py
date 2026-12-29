@@ -200,7 +200,7 @@ class SiteTests(unittest.TestCase):
         # all drawn from the shared Marketing/stay-grubby-lines.json. No rolling tickers (owner removed them).
         lines = json.loads((home.ROOT / "Marketing/stay-grubby-lines.json").read_text())
         self.assertEqual(lines["tag"], "#stayGRUBBY")
-        for line in lines["short"] + lines["problem"] + [d["lead"] + d["dish"] for d in lines["dish"]]:
+        for line in lines["short"] + lines["problem"] + lines["feature"] + [d["lead"] + d["dish"] for d in lines["dish"]]:
             self.assertNotIn("#", line)
         html = (self.output / "index.html").read_text()
         css = (self.output / "assets/site.css").read_text()
@@ -211,7 +211,7 @@ class SiteTests(unittest.TestCase):
             if dish:
                 self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
             else:
-                self.assertIn(lead, lines["short"] + lines["problem"])
+                self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
         self.assertIn('<span class="stay">Don’t know what’s for dinner? How about <b class="brand-tag">#stayGRUBBY</b> with linguine puttanesca.</span>', html)
         self.assertIn('<span class="stay">Fridge empty? Time to <b class="brand-tag">#stayGRUBBY</b></span>', html)
         # The brand never changes: no #stay___ variant on any page.
