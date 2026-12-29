@@ -7,6 +7,8 @@ import SwiftUI
 /// and VoiceOver and Voice Control use that item ("Create"); this circle is the look and the touch target.
 struct SGPlusButton: View {
     let action: () -> Void
+    /// The keyboard covers the bar but is translucent, so the red would glow through it.
+    @State private var keyboardShown = false
 
     var body: some View {
         Button(action: action) {
@@ -20,6 +22,9 @@ struct SGPlusButton: View {
         }
         .buttonStyle(SGPlusButtonStyle())
         .accessibilityHidden(true)
+        .opacity(keyboardShown ? 0 : 1)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardShown = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardShown = false }
     }
 
     /// Before iOS 26 the bar is a flat strip and + covers the last of its four equal places. From iOS 26 the pages

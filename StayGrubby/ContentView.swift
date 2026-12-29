@@ -32,7 +32,7 @@ struct ContentView: View {
 
     }
 
-    /// The pages, then +. From iOS 26 the bar sets its search place apart on the right, which is where + goes.
+    /// The pages, then +. From iOS 26 the bar sets one place apart on the right, which is where + goes.
     /// + is a button, not a page: `tab` never selects it. `sgPlusButton` draws the red circle over its place.
     @ViewBuilder private var tabs: some View {
         if #available(iOS 26.0, *) {
@@ -40,7 +40,7 @@ struct ContentView: View {
                 Tab(value: StayGrubbyTab.feed) { pass } label: { label(.feed) }
                 Tab(value: StayGrubbyTab.rankings) { grubRank } label: { label(.rankings) }
                 Tab(value: StayGrubbyTab.profile) { kitchen } label: { label(.profile) }.badge(activity.unread)
-                Tab(value: StayGrubbyTab.create, role: .search) { createPlace } label: { label(.create) }
+                Tab(value: StayGrubbyTab.create, role: Self.createRole) { createPlace } label: { label(.create) }
             }
         } else {
             TabView(selection: tab) {
@@ -50,6 +50,10 @@ struct ContentView: View {
                 createPlace.tabItem { label(.create) }.tag(StayGrubbyTab.create)
             }
         }
+    }
+    /// iOS 26 sets the search place apart. iOS 27 keeps a plain search place among the pages and sets the prominent one apart.
+    @available(iOS 26.0, *) private static var createRole: TabRole {
+        if #available(iOS 27.0, *) { .prominent } else { .search }
     }
     private var pass: some View {
         NavigationStack { SocialFeedView(isSelected: selection == .feed).modifier(SGPrimaryTabChrome()) }
