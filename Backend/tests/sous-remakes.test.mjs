@@ -25,7 +25,7 @@ try {
  await fromRecipe(0,creator.attempts[1]);    // The creator's own cook never counts.
  await origin(3,blocked.attempts[0]);        // Excluded while a block exists.
  await db.query('insert into staygrubby.social_blocks(blocker_id,blocked_id) values($1,$2)',[users[3].id,users[0].id]);
- const fingerprint=async()=>(await db.query("select md5(coalesce(string_agg(t::text,',' order by t::text),'')) h from (select * from staygrubby.cooking_origins union all select null,account_id,'r',null,null,null,item_id,attempt_id,created_at,completed_at from staygrubby.recipe_cooks) t")).rows[0].h;
+ const fingerprint=async()=>(await db.query("select md5(coalesce(string_agg(t::text,',' order by t::text),'')) h from (select * from staygrubby.cooking_origins union all select null,account_id,'r',null,null,null,item_id,attempt_id,created_at,completed_at,null from staygrubby.recipe_cooks) t")).rows[0].h;
  const before=await fingerprint();
 
  await actor(0);
