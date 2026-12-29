@@ -1,4 +1,5 @@
 import Foundation
+import Supabase
 import Testing
 @testable import StayGrubby
 
