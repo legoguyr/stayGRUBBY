@@ -11,6 +11,7 @@ import html
 import json
 import os
 import re
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -104,12 +105,27 @@ def screenshot(*names):
     return next((f for n in names if n for ext in ("png", "jpg", "jpeg") for f in [SCREENS / f"{n}.{ext}"] if f.is_file()), None)
 
 
+def is_full(shot):
+    """A whole portrait iPhone screen (goes in a phone frame) vs. a cropped piece of one (shown as a cut-out).
+    Reads the PNG/JPEG header so no imaging library is needed."""
+    data = shot.read_bytes()
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        w, h = struct.unpack(">II", data[16:24])
+    else:
+        i = 2
+        while data[i] == 0xFF and data[i + 1] not in (0xC0, 0xC2):
+            i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+        h, w = struct.unpack(">HH", data[i + 5:i + 9])
+    return h / w > 2.05
+
+
 def app_card(p, fmt):
     """The line on top, then the app: a real screenshot from screens/<visual>.png in a phone when the owner has supplied
     one, otherwise an app-style visual from his own kitchen (visuals.py) with its source."""
     shot = screenshot(p["visual"])
-    art = (f'<figure class="phone-shot"><img src="{shot.as_uri()}" alt=""></figure>' if shot else
-           f'{visuals.VISUALS[p["visual"]]()}<p class="src">{esc(visuals.source())}</p>')
+    cls = "phone-shot" if shot and is_full(shot) else "cut-shot"
+    art = (f'<figure class="{cls}"><img src="{shot.as_uri()}" alt=""></figure>' if shot else
+           f'{visuals.VISUALS[p["visual"]]()}<p class="src">{esc(visuals.source(p["visual"]))}</p>')
     return (f'<main class="c {fmt} appost {p["style"]}">{line(p)}<div class="stage">{art}</div>'
             f'<div class="foot2">{mark(p["style"])}<span class="url">staygrubby.com</span></div></main>')
 
@@ -119,7 +135,7 @@ def store_frame(p):
     in_bank(p)
     shot = screenshot(p["screen"], p.get("visual"))
     if shot:
-        screen = f'<img src="{shot.as_uri()}" alt="">'
+        screen = f'<img src="{shot.as_uri()}" alt=""{"" if is_full(shot) else " class=cut"}>'
     else:
         art = visuals.VISUALS[p["visual"]]() if p.get("visual") else CARDS[p["card"]]()
         screen = (f'<div class="ill">{art}</div>'
