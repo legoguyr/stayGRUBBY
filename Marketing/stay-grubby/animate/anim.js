@@ -48,3 +48,15 @@ function rise(el, t, a, d = .45, dy = 60) { const k = eo(prog(t, a, a + d)); css
 function count(el, t, a, b, digits = 1) { if (typeof el === 'string') el = $(el); el.textContent = (+el.dataset.v * eo(prog(t, a, b))).toFixed(digits); }
 // Tap feedback: a quick press-in scale for an element at time tap.
 function press(el, t, tap) { const d = t - tap; css(el, { transform: `scale(${d > 0 && d < .18 ? .93 : 1})` }); }
+// ---- Quick ads: the same page plays one stretch (?from=&to=) and ends on a short end card (?line=, ?url=). ----
+function adWrap() {
+  const q = new URLSearchParams(location.search); if (!q.get('from')) return;
+  const f = +q.get('from'), to = +q.get('to'), len = to - f, orig = window.render;
+  if (q.get('line')) { $('#endline').innerHTML = q.get('line') + ' <span class="tag">#stayGRUBBY</span>'; css('#endline', { fontSize: '100px' }); }
+  if (q.get('url') !== null) $('#end .url').textContent = q.get('url');
+  window.DURATION = len + 1.8;
+  window.render = T => {
+    if (T < len) { orig(f + T); css('#end', { opacity: 0 }); return; }
+    orig(to); endCard(T, len); css('#finger', { opacity: 0 }); css('#ripple', { opacity: 0 });
+  };
+}

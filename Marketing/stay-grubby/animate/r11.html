@@ -1,0 +1,124 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R11 Make My Version, the full cycle (owner steer, December 29, 2026: cook what your friend made, see how it ranks for each
+   person; R10 is the model). Seen from a Sous Chef's side ("You"), so only the owner's name and photos appear.
+   Flow as the app has it: The Pass post (Make My Version · View Recipe) → the ranking form opens straight away, filled in
+   from the post (Dish name, the Recipe, "Inspired by" credit; Private Notes stay empty) → "How was it?" → comparisons →
+   Ranking Result → Post to The Pass → both posts on The Pass, each with its own score, the new one crediting the owner. */
+.form .slot { top: 130px; height: 300px; } .form .slot .ph { background-position: 30% 60%; background-size: 140%; }
+#mine .pic { background-position: 30% 60%; background-size: 140%; }
+#pPost .post .pic { height: 260px; } #pPost .post .credit { font-size: 30px; padding-top: 4px; }
+.ring { box-shadow: 0 0 0 5px rgb(241 6 7 / .9); }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Friend’s Dish looks good?</div>
+<div class="label" id="L1">Your Sous Chef posted this.</div>
+<div class="label" id="L2">It’s all filled in for you.</div>
+<div class="label" id="L3">How was yours?</div>
+<div class="label" id="L4">Which tastes better to you?</div>
+<div class="label" id="L5">Your own score.</div>
+<div class="label" id="L6">Same Dish. Two scores.</div>
+<div class="label" id="L7">They get the credit.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pPass" style="opacity:1">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed0">
+   <div class="post" style="top:0">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b><small>Honey Glazed Duck</small></span><span class="time">2h</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+    <div class="meta"><span>Honey Glazed Duck</span><span class="pill gold">8.6</span></div>
+    <div class="acts"><span class="btn red" id="mmv">Make My Version</span><span class="btn">View Recipe</span></div>
+    <div class="soc"><span>🙌 4</span><span>💬 0</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="pane form" id="pForm">
+  <div class="top"><span class="cancel">Cancel</span>Make My Version</div>
+  <div class="slot" id="slot">＋ Add Photo<div class="ph" id="myph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div></div>
+  <div class="chip" id="chip" style="top:450px">Inspired by @grubwithguy</div>
+  <div class="sec" style="top:530px">NAME</div>
+  <div class="fld" style="top:565px" id="nm">Honey Glazed Duck</div>
+  <div class="sec" style="top:680px">RECIPE</div>
+  <div class="fld" style="top:715px" id="rc">@grubwithguy’s Recipe</div>
+  <div class="cont btn red" id="cont">Continue</div>
+ </div>
+ <div class="pane how" id="pHow">
+  <div class="nm">Honey Glazed Duck</div><h2>How was it?</h2>
+  <div class="opts"><span class="btn">Loved it</span><span class="btn" id="liked">Liked it</span><span class="btn">It was fine</span><span class="btn">Didn’t like it</span></div>
+  <div class="foot">Just a starting point. Your comparisons decide the score.</div>
+ </div>
+ <div class="pane" id="pCmp">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg);background-position:30% 60%;background-size:140%"></div><div class="n2">Honey Glazed Duck</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/shakshuka.jpg)"></div><div class="n2">Shakshuka</div></div></div>
+  <div class="pair" id="q1"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg);background-position:30% 60%;background-size:140%"></div><div class="n2">Honey Glazed Duck</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><div class="n2">Tandoori Chicken</div></div></div>
+  <div class="cbar"><span><i>↶</i>Undo</span><span><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="pane res" id="pRes">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Honey Glazed Duck</div><div class="score"><span id="sc" data-v="8.9">8.9</span><small> / 10</small></div><div class="rank">#4 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red" id="post">Post to The Pass</span><span class="btn">Share</span><span class="btn">Done</span></div>
+ </div>
+ <div class="pane" id="pPost">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed1">
+   <div class="post" style="top:0" id="mine">
+    <div class="who"><span class="avatar you">Y</span><span><b>You</b><small>Honey Glazed Duck</small></span><span class="time">now</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+    <div class="meta"><span>Honey Glazed Duck</span><span class="pill gold" id="pill1">8.9</span></div>
+    <div class="credit" id="cred">Inspired by @grubwithguy</div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+    <div class="soc"><span>🙌 <b id="hands">0</b></span><span>💬 0</span></div>
+   </div>
+   <div class="post" style="top:700px">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b><small>Honey Glazed Duck</small></span><span class="time">2h</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+    <div class="meta"><span>Honey Glazed Duck</span><span class="pill gold" id="pill2">8.6</span></div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+   </div>
+  </div>
+  <div class="toast" id="toast" style="z-index:5">Posted to The Pass</div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Cook what your friends cook. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 24.6;
+const PANES = [['#pPass', 0, 5.0], ['#pForm', 5.0, 8.4], ['#pHow', 8.4, 9.9], ['#pCmp', 9.9, 13.7], ['#pRes', 13.7, 16.6], ['#pPost', 16.6, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 21.0);
+  labels(t, [['#L1', 2.3, 5.0], ['#L2', 5.1, 8.4], ['#L3', 8.5, 9.9], ['#L4', 10.0, 13.7], ['#L5', 13.8, 16.6], ['#L6', 16.7, 19.0], ['#L7', 19.1, 21.0]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t < 4.8 || t > 16.6 ? 1 : 0 });
+  css('#feed0', { transform: `translateY(${lerp(500, 0, eo(prog(t, 2.2, 3.1)))}px)` });
+  press($('#mmv'), t, 4.4);
+  // the form arrives filled in from the post; only the photo is yours to add
+  pop($('#chip'), t, 5.4, .4); [['#nm', 5.3], ['#rc', 5.5]].forEach(([s, a]) => css(s, { boxShadow: t > a && t < a + .7 ? 'inset 0 0 0 4px rgb(241 6 7 / .7)' : 'none' }));
+  press($('#slot'), t, 6.4); css('#myph', { opacity: eo(prog(t, 6.5, 6.8)), transform: `scale(${lerp(1.15, 1, eo(prog(t, 6.5, 7.0)))})` });
+  press($('#cont'), t, 8.0);
+  press($('#liked'), t, 9.5); css('#liked', { background: t > 9.5 ? 'var(--red)' : '', color: t > 9.5 ? '#fff' : '' });
+  // two picks: yours beats your Shakshuka, your Tandoori Chicken beats it
+  [[10.0, 10.9, 0, 11.8], [11.8, 12.9, 1, 13.8]].forEach(([inn, tap, win, out], i) => {
+    const q = $('#q' + i);
+    css(q, { transform: `translateX(${(1 - eo(prog(t, inn, inn + .35))) * 1000 - eio(prog(t, out - .1, out + .3)) * 1000}px)`, opacity: t < inn - .05 ? 0 : 1 });
+    q.querySelectorAll('.card').forEach((c, k) => { const d = t - tap, ch = win === k;
+      css(c, { transform: `scale(${ch && d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})`, opacity: ch || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+      css(c.querySelector('.ph'), { outlineWidth: (ch && d > 0 ? 10 : 0) + 'px' }); });
+  });
+  count('#sc', t, 14.0, 15.0); css('.res .rank', { opacity: prog(t, 15.0, 15.3) });
+  press($('#post'), t, 16.2);
+  // The Pass: your post on top, then scroll to show the original below it, each with its own score
+  const tt = prog(t, 16.8, 17.1), to = prog(t, 17.9, 18.1); css('#toast', { opacity: tt * (1 - to), transform: `translateX(-50%) translateY(${-40 * (1 - eo(tt))}px)` });
+  css('#feed1', { transform: `translateY(${-380 * eio(prog(t, 17.5, 18.5))}px)` });
+  const ring = t > 18.6 && t < 19.9; $('#pill1').classList.toggle('ring', ring); $('#pill2').classList.toggle('ring', ring);
+  css('#cred', { color: t > 19.2 ? '#ff8a80' : '' }); pop($('#cred'), t, 19.2, .4);
+  $('#hands').textContent = t > 20.3 ? 3 : t > 20.0 ? 2 : t > 19.7 ? 1 : 0; { const d = (t - 19.7) % .3; css('#hands', { display: 'inline-block', transform: `scale(${t > 19.7 && t < 20.6 && d < .2 ? 1.35 : 1})` }); }
+  // finger: Make My Version (328, 1154), photo (540, 660), Continue (540, 1330), Liked it (540, 887), duck (300, 850), Tandoori (780, 850), Post to The Pass (540, 1178)
+  finger(t, [[3.4, 700, 1500], [4.35, 329, 1165], [4.9, 420, 1250], [6.35, 540, 660], [7.0, 600, 900], [7.95, 540, 1330], [8.6, 560, 1200],
+    [9.45, 540, 887], [10.0, 420, 1000], [10.85, 300, 850], [11.9, 540, 1000], [12.85, 780, 850], [13.6, 700, 1100], [16.15, 540, 1178], [16.7, 600, 1350]], [4.4, 6.4, 8.0, 9.5, 10.9, 12.9, 16.2]);
+  endCard(t, 21.2);
+};
+adWrap();
+render(0);
+</script></body></html>

@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R12 Tag a Sous Chef, the full cycle (owner steer, December 29, 2026: make it with your friends, see how it ranks for each
+   person; R10 is the model). Seen from the tagged Sous Chef's side ("You"), so only the owner's name and photos appear.
+   Flow as the app has it: a Ticket "@grubwithguy tagged you in Braised Short Rib" with Rank It → the ranking form, filled
+   in from the cook (photo if posted, Dish name, Recipe) with Private Notes empty → "How was it?" → comparisons → Ranking
+   Result → Done → the cook lands in YOUR Grub Rank. Honest limit: it is your own cook and score; the tagger sees it only
+   if you post it. */
+.tix .hd { font-size: 46px; }
+.tick { top: 140px; align-items: flex-start; } .tick .acts2 { display: flex; gap: 16px; align-items: center; } .tick .lnk { color: var(--muted); font-size: 26px; margin-top: 14px; }
+.tick.old { top: 420px; opacity: .55; }
+.rk .slot { top: 130px; height: 300px; }
+.rk .slot .ph { opacity: 1; }
+.notes { position: absolute; left: 40px; right: 40px; top: 765px; border-radius: 24px; background: #232323; padding: 22px 26px; font-size: 32px; color: #6d6d72; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Cooked with a friend?</div>
+<div class="label" id="L1">Tagged? You get a Ticket.</div>
+<div class="label" id="L2">Rank It. It’s all filled in.</div>
+<div class="label" id="L3">How was it for you?</div>
+<div class="label" id="L4">Which tastes better to you?</div>
+<div class="label" id="L5">Your own score.</div>
+<div class="label" id="L6">Straight into your Grub Rank.</div>
+<div class="label" id="L7">Same meal. Your own taste.</div>
+<div class="screen safe" id="screen">
+ <div class="pane tix" id="pTix" style="opacity:1">
+  <div class="hd">Tickets 🎟️</div>
+  <div class="tick" id="tk"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div>
+   <div><b>@grubwithguy</b> tagged you in Braised Short Rib<small>New Ticket · 1h</small>
+   <div class="acts2"><span class="btn red" id="rankit">Rank It</span><span class="lnk">Decline Tag</span></div></div></div>
+  <div class="tick old"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div><b>@grubwithguy</b> gave your Honey Glazed Duck Hands 🙌<small>2d</small></div></div>
+ </div>
+ <div class="pane form rk" id="pForm">
+  <div class="top"><span class="cancel">Cancel</span>Rank a Dish</div>
+  <div class="slot"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div></div>
+  <div class="sec" style="top:460px">NAME</div>
+  <div class="fld" style="top:495px" id="nm">Braised Short Rib</div>
+  <div class="sec" style="top:610px">RECIPE</div>
+  <div class="fld" style="top:645px" id="rc">@grubwithguy’s Recipe</div>
+  <div class="sec" style="top:755px;display:none">NOTES</div>
+  <div class="notes" id="notes">Private Notes · for your kitchen only</div>
+  <div class="cont btn red" id="cont">Continue</div>
+ </div>
+ <div class="pane how" id="pHow">
+  <div class="nm">Braised Short Rib</div><h2>How was it?</h2>
+  <div class="opts"><span class="btn" id="loved">Loved it</span><span class="btn">Liked it</span><span class="btn">It was fine</span><span class="btn">Didn’t like it</span></div>
+  <div class="foot">Just a starting point. Your comparisons decide the score.</div>
+ </div>
+ <div class="pane" id="pCmp">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div class="n2">Braised Short Rib</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/kale-radiatori.jpg)"></div><div class="n2">Kale Radiatori</div></div></div>
+  <div class="pair" id="q1"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div class="n2">Braised Short Rib</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><div class="n2">Tandoori Chicken</div></div></div>
+  <div class="cbar"><span><i>↶</i>Undo</span><span><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="pane res" id="pRes">
+  <div class="ok">✓</div><div class="kick2">SIGNATURE DISH</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Braised Short Rib</div><div class="score"><span id="sc" data-v="9.2">9.2</span><small> / 10</small></div><div class="rank">#1 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red">Post to The Pass</span><span class="btn">Share</span><span class="btn" id="done">Done</span></div>
+ </div>
+ <div class="pane" id="pRank">
+  <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank</div>
+  <div class="rows">
+   <div class="row" id="g1" style="top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t"><small>Signature Dish</small>Braised Short Rib<em>Cooked with @grubwithguy</em></span><span class="gold">9.2</span></div>
+   <div class="row" id="g2" style="top:0"><span class="n" id="g2n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></span><span class="t"><small>Signature Dish</small>Tandoori Chicken</span><span class="gold">9.0</span></div>
+   <div class="row" id="g3" style="top:150px"><span class="n" id="g3n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></span><span class="t"><small>Signature Dish</small>Honey Glazed Duck</span><span class="gold">8.9</span></div>
+   <div class="row" id="g4" style="top:300px"><span class="n" id="g4n">03</span><span class="ph" style="background-image:url(../../real-cooking/photos/kale-radiatori.jpg)"></span><span class="t"><small id="g4s">Signature Dish</small>Kale Radiatori</span><span class="gold">8.4</span></div>
+   <div class="row" id="g5" style="top:450px"><span class="n" id="g5n">04</span><span class="ph" style="background-image:url(../../real-cooking/photos/shakshuka.jpg)"></span><span class="t">Shakshuka</span><span class="gold">8.1</span></div>
+  </div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span id="tPass" class="on">The Pass</span><span id="tRank">Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Cooked together? Rank it together. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 24.6;
+const PANES = [['#pTix', 0, 5.0], ['#pForm', 5.0, 8.4], ['#pHow', 8.4, 9.9], ['#pCmp', 9.9, 13.7], ['#pRes', 13.7, 16.6], ['#pRank', 16.6, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 21.0);
+  labels(t, [['#L1', 2.3, 5.0], ['#L2', 5.1, 8.4], ['#L3', 8.5, 9.9], ['#L4', 10.0, 13.7], ['#L5', 13.8, 16.6], ['#L6', 16.7, 19.0], ['#L7', 19.1, 21.0]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t > 16.6 ? 1 : 0 });
+  $('#tPass').classList.toggle('on', false); $('#tRank').classList.toggle('on', true);
+  // the new Ticket drops in
+  css('#tk', { transform: `translateY(${-260 * (1 - back(prog(t, 2.6, 3.1)))}px)`, opacity: prog(t, 2.6, 2.8) });
+  press($('#rankit'), t, 4.4);
+  // the form arrives filled in from the cook; Private Notes stay empty
+  [['#nm', 5.4], ['#rc', 5.7], ['#notes', 6.4]].forEach(([s, a]) => css(s, { boxShadow: t > a && t < a + .8 ? 'inset 0 0 0 4px rgb(241 6 7 / .7)' : 'none' }));
+  press($('#cont'), t, 8.0);
+  press($('#loved'), t, 9.5); css('#loved', { background: t > 9.5 ? 'var(--red)' : '', color: t > 9.5 ? '#fff' : '' });
+  [[10.0, 10.9, 0, 11.8], [11.8, 12.9, 0, 13.8]].forEach(([inn, tap, win, out], i) => {
+    const q = $('#q' + i);
+    css(q, { transform: `translateX(${(1 - eo(prog(t, inn, inn + .35))) * 1000 - eio(prog(t, out - .1, out + .3)) * 1000}px)`, opacity: t < inn - .05 ? 0 : 1 });
+    q.querySelectorAll('.card').forEach((c, k) => { const d = t - tap, ch = win === k;
+      css(c, { transform: `scale(${ch && d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})`, opacity: ch || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+      css(c.querySelector('.ph'), { outlineWidth: (ch && d > 0 ? 10 : 0) + 'px' }); });
+  });
+  count('#sc', t, 14.0, 15.0); css('.res .rank', { opacity: prog(t, 15.0, 15.3) });
+  press($('#done'), t, 16.2);
+  // your Grub Rank: the Short Rib slides in at #1, the rest move down one
+  const sl = eo(prog(t, 17.1, 17.8));
+  css('#g1', { opacity: sl, transform: `translateX(${(1 - sl) * 900}px)`, boxShadow: t > 17.8 && t < 19.6 ? 'inset 0 0 0 5px rgb(241 6 7 / .8)' : 'none' });
+  css('#g2', { top: lerp(0, 150, sl) + 'px' }); css('#g3', { top: lerp(150, 300, sl) + 'px' }); css('#g4', { top: lerp(300, 450, sl) + 'px' }); css('#g5', { top: lerp(450, 600, sl) + 'px' });
+  $('#g2n').textContent = sl > .5 ? '02' : '01'; $('#g3n').textContent = sl > .5 ? '03' : '02'; $('#g4n').textContent = sl > .5 ? '04' : '03'; $('#g5n').textContent = sl > .5 ? '05' : '04';
+  css('#g4s', { display: sl > .5 ? 'none' : 'block' });
+  finger(t, [[3.4, 700, 1500], [4.35, 353, 672], [4.9, 520, 1100], [7.95, 540, 1330], [8.6, 560, 1200], [9.45, 540, 755], [10.0, 420, 1000], [10.85, 300, 850], [11.9, 420, 1000], [12.85, 300, 850], [13.6, 600, 1100], [16.15, 540, 1354], [16.7, 600, 1500]], [4.4, 8.0, 9.5, 10.9, 12.9, 16.2]);
+  endCard(t, 21.2);
+};
+adWrap();
+render(0);
+</script></body></html>
