@@ -36,6 +36,15 @@ import Testing
         let older = try JSONDecoder().decode(SocialProvenance.self, from: Data(#"{"kind":"recreated"}"#.utf8))
         #expect(older.original == nil && older.creator == nil)
     }
+    /// Each credit opens its own post; an older server names no post, so the Kitchen opens instead.
+    @Test func remakeCreditsCarryTheirPosts() throws {
+        let post = UUID(), person = UUID()
+        let json = { (extra: String) in Data(#"{"kind":"recreated","creator":{"id":"\#(person)","displayName":"Sam","username":"sam","relationship":"friends"\#(extra)}}"#.utf8) }
+        let linked = try JSONDecoder().decode(SocialProvenance.self, from: json(#","postID":"\#(post)""#))
+        #expect(SocialPostPresentation.remakeCredits(linked).map(\.postID) == [post])
+        let older = try JSONDecoder().decode(SocialProvenance.self, from: json(""))
+        #expect(SocialPostPresentation.remakeCredits(older).map(\.postID) == [nil])
+    }
     @Test func recipesCreditTheOriginalCreatorOnly() {
         var content = RecipeContent(title: "Soup")
         #expect(RecipeCookSnapshot(id: UUID(), creatorName: "Sam", snapshot: content, revision: 1).credit == "Sam")

@@ -64,7 +64,7 @@ struct CookedWithSelection: View {
                     Text(inRecipe ? "Tag up to eight Sous Chefs in this Recipe. New tags are sent when you save." : editing ? "Add or remove up to eight Sous Chefs. New invitations are sent when you save." : "Invite up to eight Sous Chefs after ranking. They choose whether to add their own cook.")
                         .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                     DisclosureGroup(inRecipe ? "What tags share" : "What invitations share") {
-                        Text(inRecipe ? "They get a Ticket that opens this Recipe and can rank it with the Recipe filled in, keeping its credit. Anyone who can open the Recipe sees the people they already know in it. Your cooks, scores and Private Notes are never shared." : "The people you tag can rank this cook with your details filled in: Dish and Cook Name, description, date, course, cuisine, diet, allergens, tags and source. They also get your Recipe if you share it with them, and your photo if you post this cook. Private Notes are never shared. Tagging does not post to The Pass.")
+                        Text(inRecipe ? "They get a Ticket that opens this Recipe and can rank it with the Recipe filled in, keeping its credit. Anyone who can open the Recipe sees the people they already know in it. Your cooks, scores and Private Notes are never shared." : "The people you tag can rank this cook with your details filled in: Dish and Cook Name, description, date, course, cuisine, diet, allergens, tags and source. They also get your photo if you post this cook, and their own copy of its Recipe if you share it; the copy keeps the creator’s credit and can show on their post. Private Notes are never shared. Tagging does not post to The Pass.")
                             .font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary)
                     }
                 }
@@ -88,31 +88,22 @@ struct CookedWithSelection: View {
     }
 }
 
+/// A tag's own page: for the tagger, who was tagged; for the person tagged, Rank It when the cook isn't posted.
 struct SharedCookingEntryView: View {
-    var eventID: UUID? = nil
-    var postID: UUID? = nil
+    let eventID: UUID
     @Environment(\.socialRequest) private var request
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
-    @Environment(\.sharedCooking) private var sharedCooking
     @State private var event: SharedCookingEvent?
-    @State private var post: SocialPost?
-    @State private var claim: SocialCookingClaim?
-    @State private var list: RankingList?
-    @State private var existing: CookingAttempt?
     @State private var busy = false
     @State private var failed = false
     @State private var declined = false
-    @State private var completed = false
     @State private var generation = UUID()
     @State private var ranking = TaggedRankingModel()
     @State private var ranked = false
     @State private var shownPerson: SocialPerson?
-    @ScaledMetric(relativeTo: .body) private var stepIconWidth: CGFloat = 28
     var body: some View {
         Group {
-            // Make My Version from a post: the same editorial page language as the post itself (owner
-            // acceptance, November 29, 2026), and the same parts as every Dish page (December 26, 2026).
             if failed {
                 FoodPage {
                     SGContentState(title: "Cooking activity unavailable", symbol: "wifi.exclamationmark", message: "Your access may have changed or the connection was interrupted.") {
@@ -121,59 +112,19 @@ struct SharedCookingEntryView: View {
                 }
             } else if declined {
                 FoodPage { SGContentState(title: "Tag declined", symbol: "person.2.slash", message: "Nothing was added to your cooking history.") }
-            } else if postID != nil && eventID == nil { makeMyVersionPage }
-            else if let event { if event.isOwner { ownerPage(event) } else { taggedPage(event) } }
+            } else if let event { if event.isOwner { ownerPage(event) } else { taggedPage(event) } }
             else { FoodPage { SGLoadingState(label: "Loading cooking activity") } }
-        }.navigationTitle(eventID == nil ? "Make My Version" : "Cooked Together").navigationBarTitleDisplayMode(.inline)
+        }.navigationTitle("Cooked Together").navigationBarTitleDisplayMode(.inline)
             .task { await load() }.refreshable { await load() }
             .onSocialRefresh { if !busy { await load() } }
-            .onChange(of: phase) { _, next in generation = UUID(); event = nil; post = nil; if next == .active { Task { await load() } } }
+            .onChange(of: phase) { _, next in generation = UUID(); event = nil; if next == .active { Task { await load() } } }
             .onDisappear { generation = UUID() }
-            .sheet(item: $claim, onDismiss: { Task { await load() } }) { claim in
-                if let list { AddCookingView(list: list, origin: claim) }
-            }
             // On the container, so a refresh while ranking never closes the form.
             .taggedRanking(ranking) { ranked = hasRanked; Task { await load() } }
             .personSheet($shownPerson)
             .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in Task { await load() } }
     }
 
-    @ViewBuilder private var makeMyVersionPage: some View {
-        FoodPage {
-            if let post {
-                if let path = post.photoPath { FoodHero(photo: .post(path: path), name: post.title, identifier: "remake-photo") }
-                personLine(post.author, title: "Inspired by \(post.author.handle)", detail: "\(post.author.displayName) gets the credit on your cook", opens: !post.isAuthor)
-                FoodIdentityBlock(eyebrow: "Make My Version", title: post.title, subtitle: SocialPostPresentation.distinctCookName(post),
-                                  titleIdentifier: "remake-title", subtitleIdentifier: "remake-cook-name") { SocialPostScore(post: post) }
-                FoodSummary(facts: SocialPostPresentation.facts(post), story: post.postDescription) { EmptyView() } actions: {
-                    if post.recipeID != nil {
-                        NavigationLink { SharedRecipeView(postID: post.id) } label: { SocialRecipeLinkLabel(subtitle: "Cook from this Recipe") }
-                            .buttonStyle(.plain).accessibilityIdentifier("remake-view-recipe")
-                    }
-                    if let existing {
-                        NavigationLink { AttemptDetailView(attempt: existing) } label: {
-                            Label("View My Version", systemImage: "fork.knife").frame(maxWidth: .infinity)
-                        }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("remake-view-mine")
-                    } else if completed {
-                        Text("Already added to your cooking. It appears here once your account finishes restoring.")
-                            .font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
-                    } else if !post.isAuthor {
-                        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                            remakeStep("frying.pan", "Cook it your way")
-                            remakeStep("list.number", "Rank it in your own Grub Rank")
-                            remakeStep("lock", "Their score, notes and photos are never copied")
-                        }
-                        Button { Task { await begin() } } label: {
-                            Label("Make My Version", systemImage: "frying.pan").frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(SGButtonStyle(prominent: true, prominentColor: SGTheme.ColorToken.buttonAccent))
-                        .accessibilityIdentifier("shared-begin").disabled(busy)
-                    }
-                }
-                if let source = FoodSource(post.metadata?.source) { SourceSummary(source: source) }
-            } else if busy { SGLoadingState(label: "Opening the post") }
-        }
-    }
     /// The person a page is about, tappable to their Kitchen.
     @ViewBuilder private func personLine(_ person: SocialPerson, title: String, detail: String, opens: Bool = true) -> some View {
         let line = HStack(spacing: SGTheme.Space.small) {
@@ -236,51 +187,22 @@ struct SharedCookingEntryView: View {
         return ((try? context.fetch(FetchDescriptor<CookingAttempt>())) ?? []).contains { $0.rankedItemID == item }
     }
 
-    private func remakeStep(_ symbol: String, _ text: String) -> some View {
-        Label { Text(text).font(SGTheme.TypeRole.body) } icon: {
-            Image(systemName: symbol).foregroundStyle(SGTheme.ColorToken.accent).frame(width: stepIconWidth)
-        }
-    }
-
     private func load() async {
         guard !declined else { return }
-        guard let request else { return }; let token = UUID(); generation = token; busy = true; failed = false; event = nil; post = nil
+        guard let request else { return }; let token = UUID(); generation = token; busy = true; failed = false; event = nil
         defer { if generation == token { busy = false } }
         do {
-            list = try CookingStore.globalRanking(context: context)
-            if let eventID {
-                let next = try JSONDecoder().decode(SharedCookingEvent.self, from: await request("social_cooking", "event", .init(eventID: eventID)))
-                guard !Task.isCancelled, generation == token else { return }; event = next
-            } else if let postID {
-                let next = try JSONDecoder().decode(SocialPostsPage.self, from: await request("social_feed", "post", .init(postID: postID))).posts.first
-                guard !Task.isCancelled, generation == token else { return }; post = next
-            }
-        } catch is CancellationError { } catch { if generation == token { event = nil; post = nil; failed = true } }
-    }
-    private func begin() async {
-        guard let request else { return }; busy = true
-        defer { busy = false }
-        do {
-            let next = try JSONDecoder().decode(SocialCookingClaim.self, from: await request("social_cooking", eventID == nil ? "recreate" : "claim", .init(postID: postID, eventID: eventID)))
-            try Task.checkCancellation()
-            existing = try context.fetch(FetchDescriptor<CookingAttempt>()).first { $0.rankedItemID == next.itemID }
-            if existing != nil || next.completed {
-                completed = true
-                if existing != nil && !next.completed {
-                    try sharedCooking?.record(itemID: next.itemID, participants: [], originID: next.id, recipeOriginID: next.recipeOriginID)
-                    sharedCooking?.retry()
-                }
-            }
-            else { claim = next }
-        } catch is CancellationError { } catch { failed = true }
+            let next = try JSONDecoder().decode(SharedCookingEvent.self, from: await request("social_cooking", "event", .init(eventID: eventID)))
+            guard !Task.isCancelled, generation == token else { return }; event = next
+        } catch is CancellationError { } catch { if generation == token { event = nil; failed = true } }
     }
     private func decline() async {
-        guard let request, let eventID else { return }
+        guard let request else { return }
         do { _ = try await request("social_cooking", "decline", .init(eventID: eventID)); try Task.checkCancellation(); declined = true; NotificationCenter.default.post(name: .socialContentChanged, object: nil) }
         catch is CancellationError { } catch { failed = true }
     }
     private func remove(_ peer: UUID) async {
-        guard let request, let eventID else { return }
+        guard let request else { return }
         do { _ = try await request("social_cooking", "remove", .init(peerID: peer, eventID: eventID)); await load() }
         catch is CancellationError { } catch { failed = true }
     }
@@ -295,6 +217,7 @@ struct CookingProvenanceView: View {
     @State private var failed = false
     @State private var generation = UUID()
     @State private var creditPerson: SocialPerson?
+    @State private var creditPost: ShownPost?
     @State private var removeFailed = false
     var body: some View {
         if request != nil {
@@ -304,7 +227,7 @@ struct CookingProvenanceView: View {
                         // Tappable credit to the person it was made from and the first creator.
                         let credits = SocialPostPresentation.remakeCredits(creator: origin.creator, original: origin.original)
                         if origin.kind == "recreated", !credits.isEmpty {
-                            RemakeCreditLine(credits: credits, identifierPrefix: "cook") { creditPerson = $0 }
+                            RemakeCreditLine(credits: credits, identifierPrefix: "cook", openPost: { creditPost = .init(id: $0) }) { creditPerson = $0 }
                         } else {
                             if origin.kind != "recreated", let creator = origin.creator {
                                 CookedWithLine(line: "Cooked with \(creator.displayName)", people: [creator], identifier: "cook-together-with", showPerson: { creditPerson = $0 })
@@ -332,6 +255,7 @@ struct CookingProvenanceView: View {
                 .onChange(of: phase) { _, next in generation = UUID(); page = nil; if next == .active { Task { await load() } } }
                 .onDisappear { generation = UUID() }
                 .personSheet($creditPerson)
+                .postSheet($creditPost)
                 .alert("Couldn’t remove the invitation", isPresented: $removeFailed) { Button("OK", role: .cancel) {} } message: { Text("Check your connection and try again.") }
         }
     }

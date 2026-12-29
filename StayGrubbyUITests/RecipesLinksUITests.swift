@@ -45,9 +45,7 @@ final class RecipesLinksUITests: StayGrubbyUITestCase {
         let action = app.buttons["recreate-20000000-0000-0000-0000-000000000001"]
         for _ in 0..<5 { if action.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(action.waitForExistence(timeout: 8)); action.tap()
-        XCTAssertTrue(app.buttons["remake-view-recipe"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Inspired by @friend_cook'")).firstMatch.exists)
-        app.buttons["shared-begin"].tap()
+        // Straight to the ranking form, with no page in between (owner request, December 29, 2026).
         XCTAssertTrue(app.textFields["dish-name"].waitForExistence(timeout: 8)); XCTAssertEqual(app.textFields["dish-name"].value as? String, "Harissa Chicken with Roasted Peppers")
         app.buttons["Continue"].tap(); XCTAssertTrue(app.buttons["Liked it"].waitForExistence(timeout: 5)); app.buttons["Liked it"].tap()
         XCTAssertTrue(app.buttons["ranking-result-close"].waitForExistence(timeout: 12)); XCTAssertFalse(app.staticTexts["result-score"].exists)

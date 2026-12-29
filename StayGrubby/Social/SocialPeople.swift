@@ -12,6 +12,8 @@ nonisolated struct SocialPerson: Codable, Hashable, Identifiable, Sendable {
     let username: String
     var relationship: SocialRelationship
     var avatarPath: String? = nil
+    /// On a remake credit only: this person's post the cook was made from, which the viewer may open.
+    var postID: UUID? = nil
     var handle: String { "@" + username }
 }
 nonisolated struct SocialPeoplePage: Codable, Sendable {

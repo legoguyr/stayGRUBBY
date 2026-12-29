@@ -151,7 +151,7 @@ struct DishView: View {
                 catch { self.error = error.localizedDescription }
             }
             Button("Cancel", role: .cancel) { }
-        } message: { Text("This removes this cook and can’t be undone. Other cooks stay saved. \(recipe.recipe != nil ? "Its Recipe stays in Recipes." : "If this is the Dish’s last cook, the Dish is also removed.")") }
+        } message: { Text("This removes this cook and can’t be undone.\(request == nil ? "" : " If you posted it, its post on The Pass is removed too, with its comments and Hands.") Other cooks stay saved. \(recipe.recipe != nil ? "Its Recipe stays in Recipes." : "If this is the Dish’s last cook, the Dish is also removed.")") }
         .alert("Couldn't save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
         } message: { Text(error ?? "") }

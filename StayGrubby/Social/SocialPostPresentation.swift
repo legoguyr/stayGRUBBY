@@ -56,6 +56,7 @@ nonisolated enum SocialPostPresentation {
         let person: SocialPerson
         let identifier: String
         var id: UUID { person.id }
+        var postID: UUID? { person.postID }
     }
     /// The people a remake credits: who it was made from, then the first creator. One person is named once.
     static func remakeCredits(creator: SocialPerson?, original: SocialPerson?) -> [RemakeCredit] {
