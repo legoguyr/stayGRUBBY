@@ -57,3 +57,13 @@ Keep text and taps between y 250 and about 1440 of the 1080×1920 frame, with no
 - Core message from here on (Guy): make it with your friends, make what your friend made, see how it ranks for each person, share Recipes.
 - What a tag really does (checked in the repo): the tagged Sous Chef gets a Ticket, taps Rank It, and gets the cook filled in (everything but Private Notes) as their own independent cook in their own Grub Rank. Nothing in the app shows the tagger the other person's rank unless that person posts their cook, in which case their post on The Pass shows their score (or a lock if their scores aren't unlocked yet). So no Reel says you can "see where it lands for them" by itself.
 - Voice: feature lines 1–10 in `animate/voice-lines.json` were rewritten as short explainers. Takes: Kokoro (Apache-2.0) and Chatterbox by Resemble AI (MIT, run locally, model from Hugging Face; its built-in audio watermarker isn't available here, so takes have none). Scripts in `animate/voice-takes/`.
+
+## Batch 3: more like R10 (December 29, 2026)
+
+- **R10 approved** by Guy ("really really great. Literally exactly what I was thinking"): the model for every feature Reel. Voices may differ between Reels but keep R10's tone and enthusiasm (Guy, same day).
+- **R11** Make My Version, full cycle (`animate/r11.html`, voice `animate/voice/R11-A.wav`): The Pass post → Make My Version form filled in → photo → How was it? → two picks → 8.9 → Post to The Pass → both posts, two scores, "Inspired by @grubwithguy". Seen from a Sous Chef's side ("You").
+- **R12** Tag a Sous Chef, full cycle (`animate/r12.html`, voice `animate/voice/R12-A.wav`): Ticket → Rank It filled in (Private Notes empty) → How was it? → two picks → 9.2 Signature Dish → into *your* Grub Rank.
+- **A01–A04** quick ads (5–7 s, music and taps, no voice), cut from R10 with `?from=&to=&line=` (see `adWrap()` in `animate/anim.js` and the `query` field in `plans.json`). End lines come from the shared list.
+- **S01–S04** pictures from R10's frames (`stills/`, feed 1080×1350 and Story 1080×1920), made with `animate/stillclean.js` (no finger).
+- `animate/where.js` prints on-stage positions of elements, for placing the finger.
+- Status: waiting for Guy's approval by number. The general #stayGRUBBY word pieces are kept for later in the cycle.

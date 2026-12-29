@@ -13,7 +13,7 @@ def clip(n):
     mine = HERE / "voice" / f"{key}.wav"
     return str(mine) if mine.is_file() else f"/tmp/kk/line{key}.wav" if n.isdigit() else f"/tmp/kk/vo_{n[-1]}.wav"
 silent = REELS / f"{rid}.mp4"
-subprocess.run(["node", str(HERE / "render.js"), str(HERE / p["page"]), str(silent)], check=True)
+subprocess.run(["node", str(HERE / "render.js"), str(HERE / p["page"]), str(silent), "30"] + ([p["query"]] if p.get("query") else []), check=True)
 with tempfile.TemporaryDirectory() as d:
     plan = dict(p, voice=[[t, clip(n)] for t, n in p.get("voice", [])]); (Path(d) / "plan.json").write_text(json.dumps(plan))
     wav = Path(d) / "mix.wav"

@@ -7,12 +7,12 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 (async () => {
-  const [html, out, fpsArg] = process.argv.slice(2);
+  const [html, out, fpsArg, query] = process.argv.slice(2);
   const fps = Number(fpsArg || 30);
   const exe = process.env.CHROME && !process.env.CHROME.includes('Google Chrome') ? process.env.CHROME : undefined;
   const browser = await chromium.launch(exe ? { executablePath: exe } : {});
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.resolve(html));
+  await page.goto('file://' + path.resolve(html) + (query ? '?' + query : ''));
   await page.evaluate(() => document.fonts.ready);
   await page.waitForFunction(() => [...document.images].every(i => i.complete));
   const duration = await page.evaluate(() => window.DURATION);
