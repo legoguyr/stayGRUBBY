@@ -32,3 +32,19 @@ function finger(t, keys, taps = []) {
 // Words of a line pop in one after another.
 function words(sel, t, a, gap = .11) { $$(sel + ' .w').forEach((w, i) => pop(w, t, a + i * gap, .3)); }
 function splitWords(el) { el.innerHTML = el.innerHTML.split(/(\s+|<br>)/).map(p => p.trim() && p !== '<br>' ? `<span class="w">${p}</span>` : p).join(''); }
+// ---- Shared scene pieces (Story/Reel safe: text and taps stay between y 250 and 1540) ----
+// Hook line: words pop in from a, the line lifts away at b.
+function hook(t, sel, a, b) { words(sel, t, a, .14); css(sel, { opacity: 1 - prog(t, b, b + .3), transform: `translateY(${-200 * eio(prog(t, b, b + .4))}px)` }); }
+// Labels above the screen: [[selector, in, out], …]
+function labels(t, list) { list.forEach(([s, a, b]) => css(s, { opacity: Math.min(prog(t, a, a + .3), 1 - prog(t, b - .25, b)), transform: `translateY(${30 * (1 - eo(prog(t, a, a + .3)))}px)` })); }
+// The phone screen slides up at a and away at b.
+function screenMove(t, a, b, sel = '#screen') { css(sel, { transform: `translateY(${(1 - eo(prog(t, a, a + .6))) * 1700 + eio(prog(t, b, b + .5)) * 1800}px)` }); }
+// End card from a.
+function endCard(t, a) { css('#end', { opacity: prog(t, a, a + .4) }); css('#end img', { transform: `scale(${lerp(.8, 1, back(prog(t, a + .2, a + .7)))})` });
+  css('#endline', { opacity: prog(t, a + .4, a + .8), transform: `translateY(${40 * (1 - eo(prog(t, a + .4, a + .8)))}px)` }); }
+// Rise in: opacity + slide up over d from a.
+function rise(el, t, a, d = .45, dy = 60) { const k = eo(prog(t, a, a + d)); css(el, { opacity: k, transform: `translateY(${dy * (1 - k)}px)` }); }
+// Count a number up from 0 between a and b.
+function count(el, t, a, b, digits = 1) { if (typeof el === 'string') el = $(el); el.textContent = (+el.dataset.v * eo(prog(t, a, b))).toFixed(digits); }
+// Tap feedback: a quick press-in scale for an element at time tap.
+function press(el, t, tap) { const d = t - tap; css(el, { transform: `scale(${d > 0 && d < .18 ? .93 : 1})` }); }
