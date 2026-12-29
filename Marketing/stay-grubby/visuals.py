@@ -38,7 +38,9 @@ def thumb(slot, cls="thumb"):
     return f'<span class="{cls}" style="background-image:url(\'{uri}\')"></span>' if uri else f'<span class="{cls} none"></span>'
 
 
-def source():
+def source(visual=""):
+    if visual == "paste":
+        return f"Drawn example · {HANDLE}’s simple tomato sauce"
     return f"From {HANDLE}’s kitchen · {DATA['as_of']}"
 
 
@@ -144,10 +146,15 @@ def shared(_=""):
 
 
 def paste(_=""):
-    return frame(f'{head("Recipe box")}<p class="typed">french onion soup: 6 onions sliced thin, 4 tbsp butter, cook low 45 min till '
-                 'jammy, splash of sherry, 6 cups beef stock, bread + gruyère on top, broil…</p><p class="down" aria-hidden="true">↓</p>'
-                 f'<div class="done">{thumb(TOP[5]["photo"])}<span><small>Recipe added</small><b>French Onion Soup</b>'
-                 '<em>Ingredients, and steps in cooking order</em></span></div>', "The Recipe box formats typed text into a Recipe")
+    """The owner's own tomato sauce, typed the way he'd text it, then the Recipe the box makes (Dec 29, 2026)."""
+    items = ("1 can whole San Marzano tomatoes", "1 onion, medium dice", "3 cloves garlic, chopped", "½ can water", "1 basil stem",
+             "Salt and pepper")
+    rows = "".join(f"<li>{esc(i)}</li>" for i in items)
+    return frame(f'{head("Recipe box")}<p class="typed">simple tomato sauce: 1 can san marzano whole, crush by hand. dice 1 onion, '
+                 'chop 3 garlic, sauté w salt + pepper, add tomatoes + ½ can water, basil stem, simmer low 15 min</p>'
+                 '<p class="down" aria-hidden="true">↓</p><p class="app-title">Simple Tomato Sauce</p>'
+                 f'<ul class="ingredients">{rows}</ul><p class="foot">4 steps · in cooking order</p>',
+                 "The Recipe box turns typed text into a Recipe")
 
 
 def kitchen(_=""):
@@ -162,4 +169,4 @@ def crowd(_=""):
 
 
 VISUALS = {"rank5": rank5, "top3": top3, "versus": versus, "recipe": recipe, "cooks": cooks, "remake": remake,
-           "shared": shared, "paste": paste, "kitchen": kitchen, "crowd": crowd}
+           "shared": shared, "paste": paste, "kitchen": kitchen, "crowd": crowd, "dish": recipe}

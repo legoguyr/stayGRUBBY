@@ -138,3 +138,7 @@ html, body { margin: 0; }
 .store .screen .ill .app { width: 740px; box-shadow: 0 2px 4px rgb(31 31 31 / .08), 0 30px 60px -30px rgb(31 31 31 / .35); }
 .appost .phone-shot { margin: 0; height: 900px; aspect-ratio: 1179 / 2556; padding: 14px; border-radius: 64px; background: var(--ink); box-shadow: 0 30px 70px -24px rgb(31 31 31 / .55); }
 .appost .phone-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 52px; display: block; }
+.appost .cut-shot { margin: 0; max-width: 900px; max-height: 900px; padding: 14px; border-radius: 48px; background: var(--ink); box-shadow: 0 30px 70px -24px rgb(31 31 31 / .55); display: flex; }
+.appost .cut-shot img { max-width: 872px; max-height: 872px; object-fit: contain; border-radius: 36px; display: block; }
+.store .screen:has(img.cut) { background: #121212; display: grid; place-items: center; }
+.store .screen img.cut { height: auto; max-height: 100%; object-fit: contain; }

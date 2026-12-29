@@ -34,21 +34,21 @@ Every line comes from the one shared list, [`Marketing/stay-grubby-lines.json`](
 
 **Photos.** Dish photo posts use the owner-approved Real Cooking photos in `Marketing/real-cooking/photos/`. Caption facts (ranks, this-or-that winners) come from that campaign's November 24 snapshot; refresh them if the Grub Rank has moved.
 
-**Real screenshots (owner request: "pictures from the app itself").** Drop a portrait iPhone screenshot into `screens/` under the visual's name and re-render. It replaces the redrawn visual in a phone frame, in the feed post and the App Store frame that use it. Screenshots come from the owner's own iPhone, because his kitchen needs his sign-in; a screenshot that shows another person's name, photo or post is not used.
+**Real screenshots (owner request: "pictures from the app itself").** Drop an iPhone screenshot into `screens/` under the visual's name and re-render. A whole portrait screen goes in a phone frame; a cropped piece of one is shown as a dark cut-out. It replaces the redrawn visual in the feed post and the App Store frame that use it. Screenshots come from the owner's own iPhone, because his kitchen needs his sign-in. Anything showing another person's name, face, photo or post, or a private note, is cropped out or covered before it goes in `screens/`.
 
-| File in `screens/` | What to screenshot | Used in |
+Supplied December 29, 2026 (owner's iPhone):
+
+| File in `screens/` | What it shows | Used in |
 | --- | --- | --- |
-| `kitchen` | My Kitchen, top of the page | feed 01 |
-| `rank5` | Grub Rank, Dishes view, top of the list | feed 06, App Store 1 |
-| `versus` | A this-or-that pick while ranking | feed 07, App Store 2 |
-| `recipe` | The tandoori chicken Recipe | feed 12 |
-| `top3` | Signature Dishes (the top three) | feed 13 |
-| `cooks` | Lamb Chops Dish page, All Cooks | feed 18, App Store 5 |
-| `paste` | Rank a Dish with text typed in the Recipe box | feed 19, App Store 4 |
-| `shared` | The tandoori chicken post on The Pass | feed 24 |
-| `crowd` | Pasta alla Norma Recipe with servings set to 8 | feed 30, App Store 3 |
+| `kitchen` | My Kitchen, top to "Last cooked" (another person in the profile photo is covered by a tighter crop of the owner) | feed 01 |
+| `rank5` | Grub Rank, Dishes view | feed 06, App Store 1 |
+| `versus` | Re-rank this-or-that: Honey-Chili Duck Breast or Ribeye | feed 07, App Store 2 |
+| `dish` | Tandoori Chicken Dish page, photo to date (description and lower page cropped out) | feed 12 |
+| `top3` | The Top 3 share card | feed 13 |
+| `cooks` | Lamb Chops, the All Cooks list only (the tagged friend and private note above it are cropped out) | feed 18, App Store 5 |
+| `crowd` | Pasta alla Norma Recipe at 8 servings, scaled from 4 | feed 30, App Store 3 |
 
-`remake` (feed 25, App Store 6) stays redrawn: Make My Version only appears on someone else's post, and other people's posts aren't used.
+Still drawn: `paste` (feed 19, App Store 4) shows the owner's simple tomato sauce typed into the Recipe box and the Recipe it becomes. Swap in two real screenshots once he has made it in the app. `shared` (feed 24) waits for his tandoori post on The Pass. `remake` (feed 25, App Store 6) stays drawn, because Make My Version only appears on someone else's post.
 
 **App Store frames are drafts.** Until a real screenshot exists, each phone shows an app visual from `visuals.py` with a **DRAFT · swap in a real screenshot** pill, so it can't be uploaded by accident. Apple requires screenshots of the real app. Capture on the demo persona (never a private library), save as `screens/appstore-rank.png`, `appstore-versus`, `appstore-recipe`, `appstore-paste`, `appstore-cooks`, `appstore-pass` (portrait, 1290×2796 or 1320×2868), and re-render. The pill disappears automatically.
 
