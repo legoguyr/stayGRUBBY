@@ -209,7 +209,7 @@ struct WelcomeIntroduction: View {
 
     private var comparisonExample: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            Text("Which would you cook again?").font(SGTheme.TypeRole.headline)
+            Text("Which tastes better?").font(SGTheme.TypeRole.headline)
             HStack(spacing: SGTheme.Space.medium) {
                 exampleDish("🍝", name: "Sunday pasta")
                 Image(systemName: "arrow.left.arrow.right")
@@ -222,7 +222,7 @@ struct WelcomeIntroduction: View {
         }
         .sgCard()
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Rank by comparison. Which would you cook again: Sunday pasta or Taco night? No made-up numbers.")
+        .accessibilityLabel("Rank by comparison. Which tastes better: Sunday pasta or Taco night? No made-up numbers.")
         .accessibilityIdentifier("onboarding-comparison-example")
     }
 
