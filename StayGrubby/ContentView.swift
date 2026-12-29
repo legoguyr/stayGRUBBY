@@ -11,23 +11,8 @@ struct ContentView: View {
     @State private var grubRankRequest: GrubRankRequest?
 
     var body: some View {
-        TabView(selection: tab) {
-            NavigationStack { SocialFeedView(isSelected: selection == .feed).modifier(SGPrimaryTabChrome()) }
-                .tabItem { SGTabLabel(tab: .feed, selected: selection == .feed) }.tag(StayGrubbyTab.feed)
-
-            HomeView().modifier(SGPrimaryTabChrome())
-                .tabItem { SGTabLabel(tab: .rankings, selected: selection == .rankings) }
-                .tag(StayGrubbyTab.rankings)
-
-            // + is a button in the bar, not a page: `tab` never selects it.
-            SGTheme.ColorToken.background.ignoresSafeArea().modifier(SGPrimaryTabChrome())
-                .tabItem { SGTabLabel(tab: .create, selected: false) }.tag(StayGrubbyTab.create)
-
-            NavigationStack {
-                AccountView().modifier(SGPrimaryTabChrome())
-            }
-            .tabItem { SGTabLabel(tab: .profile, selected: selection == .profile) }.badge(activity.unread).tag(StayGrubbyTab.profile)
-        }
+        tabs
+        .sgPlusButton { creating = true }
         .tint(SGTheme.ColorToken.accent)
         .modifier(CreateHost(isChoosing: $creating))
         .environment(\.selectTab, { selection = $0 })
@@ -47,6 +32,39 @@ struct ContentView: View {
 
     }
 
+    /// The pages, then +. From iOS 26 the bar sets one place apart on the right, which is where + goes.
+    /// + is a button, not a page: `tab` never selects it. `sgPlusButton` draws the red circle over its place.
+    @ViewBuilder private var tabs: some View {
+        if #available(iOS 26.0, *) {
+            TabView(selection: tab) {
+                Tab(value: StayGrubbyTab.feed) { pass } label: { label(.feed) }
+                Tab(value: StayGrubbyTab.rankings) { grubRank } label: { label(.rankings) }
+                Tab(value: StayGrubbyTab.profile) { kitchen } label: { label(.profile) }.badge(activity.unread)
+                Tab(value: StayGrubbyTab.create, role: Self.createRole) { createPlace } label: { label(.create) }
+            }
+        } else {
+            TabView(selection: tab) {
+                pass.tabItem { label(.feed) }.tag(StayGrubbyTab.feed)
+                grubRank.tabItem { label(.rankings) }.tag(StayGrubbyTab.rankings)
+                kitchen.tabItem { label(.profile) }.badge(activity.unread).tag(StayGrubbyTab.profile)
+                createPlace.tabItem { label(.create) }.tag(StayGrubbyTab.create)
+            }
+        }
+    }
+    /// iOS 26 sets the search place apart. iOS 27 keeps a plain search place among the pages and sets the prominent one apart.
+    @available(iOS 26.0, *) private static var createRole: TabRole {
+        if #available(iOS 27.0, *) { .prominent } else { .search }
+    }
+    private var pass: some View {
+        NavigationStack { SocialFeedView(isSelected: selection == .feed).modifier(SGPrimaryTabChrome()) }
+    }
+    private var grubRank: some View { HomeView().modifier(SGPrimaryTabChrome()) }
+    private var kitchen: some View { NavigationStack { AccountView().modifier(SGPrimaryTabChrome()) } }
+    private var createPlace: some View {
+        SGTheme.ColorToken.background.ignoresSafeArea().modifier(SGPrimaryTabChrome())
+    }
+    private func label(_ tab: StayGrubbyTab) -> SGTabLabel { SGTabLabel(tab: tab, selected: selection == tab) }
+
     /// Tapping + opens the choices and leaves the current tab, and its place, alone.
     private var tab: Binding<StayGrubbyTab> {
         Binding(get: { selection }, set: { next in
@@ -56,9 +74,9 @@ struct ContentView: View {
 }
 
 /// Three pages (owner decision, December 16, 2026: Food Bible folded into Grub Rank as its Recipes view) and the
-/// app-wide + between them (owner decision, December 28, 2026): The Pass · Grub Rank · + · My Kitchen.
+/// app-wide + on its own to their right (owner decision, December 29, 2026): The Pass · Grub Rank · My Kitchen, then +.
 enum StayGrubbyTab: Hashable {
-    case feed, rankings, create, profile
+    case feed, rankings, profile, create
 
     static var launch: StayGrubbyTab {
         #if DEBUG

@@ -18,6 +18,12 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## Red + to the right of the tab bar — December 29, 2026
+
+- [x] No migration, privacy, ranking or share-card change.
+- [x] Mac build, 2 focused unit tests and 7 focused UI tests pass on the iOS 27.2 Simulator, and the + test passes on iOS 26.5; + hides while the keyboard is open (checked on iOS 27.2); light and dark pages inspected on iPhone 17 and an iPhone SE, December 29. No iOS 17 or 18 Simulator is installed, so the flat-bar layout there is not checked.
+- [ ] Owner iPhone acceptance.
+
 ## Opens on The Pass; app-wide + — December 28, 2026
 
 - [x] No migration, privacy, ranking or share-card change.
