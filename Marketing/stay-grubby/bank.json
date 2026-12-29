@@ -14,7 +14,7 @@
     {
      "kind": "shot",
      "screen": "versus",
-     "label": "Which tasted better?",
+     "label": "Which tastes better?",
      "style": "cream",
      "secs": 2.4
     },
@@ -240,7 +240,7 @@
     {
      "kind": "shot",
      "screen": "versus",
-     "label": "1. Pick the one that tasted better",
+     "label": "1. Pick the one that tastes better",
      "style": "cream",
      "secs": 2.4
     },

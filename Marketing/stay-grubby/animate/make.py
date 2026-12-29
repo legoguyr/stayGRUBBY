@@ -7,7 +7,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; REELS = HERE.parent / "reels"
 rid = sys.argv[1]; p = json.loads((HERE / "plans.json").read_text())[rid]
 def clip(n):
-    n = str(n); key = f"{int(n):02d}" if n.isdigit() else n
+    n = str(n)
+    if n.endswith('.wav'): return str(HERE / n)
+    key = f"{int(n):02d}" if n.isdigit() else n
     mine = HERE / "voice" / f"{key}.wav"
     return str(mine) if mine.is_file() else f"/tmp/kk/line{key}.wav" if n.isdigit() else f"/tmp/kk/vo_{n[-1]}.wav"
 silent = REELS / f"{rid}.mp4"
