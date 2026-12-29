@@ -94,3 +94,7 @@ python3 Marketing/stay-grubby/build.py feed-1     # outputs whose name starts wi
 ```
 
 Copy and order live in `lines.json`; styles in `style.css` (on top of `Website/site.css`). Uses Google Chrome headless on macOS, or `$CHROME` / the preinstalled Chromium elsewhere. `CAPTIONS.md` is regenerated on every run. Intermediate HTML goes to `build/` (ignored).
+
+## Reels, carousels and the content bank (December 29, 2026)
+
+The owner asked for an aggressive social push with a bank of approved pieces. `reels.py` turns `bank.json` into Reels (`reels/R01.mp4`…, 1080×1920, silent) and carousels (`carousels/C01-1.png`…, 1080×1350), using the same line rules, photos and screens as the posts. Review and approval status: [BANK.md](BANK.md).

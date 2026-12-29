@@ -1,0 +1,34 @@
+/* Reels (1080×1920) and carousel slides (1080×1350). Keeps text out of Instagram's bottom and right overlays. */
+.reel { justify-content: center; gap: 48px; padding: 200px 90px 420px; text-align: center; }
+.slide.reel { padding: 110px 80px 120px; gap: 40px; }
+.reel .mark { width: 200px; }
+.reel .mark.big { width: 360px; }
+.reel .big { margin: 0; font-size: 112px; font-weight: 900; line-height: 1.02; letter-spacing: -.03em; max-width: 920px; }
+.slide.reel .big { font-size: 96px; }
+.reel .big .tag { display: block; margin-top: .14em; }
+.reel.red .tag { color: var(--white); }
+.reel .sub { margin: 0; font-size: 44px; font-weight: 700; opacity: .85; max-width: 860px; }
+.reel .rule { width: 80px; height: 9px; border-radius: 9px; background: currentColor; }
+.reel .url { margin: 0; font-size: 40px; font-weight: 800; opacity: .9; }
+.reel .label { margin: 0; font-size: 72px; font-weight: 900; line-height: 1.05; letter-spacing: -.02em; max-width: 920px; }
+.slide.reel .label { font-size: 64px; }
+.reel .src { margin: 0; font-size: 26px; font-weight: 650; opacity: .7; }
+.reel .phone-shot { margin: 0; height: 1180px; aspect-ratio: 1179 / 2556; padding: 16px; border-radius: 78px; background: var(--ink);
+  box-shadow: 0 40px 90px -30px rgb(31 31 31 / .6); }
+.slide.reel .phone-shot { height: 900px; }
+.reel .phone-shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 62px; display: block; }
+.reel .cut-shot { margin: 0; max-width: 940px; max-height: 1180px; padding: 16px; border-radius: 52px; background: var(--ink); display: flex;
+  box-shadow: 0 40px 90px -30px rgb(31 31 31 / .6); }
+.reel .cut-shot img { max-width: 908px; max-height: 1148px; object-fit: contain; border-radius: 38px; display: block; }
+.reel .appwrap .app { width: 860px; }
+.slide.reel .appwrap .app { width: 780px; }
+.reel.photo-full { padding: 0; justify-content: flex-start; color: var(--white); }
+.reel .bleed { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.reel .scrim { position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / .55), rgb(0 0 0 / 0) 38%, rgb(0 0 0 / 0) 70%, rgb(0 0 0 / .35)); }
+.reel.photo-full .label { position: relative; margin-top: 230px; padding: 0 80px; text-shadow: 0 4px 24px rgb(0 0 0 / .45); }
+.slide.reel.photo-full .label { margin-top: 110px; }
+.reel .score { position: relative; margin: 26px 0 0; width: 190px; height: 190px; border-radius: 50%; background: var(--red); color: var(--white);
+  display: grid; place-items: center; font-size: 78px; font-weight: 900; }
+.reel .note { background: #fffdf8; color: #3a3a3a; border-radius: 36px; padding: 56px 60px; max-width: 840px; text-align: left;
+  box-shadow: 0 30px 70px -30px rgb(31 31 31 / .5); transform: rotate(-1.5deg); }
+.reel .note p { margin: 0; font-size: 46px; line-height: 1.35; font-weight: 600; font-style: italic; }
