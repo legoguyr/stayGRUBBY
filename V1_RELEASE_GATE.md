@@ -4,6 +4,30 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## TestFlight 1.0 (12) — prepared December 29, 2026 (not archived)
+
+Owner order (December 29): finish "Rank dishes from tag notifications", quick owner test, then TestFlight. TestFlight only; App Store review is separate and needs its own "submit approved".
+
+- **Build number: 1.0 (12).** Last upload was 1.0 (11) on December 18 (`main` `d2ab7c6`). Pass `CURRENT_PROJECT_VERSION=12` at archive time only; the checked-in value stays unchanged, as for 7 and 11. Version stays 1.0.
+- **Source:** `main` after the tag-notifications PR merges and Guy's quick test passes. Merging also redeploys the website (policy unchanged since December 28).
+- **Steps (Mac, one session, after Guy's go):** pull `main` → `sh DevelopmentTools/check_release_excludes_preview.sh` → `xcodebuild archive -scheme StayGrubby -configuration Release -destination 'generic/platform=iOS' CURRENT_PROJECT_VERSION=12` (automatic signing, Guy's Apple ID already in Xcode) → check the archive with the same script plus the archive path → Xcode Organizer → Distribute App → App Store Connect → Upload (or `xcodebuild -exportArchive` with an App Store Connect upload export). Record the archive commit and upload here.
+- **Only Guy:** the go after his quick test; the Mac awake with Xcode signed in; after processing (about 15–30 minutes) paste the What to Test notes below in App Store Connect → TestFlight → 1.0 (12), and install from TestFlight. Export compliance is answered by `ITSAppUsesNonExemptEncryption = NO`. Internal testers get it automatically; an external group would need Apple's beta review.
+
+**What to Test (paste into TestFlight):**
+
+```text
+New since build 11:
+• StayGrubby opens on The Pass. The red + beside the tab bar starts a New Dish, New Cook or New Recipe from anywhere.
+• The Pass has a new post layout: tagged Sous Chefs at the top, credit under the Dish, and Share next to Hands and comments.
+• Tag a Sous Chef lists the people you tag most first, and tagged people show on the post right away.
+• Tickets has a new page. A tag Ticket opens the post, and Rank It fills in the Dish for you so you can rank your own cook.
+• You can tag Sous Chefs in a Recipe you share.
+• Remakes credit the person you made it from and the original creator.
+• Every Kitchen page looks the same, with that person's Sous Chefs and a Request button.
+• Large text sizes now wrap whole words across the app.
+Please check: posting, tagging and ranking from a Ticket, Share from a post, and the + button with the keyboard open.
+```
+
 ## App Store readiness re-check — December 28, 2026
 
 - [x] Re-checked after PRs 31–37 ([details](APP_STORE_SUBMISSION.md#readiness-update--december-28-2026-last-changes-before-the-release-build)): Apple requirements still met; Privacy Policy updated for tagged people on posts (effective December 28); review notes and description updated.
