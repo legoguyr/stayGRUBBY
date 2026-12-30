@@ -15,6 +15,20 @@ Owner (December 28): the changes being built now are the last before the App Sto
 | Screenshots | Capture **only after** the last UI work lands (new Pass post layout, Tickets page, bottom-bar +, large-text wrapping); frame designs in `Marketing/stay-grubby/` wait on them |
 | Build | **1.0 (15)** for TestFlight and then App Store review: "Which tastes better?" (December 29), the December 30 in-app Privacy Policy, and Post to The Pass audience copy that matches Public / Sous Chefs only. 1.0 (12)–(14) were archived but never uploaded ([steps and What to Test](V1_RELEASE_GATE.md#testflight-10-15--prepared-december-2930-2026-replaces-the-unuploaded-10-12-13-and-14-archives)); App Store submission still needs its own go |
 
+## App Store Connect entries — December 30, 2026 (entered by Claude in Guy's signed-in browser; nothing submitted)
+
+| Area | Saved state |
+| --- | --- |
+| Version 1.0 page | Promotional text, description (§6a, **no emoji**: App Store Connect rejects them, so "Give Hands 🙌" became "give Hands"), keywords, support and marketing URLs, copyright "2026 StayGrubby", review notes §2, sign-in not required. Release option left at the default (automatic). Review contact and the Report/Block recording: owner |
+| App Information | Subtitle "Rank what you cook"; primary category Food & Drink, no secondary (Lifestyle would block Afghanistan); content rights: has the necessary rights |
+| Age rating | Questionnaire answered honestly: user-generated content, social media and messaging/chat Yes; alcohol Infrequent; everything else None or No. It computes **13+**; overridden to **18+** (owner, December 30: "keep the 18+", for Gemini's under-18 bar) |
+| App Privacy | Data types now match `PrivacyInfo.xcprivacy`: Name, Email, Photos, User ID (App Functionality, linked, no tracking) and Other User Content (App Functionality + Other Purposes). Product Interaction removed. **Entered, not published**: Publish is a legal attestation the owner clicks |
+| Pricing and availability | Free. **174 countries or regions: all except China mainland**, which needs an AIGC/security assessment for generative AI apps. EU distribution also needs the owner's **trader status (DSA)** in App Store Connect |
+
+### US state age-assurance laws (checked December 30, 2026; not legal advice)
+
+Texas SB 2420 (App Store Accountability Act) has been enforceable since June 4, 2026 for new Apple Accounts in Texas; the Supreme Court declined to block it on July 6, 2026. It asks developers to read the store's age category (Apple's Declared Age Range API, iOS 26.2+, with the `com.apple.developer.declared-age-range` entitlement), get parental consent for minors and honor revocations. California and Alabama follow on January 1, 2027, Utah on May 6, 2027 and Louisiana on July 1, 2027. Build 1.0 (15) does not use the API (deployment target iOS 17). With the 18+ rating, Apple's default restrictions for child accounts hide the app unless a parent changes them; the remaining gap is a minor whose parent approves anyway. **Recommended for 1.0.1** (owner decides): on iOS 26.2+, request the age range at sign-in and stop under-18 users with a plain message. No birthday is collected; the app only gets Apple's age band.
+
 ## Readiness update — December 19, 2026 (build 1.0 (11) on TestFlight)
 
 What changed since the December 11 audit and what it means for submission. Every Apple requirement from December 11 still holds (account deletion, Sign in with Apple only, Report/Block/screening/moderation, live pages, privacy manifest, export compliance).
@@ -231,7 +245,7 @@ The public TestFlight link has no age or region limit today. External testers wh
 | Alcohol / tobacco / drugs | None (or Infrequent/Mild if counting wine in example Recipes) | App-authored content has none; user Recipes fall under user-generated content |
 | Medical / treatment information | None | Allergens are informational only, not medical advice (Community Guidelines say so) |
 
-The questionnaire alone would likely give **13+**. **Final: 18+** (owner, November 23), because Google's Gemini terms bar apps likely to be accessed by under-18s (§3a, §3c).
+The questionnaire gave **13+** when entered on December 30. **Final: 18+** (owner, November 23; reconfirmed December 30), because Google's Gemini terms bar apps likely to be accessed by under-18s (§3a, §3c).
 
 ## 5. Reviewer sign-in with their own Apple ID: risks
 
@@ -278,7 +292,7 @@ Status November 23, 2026: archive **StayGrubby 1.0 (9)** is in Xcode Organizer (
 | Age rating | **18+** (owner, November 23). Answer §4 truthfully; if the questionnaire computes a lower tier, use App Store Connect's option to choose a higher rating (confirm the control when entering). | Owner enters |
 | App Privacy | §3 table **plus Other Purposes on User Content › Other User Content** (unpaid Gemini); Tracking No | Owner enters |
 | Export compliance | Uses only exempt encryption (HTTPS); `ITSAppUsesNonExemptEncryption = false` is in the build | Ready |
-| Pricing and availability | Free; **all territories**, including the EU, UK and Switzerland (owner, November 23) | Owner enters |
+| Pricing and availability | Free; all territories except **China mainland** (generative AI needs a government assessment there), including the EU, UK and Switzerland. Entered December 30 | Saved; EU trader status is the owner's |
 | Screenshots | iPhone 6.9" portrait 1320×2868. **Draft set captured November 23** in `AppStoreDrafts/` (local, git-ignored): Grub Rank, The Pass, Food Bible, Recipe, from the isolated `--development-persona` kitchen (fictional cook and Sous Chefs; Debug build, no production data). The persona has no food photos, so images show the StayGrubby placeholder: final screenshots need owner-supplied food photos (no fabricated imagery) and a This-or-That frame. **Branded frames (December 18):** `Marketing/stay-grubby/` renders six 1320×2868 designs (feature headline, a #stayGRUBBY line, the app in a device): drop the real captures into `Marketing/stay-grubby/screens/` and re-render | Owner photos needed |
 | Promotional text / description / keywords | §6a | Drafted; owner pastes |
 | App Review information | Notes §2; attach the Report/Block recording (draft `AppStoreDrafts/report-block-demo.mp4`, about 40 s on the fixture kitchen: Report post → Send → Report sent; Block account → confirm → posts removed; the §5a two-account TestFlight recording remains the stronger option and also shows account deletion); contact name, phone, email; sign-in: "Sign in with Apple — use your own Apple ID" (no demo credentials) | Recording pending |
@@ -316,7 +330,7 @@ RECIPES
 Keep the Recipes worth making again, right in Grub Rank. Paste a Recipe while you rank a Dish and StayGrubby formats it into ingredients and steps you can edit anytime, or type it yourself. Adjust servings and keep its history.
 
 THE PASS
-Post a cook to The Pass for your Sous Chefs, the friends you choose. They can Give Hands 🙌 and comment, and anyone you cooked with can be tagged so they can rank the same Dish in a tap. Choose Public or Sous Chefs only for what you share; your Grub Rank, notes and unshared cooks always stay private.
+Post a cook to The Pass for your Sous Chefs, the friends you choose. They can give Hands and comment, and anyone you cooked with can be tagged so they can rank the same Dish in a tap. Choose Public or Sous Chefs only for what you share; your Grub Rank, notes and unshared cooks always stay private.
 
 SAFE BY DESIGN
 Report and block from any post, comment, shared Recipe or profile. Reports are reviewed by the StayGrubby team.
