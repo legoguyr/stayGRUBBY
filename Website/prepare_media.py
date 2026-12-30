@@ -51,7 +51,9 @@ def slot(name, source):
     if spec.get("height") and height != spec["height"]:
         raise SystemExit(f"{name}: expected {spec['width']}x{spec['height']} aspect, got {image.width}x{image.height}")
     image = image.resize((width, height), Image.LANCZOS)
-    image.save(MEDIA / spec["file"], "JPEG", quality=80, optimize=True, progressive=True)
+    # Photos at quality 66 keep the published site under its 1 MB budget (test_site.py); screenshots keep 80 for crisp text.
+    quality = 66 if spec["kind"] == "photo" else 80
+    image.save(MEDIA / spec["file"], "JPEG", quality=quality, optimize=True, progressive=True)
     print(f"Wrote {spec['file']} ({width}x{height})")
 
 

@@ -1,4 +1,5 @@
-// App-first pointers only. This Worker never fetches private application data.
+// App-first pointers. The only application data this Worker reads is the link preview (a public item's name and
+// photo card) from the link-preview Edge Function; the database decides what is public. It holds no key.
 import association from './association.json' with {type:'json'};
 import distribution from './distribution.json' with {type:'json'};
 
@@ -31,8 +32,50 @@ export function destination(url){
  if(new RegExp('^/(?:p/'+uuid+'(?:/recipe)?|r/'+uuid+')$').test(path))return 'staygrubby://open'+path.toLowerCase()+suffix;
  return null;
 }
+const PREVIEWS='https://ayjflxstqmnuoiphbyek.supabase.co/functions/v1/link-preview';
+const KINDS={p:'post',r:'recipe',c:'post_recipe'};
+const BRAND_CARD='/assets/brand/link-preview.png';
+// Only successful answers are cached (five minutes), so an item shared right after posting previews correctly.
+const previewRequest=(kind,id,view,ms)=>fetch(`${PREVIEWS}?kind=${kind}&id=${id}&view=${view}`,
+ {signal:AbortSignal.timeout(ms),cf:{cacheEverything:true,cacheTtlByStatus:{'200-299':300,'300-599':-1}}});
+export function previewTarget(path){
+ const item=/^\/(p|r)\/([0-9a-f-]{36})(\/recipe)?$/.exec(path);
+ return item ? {code:item[3] ? 'c' : item[1],id:item[2]} : null;
+}
+// Title and picture for Messages, Instagram, Facebook and similar apps. Anything not public, missing or slow gets
+// the same branded preview, so a preview never says whether a hidden item exists.
+async function linkPreview(target){
+ const brand={title:'Shared on #stayGRUBBY',image:BRAND_CARD};
+ const path=new URL(target).pathname;
+ if(path.startsWith('/@'))return {...brand,title:path.slice(1)+' on #stayGRUBBY'};
+ const item=previewTarget(path);
+ try{
+  const response=await previewRequest(KINDS[item.code],item.id,'text',4000);
+  if(!response.ok){await response.body?.cancel();return brand}
+  const {title,photo}=await response.json();
+  if(typeof title!=='string'||!title.trim())return brand;
+  const name=item.code==='p'||/\brecipe$/i.test(title.trim()) ? title.trim() : title.trim()+' Recipe';
+  return {title:name,image:photo===true ? `/preview/${item.code}/${item.id}.jpg` : BRAND_CARD};
+ }catch{return brand}
+}
+async function previewImage(request,url,env){
+ const brand=()=>env.ASSETS.fetch(new Request(new URL(BRAND_CARD,url),{method:request.method}));
+ const item=/^\/preview\/([prc])\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.jpg$/.exec(url.pathname);
+ if(!item)return new Response(null,{status:404,headers});
+ try{
+  const response=await previewRequest(KINDS[item[1]],item[2],'image',9000);
+  if(!response.ok||response.headers.get('content-type')!=='image/jpeg'){await response.body?.cancel();return brand()}
+  if(request.method==='HEAD')await response.body?.cancel();
+  return new Response(request.method==='HEAD'?null:response.body,{headers:{...headers,'Content-Type':'image/jpeg','Cache-Control':'public, max-age=300','X-Robots-Tag':'noindex, nofollow'}});
+ }catch{return brand()}
+}
+const escape=text=>text.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function previewTags({title,image}){
+ const name=escape(title),src='https://staygrubby.com'+image;
+ return `<title>${name}</title><meta property="og:type" content="website"><meta property="og:site_name" content="#stayGRUBBY"><meta property="og:title" content="${name}"><meta property="og:description" content="Open it in StayGrubby."><meta property="og:image" content="${src}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${name}"><meta name="twitter:card" content="summary_large_image">`;
+}
 const APPLE_CREDIT='Apple and the Apple logo are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc., registered in the U.S. and other countries.';
-export function fallback(appURL,unavailable=false,direct=false,configured=distribution.url){
+export function fallback(appURL,unavailable=false,direct=false,configured=distribution.url,preview=null){
  const {url:acquire,store,appID}=acquisition(configured);
  const heading=unavailable ? 'Link unavailable' : store ? 'Your cooking. Your taste.' : 'We’re in beta.';
  // After launch: Apple's official badge (unmodified, never animated, one per page) plus its trademark credit.
@@ -41,8 +84,9 @@ export function fallback(appURL,unavailable=false,direct=false,configured=distri
   : '<p>Ask the person who invited you for beta access.</p>';
  const banner=appID ? `<meta name="apple-itunes-app" content="app-id=${appID}">` : '';
  const open=appURL ? `<p><a href="${appURL}">Open StayGrubby</a></p><p>After installing, reopen the original link to see what was shared. Sign in and the owner’s sharing settings still apply.</p>` : '';
- // Only validated pointers and the configured Apple acquisition URL enter HTML.
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">${banner}<title>${direct ? (store ? 'Get StayGrubby' : 'Join StayGrubby') : 'Open in StayGrubby'}</title><link rel="stylesheet" href="/assets/site.css"></head><body><header class="site-header"><a class="brand" href="/"><img src="/assets/wordmark.png" alt="#stayGRUBBY" width="1254" height="1254"></a></header><main class="reading"><article class="policy"><h1>${heading}</h1><p class="intro">Rank what you cook, save the recipes worth making again, and share them with your Sous Chefs.</p>${cta}${open}<p><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/community-guidelines">Community Guidelines</a></p>${store ? `<p class="legal-credit">${APPLE_CREDIT}</p>` : ''}</article></main></body></html>`;
+ // Only validated pointers, the configured Apple URL and the escaped preview enter HTML.
+ const head=preview ? previewTags(preview) : `<title>${direct ? (store ? 'Get StayGrubby' : 'Join StayGrubby') : 'Open in StayGrubby'}</title>`;
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">${banner}${head}<link rel="stylesheet" href="/assets/site.css"></head><body><header class="site-header"><a class="brand" href="/"><img src="/assets/wordmark.png" alt="#stayGRUBBY" width="1254" height="1254"></a></header><main class="reading"><article class="policy"><h1>${heading}</h1><p class="intro">Rank what you cook, save the recipes worth making again, and share them with your Sous Chefs.</p>${cta}${open}<p><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/community-guidelines">Community Guidelines</a></p>${store ? `<p class="legal-credit">${APPLE_CREDIT}</p>` : ''}</article></main></body></html>`;
 }
 export default {
  async fetch(request,env){
@@ -51,7 +95,9 @@ export default {
   if(url.pathname==='/.well-known/apple-app-site-association'||url.pathname==='/apple-app-site-association'){
    return new Response(request.method==='HEAD'?null:JSON.stringify(association),{headers:{...headers,'Content-Type':'application/json','Cache-Control':'public, max-age=3600'}});
   }
+  if(url.pathname.startsWith('/preview/'))return previewImage(request,url,env);
   const target=destination(url);
+  if(target&&request.method==='GET')return new Response(fallback(target,false,false,distribution.url,await linkPreview(target)),{headers:fallbackHeaders});
   if(target||url.pathname==='/kitchen'||url.pathname==='/beta')return new Response(request.method==='HEAD'?null:fallback(target,false,url.pathname==='/beta'),{headers:fallbackHeaders});
   if(/^\/(?:@|%40|p\/|r\/)/i.test(url.pathname))return new Response(request.method==='HEAD'?null:fallback(null,true),{status:404,headers:fallbackHeaders});
   // Canonical HTML pages are requested by their real file, with html_handling=none.

@@ -1,0 +1,95 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R18 Cook Again (feature series, December 30, 2026). + menu → New Cook ("Cook one of your Dishes again") → pick the Dish →
+   the ranking form titled "Cook Again" (AddCookingView), with a Cook Name → "How was it?" → comparisons, including against
+   your own earlier cook of the same Dish → Ranking Result. The owner's real Lamb Chops: the Double chop lost to the Herb
+   Crust and landed at #14 (8.3). The Double chop has no photo in the snapshot, so its slot stays empty. */
+.pick h3 { position: absolute; left: 40px; top: 140px; margin: 0; font-size: 50px; font-weight: 850; }
+.pick .lst { position: absolute; left: 40px; right: 40px; top: 230px; } .pick .row { position: absolute; left: 0; right: 0; }
+.noph { background: #2a2a2a; display: grid; place-items: center; color: #666; font-size: 60px; }
+.ey { position: absolute; left: 40px; top: 135px; color: #ff6b5e; font-size: 26px; font-weight: 800; letter-spacing: .12em; }
+.dn { position: absolute; left: 40px; top: 170px; font-size: 54px; font-weight: 850; }
+.form .slot { top: 260px; height: 260px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Made it again?</div>
+<div class="label" id="L1">Cook Again.</div>
+<div class="label" id="L2">Give this cook a name.</div>
+<div class="label" id="L3">Which tastes better?</div>
+<div class="label" id="L4">Each cook gets its own score.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pHome" style="opacity:1">
+  <div class="hd">The Pass</div>
+  <div class="feedpost"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><p>Lamb Chops</p></div>
+ </div>
+ <div class="pane pick" id="pPick">
+  <div class="top"><span class="cancel">Cancel</span>New Cook</div>
+  <h3>Which Dish?</h3>
+  <div class="lst">
+   <div class="row" id="pLamb" style="top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t">Lamb Chops<em>1 cook</em></span><span class="gold">9.7</span></div>
+   <div class="row" style="top:150px"><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t">Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" style="top:300px"><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t">Honey-Chili Duck Breast</span><span class="gold">9.4</span></div>
+   <div class="row" style="top:450px"><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t">Butternut Squash Risotto</span><span class="gold">9.3</span></div>
+  </div>
+ </div>
+ <div class="pane form" id="pForm">
+  <div class="top"><span class="cancel">Cancel</span>Cook Again</div>
+  <div class="ey">COOK AGAIN</div><div class="dn">Lamb Chops</div>
+  <div class="slot">＋ Add Photo</div>
+  <div class="sec" style="top:550px">COOK NAME</div>
+  <div class="fld" style="top:590px"><span id="typed"></span><span class="caret" id="caret"></span><span class="hint" id="hint">Cook Name (optional)</span></div>
+  <div class="cont btn red" id="cont">Continue</div>
+ </div>
+ <div class="pane how" id="pHow">
+  <div class="nm">Lamb Chops · Double chop</div><h2>How was it?</h2>
+  <div class="opts"><span class="btn">Loved it</span><span class="btn" id="liked">Liked it</span><span class="btn">It was fine</span><span class="btn">Didn’t like it</span></div>
+  <div class="foot">Just a starting point. Your comparisons decide the score.</div>
+ </div>
+ <div class="pane" id="pCmp">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph noph">🍴</div><div class="n2">Lamb Chops<br><small style="color:var(--muted);font-size:28px">Double chop</small></div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><div class="n2">Bolognese</div></div></div>
+  <div class="pair" id="q1"><div class="card a"><div class="ph noph">🍴</div><div class="n2">Lamb Chops<br><small style="color:var(--muted);font-size:28px">Double chop</small></div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><div class="n2">Lamb Chops<br><small style="color:var(--muted);font-size:28px">Herb Crust</small></div></div></div>
+  <div class="cbar"><span><i>↶</i>Undo</span><span><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="pane res" id="pRes">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Lamb Chops · Double chop</div><div class="score"><span id="sc" data-v="8.3">8.3</span><small> / 10</small></div><div class="rank">#14 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red">Post to The Pass</span><span class="btn">Share</span><span class="btn">Done</span></div>
+ </div>
+ <div class="menu" id="menu"><div>New Dish<small>Rank something you cooked</small></div><div id="mCook">New Cook<small>Cook one of your Dishes again</small></div><div>New Recipe<small>Save a Recipe, cooked or not</small></div><div>Combine Dishes<small>Join Dishes that are really the same</small></div></div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus" id="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Cook Again. Rank again. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 19.4;
+const NAME = 'Double chop';
+const PANES = [['#pHome', 0, 4.4], ['#pPick', 4.4, 5.9], ['#pForm', 5.9, 9.0], ['#pHow', 9.0, 10.4], ['#pCmp', 10.4, 13.8], ['#pRes', 13.8, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 16.0);
+  labels(t, [['#L1', 2.3, 5.8], ['#L2', 5.9, 8.9], ['#L3', 9.0, 13.7], ['#L4', 13.8, 16.0]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t < 4.2 ? 1 : 0 });
+  press($('#plus'), t, 3.0);
+  const m = prog(t, 3.1, 3.35), mo = prog(t, 4.1, 4.25); css('#menu', { opacity: m * (1 - mo), transform: `scale(${lerp(.5, 1, back(m))})` });
+  css('#mCook', { background: t > 3.85 && t < 4.25 ? '#444' : 'transparent' });
+  press($('#pLamb'), t, 5.5); css('#pLamb', { background: t > 5.5 && t < 5.9 ? '#2a2a2a' : '' });
+  const n = Math.floor(NAME.length * prog(t, 6.8, 7.8)); $('#typed').textContent = NAME.slice(0, n);
+  css('#hint', { display: n ? 'none' : 'inline' }); css('#caret', { opacity: t > 6.6 && t < 8.4 && (t < 7.8 || Math.floor(t * 3) % 2) ? 1 : 0 });
+  press($('#cont'), t, 8.6);
+  press($('#liked'), t, 10.0); css('#liked', { background: t > 10.0 ? 'var(--red)' : '', color: t > 10.0 ? '#fff' : '' });
+  [[10.5, 11.4, 0, 12.2], [12.2, 13.2, 1, 13.9]].forEach(([inn, tap, win, out], i) => {
+    const q = $('#q' + i);
+    css(q, { transform: `translateX(${(1 - eo(prog(t, inn, inn + .35))) * 1000 - eio(prog(t, out - .1, out + .3)) * 1000}px)`, opacity: t < inn - .05 ? 0 : 1 });
+    q.querySelectorAll('.card').forEach((c, k) => { const d = t - tap, ch = win === k;
+      css(c, { transform: `scale(${ch && d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})`, opacity: ch || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+      css(c.querySelector('.ph'), { outlineWidth: (ch && d > 0 ? 10 : 0) + 'px' }); });
+  });
+  count('#sc', t, 14.1, 15.0); css('.res .rank', { opacity: prog(t, 15.0, 15.3) });
+  finger(t, [[2.4, 800, 1600], [2.95, 965, 1362], [3.5, 820, 1150], [3.85, 686, 962], [4.6, 500, 900], [5.45, 540, 685], [6.1, 560, 1100], [6.6, 540, 1014], [8.55, 540, 1330], [9.2, 560, 1200], [9.95, 540, 887], [10.6, 420, 1000], [11.35, 300, 850], [12.3, 540, 1000], [13.15, 780, 850], [13.8, 700, 1100]], [3.0, 3.85, 5.5, 6.6, 8.6, 10.0, 11.4, 13.2]);
+  endCard(t, 16.2);
+};
+adWrap();
+render(0);
+</script></body></html>

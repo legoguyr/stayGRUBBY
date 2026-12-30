@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+/* R07 Combine Dishes: the owner's real rows 16–20 plus a drawn duplicate "Bolognese Sauce"; pick both, Combine, one Dish with every cook. */
+.hd { position: absolute; left: 40px; right: 40px; top: 34px; display: flex; align-items: center; gap: 20px; font-size: 44px; font-weight: 800; } .hd img { width: 140px; }
+.hd .more { margin-left: auto; width: 76px; height: 76px; border-radius: 50%; background: #2a2a2a; display: grid; place-items: center; font-size: 40px; }
+.list { position: absolute; left: 40px; right: 40px; top: 140px; }
+.row { position: relative; background: #121212; }
+.tick { width: 54px; height: 54px; border-radius: 50%; border: 4px solid #555; flex: none; display: grid; place-items: center; color: #fff; font-size: 32px; font-weight: 900; margin-left: -80px; opacity: 0; color: transparent; }
+.menu { position: absolute; right: 40px; top: 120px; width: 520px; border-radius: 30px; background: #2a2a2a; overflow: hidden; opacity: 0; transform-origin: top right; box-shadow: 0 30px 60px rgb(0 0 0 / .5); z-index: 4; }
+.menu div { padding: 30px 34px; font-size: 34px; border-bottom: 2px solid #3a3a3a; } .menu div:last-child { border: 0; }
+.bar { position: absolute; left: 40px; right: 40px; top: 900px; opacity: 0; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; border-radius: 40px 40px 0 0; background: #242424; padding: 40px; transform: translateY(600px); z-index: 5; }
+.sheet h3 { margin: 0 0 24px; font-size: 40px; } .opt { display: flex; align-items: center; gap: 22px; padding: 22px 0; font-size: 36px; border-bottom: 2px solid #333; }
+.opt i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid #666; font-style: normal; display: grid; place-items: center; font-size: 26px; font-weight: 900; }
+.sheet .btn { margin-top: 30px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:760px">Same Dish twice? Combine Dishes.</div>
+<div class="label" id="lab1">Saved the same Dish twice?</div>
+<div class="label" id="lab2">Pick both. Combine.</div>
+<div class="label" id="lab3">One Dish. Every cook.</div>
+<div class="screen safe" id="screen">
+ <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank<span class="more" id="more">⋯</span></div>
+ <div class="menu" id="menu"><div>Sort</div><div id="mcomb">Combine Dishes</div><div>Select</div></div>
+ <div class="list" id="list"></div>
+ <div class="bar btn red" id="combine">Combine 2 Dishes</div>
+ <div class="sheet" id="sheet"><h3>Keep which name?</h3>
+  <div class="opt"><i id="o1"></i>Bolognese</div><div class="opt"><i id="o2"></i>Bolognese Sauce</div>
+  <div class="btn red" id="done">Combine</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Every cook, saved. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · staygrubby.com</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+const P = '../../real-cooking/photos/';
+const ROWS = [['Chimmi Steak Sandwich', '9.0', 'chimmi-steak-sandwich.jpg', 'Argentinian'], ['Tandoori Chicken', '8.3', 'tandoori-chicken.jpg', 'Indian'], ['Kale Radiatori', '8.1', 'kale-radiatori.jpg', 'Italian'],
+  ['Bolognese', '8.0', 'bolognese.jpg', 'Cooked 1 time', 'b1'], ['Bolognese Sauce', '7.9', 'bolognese.jpg', 'Cooked 1 time', 'b2']];
+$('#list').innerHTML = ROWS.map(([d, s, p, sub, id]) => `<div class="row" ${id ? `id="${id}"` : ''}><span class="tick">✓</span><span class="ph" style="background-image:url(${P + p})"></span><span class="t">${d}<em>${sub}</em></span><span class="gold">${s}</span></div>`).join('');
+splitWords($('#hook'));
+window.DURATION = 13.5;
+window.render = t => {
+  hook(t, '#hook', .15, 1.8);
+  screenMove(t, 1.9, 11.0);
+  labels(t, [['#lab1', 2.2, 4.4], ['#lab2', 4.5, 8.4], ['#lab3', 8.5, 11.0]]);
+  // the two Bolognese rows glow while the line asks
+  const glow = t > 2.6 && t < 4.3 ? .5 + .5 * Math.sin((t - 2.6) * 6) : 0;
+  ['#b1', '#b2'].forEach(s => css(s, { boxShadow: `inset 0 0 0 ${glow * 6}px rgb(241 6 7 / .8)` }));
+  press($('#more'), t, 3.4);
+  const m = prog(t, 3.5, 3.8), mo = prog(t, 4.4, 4.6); css('#menu', { opacity: m * (1 - mo), transform: `scale(${lerp(.6, 1, back(m))})` });
+  css('#mcomb', { background: t > 4.2 && t < 4.5 ? '#444' : 'transparent' });
+  // select mode: ticks slide in, two get checked
+  const sel = eo(prog(t, 4.6, 5.0));
+  $$('.row').forEach(r => { css(r.querySelector('.tick'), { opacity: sel, marginLeft: lerp(-80, 0, sel) + 'px' }); });
+  [['#b1', 5.5], ['#b2', 6.3]].forEach(([s, a]) => { const tk = $(s + ' .tick'), on = t >= a; css(tk, { background: on ? 'var(--red)' : 'transparent', borderColor: on ? 'var(--red)' : '#555', color: on ? '#fff' : 'transparent', transform: `scale(${on && t < a + .2 ? 1.25 : 1})` }); });
+  
+  css('#sheet', { transform: `translateY(${lerp(600, 0, eo(prog(t, 7.3, 7.7))) + 600 * eio(prog(t, 8.6, 8.9))}px)` });
+  css('#o1', { background: t > 7.9 ? 'var(--red)' : 'transparent', borderColor: t > 7.9 ? 'var(--red)' : '#666' }); $('#o1').textContent = t > 7.9 ? '✓' : '';
+  press($('#done'), t, 8.4);
+  // merge: the second Bolognese flies into the first, the rows close up, the first now says Cooked 2 times
+  const mg = eio(prog(t, 8.9, 9.6));
+  css('#b2', { transform: `translateY(${-150 * mg}px) scale(${1 - .1 * mg})`, opacity: 1 - mg });
+  { const k = eo(prog(t, 6.5, 6.85)), d = t - 7.1; css('#combine', { opacity: k * (1 - prog(t, 8.6, 8.9)), transform: `translateY(${40 * (1 - k)}px) scale(${d > 0 && d < .18 ? .93 : 1})` }); }
+  $$('.row').forEach(r => { if (r.id !== 'b2') css(r.querySelector('.tick'), { opacity: sel * (1 - prog(t, 8.9, 9.2)) }); });
+  const em = $('#b1 em'); em.textContent = t > 9.5 ? 'Cooked 2 times' : 'Cooked 1 time'; css(em, { color: t > 9.5 && t < 10.5 ? '#ff6b5e' : '' });
+  css('#b1', { transform: `scale(${t > 9.5 && t < 9.85 ? 1.04 : 1})` });
+  // finger: ⋯ (950, 450), Combine Dishes (760, 650), rows (b1 ≈ 300 y 820, b2 ≈ 300 y 1120), bar (540, 1330), name (300, 1080), Combine (540, 1280)
+  finger(t, [[2.9, 800, 1500], [3.3, 952, 452], [3.8, 900, 560], [4.2, 760, 652], [4.9, 500, 800], [5.4, 140, 1045], [5.9, 220, 1120], [6.2, 140, 1195], [6.7, 400, 1300], [7.0, 540, 1330],
+    [7.6, 420, 1100], [7.85, 160, 1010], [8.1, 400, 1150], [8.35, 540, 1228], [8.9, 600, 1450]], [3.4, 4.3, 5.5, 6.3, 7.1, 7.9, 8.4]);
+  endCard(t, 11.2);
+};
+render(0);
+</script></body></html>

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import worker,{destination,fallback,acquisition} from './link-worker.mjs';
+// No test reaches the network: previews answer 'not public' unless a test supplies one.
+const nothingPublic=async()=>new Response(null,{status:404});
+globalThis.fetch=nothingPublic;
 const id='20000000-0000-0000-0000-000000000001';
 for(const path of ['/@friendly_cook','/%40friendly_cook','/p/'+id,'/p/'+id+'/recipe','/r/'+id])test('valid private pointer retains destination: '+path,async()=>{
  let reads=0;const response=await worker.fetch(new Request('https://staygrubby.com'+path),{ASSETS:{fetch:()=>{reads++;throw Error('Private fallback must not fetch any data')}}});
@@ -77,4 +80,45 @@ test('App Store launch flip: store URL gives Apple\'s badge, its credit and a Sm
  }
  const beta=fallback(null,false,true,'https://testflight.apple.com/join/EXAMPLE1');
  assert(beta.includes('We’re in beta.')&&!beta.includes('apple-itunes-app')&&!beta.includes('app-store-badge')&&!beta.includes('Apple Inc.'));
+});
+
+async function withPreview(answer,run){const asked=[];globalThis.fetch=async(url,init)=>{asked.push([String(url),init]);return answer(String(url))};try{await run(asked)}finally{globalThis.fetch=nothingPublic}}
+const page=async path=>(await worker.fetch(new Request('https://staygrubby.com'+path),{})).text();
+const title=html=>/<meta property="og:title" content="([^"]*)">/.exec(html)?.[1];
+const image=html=>/<meta property="og:image" content="([^"]*)">/.exec(html)?.[1];
+const brandCard='https://staygrubby.com/assets/brand/link-preview.png';
+test('a public Dish or Recipe previews by name with its photo card',()=>withPreview(()=>Response.json({title:'Shakshuka',photo:true}),async asked=>{
+ for(const [path,name,card,kind] of [['/p/'+id,'Shakshuka','p','post'],['/r/'+id,'Shakshuka Recipe','r','recipe'],['/p/'+id+'/recipe','Shakshuka Recipe','c','post_recipe']]){
+  const html=await page(path+'?fbclid=x');
+  assert.equal(title(html),name);assert(html.includes(`<title>${name}</title>`));assert.equal(image(html),`https://staygrubby.com/preview/${card}/${id}.jpg`);
+  const [url,init]=asked.pop();assert(url.endsWith(`?kind=${kind}&id=${id}&view=text`));
+  assert.equal(init.headers,undefined);assert.equal(init.cf.cacheTtlByStatus['300-599'],-1);
+  assert(!/Open in StayGrubby|supabase|<script/.test(html));
+ }
+}));
+test('names are escaped, "Recipe" is not doubled and a missing photo uses the brand card',()=>withPreview(()=>Response.json({title:'Mom\'s "Best" <b>Duck</b> & Rice Recipe',photo:false}),async()=>{
+ const html=await page('/r/'+id);
+ assert.equal(title(html),'Mom&#39;s &#34;Best&#34; &#60;b&#62;Duck&#60;/b&#62; &#38; Rice Recipe');assert.equal(image(html),brandCard);assert(!html.includes('<b>'));
+}));
+test('not public, failed, malformed and unreachable previews are all the same branded page',async()=>{
+ const seen=new Set();
+ for(const answer of [()=>new Response(null,{status:404}),()=>new Response(null,{status:503}),()=>Response.json({title:''}),()=>new Response('<html>'),()=>{throw Error('offline')}])
+  await withPreview(answer,async()=>{const html=await page('/p/'+id);assert.equal(title(html),'Shared on #stayGRUBBY');assert.equal(image(html),brandCard);seen.add(html)});
+ assert.equal(seen.size,1);
+});
+test('Kitchen links preview the username already in the link without looking anyone up',()=>withPreview(()=>{throw Error('no lookup')},async asked=>{
+ const html=await page('/@friendly_cook');assert.equal(title(html),'@friendly_cook on #stayGRUBBY');assert.equal(image(html),brandCard);assert.equal(asked.length,0);
+}));
+test('photo cards are proxied only for exact IDs and fall back to the brand card',async()=>{
+ const env={ASSETS:{fetch:async r=>new Response(new URL(r.url).pathname)}},get=(path,method='GET')=>worker.fetch(new Request('https://staygrubby.com'+path,{method}),env);
+ await withPreview(()=>new Response('jpeg',{headers:{'content-type':'image/jpeg','set-cookie':'a=b'}}),async asked=>{
+  const r=await get(`/preview/p/${id}.jpg`);assert.equal(r.status,200);assert.equal(await r.text(),'jpeg');
+  assert.equal(r.headers.get('content-type'),'image/jpeg');assert.equal(r.headers.get('cache-control'),'public, max-age=300');assert.equal(r.headers.get('set-cookie'),null);
+  assert(asked[0][0].endsWith(`?kind=post&id=${id}&view=image`));
+  assert.equal(await (await get(`/preview/p/${id}.jpg`,'HEAD')).text(),'');
+  asked.length=0;for(const bad of ['/preview/x/'+id+'.jpg','/preview/p/bad.jpg','/preview/p/'+id+'.jpg/more','/preview/'])assert.equal((await get(bad)).status,404);
+  assert.equal(asked.length,0);
+ });
+ for(const answer of [()=>new Response(null,{status:404}),()=>new Response('x',{headers:{'content-type':'text/html'}}),()=>{throw Error('offline')}])
+  await withPreview(answer,async()=>assert.equal(await (await get(`/preview/r/${id}.jpg`)).text(),'/assets/brand/link-preview.png'));
 });

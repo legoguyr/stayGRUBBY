@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R13 The Pass (feature series, December 29, 2026). Seen from a Sous Chef's side ("You"), so only the owner's name and photos
+   appear. Post layout as the app has it (UI_ARCHITECTURE "The Pass"): name and time on top, photo, Dish name with score,
+   Make My Version left and View Recipe right, description under the buttons, Hands and Comments with Share at the right.
+   Flow: scroll The Pass → Give Hands 🙌 → Comments → View Recipe → back → Make My Version opens the filled-in form. */
+#pPass .post .pic { height: 330px; }
+.post .desc { padding: 0 26px 6px; font-size: 28px; color: #ddd; }
+.post .soc { align-items: center; } .post .soc .sh { margin-left: auto; color: var(--muted); }
+.sheet { position: absolute; left: 0; right: 0; top: 300px; bottom: 0; background: #1b1b1b; border-radius: 40px 40px 0 0; box-shadow: 0 -20px 60px rgb(0 0 0 / .6); opacity: 0; z-index: 7; }
+.sheet .grab { width: 90px; height: 10px; border-radius: 5px; background: #444; margin: 18px auto 0; }
+.sheet h4 { margin: 22px 0 0; text-align: center; font-size: 34px; }
+.sheet .empty { position: absolute; left: 0; right: 0; top: 190px; text-align: center; color: var(--muted); font-size: 30px; }
+.sheet .cm { position: absolute; left: 34px; right: 34px; top: 150px; display: flex; gap: 20px; align-items: flex-start; font-size: 30px; opacity: 0; } .sheet .cm b { display: block; font-size: 28px; }
+.sheet .inp { position: absolute; left: 30px; right: 30px; bottom: 150px; height: 96px; border-radius: 48px; background: #2a2a2a; display: flex; align-items: center; padding: 0 30px; font-size: 32px; }
+.sheet .inp .hint { color: #6d6d72; } .sheet .send { margin-left: auto; width: 70px; height: 70px; border-radius: 50%; background: var(--red); display: grid; place-items: center; font-size: 34px; font-weight: 800; }
+.rcp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; }
+.rcp .back { position: absolute; left: 30px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgb(0 0 0 / .55); display: grid; place-items: center; font-size: 44px; }
+.rcp h3 { position: absolute; left: 40px; right: 40px; top: 360px; margin: 0; font-size: 46px; line-height: 1.08; font-weight: 850; }
+.rcp .by { position: absolute; left: 40px; top: 480px; color: var(--muted); font-size: 28px; }
+.rcp .sec { top: 545px; } .rcp ul { position: absolute; left: 40px; right: 40px; top: 585px; margin: 0; padding: 0; list-style: none; }
+.rcp li { padding: 16px 0; border-bottom: 2px solid var(--line); font-size: 32px; opacity: 0; }
+.form .slot { top: 130px; height: 300px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">What are your friends cooking?</div>
+<div class="label" id="L1">Your Sous Chefs’ cooks.</div>
+<div class="label" id="L2">Love it? Give Hands 🙌</div>
+<div class="label" id="L3">Say something.</div>
+<div class="label" id="L4">Want it? View Recipe.</div>
+<div class="label" id="L5">Or Make My Version.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pPass" style="opacity:1">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed">
+   <div class="post" style="top:0">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b></span><span class="time">1h</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div>
+    <div class="meta"><span>Tandoori Chicken</span><span class="pill gold">8.7</span></div>
+    <div class="acts"><span class="btn red" id="mmv">Make My Version</span><span class="btn" id="vr">View Recipe</span></div>
+    <div class="desc">With coconut mint chutney.</div>
+    <div class="soc"><span id="hb">🙌 <b id="hands">2</b></span><span id="cb">💬 <b id="cms">0</b></span><span class="sh">Share</span></div>
+   </div>
+   <div class="post" style="top:780px">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b></span><span class="time">2d</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+    <div class="meta"><span>Honey Glazed Duck</span><span class="pill gold">8.6</span></div>
+   </div>
+  </div>
+  <div class="sheet" id="sheet"><div class="grab"></div><h4>Comments</h4><div class="empty" id="empty">No comments yet</div>
+   <div class="cm" id="cm"><span class="avatar you">Y</span><span><b>You</b>Making this Sunday 🔥</span></div>
+   <div class="inp"><span id="typed"></span><span class="caret" id="caret"></span><span class="hint" id="hint">Add a comment</span><span class="send" id="send">↑</span></div></div>
+ </div>
+ <div class="pane rcp" id="pRcp">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><div class="back" id="back">‹</div>
+  <h3>Tandoori Chicken with Coconut Mint Chutney</h3>
+  <div class="by">Recipe by @grubwithguy · Indian · 2 servings</div>
+  <div class="sec">INGREDIENTS</div>
+  <ul><li>2 chicken leg quarters</li><li>½ cup coconut milk</li><li>Garam masala, cumin, paprika</li><li>½ bunch cilantro</li><li>½ cup fresh mint</li></ul>
+ </div>
+ <div class="pane form" id="pForm">
+  <div class="top"><span class="cancel">Cancel</span>Rank My Version</div>
+  <div class="slot">＋ Add Photo</div>
+  <div class="chip" id="chip" style="top:450px">Inspired by @grubwithguy</div>
+  <div class="sec" style="top:530px">NAME</div><div class="fld" style="top:565px">Tandoori Chicken</div>
+  <div class="sec" style="top:680px">RECIPE</div><div class="fld" style="top:715px">@grubwithguy’s Recipe</div>
+  <div class="cont btn red">Continue</div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">What are your friends cooking? Check The Pass. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 22.4;
+const TEXT = 'Making this Sunday 🔥';
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 18.6);
+  labels(t, [['#L1', 2.3, 5.5], ['#L2', 5.6, 8.1], ['#L3', 8.2, 11.7], ['#L4', 11.8, 15.7], ['#L5', 15.8, 18.6]]);
+  // panes: The Pass, the Recipe (11.9–15.7), back to The Pass, then the Make My Version form (16.6 on)
+  const rIn = prog(t, 11.9, 12.2), rOut = prog(t, 15.6, 15.75), fIn = prog(t, 16.6, 16.9);
+  css('#pRcp', { opacity: Math.min(rIn, 1 - rOut), transform: `translateX(${(1 - eo(rIn)) * 120}px)` });
+  css('#pPass', { opacity: t < 12.2 ? 1 - rIn : Math.min(rOut, 1 - fIn) });
+  css('#pForm', { opacity: fIn, transform: `translateX(${(1 - eo(fIn)) * 120}px)` });
+  css('#tabs', { opacity: t < 11.9 || (t > 15.7 && t < 16.6) ? 1 : 0 });
+  // the feed arrives and scrolls a little, then settles on the Tandoori post
+  css('#feed', { transform: `translateY(${lerp(600, 0, eo(prog(t, 2.2, 3.2))) - 140 * Math.sin(Math.PI * prog(t, 3.4, 5.0))}px)` });
+  // Hands: 2 → 3
+  press($('#hb'), t, 6.4); $('#hands').textContent = t > 6.4 ? 3 : 2; css('#hb', { color: t > 6.4 ? '#ffcf6b' : '' }); pop($('#hands'), t, 6.4, .3);
+  // Comments sheet: type, send, the comment appears
+  press($('#cb'), t, 8.4);
+  const sIn = prog(t, 8.6, 9.0), sOut = prog(t, 11.2, 11.5); css('#sheet', { opacity: Math.min(sIn, 1 - sOut), transform: `translateY(${(1 - eo(sIn)) * 700 + eio(sOut) * 700}px)` });
+  const n = Math.round([...TEXT].length * prog(t, 9.2, 10.3)); $('#typed').textContent = [...TEXT].slice(0, n).join('');
+  css('#hint', { display: n || t > 10.6 ? 'none' : 'inline' }); css('#caret', { opacity: t > 9.1 && t < 10.6 && Math.floor(t * 3) % 2 ? 1 : 0 });
+  press($('#send'), t, 10.6); if (t > 10.6) $('#typed').textContent = '';
+  css('#empty', { opacity: t > 10.6 ? 0 : 1 }); rise($('#cm'), t, 10.65, .35, 30);
+  $('#cms').textContent = t > 10.6 ? 1 : 0;
+  // View Recipe: ingredients come in one by one
+  press($('#vr'), t, 11.8);
+  $$('.rcp li').forEach((li, i) => rise(li, t, 12.6 + i * .3, .35, 24));
+  press($('#back'), t, 15.5);
+  press($('#mmv'), t, 16.3); pop($('#chip'), t, 17.0, .4);
+  finger(t, [[4.8, 700, 1500], [6.35, 158, 1219], [7.2, 420, 1400], [8.35, 258, 1219], [9.0, 600, 1500], [10.55, 915, 1222], [11.0, 700, 1400], [11.75, 752, 1093], [12.3, 800, 1400], [14.9, 800, 1400],
+    [15.45, 135, 445], [15.9, 300, 900], [16.25, 329, 1093], [16.8, 420, 1300]], [6.4, 8.4, 10.6, 11.8, 15.5, 16.3]);
+  endCard(t, 18.8);
+};
+adWrap();
+render(0);
+</script></body></html>

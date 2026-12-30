@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+#stage { background: var(--cream); }
+.big { color: var(--ink); } .label { color: var(--ink); }
+.screen .top { position: absolute; left: 0; right: 0; top: 0; height: 120px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; }
+.screen .top .cancel { position: absolute; left: 34px; top: 30px; padding: 14px 26px; border-radius: 40px; background: #2a2a2a; color: #ff6b5e; font-size: 30px; font-weight: 600; }
+.paste { position: absolute; inset: 0; }
+.box { position: absolute; left: 40px; right: 40px; top: 150px; height: 600px; border-radius: 30px; background: #232323; padding: 34px; font-size: 38px; line-height: 1.38; color: #eee; }
+.box .ph { color: #6d6d72; }
+.caret { display: inline-block; width: 4px; height: 44px; background: var(--red); vertical-align: -8px; margin-left: 2px; }
+.btns { position: absolute; left: 40px; right: 40px; top: 790px; display: flex; gap: 24px; }
+.btns span { flex: 1; height: 110px; border-radius: 55px; display: grid; place-items: center; font-size: 34px; font-weight: 750; background: #2a2a2a; color: #ddd; }
+.btns span.go { background: var(--red); color: #fff; }
+.shimmer { position: absolute; left: 40px; right: 40px; top: 150px; height: 600px; border-radius: 30px; overflow: hidden; opacity: 0; }
+.shimmer i { position: absolute; top: 0; bottom: 0; width: 300px; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .2), transparent); }
+.recipe { position: absolute; inset: 0; opacity: 0; padding: 140px 40px 0; }
+.recipe h1 { margin: 0; font-size: 58px; font-weight: 850; letter-spacing: -.02em; }
+.serves { display: flex; align-items: center; justify-content: space-between; margin: 24px 0 18px; font-size: 32px; color: #bbb; }
+.step { display: flex; align-items: center; border-radius: 40px; background: #2a2a2a; overflow: hidden; }
+.step b { width: 90px; height: 76px; display: grid; place-items: center; font-size: 44px; font-weight: 500; color: #fff; }
+.step i { font-style: normal; width: 80px; text-align: center; color: #fff; font-weight: 800; font-size: 36px; }
+.h2 { display: flex; justify-content: space-between; align-items: baseline; font-size: 40px; font-weight: 800; margin: 10px 0 6px; } .h2 small { color: var(--muted); font-size: 28px; font-weight: 500; }
+.ing { display: flex; gap: 24px; padding: 13px 0; border-bottom: 2px solid var(--line); font-size: 34px; }
+.ing .q { width: 190px; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: left center; } .ing small { display: block; color: var(--muted); font-size: 27px; margin-top: 4px; }
+.stage-h { color: #ff6b5e; font-size: 26px; font-weight: 800; letter-spacing: .12em; margin: 20px 0 6px; }
+.st { font-size: 31px; line-height: 1.32; color: #ddd; margin: 6px 0; } .st b { color: #fff; }
+.end { background: #fff; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:700px">Messy Recipe? Paste it, we’ll format it.</div>
+<div class="label" id="lab1">Type it like a text…</div>
+<div class="label" id="lab2">…get a real Recipe.</div>
+<div class="label" id="lab3">Feeding a crowd? Scale the servings.</div>
+<div class="screen" id="screen" style="height:1250px;top:380px">
+ <div class="paste" id="paste">
+  <div class="top"><span class="cancel">Cancel</span>Paste Recipe</div>
+  <div class="box"><span id="typed"></span><span class="caret" id="caret"></span><span class="ph" id="ph">Paste or type your Recipe any way…</span></div>
+  <div class="shimmer" id="shim"><i id="shimbar"></i></div>
+  <div class="btns"><span class="go" id="create">Create Recipe</span><span>Write It Myself</span></div>
+ </div>
+ <div class="recipe" id="recipe">
+  <h1 class="pop">Simple Tomato Sauce</h1>
+  <div class="serves pop"><span>Servings</span><span class="step"><b>−</b><i id="sv">4</i><b id="plus">+</b></span></div>
+  <div class="h2 pop">Ingredients <small>6 ingredients</small></div>
+  <div class="ing pop"><span class="q" data-a="1 can" data-b="2 cans">1 can</span><span>San Marzano tomatoes<small>whole, crushed by hand</small></span></div>
+  <div class="ing pop"><span class="q" data-a="1" data-b="2">1</span><span><em class="pl" data-a="onion" data-b="onions">onion</em><small>diced</small></span></div>
+  <div class="ing pop"><span class="q" data-a="3 cloves" data-b="6 cloves">3 cloves</span><span>garlic<small>chopped</small></span></div>
+  <div class="ing pop"><span class="q" data-a="½ can" data-b="1 can">½ can</span><span>water</span></div>
+  <div class="ing pop"><span class="q" data-a="1" data-b="2">1</span><span><em class="pl" data-a="basil stem" data-b="basil stems">basil stem</em></span></div>
+  <div class="ing pop"><span class="q" data-a="" data-b=""></span><span>Salt and pepper<small>to taste</small></span></div>
+  <div class="stage-h pop">START THE SAUCE</div>
+  <div class="st pop"><b>1.</b> Sauté the onion and garlic with salt and pepper.</div>
+  <div class="st pop"><b>2.</b> Add the tomatoes, water and basil stem.</div>
+  <div class="stage-h pop">SIMMER (ABOUT 15 MIN)</div>
+  <div class="st pop"><b>3.</b> Simmer on low for 15 minutes.</div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Messy kitchen, full heart. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · staygrubby.com</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+const TEXT = "simple tomato sauce: 1 can san marzano whole, crush by hand. dice 1 onion, chop 3 garlic, sauté w salt + pepper, add tomatoes + ½ can water, basil stem, simmer low 15 min";
+window.DURATION = 15;
+const T0 = 2.6, T1 = 7.0;           // typing window
+window.render = t => {
+  words('#hook', t, .15, .13);
+  css('#hook', { opacity: 1 - prog(t, 1.9, 2.2), transform: `translateY(${-200 * eio(prog(t, 1.9, 2.3))}px)` });
+  const up = eo(prog(t, 2.0, 2.6)), down = eio(prog(t, 12.6, 13.1));
+  css('#screen', { transform: `translateY(${(1 - up) * 1600 + down * 1800}px)` });
+  [['#lab1', 2.5, 7.6], ['#lab2', 7.8, 10.2], ['#lab3', 10.4, 12.6]].forEach(([s, a, b]) =>
+    css(s, { opacity: Math.min(prog(t, a, a + .3), 1 - prog(t, b - .25, b)), transform: `translateY(${30 * (1 - eo(prog(t, a, a + .3)))}px)` }));
+  const n = Math.floor(TEXT.length * prog(t, T0, T1));
+  $('#typed').textContent = TEXT.slice(0, n);
+  css('#ph', { display: n ? 'none' : 'inline' });
+  css('#caret', { opacity: t < 7.9 && ((t > T0 && t < T1) || Math.floor(t * 2.4) % 2) ? 1 : 0 });
+  const tap = 7.6, d = t - tap;
+  css('#create', { transform: `scale(${d > 0 && d < .2 ? .94 : 1})` });
+  css('#shim', { opacity: d > 0 && d < 1.2 ? 1 : 0 });
+  css('#shimbar', { left: (-300 + 1300 * prog(t, tap, tap + .9)) + 'px' });
+  const sw = prog(t, 8.5, 8.85); css('#paste', { opacity: 1 - sw }); css('#recipe', { opacity: sw });
+  $$('.pop').forEach((el, i) => { const k = eo(prog(t, 8.6 + i * .12, 9.0 + i * .12)); css(el, { opacity: k, transform: `translateY(${40 * (1 - k)}px)` }); });
+  const st = 11.4, big = t >= st;
+  $('#sv').textContent = big ? '8' : '4';
+  $$('.ing .q').forEach(q => { q.textContent = big ? q.dataset.b : q.dataset.a; css(q, { color: big && t < st + 1 ? '#ff6b5e' : '#fff', transform: `scale(${big ? 1 + .15 * Math.max(0, 1 - (t - st) / .4) : 1})` }); });
+  $$(".pl").forEach(p => { p.textContent = big ? p.dataset.b : p.dataset.a; css(p, { fontStyle: "normal" }); });
+  css("#plus", { background: t > st && t < st + .25 ? '#444' : 'transparent' });
+  finger(t, [[6.9, 700, 1700], [7.5, 340, 1225], [8.2, 420, 1500], [10.6, 760, 1100], [11.3, 940, 655], [11.9, 900, 900]], [7.6, 11.4]);
+  css('#end', { opacity: prog(t, 12.7, 13.1) });
+  css('#end img', { transform: `scale(${lerp(.8, 1, back(prog(t, 12.9, 13.4)))})` });
+  css('#endline', { opacity: prog(t, 13.1, 13.5), transform: `translateY(${40 * (1 - eo(prog(t, 13.1, 13.5)))}px)` });
+};
+render(0);
+</script></body></html>

@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+/* R03 Cook what your friends cook: a Sous Chef's post on The Pass → Make My Version → rank it → your post credits them.
+   Seen from a Sous Chef's side ("You"), so only the owner's own name and photos appear. */
+.pane { position: absolute; inset: 0; }
+.hd { position: absolute; left: 40px; top: 36px; font-size: 46px; font-weight: 850; }
+.feed { position: absolute; left: 0; right: 0; top: 120px; }
+.form { opacity: 0; }
+.slot { position: absolute; left: 40px; top: 150px; width: 400px; height: 400px; border-radius: 30px; background: #232323; display: grid; place-items: center; color: #8e8e93; font-size: 30px; font-weight: 700; text-align: center; overflow: hidden; }
+.slot .ph { position: absolute; inset: 0; opacity: 0; background-position: 30% 60%; background-size: 140%; }
+.fld { position: absolute; left: 470px; right: 40px; border-radius: 24px; background: #232323; padding: 18px 24px; font-size: 32px; } .fld small { display: block; color: var(--muted); font-size: 24px; margin-bottom: 6px; }
+.chip { position: absolute; left: 40px; top: 590px; padding: 16px 26px; border-radius: 40px; background: #2a1414; color: #ff8a80; font-size: 28px; font-weight: 700; }
+.rankbtn { position: absolute; left: 40px; right: 40px; top: 860px; }
+.cmp { opacity: 0; }
+.q { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 48px; font-weight: 800; }
+.card { position: absolute; top: 260px; width: 380px; text-align: center; font-size: 34px; font-weight: 750; } .card .ph { width: 380px; height: 380px; border-radius: 30px; margin-bottom: 20px; outline: 0 solid var(--red); }
+.card.a { left: 40px; } .card.b { right: 40px; }
+.card.a .ph { background-position: 30% 60%; background-size: 140%; }
+.res { opacity: 0; text-align: center; }
+.res .ph { position: absolute; left: 220px; top: 120px; width: 500px; height: 500px; border-radius: 40px; background-position: 30% 60%; background-size: 140%; }
+.res .nm { position: absolute; left: 0; right: 0; top: 650px; font-size: 52px; font-weight: 850; }
+.res .gold { position: absolute; left: 0; right: 0; top: 730px; font-size: 120px; }
+.res .credit { position: absolute; left: 0; right: 0; top: 890px; color: var(--muted); font-size: 30px; }
+.avatar.you { background: #2f5d7c; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:760px">Cook what your friends cook.</div>
+<div class="label" id="lab1">Friend made something good?</div>
+<div class="label" id="lab2">Make My Version.</div>
+<div class="label" id="lab3">Rank yours. Whose is better?</div>
+<div class="label" id="lab4">They get the credit.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pass">
+  <div class="hd">The Pass</div>
+  <div class="feed" id="feed">
+   <div class="post" style="top:0" id="p1">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b><small>Honey Glazed Duck</small></span><span class="time">2h</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+    <div class="meta"><span>Honey Glazed Duck</span><span class="gold">8.6</span></div>
+    <div class="acts"><span class="btn red" id="mmv">Make My Version</span><span class="btn">View Recipe</span></div>
+    <div class="soc"><span>🙌 4</span><span>💬 0</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="pane form" id="form">
+  <div class="top"><span class="cancel">Cancel</span>Make My Version</div>
+  <div class="slot" id="slot">＋<br>Add Photo<div class="ph" id="myph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div></div>
+  <div class="fld" style="top:150px"><small>Dish</small>Honey Glazed Duck</div>
+  <div class="fld" style="top:290px"><small>Recipe</small>@grubwithguy’s Recipe</div>
+  <div class="fld" style="top:430px"><small>Private Notes</small><span style="color:#6d6d72">Only you see these</span></div>
+  <div class="chip">Inspired by @grubwithguy</div>
+  <div class="rankbtn btn red" id="rankit">Rank It</div>
+ </div>
+ <div class="pane cmp" id="cmp">
+  <div class="q">Which tastes better?</div>
+  <div class="card a" id="ca"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>Your Honey Glazed Duck</div>
+  <div class="card b" id="cb"><div class="ph" style="background-image:url(../../real-cooking/photos/shakshuka.jpg)"></div>Your Shakshuka</div>
+ </div>
+ <div class="pane res" id="res">
+  <div class="toast" id="toast">Posted to The Pass</div>
+  <div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+  <div class="nm">Honey Glazed Duck</div>
+  <div class="gold" id="sc" data-v="8.9">8.9</div>
+  <div class="credit">Inspired by @grubwithguy · Made from @grubwithguy’s Recipe</div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Made their Dish? They get the credit. <span class="tag">#stayGRUBBY</span></div><div class="url">Add @grubwithguy as a Sous Chef</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 15.5;
+window.render = t => {
+  hook(t, '#hook', .15, 1.8);
+  screenMove(t, 1.9, 12.2);
+  labels(t, [['#lab1', 2.2, 4.4], ['#lab2', 4.5, 7.6], ['#lab3', 7.7, 9.9], ['#lab4', 10.0, 12.2]]);
+  // feed eases up into place
+  css('#feed', { transform: `translateY(${lerp(500, 0, eo(prog(t, 2.0, 3.0)))}px)` });
+  press($('#mmv'), t, 4.3);
+  const f1 = prog(t, 4.6, 4.9); css('#pass', { opacity: 1 - f1, transform: `translateX(${-200 * f1}px)` });
+  css('#form', { opacity: f1 * (1 - prog(t, 7.7, 7.9)), transform: `translateX(${200 * (1 - f1)}px)` });
+  // add the photo
+  press($('#slot'), t, 5.6); css('#myph', { opacity: eo(prog(t, 5.7, 6.0)), transform: `scale(${lerp(1.2, 1, eo(prog(t, 5.7, 6.1)))})` });
+  pop($('.chip'), t, 4.9, .4);
+  press($('#rankit'), t, 7.4);
+  const f2 = prog(t, 7.7, 7.9); css('#cmp', { opacity: f2 * (1 - prog(t, 9.4, 9.6)) });
+  const d = t - 8.7; css('#ca .ph', { outlineWidth: (d > 0 ? 10 : 0) + 'px' });
+  css('#ca', { transform: `scale(${d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})` }); css('#cb', { opacity: 1 - .55 * clamp(d / .3) });
+  css('#res', { opacity: prog(t, 9.5, 9.8) });
+  count('#sc', t, 9.7, 10.7);
+  const tt = prog(t, 10.6, 10.9), to = prog(t, 11.8, 12.0); css('#toast', { opacity: tt * (1 - to), transform: `translateX(-50%) translateY(${-40 * (1 - eo(tt))}px)` });
+  rise($('.res .credit'), t, 10.2);
+  // finger: Make My Version (≈ 330, 1180), photo slot (310, 730), Rank It (540, 1290), your cook (300, 830)
+  finger(t, [[3.6, 700, 1500], [4.2, 330, 1228], [4.7, 360, 1280], [5.5, 310, 730], [6.2, 420, 900], [7.3, 540, 1290], [7.9, 560, 1350], [8.6, 300, 830], [9.1, 360, 1000]], [4.3, 5.6, 7.4, 8.7]);
+  endCard(t, 12.3);
+};
+render(0);
+</script></body></html>

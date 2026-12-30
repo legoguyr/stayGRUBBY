@@ -1,0 +1,360 @@
+{
+ "note": "Content bank for owner review (Dec 29, 2026). Nothing is scheduled until Guy approves an item by number. Hook and end lines come from Marketing/stay-grubby-lines.json; labels are plain descriptions of what the screen shows.",
+ "reels": [
+  {
+   "id": "R01",
+   "title": "Rank it in a tap",
+   "scenes": [
+    {
+     "kind": "hook",
+     "line": "Rank it in a tap.",
+     "style": "red",
+     "secs": 2.0
+    },
+    {
+     "kind": "shot",
+     "screen": "versus",
+     "label": "Which tastes better?",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "shot",
+     "screen": "versus2",
+     "label": "Too close to call? Too Tough.",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "shot",
+     "screen": "rank5",
+     "label": "Your Grub Rank sorts itself out.",
+     "style": "cream",
+     "secs": 2.6
+    },
+    {
+     "kind": "end",
+     "line": "Cook it. Rank it.",
+     "style": "cream",
+     "secs": 2.2
+    }
+   ],
+   "caption": "No stars, no sliders. Two Dishes you made, one tap, and your Grub Rank sorts itself out. Link in bio."
+  },
+  {
+   "id": "R02",
+   "title": "Top 3 countdown",
+   "scenes": [
+    {
+     "kind": "hook",
+     "line": "Your top three: Signature Dishes.",
+     "style": "red",
+     "secs": 2.0
+    },
+    {
+     "kind": "photo",
+     "photo": "honey-chili-duck",
+     "label": "#3 Honey-Chili Duck Breast",
+     "score": "9.4",
+     "secs": 1.8
+    },
+    {
+     "kind": "photo",
+     "photo": "braised-short-rib",
+     "label": "#2 Braised Short Rib",
+     "score": "9.6",
+     "secs": 1.8
+    },
+    {
+     "kind": "photo",
+     "photo": "lamb-chops-herb-crust",
+     "label": "#1 Lamb Chops",
+     "score": "9.7",
+     "secs": 2.2
+    },
+    {
+     "kind": "shot",
+     "screen": "top3",
+     "label": "Mine. What are yours?",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "end",
+     "line": "Cook it. Rank it.",
+     "style": "cream",
+     "secs": 2.2
+    }
+   ],
+   "caption": "Our Signature Dishes, counted down: honey-chili duck, braised short rib, and herb-crusted lamb chops at #1. What would your top three be?"
+  },
+  {
+   "id": "R03",
+   "title": "Cook what your friends cook",
+   "scenes": [
+    {
+     "kind": "hook",
+     "line": "Cook what your friends cook.",
+     "style": "red",
+     "secs": 2.0
+    },
+    {
+     "kind": "app",
+     "visual": "pass",
+     "label": "Your Sous Chefs, cooking.",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "app",
+     "visual": "remake",
+     "label": "See one you like? Make My Version.",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "app",
+     "visual": "tagged",
+     "label": "Cooked together? Rank It.",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "app",
+     "visual": "credit",
+     "label": "The credit goes to them.",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "end",
+     "line": "Made their Dish? They get the credit.",
+     "style": "cream",
+     "secs": 2.2
+    }
+   ],
+   "caption": "See what your Sous Chefs are cooking on The Pass, Make My Version, and rank yours. They get the credit. Tag your cooking crew 👇"
+  },
+  {
+   "id": "R04",
+   "title": "Messy Recipe to clean Recipe",
+   "scenes": [
+    {
+     "kind": "hook",
+     "line": "Messy Recipe? Paste it, we’ll format it.",
+     "style": "cream",
+     "secs": 2.0
+    },
+    {
+     "kind": "note",
+     "text": "simple tomato sauce: 1 can san marzano whole, crush by hand. dice 1 onion, chop 3 garlic, sauté w salt + pepper, add tomatoes + ½ can water, basil stem, simmer low 15 min",
+     "label": "Type it like a text…",
+     "style": "red",
+     "secs": 2.6
+    },
+    {
+     "kind": "app",
+     "visual": "paste",
+     "label": "…get a clean Recipe.",
+     "style": "cream",
+     "secs": 2.8
+    },
+    {
+     "kind": "shot",
+     "screen": "crowd",
+     "label": "Cooking for 8? Done.",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "end",
+     "line": "Every Recipe, with its Dish.",
+     "style": "cream",
+     "secs": 2.2
+    }
+   ],
+   "caption": "Type your Recipe like you’d text it. StayGrubby turns it into a clean Recipe, steps in cooking order, and scales it for a crowd."
+  },
+  {
+   "id": "R05",
+   "title": "Fridge empty montage",
+   "scenes": [
+    {
+     "kind": "hook",
+     "line": "Fridge empty? Time to",
+     "style": "red",
+     "secs": 1.6
+    },
+    {
+     "kind": "photo",
+     "photo": "shakshuka",
+     "secs": 0.8
+    },
+    {
+     "kind": "photo",
+     "photo": "bolognese",
+     "secs": 0.8
+    },
+    {
+     "kind": "photo",
+     "photo": "pasta-alla-norma",
+     "secs": 0.8
+    },
+    {
+     "kind": "photo",
+     "photo": "tandoori-chicken",
+     "secs": 0.8
+    },
+    {
+     "kind": "photo",
+     "photo": "butternut-squash-risotto",
+     "secs": 0.8
+    },
+    {
+     "kind": "photo",
+     "photo": "chimmi-steak-sandwich",
+     "secs": 0.8
+    },
+    {
+     "kind": "end",
+     "line": "Cook it. Rank it.",
+     "style": "red",
+     "secs": 2.2
+    }
+   ],
+   "caption": "Empty fridge, full excuse. Shop, cook, rank it. Everything here came out of our kitchen."
+  }
+ ],
+ "carousels": [
+  {
+   "id": "C01",
+   "title": "How Grub Rank works",
+   "slides": [
+    {
+     "kind": "hook",
+     "line": "Rank it in a tap.",
+     "style": "red",
+     "sub": "How Grub Rank works →",
+     "secs": 2.0
+    },
+    {
+     "kind": "shot",
+     "screen": "versus",
+     "label": "1. Pick the one that tastes better",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "shot",
+     "screen": "rank5",
+     "label": "2. Your Grub Rank sorts itself",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "shot",
+     "screen": "top3",
+     "label": "3. Your top three are your Signature Dishes",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "end",
+     "line": "Cook it. Rank it.",
+     "style": "red",
+     "secs": 2.2
+    }
+   ],
+   "caption": "How Grub Rank works, in three swipes. Save this for your next cook."
+  },
+  {
+   "id": "C02",
+   "title": "How The Pass works",
+   "slides": [
+    {
+     "kind": "hook",
+     "line": "Cook what your friends cook.",
+     "style": "red",
+     "sub": "How The Pass works →",
+     "secs": 2.0
+    },
+    {
+     "kind": "app",
+     "visual": "pass",
+     "label": "1. See what your Sous Chefs cook",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "app",
+     "visual": "remake",
+     "label": "2. Tap Make My Version",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "app",
+     "visual": "tagged",
+     "label": "3. Cooked together? Rank It",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "app",
+     "visual": "credit",
+     "label": "4. The credit goes to them",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "end",
+     "line": "Made their Dish? They get the credit.",
+     "style": "cream",
+     "secs": 2.2
+    }
+   ],
+   "caption": "The Pass is your Sous Chefs’ kitchen, in your pocket. Swipe to see how it works, then tag who you cook with."
+  },
+  {
+   "id": "C03",
+   "title": "Recipe box",
+   "slides": [
+    {
+     "kind": "hook",
+     "line": "Messy Recipe? Paste it, we’ll format it.",
+     "style": "cream",
+     "sub": "Swipe →",
+     "secs": 2.0
+    },
+    {
+     "kind": "note",
+     "text": "simple tomato sauce: 1 can san marzano whole, crush by hand. dice 1 onion, chop 3 garlic, sauté w salt + pepper, add tomatoes + ½ can water, basil stem, simmer low 15 min",
+     "label": "Before",
+     "style": "red",
+     "secs": 2.6
+    },
+    {
+     "kind": "app",
+     "visual": "paste",
+     "label": "After",
+     "style": "red",
+     "secs": 2.4
+    },
+    {
+     "kind": "shot",
+     "screen": "crowd",
+     "label": "Then scale it for a crowd",
+     "style": "cream",
+     "secs": 2.4
+    },
+    {
+     "kind": "end",
+     "line": "Every Recipe, with its Dish.",
+     "style": "red",
+     "secs": 2.2
+    }
+   ],
+   "caption": "Before and after: our simple tomato sauce, typed like a text, turned into a Recipe. Swipe to see it."
+  }
+ ]
+}

@@ -26,7 +26,7 @@ struct ComparisonView: View {
             ScrollView {
                 VStack(spacing: SGTheme.Space.large) {
                     SGEyebrow(text: "Your taste decides")
-                    Text("Which would you cook again?")
+                    Text("Which tastes better?")
                         .font(SGTheme.TypeRole.title).multilineTextAlignment(.center)
                     choices(side: side)
                     actionBar

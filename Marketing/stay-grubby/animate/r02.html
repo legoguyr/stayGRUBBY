@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+/* R02 Top 3 countdown: the list scrolls up through the Grub Rank, then No. 3, 2, 1 land as big cards. */
+.scroll { position: absolute; left: 40px; right: 40px; top: 120px; }
+.hd { position: absolute; left: 40px; top: 34px; display: flex; align-items: center; gap: 20px; font-size: 44px; font-weight: 800; } .hd img { width: 140px; }
+.mask { position: absolute; left: 0; right: 0; top: 110px; bottom: 0; overflow: hidden; }
+.big3 { position: absolute; left: 30px; right: 30px; top: 30px; height: 980px; border-radius: 40px; overflow: hidden; opacity: 0; }
+.big3 .ph { position: absolute; inset: 0; }
+.big3 .sh { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; background: linear-gradient(transparent, rgb(0 0 0 / .85)); }
+.big3 .no { position: absolute; left: 44px; top: 34px; font-size: 200px; font-weight: 900; color: #fff; line-height: 1; letter-spacing: -.04em; text-shadow: 0 6px 30px rgb(0 0 0 / .4); }
+.big3 .cap { position: absolute; left: 44px; right: 44px; bottom: 44px; }
+.big3 .cap .kick { font-size: 30px; } .big3 .cap b { display: block; font-size: 72px; line-height: 1; margin-top: 10px; letter-spacing: -.02em; }
+.big3 .gold { position: absolute; right: 44px; bottom: 44px; font-size: 96px; }
+.final { position: absolute; left: 40px; right: 40px; top: 150px; opacity: 0; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Your top three: Signature Dishes.</div>
+<div class="label" id="lab1">The three best things you’ve ever cooked?</div>
+<div class="label" id="lab2">No. 3</div>
+<div class="label" id="lab3">No. 2</div>
+<div class="label" id="lab4">Your Signature Dish.</div>
+<div class="screen safe" id="screen">
+ <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank</div>
+ <div class="mask"><div class="scroll" id="scroll"></div>
+  <div class="final" id="final"></div>
+ </div>
+ <div class="big3" id="b3"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></div><div class="sh"></div><div class="no">03</div><div class="cap"><span class="kick">SIGNATURE DISH</span><b>Honey-Chili<br>Duck Breast</b></div><span class="gold" data-v="9.4">9.4</span></div>
+ <div class="big3" id="b2"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div class="sh"></div><div class="no">02</div><div class="cap"><span class="kick">SIGNATURE DISH</span><b>Braised<br>Short Rib</b></div><span class="gold" data-v="9.6">9.6</span></div>
+ <div class="big3" id="b1"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><div class="sh"></div><div class="no">01</div><div class="cap"><span class="kick">SIGNATURE DISH</span><b>Lamb Chops</b></div><span class="gold" data-v="9.7">9.7</span></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Number one? Signature Dish. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · staygrubby.com</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+const P = '../../real-cooking/photos/';
+// The owner's real Grub Rank rows 12 → 4 (Real Cooking snapshot), photo where one exists.
+const ROWS = [['12', 'Pastrami Pita', '8.6', ''], ['11', 'Shakshuka', '8.6', 'shakshuka.jpg'], ['10', 'Creamy French Toast', '8.8', ''], ['09', 'Pasta alla Norma', '8.8', 'pasta-alla-norma.jpg'],
+  ['08', 'Chimmi Steak Sandwich', '9.0', 'chimmi-steak-sandwich.jpg'], ['07', 'Mushroom Risotto', '9.0', ''], ['06', 'Honey Glazed Duck', '9.1', 'honey-glazed-duck.jpg'], ['05', 'French Onion Soup', '9.1', 'french-onion-soup.jpg'], ['04', 'Butternut Squash Risotto', '9.3', 'butternut-squash-risotto.jpg']];
+$('#scroll').innerHTML = ROWS.filter(r => r[3]).map(([n, d, s, p]) => `<div class="row"><span class="n">${n}</span><span class="ph" style="${p ? `background-image:url(${P + p})` : 'background:#2a2a2a'}"></span><span class="t">${d}</span><span class="gold">${s}</span></div>`).join('');
+$('#final').innerHTML = [['01', 'Lamb Chops', '9.7', 'lamb-chops-herb-crust.jpg'], ['02', 'Braised Short Rib', '9.6', 'braised-short-rib.jpg'], ['03', 'Honey-Chili Duck Breast', '9.4', 'honey-chili-duck.png'], ...ROWS.slice().reverse().slice(0, 3).map(r => [r[0], r[1], r[2], r[3]])]
+  .map(([n, d, s, p], i) => `<div class="row" id="f${i}"><span class="n">${n}</span><span class="ph" style="background-image:url(${P + p})"></span><span class="t">${i < 3 ? '<small>Signature Dish</small>' : ''}${d}</span><span class="gold">${s}</span></div>`).join('');
+splitWords($('#hook'));
+window.DURATION = 14;
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 12.0);
+  labels(t, [['#lab1', 2.3, 4.6], ['#lab2', 4.7, 6.4], ['#lab3', 6.5, 8.2], ['#lab4', 8.3, 11.9]]);
+  // the list flies up: rows enter from the bottom, accelerating then easing
+  css('#scroll', { transform: `translateY(${lerp(1100, -ROWS.filter(r => r[3]).length * 150 - 200, eio(prog(t, 2.2, 4.8)))}px)` });
+  // big cards: each drops in, holds, then the next replaces it
+  [['#b3', 4.7, 6.5], ['#b2', 6.5, 8.3], ['#b1', 8.3, 10.3]].forEach(([s, a, b]) => {
+    const k = back(prog(t, a, a + .5)), out = eio(prog(t, b - .1, b + .3));
+    css(s, { opacity: t < a ? 0 : 1 - out, transform: `scale(${lerp(.7, 1, k) * (1 - .08 * out)}) rotate(${(1 - eo(prog(t, a, a + .5))) * -4}deg)` });
+    css(s + ' .ph', { transform: `scale(${1.12 - .1 * prog(t, a, b)})` });
+    count(s + ' .gold', t, a + .3, a + 1.2);
+  });
+  css('#final', { opacity: prog(t, 10.2, 10.5) });
+  $$('#final .row').forEach((r, i) => rise(r, t, 10.3 + i * .12));
+  endCard(t, 12.1);
+};
+render(0);
+</script></body></html>

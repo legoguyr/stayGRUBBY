@@ -1,0 +1,166 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><style>
+/* R10 The full cycle (owner steer, December 29, 2026: "flow from video to what it actually experiences in the app").
+   Screens and their order follow the app code: + menu (CreateHost: New Dish "Rank something you cooked") → Rank a Dish
+   form (CookingMetadataForm: photo, Name section "Dish name (required)") → Continue → "How was it?" (InitialReactionView:
+   Loved it / Liked it / It was fine / Didn't like it) → comparisons ("Which tastes better?", Undo · Too Tough · Skip) →
+   Ranking Result (CookingRankingResultView: eyebrow, "Your dish is ranked!", "Here’s how it did.", score, "#2 overall")
+   → Done → Grub Rank → My Kitchen Signature Dishes. Values are the owner's real Braised Short Rib (#2, 9.6 on his phone). */
+.pane { position: absolute; inset: 0; opacity: 0; }
+.tabs { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 110px; display: flex; align-items: center; gap: 16px; }
+.tabs .bar { flex: 1; height: 110px; border-radius: 55px; background: #262626; display: flex; justify-content: space-around; align-items: center; font-size: 24px; font-weight: 600; color: #aaa; }
+.tabs .bar span.on { color: var(--red); }
+.tabs .plus { width: 110px; height: 110px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 64px; font-weight: 300; }
+.hd { position: absolute; left: 40px; top: 36px; display: flex; align-items: center; gap: 20px; font-size: 46px; font-weight: 850; } .hd img { width: 140px; }
+.feedpost { position: absolute; left: 30px; right: 30px; top: 130px; height: 640px; border-radius: 34px; background: #1d1d1d; overflow: hidden; }
+.feedpost .ph { height: 470px; } .feedpost p { margin: 22px 26px; font-size: 34px; font-weight: 800; }
+.menu { position: absolute; right: 24px; bottom: 150px; width: 600px; border-radius: 34px; background: #2a2a2a; overflow: hidden; opacity: 0; transform-origin: bottom right; z-index: 6; box-shadow: 0 30px 60px rgb(0 0 0 / .6); }
+.menu div { padding: 24px 32px; border-bottom: 2px solid #383838; font-size: 34px; font-weight: 700; } .menu div small { display: block; color: var(--muted); font-size: 24px; font-weight: 500; margin-top: 4px; } .menu div:last-child { border: 0; }
+.slot { position: absolute; left: 40px; right: 40px; top: 140px; height: 330px; border-radius: 30px; background: #232323; display: grid; place-items: center; color: #8e8e93; font-size: 32px; font-weight: 700; overflow: hidden; }
+.slot .ph { position: absolute; inset: 0; opacity: 0; }
+.sec { position: absolute; left: 40px; color: var(--muted); font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+.fld { position: absolute; left: 40px; right: 40px; border-radius: 24px; background: #232323; padding: 22px 26px; font-size: 36px; min-height: 86px; }
+.fld .hint { color: #6d6d72; } .caret { display: inline-block; width: 4px; height: 40px; background: var(--red); vertical-align: -6px; margin-left: 2px; }
+.cont { position: absolute; left: 40px; right: 40px; bottom: 40px; }
+.how { text-align: center; } .how .nm { position: absolute; left: 0; right: 0; top: 130px; color: var(--muted); font-size: 34px; }
+.how h2 { position: absolute; left: 0; right: 0; top: 180px; margin: 0; font-size: 72px; font-weight: 850; }
+.how .opts { position: absolute; left: 60px; right: 60px; top: 320px; display: grid; gap: 22px; } .how .opts .btn { height: 110px; }
+.how .foot { position: absolute; left: 60px; right: 60px; top: 840px; color: var(--muted); font-size: 28px; line-height: 1.35; }
+.kick2 { position: absolute; left: 0; right: 0; top: 130px; text-align: center; color: #ff6b5e; font-size: 26px; font-weight: 800; letter-spacing: .14em; }
+.q { position: absolute; left: 0; right: 0; top: 175px; text-align: center; font-size: 52px; font-weight: 800; }
+.pair { position: absolute; left: 0; right: 0; top: 280px; height: 480px; }
+.card { position: absolute; top: 0; width: 380px; text-align: center; } .card.a { left: 40px; } .card.b { right: 40px; }
+.card .ph { width: 380px; height: 380px; border-radius: 30px; outline: 0 solid var(--red); } .card .n2 { margin-top: 20px; font-size: 36px; font-weight: 750; }
+.or { position: absolute; left: 0; right: 0; top: 170px; text-align: center; color: var(--muted); font-size: 28px; font-weight: 800; }
+.cbar { position: absolute; left: 34px; right: 34px; top: 860px; height: 130px; border-radius: 26px; background: #232323; display: flex; justify-content: space-around; align-items: center; font-size: 28px; font-weight: 600; color: #ddd; }
+.cbar span { text-align: center; line-height: 1.2; } .cbar i { display: block; font-style: normal; font-size: 36px; }
+.res { text-align: center; }
+.res .ok { position: absolute; left: 0; right: 0; top: 40px; color: var(--red); font-size: 56px; }
+.res .kick2 { top: 120px; } .res h2 { position: absolute; left: 0; right: 0; top: 160px; margin: 0; font-size: 64px; font-weight: 850; }
+.res .sub { position: absolute; left: 0; right: 0; top: 245px; color: var(--muted); font-size: 32px; }
+.res .rc { position: absolute; left: 40px; right: 40px; top: 320px; height: 420px; border-radius: 34px; background: #1d1d1d; }
+.res .rc .t { position: absolute; left: 0; right: 0; top: 36px; font-size: 48px; font-weight: 850; }
+.res .rc .score { position: absolute; left: 0; right: 0; top: 110px; font-size: 140px; font-weight: 850; color: var(--gold); font-variant-numeric: tabular-nums; } .res .rc .score small { font-size: 40px; color: var(--muted); }
+.res .rc .rank { position: absolute; left: 0; right: 0; top: 290px; font-size: 38px; font-weight: 800; }
+.res .rc .priv { position: absolute; left: 0; right: 0; top: 350px; color: var(--muted); font-size: 24px; }
+.res .acts { position: absolute; left: 40px; right: 40px; top: 760px; display: grid; gap: 12px; } .res .acts .btn { height: 76px; font-size: 30px; }
+.rows { position: absolute; left: 40px; right: 40px; top: 150px; }
+.rows .row { position: absolute; left: 0; right: 0; }
+.kit .prof { position: absolute; left: 40px; top: 50px; display: flex; align-items: center; gap: 24px; } .kit .prof .avatar { width: 120px; height: 120px; font-size: 56px; }
+.kit .prof b { display: block; font-size: 44px; } .kit .prof small { color: var(--muted); font-size: 28px; }
+.kit .sd { position: absolute; left: 40px; top: 260px; font-size: 40px; font-weight: 850; }
+.tiles { position: absolute; left: 40px; right: 40px; top: 330px; display: flex; gap: 20px; }
+.tile { flex: 1; } .tile .ph { height: 270px; border-radius: 26px; } .tile b { display: block; margin-top: 14px; font-size: 28px; line-height: 1.1; } .tile .gold { font-size: 34px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">What’s your best Dish? Your Grub Rank knows.</div>
+<div class="label" id="L1">Add what you cooked.</div>
+<div class="label" id="L2">How was it?</div>
+<div class="label" id="L3">Which tastes better?</div>
+<div class="label" id="L4">A real score.</div>
+<div class="label" id="L5">Straight into your Grub Rank.</div>
+<div class="label" id="L6">Top three: Signature Dishes.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pPass" style="opacity:1">
+  <div class="hd">The Pass</div>
+  <div class="feedpost"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><p>Tandoori Chicken</p></div>
+ </div>
+ <div class="pane" id="pForm">
+  <div class="top"><span class="cancel">Cancel</span>Rank a Dish</div>
+  <div class="slot" id="slot">＋ Add Photo<div class="ph" id="myph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div></div>
+  <div class="sec" style="top:500px">NAME</div>
+  <div class="fld" style="top:540px"><span id="typed"></span><span class="caret" id="caret"></span><span class="hint" id="hint">Dish name (required)</span></div>
+  <div class="fld" style="top:650px"><span class="hint">Cook Name (optional)</span></div>
+  <div class="cont btn red" id="cont">Continue</div>
+ </div>
+ <div class="pane how" id="pHow">
+  <div class="nm">Braised Short Rib</div><h2>How was it?</h2>
+  <div class="opts"><span class="btn" id="loved">Loved it</span><span class="btn">Liked it</span><span class="btn">It was fine</span><span class="btn">Didn’t like it</span></div>
+  <div class="foot">Just a starting point. Your comparisons decide the score.</div>
+ </div>
+ <div class="pane" id="pCmp">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div class="n2">Braised Short Rib</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/french-onion-soup.jpg)"></div><div class="n2">French Onion Soup</div></div></div>
+  <div class="pair" id="q1"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div class="n2">Braised Short Rib</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></div><div class="n2">Honey-Chili Duck Breast</div></div></div>
+  <div class="pair" id="q2"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div class="n2">Braised Short Rib</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><div class="n2">Lamb Chops</div></div></div>
+  <div class="cbar"><span><i>↶</i>Undo</span><span><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="pane res" id="pRes">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Braised Short Rib</div><div class="score"><span id="sc" data-v="9.6">9.6</span><small> / 10</small></div><div class="rank">#2 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red">Post to The Pass</span><span class="btn">Share</span><span class="btn" id="done">Done</span></div>
+ </div>
+ <div class="pane" id="pRank">
+  <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank</div>
+  <div class="rows">
+   <div class="row" id="g1" style="top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t"><small>Signature Dish</small>Lamb Chops</span><span class="gold">9.7</span></div>
+   <div class="row" id="g2" style="top:150px"><span class="n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t"><small>Signature Dish</small>Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" id="g3" style="top:150px"><span class="n" id="g3n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t"><small>Signature Dish</small>Honey-Chili Duck Breast</span><span class="gold">9.4</span></div>
+   <div class="row" id="g4" style="top:300px"><span class="n" id="g4n">03</span><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t"><small id="g4s">Signature Dish</small>Butternut Squash Risotto</span><span class="gold">9.3</span></div>
+   <div class="row" id="g5" style="top:450px"><span class="n" id="g5n">04</span><span class="ph" style="background-image:url(../../real-cooking/photos/french-onion-soup.jpg)"></span><span class="t">French Onion Soup</span><span class="gold">9.1</span></div>
+  </div>
+ </div>
+ <div class="pane kit" id="pKit">
+  <div class="prof"><span class="avatar">G</span><span><b>@grubwithguy</b><small>My Kitchen</small></span></div>
+  <div class="sd">Signature Dishes</div>
+  <div class="tiles">
+   <div class="tile" id="k1"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><b>Lamb Chops</b><span class="gold">9.7</span></div>
+   <div class="tile" id="k2"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><b>Braised Short Rib</b><span class="gold">9.6</span></div>
+   <div class="tile" id="k3"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></div><b>Honey-Chili Duck</b><span class="gold">9.4</span></div>
+  </div>
+ </div>
+ <div class="menu" id="menu"><div id="mDish">New Dish<small>Rank something you cooked</small></div><div>New Cook<small>Cook one of your Dishes again</small></div><div>New Recipe<small>Save a Recipe, cooked or not</small></div><div>Combine Dishes<small>Join Dishes that are really the same</small></div></div>
+ <div class="tabs" id="tabs"><div class="bar"><span id="tPass" class="on">The Pass</span><span id="tRank">Grub Rank</span><span id="tKit">My Kitchen</span></div><div class="plus" id="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Cook it. Rank it. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 23.5;
+const NAME = 'Braised Short Rib';
+// [pane, in, out]: each screen fades in over the previous one, like a push in the app.
+const PANES = [['#pPass', 0, 3.6], ['#pForm', 3.6, 7.0], ['#pHow', 7.0, 8.6], ['#pCmp', 8.6, 12.6], ['#pRes', 12.6, 15.4], ['#pRank', 15.4, 17.8], ['#pKit', 17.8, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 20.0);
+  labels(t, [['#L1', 2.3, 7.0], ['#L2', 7.1, 8.6], ['#L3', 8.7, 12.6], ['#L4', 12.7, 15.4], ['#L5', 15.5, 17.8], ['#L6', 17.9, 20.0]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  // tab bar shows on the tab screens only; the right tab lights up
+  const tabsOn = t < 3.4 || t > 15.4; css('#tabs', { opacity: tabsOn ? 1 : 0 });
+  ['#tPass', '#tRank', '#tKit'].forEach((s, i) => $(s).classList.toggle('on', i === (t < 15.4 ? 0 : t < 17.8 ? 1 : 2)));
+  // + menu
+  press($('#plus'), t, 2.9);
+  const m = prog(t, 3.0, 3.25), mo = prog(t, 3.55, 3.7); css('#menu', { opacity: m * (1 - mo), transform: `scale(${lerp(.5, 1, back(m))})` });
+  css('#mDish', { background: t > 3.45 && t < 3.7 ? '#444' : 'transparent' });
+  // form: photo, then the name typed
+  press($('#slot'), t, 4.2); css('#myph', { opacity: eo(prog(t, 4.3, 4.6)), transform: `scale(${lerp(1.15, 1, eo(prog(t, 4.3, 4.8)))})` });
+  const n = Math.floor(NAME.length * prog(t, 4.9, 6.0)); $('#typed').textContent = NAME.slice(0, n);
+  css('#hint', { display: n ? 'none' : 'inline' }); css('#caret', { opacity: t > 4.8 && t < 6.6 && (t < 6.0 || Math.floor(t * 3) % 2) ? 1 : 0 });
+  press($('#cont'), t, 6.7);
+  press($('#loved'), t, 8.2); css('#loved', { background: t > 8.2 ? 'var(--red)' : '', color: t > 8.2 ? '#fff' : '' });
+  // three comparisons: Short Rib beats Onion Soup and the Duck, Lamb Chops beat it (the owner's real head-to-heads)
+  [[8.8, 9.6, 0], [10.0, 10.8, 0], [11.2, 12.1, 1]].forEach(([inn, tap, win], i) => {
+    const out = [10.0, 11.2, 12.7][i], q = $('#q' + i);
+    css(q, { transform: `translateX(${(1 - eo(prog(t, inn, inn + .35))) * 1000 - eio(prog(t, out - .1, out + .3)) * 1000}px)`, opacity: t < inn - .05 ? 0 : 1 });
+    q.querySelectorAll('.card').forEach((c, k) => { const d = t - tap, ch = win === k;
+      css(c, { transform: `scale(${ch && d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})`, opacity: ch || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+      css(c.querySelector('.ph'), { outlineWidth: (ch && d > 0 ? 10 : 0) + 'px' }); });
+  });
+  // result: score counts up, then Done
+  count('#sc', t, 13.0, 14.0); css('.res .rank', { opacity: prog(t, 14.0, 14.3) });
+  press($('#done'), t, 15.1);
+  // Grub Rank: the Short Rib slides into #2 and the rows below move down one
+  const sl = eo(prog(t, 15.9, 16.6));
+  css('#g2', { opacity: sl, transform: `translateX(${(1 - sl) * 900}px)`, boxShadow: t > 16.6 && t < 17.4 ? 'inset 0 0 0 5px rgb(241 6 7 / .8)' : 'none' });
+  css('#g3', { top: lerp(150, 300, sl) + 'px' }); css('#g4', { top: lerp(300, 450, sl) + 'px' }); css('#g5', { top: lerp(450, 600, sl) + 'px' });
+  $('#g3n').textContent = sl > .5 ? '03' : '02'; $('#g4n').textContent = sl > .5 ? '04' : '03'; $('#g5n').textContent = sl > .5 ? '05' : '04';
+  css('#g4s', { display: sl > .5 ? 'none' : 'block' });
+  // My Kitchen: the three tiles land, the Short Rib last with a pop
+  [['#k1', 18.1], ['#k3', 18.25], ['#k2', 18.6]].forEach(([s, a]) => pop($(s), t, a, .4));
+  // finger: + (965, 1360), New Dish (700, 920), photo (540, 685), Continue (540, 1310), Loved it (540, 755), short rib (300, 820)×2, lamb (770, 820), Done (540, 1365)
+  finger(t, [[2.4, 800, 1600], [2.85, 965, 1362], [3.2, 820, 1100], [3.45, 700, 925], [3.8, 600, 800], [4.15, 540, 690], [4.7, 560, 900], [6.6, 540, 1310], [7.2, 560, 1200],
+    [8.15, 540, 757], [8.6, 420, 900], [9.55, 300, 820], [10.75, 300, 820], [12.05, 770, 820], [12.6, 700, 1100], [15.05, 540, 1354], [15.6, 600, 1500]], [2.9, 3.5, 4.2, 6.7, 8.2, 9.6, 10.8, 12.1, 15.1]);
+  endCard(t, 20.2);
+};
+adWrap();
+render(0);
+</script></body></html>

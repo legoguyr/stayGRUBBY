@@ -12,7 +12,7 @@ Owner direction, November 22, 2026: one visual, mobile-first landing page — He
 
 ## Architecture
 
-`link-worker.mjs` is a small stateless request handler over the existing static assets. It fetches no Supabase/account/content data, renders no private metadata, sets no cookies, runs no browser JavaScript and accepts only GET/HEAD. Ordinary pages/assets remain static. `association.json` is the shared AASA source for the build and handler. The app ID is `5DSB36G7LZ.com.guyrettig.StayGrubby`.
+`link-worker.mjs` is a small stateless request handler over the existing static assets. Its only application data is the public link preview below; it holds no key, renders no private metadata, sets no cookies, runs no browser JavaScript and accepts only GET/HEAD. Ordinary pages/assets remain static. `association.json` is the shared AASA source for the build and handler. The app ID is `5DSB36G7LZ.com.guyrettig.StayGrubby`.
 
 | Generated HTTPS pointer | Native destination after authentication and authorization |
 | --- | --- |
@@ -21,9 +21,28 @@ Owner direction, November 22, 2026: one visual, mobile-first landing page — He
 | `/r/<Recipe UUID>` | Current authorized Recipe |
 | `/p/<post UUID>/recipe` | The immutable Recipe revision deliberately attached to that post |
 
-These links confer no access. Invalid/deleted/private/blocked destinations show an unavailable state; the web deliberately gives the same generic fallback for every syntactically valid pointer, without checking object existence. No credentials, signatures, account identifiers, personal notes or content appear in URLs. Profile usernames retain the existing anti-recycling route rules; UUID pointers remain stable across content edits. No redirect parameters or arbitrary destinations are supported.
+These links confer no access. Invalid/deleted/private/blocked destinations show an unavailable state; the web page body is the same generic fallback for every syntactically valid pointer. Only the [link preview](#link-previews-december-30-2026) differs, and only for Public items. No credentials, signatures, account identifiers, personal notes or content appear in URLs. Profile usernames retain the existing anti-recycling route rules; UUID pointers remain stable across content edits. No redirect parameters or arbitrary destinations are supported.
 
 Dish/cook and Signature Dishes native exports remain approved branded images, with no private cook/ranking URL. Published cooking posts can separately share their authorized post pointer. Export colors/layouts and unlock rules are unchanged.
+
+## Link previews (December 30, 2026)
+
+Owner request (Guy): a shared link's preview should say what the food is and show its photo with #stayGRUBBY on it, instead of "Open in StayGrubby". He chose **name and photo, Public items only**, knowing that anyone holding the link sees them without an account.
+
+| Link | Title | Picture |
+| --- | --- | --- |
+| Public post | Dish name ("Shakshuka") | Photo card |
+| Public Recipe, or a post's Recipe | Name plus "Recipe", never doubled | Photo card from the Recipe's photo, else its public post's photo |
+| Public item without a shared photo | As above | Brand card (`media/brand/link-preview.png`) |
+| Kitchen | "@username on #stayGRUBBY" (no lookup) | Brand card |
+| Sous Chefs only, private, hidden, deleted, unknown, or lookup failed | "Shared on #stayGRUBBY" | Brand card |
+
+- The Worker asks the `link-preview` Edge Function for the title (4 s limit) and serves the card at `/preview/<p|r|c>/<uuid>.jpg` (9 s limit). `c` is a post's Recipe. `/preview/*` is outside the AASA paths, so it never opens the app. HEAD requests do no lookup.
+- What is public is decided only in the database (`link_preview` migration); the Worker and function hold no rule of their own.
+- Found answers are cached five minutes and misses never, so a link sent right after posting works. Messages, Instagram and others keep the copy they loaded; an old link in an old chat may keep its old preview.
+- The card is drawn in `supabase/functions/link-preview/card.ts` with `jpeg-js` (no image service, no cost). Its wordmark is the official artwork's outline, stored compressed in `wordmark.ts`.
+- Tests: `Website/test_links.mjs`, `Backend/tests/link-preview.test.mjs`, `deno test --allow-read` in the function folder. The live gate checks the brand preview on unknown items.
+- No app change: the app shares plain URLs.
 
 ## Confirmed failure and correction
 
@@ -43,7 +62,18 @@ Without the app, the website explains beta access and privacy, and keeps Support
 - The homepage header (with the Join/Download pill) is sticky, solid white. Footer links are unchanged: Privacy Policy, Community Guidelines, Support.
 - **Real media and layout (owner direction, December 11: base it on the live V2 page, normal-size photos side by side with the app, half the row visuals and half text, no callouts, one illustration note).** The story is: rank your food, find out what you cook best, share it with your Sous Chefs (never "palate" or "specialty"). Features: Grub Rank, Recipes, One Recipe box and The Pass since December 18 ([current copy](#current-feature-copy-december-18-2026); Food Bible and Paste Recipe before that); no My Kitchen section, owner decision. Each feature row is half text, half a cream panel holding an owner Dish photo beside the app, mirrored on alternate rows; phones keep the pair side by side. Pairs: lamb chops + This-or-that (hero, on red), duck + Grub Rank, pasta alla Norma + Recipes, French onion soup + the Recipe box, chimichurri ribeye sandwich + The Pass. App cards use his real Dish names but invent no scores or dates. There are no per-card captions: one note under the features says the app screens are illustrative previews and the photos are real cooks, and it disappears once every screenshot slot (`hero-screen`, `rank-screen`, `recipe-screen`, `paste-screen`, `pass-screen`) is supplied. Motion (supported browsers, off under Reduce Motion): photo rises, then the app lifts in. `prepare_media.py slot` applies camera rotation, centre-crops photos to 4:5 and drops all EXIF/GPS. The photos live in private app Storage, so the owner supplies them; never pull them with a privileged key.
 
-## Current feature copy (December 18, 2026)
+## Current homepage (December 30, 2026)
+
+Owner request, December 30, 2026: bring the site up to the app as it is now, with feature showcases and pictures (no videos); modernize, not redesign. Same V2 layout (half text, half Dish photo + app, mirrored rows), launch switch, CSP and motion rules. Supersedes the December 18 feature list below.
+
+- **Real screenshots.** `hero-screen` (Which tastes better? duck or ribeye), `rank-screen` (Grub Rank, Dishes view) and `recipe-screen` (Pasta alla Norma scaled to 8 servings) are the owner's own iPhone screens from `Marketing/stay-grubby/screens/` (`versus`, `rank5`, `crowd`), already vetted for the social kit (no other people, no private notes).
+- **Story.** Leads with cooking with friends: make what your friend made, see how it ranks for each of you, share Recipes. The ranking question is "Which tastes better?". Lede: "Cook with your friends, rank what tastes better and share the Recipes. Find out what you make best."
+- **Rows.** Grub Rank (duck, real screen) → **Cook together** (short rib; drawn tag Ticket "Chef Guy tagged you in Braised Short Rib · Rank It", from the Sous Chef's side so only the owner's name shows) → The Pass (tandoori; drawn post with Make My Version | View Recipe, credit and Sous Remakes) → Recipes "Your kitchen, not a test kitchen." (Norma, real screen) → One Recipe box (bolognese; drawn, the owner's simple tomato sauce typed then formatted). New slot `tag-screen`; photo slots `dish-short-rib`, `dish-tandoori`, `dish-bolognese` (from `Marketing/real-cooking/photos/`); `dish-ribeye` and `dish-onion-soup` retired.
+- **Lines.** Steps, features and section lines use the shared `feature` lines (owner, December 29: feature lines over food suggestions); the hero keeps "Fridge empty? Time to #stayGRUBBY" and the Download box rotation is unchanged.
+- **Illustration note** now names exactly which rows are still drawn and disappears when every slot is a screenshot (`test_site.py` checks it). Drop the missing screenshots in with `prepare_media.py slot tag-screen|pass-screen|paste-screen <file>`.
+- Share-link previews (`social-card`, `link-worker.mjs`) are owned by the separate share-preview work and were not touched.
+
+## Current feature copy (December 18, 2026, superseded December 30)
 
 Owner request, December 18, 2026: the homepage tracks the app's current features. Layout, photos, motion and the launch switch are unchanged; only copy and the illustrative cards moved.
 
@@ -105,7 +135,7 @@ Run the production entry point from the repository root with an authenticated Wr
 sh Website/deploy-production.sh
 ```
 
-The script builds the public asset allowlist, runs the local tests and Wrangler dry run, deploys the Worker and assets using `Website/wrangler.jsonc`, then runs `python3 Website/verify_live_links.py`. A production publish is incomplete until the live gate passes. The Cloudflare Git build trigger for `main` must call this same script. An assets-only deploy (including `wrangler deploy --assets` or an assets-only dashboard upload) is invalid even if Home, Privacy and the static AASA file respond. The Worker owns `/beta`, profile, post and Recipe browser fallbacks.
+The script builds the public asset allowlist, runs the local tests and Wrangler dry run, deploys the Worker and assets using `Website/wrangler.jsonc`, then runs `python3 Website/verify_live_links.py`. A production publish is incomplete until the live gate passes. The script retries the gate twice (after 15 and 30 seconds), because Cloudflare can briefly serve the previous version after a deploy. The Cloudflare Git build trigger for `main` must call this same script. An assets-only deploy (including `wrangler deploy --assets` or an assets-only dashboard upload) is invalid even if Home, Privacy and the static AASA file respond. The Worker owns `/beta`, profile, post and Recipe browser fallbacks.
 
 **Git publishes can deploy production.** As verified November 12, Cloudflare Workers Builds watches every path on `main` and successfully ran the canonical full deploy for `61d92ab`. If the current task does not authorize a website publish, hold the push until the owner has paused the trigger or narrowed and verified its watch paths. A narrowed trigger must cover the Worker and build scripts, static website sources, the canonical Privacy Policy and the official artwork used by `build.py`. Absence of a GitHub Actions workflow does not prove there is no deploy trigger.
 

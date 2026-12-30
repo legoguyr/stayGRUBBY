@@ -13,7 +13,7 @@ Owner (December 28): the changes being built now are the last before the App Sto
 | Review notes §2 | Updated: no claim about the opening screen (the build in progress opens on The Pass with + in the bottom bar), Block wording "Block → Block Person", Block on Kitchen pages |
 | Description §6a | Still accurate; adds one line on tagging |
 | Screenshots | Capture **only after** the last UI work lands (new Pass post layout, Tickets page, bottom-bar +, large-text wrapping); frame designs in `Marketing/stay-grubby/` wait on them |
-| Build | Not archived. **1.0 (12)** is prepared for TestFlight after the tag-notifications work and Guy's quick test ([steps and What to Test](V1_RELEASE_GATE.md#testflight-10-12--prepared-december-29-2026-not-archived)); App Store submission still needs its own go |
+| Build | **1.0 (13)** for TestFlight and then App Store review: carries the "Which tastes better?" ranking question (December 29); 1.0 (12) was archived but never uploaded ([steps and What to Test](V1_RELEASE_GATE.md#testflight-10-13--prepared-december-29-2026-replaces-the-unuploaded-10-12-archive)); App Store submission still needs its own go |
 
 ## Readiness update — December 19, 2026 (build 1.0 (11) on TestFlight)
 

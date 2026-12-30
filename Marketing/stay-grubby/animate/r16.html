@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R16 View a Recipe (feature series, December 29, 2026). Grub Rank's three views (Dishes · All Cooks · Recipes; the Food
+   Bible folded into Grub Rank as Recipes, December 16, 2026) → Recipes → the owner's Pasta alla Norma (Italian, serves 4,
+   35 min, real ingredients) → Servings stepper 4 → 8 (every quantity follows) → steps in cooking order. */
+.seg { position: absolute; left: 40px; right: 40px; top: 130px; height: 76px; border-radius: 38px; background: #232323; display: flex; padding: 6px; font-size: 28px; font-weight: 700; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 32px; color: #bbb; } .seg span.on { background: #3a3a3a; color: #fff; }
+.lst { position: absolute; left: 40px; right: 40px; top: 240px; }
+.lst .row .t em { font-size: 24px; }
+.rp { overflow: hidden; } .rp .inner { position: absolute; left: 0; right: 0; top: 0; }
+.rp .hero { height: 300px; } .rp .back { position: absolute; left: 30px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgb(0 0 0 / .55); display: grid; place-items: center; font-size: 44px; }
+.rp h3 { margin: 26px 40px 0; font-size: 52px; font-weight: 850; } .rp .meta2 { margin: 8px 40px 0; color: var(--muted); font-size: 28px; }
+.rp .sv { margin: 24px 40px 0; height: 96px; border-radius: 26px; background: #232323; display: flex; align-items: center; padding: 0 26px; font-size: 32px; }
+.rp .sv b { margin-left: 10px; } .rp .sv .stp { margin-left: auto; display: flex; border-radius: 22px; overflow: hidden; } .rp .sv .stp span { width: 90px; height: 64px; display: grid; place-items: center; background: #333; font-size: 40px; } .rp .sv .stp span + span { border-left: 2px solid #222; }
+.rp .sec2 { margin: 30px 40px 6px; color: var(--muted); font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+.rp ul, .rp ol { margin: 0 40px; padding: 0; list-style: none; } .rp li { padding: 14px 0; border-bottom: 2px solid var(--line); font-size: 30px; }
+.rp li q { quotes: none; color: var(--gold); font-weight: 800; }
+.rp ol li { display: flex; gap: 20px; } .rp ol li i { font-style: normal; color: var(--red); font-weight: 850; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Every Recipe, one tap away.</div>
+<div class="label" id="L1">Your Recipes, in Grub Rank.</div>
+<div class="label" id="L2">Open one.</div>
+<div class="label" id="L3">Cooking for 8? Scale it.</div>
+<div class="label" id="L4">Steps in cooking order.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pRank" style="opacity:1">
+  <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank</div>
+  <div class="seg"><span id="sD" class="on">Dishes</span><span>All Cooks</span><span id="sR">Recipes</span></div>
+  <div class="lst" id="dishes">
+   <div class="row" style="position:absolute;left:0;right:0;top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t"><small>Signature Dish</small>Lamb Chops</span><span class="gold">9.7</span></div>
+   <div class="row" style="position:absolute;left:0;right:0;top:150px"><span class="n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t"><small>Signature Dish</small>Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" style="position:absolute;left:0;right:0;top:300px"><span class="n">03</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t"><small>Signature Dish</small>Honey-Chili Duck Breast</span><span class="gold">9.4</span></div>
+  </div>
+  <div class="lst" id="recipes" style="opacity:0">
+   <div class="row" id="rNorma" style="position:absolute;left:0;right:0;top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/pasta-alla-norma.jpg)"></span><span class="t">Pasta alla Norma<em>Italian · Serves 4</em></span></div>
+   <div class="row" style="position:absolute;left:0;right:0;top:150px"><span class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></span><span class="t">Tandoori Chicken<em>Indian · 2 servings</em></span></div>
+   <div class="row" style="position:absolute;left:0;right:0;top:300px"><span class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></span><span class="t">Beef Bolognese<em>Italian · 6 servings</em></span></div>
+   <div class="row" style="position:absolute;left:0;right:0;top:450px"><span class="ph" style="background-image:url(../../real-cooking/photos/shakshuka.jpg)"></span><span class="t">Shakshuka</span></div>
+  </div>
+ </div>
+ <div class="pane rp" id="pRcp"><div class="inner" id="inner">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/pasta-alla-norma.jpg)"></div>
+  <h3>Pasta alla Norma</h3><div class="meta2">Recipe by @grubwithguy · Italian · 35 min</div>
+  <div class="sv">Serves <b id="srv">4</b><span class="stp"><span>−</span><span id="plusS">+</span></span></div>
+  <div class="sec2">INGREDIENTS</div>
+  <ul><li><q id="i1">1</q> <span id="i1n">eggplant</span>, diced</li><li><q id="i2">1</q> yellow <span id="i2n">onion</span>, diced</li><li><q id="i3">3</q> cloves garlic, chopped</li><li><q id="i4">1</q> <span id="i4n">can</span> San Marzano tomatoes</li><li><q id="i5">½</q> box rigatoni</li><li>Fresh basil · Ricotta salata</li></ul>
+  <div class="sec2">STEPS</div>
+  <ol><li><i>1</i>Dice the eggplant and salt it.</li><li><i>2</i>Soften the onion and garlic in olive oil.</li><li><i>3</i>Add the tomatoes and simmer.</li><li><i>4</i>Fry the eggplant until golden.</li></ol>
+ </div><div class="back">‹</div></div>
+ <div class="tabs" id="tabs"><div class="bar"><span>The Pass</span><span class="on">Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">The cookbook you wrote by cooking. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 18.6;
+const Q = [[1, 'eggplant', 'eggplants'], [1, 'onion', 'onions'], [3], [1, 'can', 'cans'], [.5]];
+const frac = v => ({ .5: '½', 1: '1', 1.5: '1½', 2: '2', 3: '3', 4.5: '4½', 6: '6' })[v] ?? String(+v.toFixed(1));
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 15.2);
+  labels(t, [['#L1', 2.3, 5.4], ['#L2', 5.5, 7.6], ['#L3', 7.7, 11.6], ['#L4', 11.7, 15.2]]);
+  const rIn = prog(t, 5.9, 6.2); css('#pRank', { opacity: 1 - rIn }); css('#pRcp', { opacity: rIn, transform: `translateX(${(1 - eo(rIn)) * 120}px)` });
+  css('#tabs', { opacity: 1 - rIn });
+  // Dishes → Recipes
+  press($('#sR'), t, 3.8); const sw = prog(t, 3.85, 4.15);
+  $('#sD').classList.toggle('on', t < 3.85); $('#sR').classList.toggle('on', t >= 3.85);
+  css('#dishes', { opacity: 1 - sw }); css('#recipes', { opacity: sw, transform: `translateY(${(1 - eo(sw)) * 40}px)` });
+  press($('#rNorma'), t, 5.6);
+  // servings 4 → 6 → 8: every quantity follows
+  const s = t > 9.6 ? 8 : t > 8.9 ? 6 : 4; $('#srv').textContent = s; press($('#plusS'), t, 8.9); if (t > 9.6) press($('#plusS'), t, 9.6);
+  Q.forEach(([base, one, many], i) => { const v = base * s / 4; $('#i' + (i + 1)).textContent = frac(v); if (one) $('#i' + (i + 1) + 'n').textContent = v > 1 ? many : one; { const d = t - (s === 6 ? 8.9 : 9.6); css('#i' + (i + 1), { display: 'inline-block', transform: `scale(${s > 4 && d < .3 ? 1.35 : 1})` }); } });
+  // scroll down to the steps
+  css('#inner', { transform: `translateY(${-560 * eio(prog(t, 11.8, 12.9))}px)` });
+  finger(t, [[3.0, 700, 1500], [3.75, 823, 548], [4.4, 600, 900], [5.55, 400, 690], [6.3, 600, 1000], [8.85, 899, 883], [9.55, 899, 883], [10.4, 700, 1200], [11.6, 540, 1300], [12.9, 540, 800]], [3.8, 5.6, 8.9, 9.6]);
+  endCard(t, 15.4);
+};
+adWrap();
+render(0);
+</script></body></html>
