@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R17 Dish vs cook (feature series, December 29, 2026). A Dish is the food; every time you make it is a cook with its own
+   Cook Name and its own place in Grub Rank (FOOD_ARCHITECTURE). The owner's real Lamb Chops: Herb Crust #1 (9.7 on his
+   phone) and Double chop #14 (8.3). Screens: Grub Rank Dishes → the Dish page (Dish | Recipe under the photo, All Cooks,
+   Cook Again) → Grub Rank All Cooks, where each cook sits at its own rank. The Double chop has no photo in the snapshot. */
+.seg { position: absolute; left: 40px; right: 40px; top: 130px; height: 76px; border-radius: 38px; background: #232323; display: flex; padding: 6px; font-size: 28px; font-weight: 700; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 32px; color: #bbb; } .seg span.on { background: #3a3a3a; color: #fff; }
+.lst { position: absolute; left: 40px; right: 40px; top: 240px; } .lst .row { position: absolute; left: 0; right: 0; }
+.lst .row .t em { font-size: 24px; }
+.noph { background: #2a2a2a; display: grid; place-items: center; color: #666; font-size: 44px; }
+.dp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; } .dp .back { position: absolute; left: 30px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgb(0 0 0 / .55); display: grid; place-items: center; font-size: 44px; }
+.dp .seg { top: 350px; } .dp h3 { position: absolute; left: 40px; top: 450px; margin: 0; font-size: 56px; font-weight: 850; }
+.dp .sub2 { position: absolute; left: 40px; top: 525px; color: var(--muted); font-size: 28px; }
+.dp .sec { top: 590px; } .dp .cks { position: absolute; left: 40px; right: 40px; top: 630px; }
+.dp .cks .row { position: absolute; left: 0; right: 0; height: 130px; } .dp .cks .row .ph { width: 100px; height: 100px; }
+.dp .ca { position: absolute; left: 40px; right: 40px; top: 920px; height: 84px; font-size: 30px; }
+.hl { box-shadow: inset 0 0 0 5px rgb(241 6 7 / .85); border-radius: 18px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Made it twice? Which one was better?</div>
+<div class="label" id="L1">A Dish is the food.</div>
+<div class="label" id="L2">Each time you make it: a cook.</div>
+<div class="label" id="L3">Each cook gets its own rank.</div>
+<div class="label" id="L4">Same Dish. #1 and #14.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pRank" style="opacity:1">
+  <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank</div>
+  <div class="seg"><span id="sD" class="on">Dishes</span><span id="sA">All Cooks</span><span>Recipes</span></div>
+  <div class="lst" id="dishes">
+   <div class="row" id="dLamb" style="top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t"><small>Signature Dish</small>Lamb Chops<em>2 cooks</em></span><span class="gold">9.7</span></div>
+   <div class="row" style="top:150px"><span class="n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t"><small>Signature Dish</small>Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" style="top:300px"><span class="n">03</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t"><small>Signature Dish</small>Honey-Chili Duck Breast</span><span class="gold">9.4</span></div>
+  </div>
+  <div class="lst" id="cooks" style="opacity:0">
+   <div class="row" id="c1" style="top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t">Lamb Chops<em>Herb Crust</em></span><span class="gold">9.7</span></div>
+   <div class="row" style="top:150px"><span class="n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t">Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" style="top:300px;opacity:.5"><span class="n">⋮</span><span class="t" style="color:var(--muted)">11 more cooks</span></div>
+   <div class="row" id="c14" style="top:450px"><span class="n">14</span><span class="ph noph">🍴</span><span class="t">Lamb Chops<em>Double chop</em></span><span class="gold">8.3</span></div>
+  </div>
+ </div>
+ <div class="pane dp" id="pDish">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><div class="back" id="back">‹</div>
+  <div class="seg"><span class="on">Dish</span><span>Recipe</span></div>
+  <h3>Lamb Chops</h3><div class="sub2">Signature Dish · 2 cooks</div>
+  <div class="sec">ALL COOKS</div>
+  <div class="cks">
+   <div class="row" id="k1" style="top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t">Herb Crust<em>Cook 1 · #1 in Grub Rank</em></span><span class="gold">9.7</span></div>
+   <div class="row" id="k2" style="top:140px"><span class="ph noph">🍴</span><span class="t">Double chop<em>Cook 2 · #14 in Grub Rank</em></span><span class="gold">8.3</span></div>
+  </div>
+  <span class="btn ca">＋ Cook Again</span>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span>The Pass</span><span class="on">Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Made it twice? Rank both cooks. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 18.2;
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.8);
+  labels(t, [['#L1', 2.3, 4.6], ['#L2', 4.7, 8.2], ['#L3', 8.3, 11.4], ['#L4', 11.5, 14.8]]);
+  // Grub Rank → the Lamb Chops Dish page (3.6–9.2) → back to Grub Rank, All Cooks
+  const dIn = prog(t, 3.6, 3.9), dOut = prog(t, 9.2, 9.45);
+  css('#pDish', { opacity: Math.min(dIn, 1 - dOut), transform: `translateX(${(1 - eo(dIn)) * 120}px)` });
+  css('#pRank', { opacity: t < 6 ? 1 - dIn : dOut }); css('#tabs', { opacity: t < 6 ? 1 - dIn : dOut });
+  press($('#dLamb'), t, 3.3); css('#dLamb', { background: t > 3.3 && t < 3.7 ? '#2a2a2a' : '' });
+  rise($('#k1'), t, 5.0, .4, 30); rise($('#k2'), t, 5.4, .4, 30);
+  $('#k1').classList.toggle('hl', t > 6.2 && t < 7.4); $('#k2').classList.toggle('hl', t > 7.4 && t < 8.8);
+  press($('#back'), t, 9.0);
+  // All Cooks: the two Lamb Chops cooks sit at #1 and #14
+  press($('#sA'), t, 10.2); const sw = prog(t, 10.25, 10.55);
+  $('#sD').classList.toggle('on', t < 10.25); $('#sA').classList.toggle('on', t >= 10.25);
+  css('#dishes', { opacity: 1 - sw }); css('#cooks', { opacity: sw, transform: `translateY(${(1 - eo(sw)) * 40}px)` });
+  $('#c1').classList.toggle('hl', t > 11.3); $('#c14').classList.toggle('hl', t > 11.7);
+  finger(t, [[2.6, 700, 1500], [3.25, 540, 695], [3.9, 620, 1100], [8.95, 135, 445], [9.6, 500, 800], [10.15, 540, 548], [10.8, 700, 1100]], [3.3, 9.0, 10.2]);
+  endCard(t, 15.0);
+};
+adWrap();
+render(0);
+</script></body></html>
