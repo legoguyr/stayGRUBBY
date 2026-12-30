@@ -116,21 +116,37 @@ def recipe_card():
 
 
 def paste_card():
-    return ('<div class="card example paste" role="img" aria-label="Illustrative example of the Recipe box: French onion soup typed any way '
-            'becomes a formatted French Onion Soup Recipe with its steps in cooking order.">'
-            '<p class="card-title">Recipe</p><p class="pasted">french onion soup: 6 onions sliced thin, 4 tbsp butter, '
-            'cook low 45 min till jammy, splash of sherry, 6 cups beef stock…</p>'
+    # Owner's own example (December 29, 2026): his simple tomato sauce, typed any way, then the Recipe it makes.
+    rows = ["1 can San Marzano tomatoes", "1 onion", "3 garlic cloves", "½ can water", "1 basil stem"]
+    items = "".join(f"<li>{row}</li>" for row in rows)
+    return ('<div class="card example paste" role="img" aria-label="Illustrative example of the Recipe box: a simple tomato sauce typed '
+            'any way becomes a formatted Simple Tomato Sauce Recipe with its ingredients and steps in cooking order.">'
+            '<p class="card-title">Recipe</p><p class="pasted">simple tomato sauce. 1 can san marzano, 1 onion, 3 garlic, half a can '
+            'of water, basil stem. simmer 15 min</p>'
             '<p class="arrow" aria-hidden="true">↓</p>'
-            '<div class="recipe-chip"><p class="eyebrow">Recipe added</p><p class="card-title small">French Onion Soup</p>'
-            '<p class="muted">Ingredients, and steps in cooking order</p></div></div>')
+            '<div class="recipe-chip"><p class="eyebrow">Recipe added</p><p class="card-title small">Simple Tomato Sauce</p>'
+            f'<ul class="cook-list ingredients">{items}</ul><p class="muted">Steps in cooking order</p></div></div>')
+
+
+def tag_card():
+    # Drawn from the Sous Chef's side, so the only name shown is the owner's (marketing rule, December 29, 2026).
+    return ('<div class="card example ticket" role="img" aria-label="Illustrative example of a tag Ticket: Chef Guy tagged you in Braised '
+            'Short Rib, with a Rank It button to rank it in your own Grub Rank.">'
+            '<p class="card-head"><span class="ticket-glyph" aria-hidden="true">🎟️</span>Tickets</p>'
+            '<p class="eyebrow">New Ticket</p><p class="card-title">Chef Guy tagged you in Braised Short Rib</p>'
+            '<p class="muted">You cooked this together. Rank it in your own Grub Rank.</p>'
+            '<p class="post-actions"><span class="chip-button">Rank It</span></p></div>')
 
 
 def pass_card():
-    return ('<div class="card example" role="img" aria-label="Illustrative example of a post on The Pass: Chimichurri Ribeye Sandwich with '
-            'Give Hands and Make My Version.">'
+    return ('<div class="card example" role="img" aria-label="Illustrative example of a post on The Pass: @grubwithguy\'s Tandoori Chicken '
+            'with Coconut Mint Chutney, scored 8.6, with Give Hands, Make My Version and View Recipe.">'
             f'<p class="card-head">{icon("TabPassFill")}The Pass</p>'
-            '<p class="card-title">Chimichurri Ribeye Sandwich</p><p class="muted">Posted to The Pass</p>'
-            '<p class="post-actions"><span class="chip-button ghost">🙌 Give Hands</span><span class="chip-button">Make My Version</span></p></div>')
+            '<p class="post-author">@grubwithguy</p>'
+            '<p class="card-title">Tandoori Chicken with Coconut Mint Chutney</p>'
+            '<p class="post-score"><span class="pill">8.6</span><span class="muted">🙌 Give Hands · Comments</span></p>'
+            '<p class="post-actions two"><span class="chip-button">Make My Version</span><span class="chip-button ghost">View Recipe</span></p>'
+            '</div>')
 
 
 # Branded taglines (owner direction, December 11, 2026): short "___ it." verbs and #stayGRUBBY voice.
@@ -168,16 +184,18 @@ def stay(line):
 
 
 STEPS = [
-    ("cook", "Cook it.", "Log every cook of a Dish. Add a photo and the cook date fills itself in.", "Get your hands dirty."),
-    ("rank", "Rank it.", "This or that? Pick between two things you made, and your Grub Rank builds itself.", "Nailed it? Rank it."),
-    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it in Grub Rank.",
-     "Forgot how you made it? Not anymore."),
-    ("share", "Pass it.", "Post it to The Pass for your Sous Chefs, or share the link with anyone on StayGrubby.",
-     "Friends want the Recipe? Pass it."),
+    ("cook", "Cook it.", "Log every cook of a Dish and tag the Sous Chefs you cooked with. Add a photo and the date fills "
+     "itself in.", "Made it twice? Rank both cooks."),
+    ("rank", "Rank it.", "Which tastes better? Pick between two things you made, and your Grub Rank builds itself.",
+     "Rank it in a tap."),
+    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it with its Dish.",
+     "Lost the Recipe? It’s on the Dish."),
+    ("share", "Pass it.", "Post it to The Pass. Your Sous Chefs Give Hands 🙌 and can Make My Version.",
+     "Proud of it? Post it to The Pass."),
 ]
 HERO_LINE = "Fridge empty? Time to"
-HOW_LINE = "Long day? Cook it off."
-FEATURES_LINE = ("Don’t know what’s for dinner? How about", "with linguine puttanesca.")
+HOW_LINE = "Every cook, saved."
+FEATURES_LINE = "Cook what your friends cook."
 # The red Download box's rotating lead-in before a fixed #stayGRUBBY: the first shows without motion and is what
 # screen readers hear. Short and problem lines only (a Dish line puts the tag mid-sentence).
 STAY_ROTATION = ["Cook it. Rank it.", "Takeout again? Nah.", "Lick the spoon.", "Hungry at midnight?", "Garlic."]
@@ -188,24 +206,34 @@ def stay_rotator():
     return (f'<p class="eyebrow on-red stay-rotate"><span class="visually-hidden">{STAY_ROTATION[0]} {BRAND_TAG}</span>'
             f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
 
-# (screenshot slot, owner photo, fallback card, glyph, name, title, line, two screenshot callouts, #stayGRUBBY line)
+
+# December 30, 2026 refresh (owner request: bring the site up to the app as it is now, pictures not videos). Real
+# iPhone screenshots from the owner's own kitchen fill the hero, Grub Rank and Recipe slots (the same vetted screens as
+# the social kit in Marketing/stay-grubby/screens/). Story leads with cooking with friends: make what your friend made,
+# see how it ranks for each of you, share Recipes. The ranking question is "Which tastes better?". Feature lines over
+# food suggestions (owner, December 29). Rows stay half text, half photo + app, mirrored.
+# (screenshot slot, owner photo, fallback card, glyph, name, title, line, #stayGRUBBY line)
 FEATURES = [
-    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Rank it. Settle it.",
-     "No stars, no sliders. Quick this-or-that picks put everything you cook in order, and your top three become your Signature "
-     "Dishes. Flip between Dishes, All Cooks and Recipes, and filter by cuisine.",
-     ("Quick this-or-that picks", "Top 3 = Signature Dishes"), "Best bite wins."),
-    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your Recipes. Right in your Grub Rank.",
-     "Every Recipe lives with its Dish, cooked or not yet. A Dish can sit under more than one cuisine, sorted for you. "
-     "Scale servings on the fly and see each change in Recipe History.",
-     ("Scale servings on the fly", "Every change in Recipe History"), ("Eggplant on sale?", "with pasta alla Norma.")),
-    ("paste-screen", "dish-onion-soup", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
-     "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the steps "
-     "in an efficient cooking order. Edit it anytime.",
-     ("Paste or type anything", "Steps in cooking order"), ("Cold out?", "with French onion soup.")),
-    ("pass-screen", "dish-ribeye", pass_card, "TabPassFill", "The Pass", "Post it. Pass it. Get Hands.",
-     "Post your best cooks to The Pass for your Sous Chefs. They Give Hands 🙌 and can Make My Version. Shared posts and "
-     "Recipes are public by default, so anyone on StayGrubby you send a link to can see them.",
-     ("Sous Chefs Give Hands 🙌", "Make My Version"), "Hands up."),
+    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Which tastes better? You decide.",
+     "No stars, no sliders. Pick between two things you made and everything you cook falls into order. Your top three are "
+     "your Signature Dishes. Flip between Dishes, All Cooks and Recipes, search every cook and filter by cuisine.",
+     "What’s your best Dish? Your Grub Rank knows."),
+    ("tag-screen", "dish-short-rib", tag_card, "TabPassFill", "Cook together", "Cooked together? Rank it together.",
+     "Tag a Sous Chef 🧑‍🍳 on the cook. They get a Ticket and rank it in their own Grub Rank, so you each find out how it "
+     "stacks up against everything else you’ve made.",
+     "Cooked with a friend? Tag a Sous Chef."),
+    ("pass-screen", "dish-tandoori", pass_card, "TabPassFill", "The Pass", "Cook what your friends cook.",
+     "The Pass shows what your Sous Chefs are cooking. Give Hands 🙌, grab their Recipe and Make My Version. They get the "
+     "credit, and every remake counts toward their Sous Remakes.",
+     "Friend’s Dish looks good? Make My Version."),
+    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your kitchen, not a test kitchen.",
+     "A Recipe library you build yourself, from the food you actually make. Every Recipe lives with its Dish, cooked or not "
+     "yet. Scale the servings, keep every change in Recipe History and share it with your Sous Chefs.",
+     "Feeding a crowd? Scale the servings."),
+    ("paste-screen", "dish-bolognese", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
+     "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the "
+     "steps in an efficient cooking order. Edit it anytime.",
+     "Messy Recipe? Paste it, we’ll format it."),
 ]
 
 
@@ -216,8 +244,8 @@ def dish_photo(spec, eager=False):
             f'alt="{html.escape(spec["alt"], quote=True)}" {loading}>')
 
 
-def pair(media, shot, dish, card, callouts, eager=False):
-    """Owner photo and app screenshot (or captioned example card) side by side, with callout labels on the app."""
+def pair(media, shot, dish, card, eager=False):
+    """Owner photo and app screenshot (or illustrative example card) side by side."""
     app = phone(media[shot], eager) if media[shot]["present"] else preview(card())
     photo = dish_photo(media[dish], eager) if dish and media[dish]["present"] else ''
     return (f'<div class="pair{" no-photo" if not photo else ""}">{photo}'
@@ -232,7 +260,7 @@ def home(destination):
     # keeps the text button because it rises in on scroll and Apple's badge must never animate.
     hero_action = store_badge(href) if is_store(destination) else button
 
-    hero_visual = pair(media, "hero-screen", "dish-lamb", versus_card, ("Tap the better cook",), eager=True)
+    hero_visual = pair(media, "hero-screen", "dish-lamb", versus_card, eager=True)
 
     steps = []
     for n, (slot, verb, line, riff) in enumerate(STEPS, 1):
@@ -240,19 +268,23 @@ def home(destination):
                      f'<h3>{verb}</h3><p>{line}</p><p class="step-tag">{stay(riff)}</p></li>')
 
     features = []
-    for shot, dish, card, glyph, name, title, line, callouts, riff in FEATURES:
+    for shot, dish, card, glyph, name, title, line, riff in FEATURES:
         features.append(f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
-                        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div><div class="feature-visual">{pair(media, shot, dish, card, callouts)}</div></article>')
+                        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div><div class="feature-visual">{pair(media, shot, dish, card)}</div></article>')
 
-    illustrated = not all(media[n]["present"] for n in ["hero-screen", "rank-screen", "recipe-screen", "paste-screen", "pass-screen"])
-    note_html = ('<p class="illustration-note">App screens shown are illustrative previews. Dish photos are real cooks from the '
-                 '#stayGRUBBY kitchen.</p>') if illustrated else ''
+    # One page-level note names exactly which app screens are still drawn; it disappears once every slot is a screenshot.
+    drawn = [name for shot, _, _, _, name, *_ in FEATURES if not media[shot]["present"]]
+    if not media["hero-screen"]["present"]:
+        drawn.insert(0, "This or that")
+    listed = ", ".join(drawn[:-1]) + (" and " if len(drawn) > 1 else "") + drawn[-1] if drawn else ""
+    note_html = (f'<p class="illustration-note">The {listed} screens are illustrative previews. The other screens are real '
+                 'screenshots, and the photos are real cooks from the #stayGRUBBY kitchen.</p>') if drawn else ''
 
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">Cook it. Rank it. Grub it.</p>
         <h1 id="hero-title">Your food, <em>ranked.</em></h1>
-        <p class="lede">Rank everything you cook, find out what you make best and share it with your Sous Chefs.</p>
+        <p class="lede">Cook with your friends, rank what tastes better and share the Recipes. Find out what you make best.</p>
         <div class="cta">{hero_action}<p class="cta-note">{note}</p></div>
         <p class="hero-line">{stay(HERO_LINE)}</p>
       </div>

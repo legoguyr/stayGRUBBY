@@ -174,7 +174,8 @@ class SiteTests(unittest.TestCase):
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
         for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "All Cooks", "Recipes", "One Recipe box", "cooking order",
-                     "cook date", "cuisine", "The Pass", "Make My Version"]:
+                     "cuisine", "The Pass", "Make My Version", "Which tastes better?", "Tag a Sous Chef", "Ticket",
+                     "Sous Remakes", "not a test kitchen"]:
             self.assertIn(verb, html)
         # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
         self.assertNotIn("Food Bible", html)
@@ -184,7 +185,13 @@ class SiteTests(unittest.TestCase):
         examples = html.count('class="card example')
         slots = home.slots()
         hero_card = not slots["hero-screen"]["present"]
-        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "recipe-screen", "paste-screen", "pass-screen"]))
+        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "tag-screen", "pass-screen", "recipe-screen", "paste-screen"]))
+        # The note names exactly the rows whose app screen is still drawn (December 30, 2026).
+        if examples:
+            note = html[html.index('class="illustration-note"'):]
+            note = note[:note.index("</p>")]
+            for shot, _, _, _, name, *_ in home.FEATURES:
+                self.assertEqual(name in note, not slots[shot]["present"], name)
         # A few owner Dish photos, each used once as a small rounded snapshot.
         for spec in home.slots().values():
             if spec["kind"] == "photo":
@@ -212,7 +219,8 @@ class SiteTests(unittest.TestCase):
                 self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
             else:
                 self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
-        self.assertIn('<span class="stay">Don’t know what’s for dinner? How about <b class="brand-tag">#stayGRUBBY</b> with linguine puttanesca.</span>', html)
+        # Feature lines over food suggestions (owner, December 29, 2026).
+        self.assertIn('<span class="stay">Cook what your friends cook. <b class="brand-tag">#stayGRUBBY</b></span>', html)
         self.assertIn('<span class="stay">Fridge empty? Time to <b class="brand-tag">#stayGRUBBY</b></span>', html)
         # The brand never changes: no #stay___ variant on any page.
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
@@ -245,7 +253,7 @@ class SiteTests(unittest.TestCase):
                 home.MEDIA = original
             page_html = (Path(out) / "index.html").read_text()
             self.assertTrue((Path(out) / "assets/media/rank-screen.jpg").is_file())
-            self.assertIn('<img src="/assets/media/rank-screen.jpg" width="590" height="1279" alt="Grub Rank on iPhone" loading="lazy"', page_html)
+            self.assertIn(f'<img src="/assets/media/rank-screen.jpg" width="590" height="1279" alt="{home.slots()['rank-screen']['alt']}" loading="lazy"', page_html)
             for spec in manifest["slots"]:
                 if spec["kind"] == "photo":
                     spec["alt"] = ""
