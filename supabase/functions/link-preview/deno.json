@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "lib": ["deno.window", "dom", "dom.iterable"] },
+  "imports": { "jpeg-js": "npm:jpeg-js@0.4.4" },
+  "tasks": { "test": "deno test --allow-read" }
+}
