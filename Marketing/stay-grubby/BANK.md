@@ -66,4 +66,9 @@ Keep text and taps between y 250 and about 1440 of the 1080×1920 frame, with no
 - **A01–A04** quick ads (5–7 s, music and taps, no voice), cut from R10 with `?from=&to=&line=` (see `adWrap()` in `animate/anim.js` and the `query` field in `plans.json`). End lines come from the shared list.
 - **S01–S04** pictures from R10's frames (`stills/`, feed 1080×1350 and Story 1080×1920), made with `animate/stillclean.js` (no finger).
 - `animate/where.js` prints on-stage positions of elements, for placing the finger.
-- Status: waiting for Guy's approval by number. The general #stayGRUBBY word pieces are kept for later in the cycle.
+- Status: **approved** by Guy ("those r good", December 29, 2026). The general #stayGRUBBY word pieces are kept for later in the cycle. Next: the feature series in SERIES.md.
+
+## Batch 4 and the launch rule (December 30, 2026)
+
+- Guy: the campaign starts only once the app is live on the App Store. All 10 Buffer posts are **drafts** (captions and media kept; 0 scheduled). R10, R11, R12 and A03 already replaced feeds 01, 32, 34 and the Signature Dishes still in those drafts (Guy chose "Swap all four"). Reschedule as launch day + N when the app is live.
+- Batch 4 (feature series, see SERIES.md): R13 The Pass (V1), R14 Post to The Pass (V2), R15 New Recipe (V3), R16 View a Recipe (V6), R17 Dish vs cook (V5). Sent for approval.

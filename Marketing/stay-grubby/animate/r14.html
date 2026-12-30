@@ -1,0 +1,86 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R14 Post to The Pass (feature series, December 29, 2026). The owner's own cook: Honey Glazed Duck, 8.6 when he posted it,
+   4 Hands (real). Screens as the app has them: Ranking Result (Post to The Pass) → the Post to The Pass sheet (SocialShareView:
+   "Only your Sous Chefs see posts. Your other cooks stay private.", Include this food photo, "Description · optional",
+   "Posting as @grubwithguy") → "Posted to The Pass" → the post on The Pass, Hands arrive. No other people's names. */
+.sheetp .top b { font-size: 34px; }
+.grp { position: absolute; left: 30px; right: 30px; border-radius: 28px; background: #1f1f1f; padding: 24px 28px; font-size: 30px; line-height: 1.3; }
+.grp .mut { color: var(--muted); font-size: 26px; } .grp .row2 { display: flex; justify-content: space-between; align-items: center; }
+.tog { width: 96px; height: 58px; border-radius: 29px; background: #34c759; position: relative; } .tog::after { content: ''; position: absolute; right: 4px; top: 4px; width: 50px; height: 50px; border-radius: 50%; background: #fff; }
+.gtitle { position: absolute; left: 50px; color: var(--muted); font-size: 24px; font-weight: 700; letter-spacing: .06em; }
+.done2 { text-align: center; } .done2 .big2 { position: absolute; left: 0; right: 0; top: 260px; font-size: 120px; color: #34c759; }
+.done2 h3 { position: absolute; left: 0; right: 0; top: 420px; margin: 0; font-size: 56px; } .done2 p { position: absolute; left: 80px; right: 80px; top: 510px; color: var(--muted); font-size: 30px; line-height: 1.35; }
+.done2 .btn { position: absolute; left: 60px; right: 60px; top: 760px; }
+.post .desc { padding: 0 26px 6px; font-size: 30px; color: #ddd; }
+#pPass .post .pic { height: 380px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:760px">Proud of it?</div>
+<div class="label" id="L1">Nailed it? Post it.</div>
+<div class="label" id="L2">Say a little something.</div>
+<div class="label" id="L3">Only your Sous Chefs see it.</div>
+<div class="label" id="L4">Then the Hands roll in 🙌</div>
+<div class="screen safe" id="screen">
+ <div class="pane res" id="pRes" style="opacity:1">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Honey Glazed Duck</div><div class="score"><span>8.6</span><small> / 10</small></div><div class="rank">#6 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red" id="post">Post to The Pass</span><span class="btn">Share</span><span class="btn">Done</span></div>
+ </div>
+ <div class="pane sheetp" id="pShare">
+  <div class="top"><span class="cancel">Cancel</span>Post to The Pass</div>
+  <div class="grp" style="top:130px"><div class="mut">Only your Sous Chefs see posts. Your other cooks stay private.</div>
+   <div class="row2" style="margin-top:18px"><b>Honey Glazed Duck</b><span class="pill gold">8.6</span></div>
+   <div class="row2" style="margin-top:18px"><span>Include this food photo</span><span class="tog"></span></div></div>
+  <div class="gtitle" style="top:470px">DESCRIPTION · OPTIONAL</div>
+  <div class="grp" style="top:505px;min-height:150px"><span id="typed"></span><span class="caret" id="caret"></span><span class="mut" id="hint">Tell your Sous Chefs about this cook</span></div>
+  <div class="grp" style="top:690px"><div class="mut">Posting as @grubwithguy</div></div>
+  <div class="cont btn red" id="go">Post to The Pass</div>
+ </div>
+ <div class="pane done2" id="pDone">
+  <div class="big2">✓</div><h3>Posted to The Pass</h3><p>Your Sous Chefs can see this post. Your private cook and ranking are unchanged.</p>
+  <span class="btn" id="done">Done</span>
+ </div>
+ <div class="pane" id="pPass">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed">
+   <div class="post" style="top:0">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b></span><span class="time">now</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div>
+    <div class="meta"><span>Honey Glazed Duck</span><span class="pill gold">8.6</span></div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+    <div class="desc" id="desc"></div>
+    <div class="soc"><span id="hb">🙌 <b id="hands">0</b></span><span>💬 0</span></div>
+   </div>
+  </div>
+  <div class="toast" id="toast" style="z-index:5;top:150px">🎟️ New Ticket · Hands 🙌</div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Proud of it? Post it to The Pass. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 18.4;
+const TEXT = 'Crispy skin, honey glaze. Make this one. 🍯';
+const PANES = [['#pRes', 0, 4.6], ['#pShare', 4.6, 9.4], ['#pDone', 9.4, 11.0], ['#pPass', 11.0, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.8);
+  labels(t, [['#L1', 2.3, 4.6], ['#L2', 4.7, 9.4], ['#L3', 9.5, 11.0], ['#L4', 11.1, 14.8]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t > 11.0 ? 1 : 0 });
+  press($('#post'), t, 4.2);
+  const n = Math.round([...TEXT].length * prog(t, 5.6, 8.0)); $('#typed').textContent = [...TEXT].slice(0, n).join('');
+  css('#hint', { display: n ? 'none' : 'inline' }); css('#caret', { opacity: t > 5.4 && t < 8.6 && (t < 8.0 || Math.floor(t * 3) % 2) ? 1 : 0 });
+  press($('#go'), t, 9.0); press($('#done'), t, 10.6);
+  css('#feed', { transform: `translateY(${lerp(500, 0, eo(prog(t, 11.1, 11.9)))}px)` });
+  $('#desc').textContent = TEXT;
+  const h = t > 13.8 ? 4 : t > 13.3 ? 3 : t > 12.8 ? 2 : t > 12.3 ? 1 : 0; $('#hands').textContent = h; css('#hb', { color: h ? '#ffcf6b' : '' });
+  { const d = (t - 12.3) % .5; css('#hands', { display: 'inline-block', transform: `scale(${t > 12.3 && t < 14.2 && d < .2 ? 1.4 : 1})` }); }
+  const tt = prog(t, 12.3, 12.6), to = prog(t, 14.2, 14.4); css('#toast', { opacity: tt * (1 - to), transform: `translateX(-50%) translateY(${-40 * (1 - eo(tt))}px)` });
+  finger(t, [[3.2, 700, 1500], [4.15, 540, 1178], [4.8, 560, 1100], [5.4, 540, 960], [6.0, 640, 1150], [8.95, 540, 1330], [9.6, 560, 1300], [10.55, 540, 1190], [11.0, 600, 1450]], [4.2, 5.4, 9.0, 10.6]);
+  endCard(t, 15.0);
+};
+adWrap();
+render(0);
+</script></body></html>
