@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R25 Share the card (feature series, December 30, 2026). As the app has it: Ranking Result → Share → the branded card
+   (ShareCardView: cream, official wordmark, Dish name, square photo, red "9.6 / 10", the "TOP 5" badge) → the system
+   share sheet (generic targets only, no other brands drawn). The owner's real Braised Short Rib, #2 at 9.6. */
+.card1 { position: absolute; top: 40px; width: 1080px; height: 1350px; background: var(--cream); color: var(--ink); transform-origin: top left; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.card1::before, .card1::after { content: ""; position: absolute; width: 400px; height: 400px; border-radius: 50%; background: rgb(241 6 7 / .035); right: -180px; }
+.card1::before { top: -220px; } .card1::after { bottom: -190px; }
+.card1 img.wm { width: 280px; height: 170px; object-fit: contain; margin-top: 24px; }
+.card1 h4 { margin: 10px 0 0; height: 104px; display: grid; place-items: center; font-size: 44px; font-weight: 800; }
+.card1 .ph { width: 826px; height: 826px; border-radius: 34px; margin-top: 18px; }
+.card1 .s { margin-top: 18px; color: var(--red); font-size: 64px; font-weight: 900; } .card1 .s small { font-size: 32px; font-weight: 500; }
+.card1 .b { margin-top: 10px; padding: 8px 28px; border-radius: 30px; background: rgb(241 6 7 / .075); color: var(--red); font-size: 24px; font-weight: 800; }
+.shsheet { position: absolute; left: 0; right: 0; bottom: 0; height: 430px; background: #1e1e1e; border-radius: 40px 40px 0 0; z-index: 8; opacity: 0; }
+.shsheet .apps { display: flex; gap: 30px; padding: 40px 40px 0; } .shsheet .apps div { width: 140px; text-align: center; font-size: 24px; color: #ddd; } .shsheet .apps i { display: grid; place-items: center; width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 28px; background: #333; font-style: normal; font-size: 52px; }
+.shsheet .act { margin: 40px; height: 96px; border-radius: 24px; background: #2b2b2b; display: flex; align-items: center; padding: 0 30px; font-size: 32px; }
+#pCard { background: #111; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Ranked it? Show it off.</div>
+<div class="label" id="L1">Your score, saved.</div>
+<div class="label" id="L2">Tap Share.</div>
+<div class="label" id="L3">A card, ready to post.</div>
+<div class="label" id="L4">Stories, texts, anywhere.</div>
+<div class="screen safe" id="screen">
+ <div class="pane res" id="pRes" style="opacity:1">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Braised Short Rib</div><div class="score"><span>9.6</span><small> / 10</small></div><div class="rank" style="opacity:1">#2 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red">Post to The Pass</span><span class="btn" id="share">Share</span><span class="btn">Done</span></div>
+ </div>
+ <div class="pane" id="pCard">
+  <div class="card1" id="card1"><img class="wm" src="../../brand/wordmark-red.png" alt=""><h4>Braised Short Rib</h4>
+   <div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div>
+   <div class="s">9.6 <small>/ 10</small></div><div class="b">★ TOP 5</div></div>
+  <div class="shsheet" id="sheet"><div class="apps"><div id="st"><i>📷</i>Stories</div><div><i>💬</i>Messages</div><div><i>✉️</i>Mail</div><div><i>⋯</i>More</div></div><div class="act">Save Image</div></div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Want it on Instagram? Share the card. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 14.6;
+const PANES = [['#pRes', 0, 5.0], ['#pCard', 5.0, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 11.6);
+  labels(t, [['#L1', 2.3, 3.9], ['#L2', 4.0, 5.2], ['#L3', 5.3, 8.4], ['#L4', 8.5, 11.6]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateY(${(1 - eo(k)) * 80}px)` }); });
+  press($('#share'), t, 4.7);
+  const sc = .6 * lerp(.92, 1, eo(prog(t, 5.0, 5.6))) * (1 - .12 * eio(prog(t, 8.4, 8.9)));
+  css('#card1', { transform: `scale(${sc})`, left: (940 - 1080 * sc) / 2 + 'px', top: lerp(40, 10, eio(prog(t, 8.4, 8.9))) + 'px' });
+  const sh = prog(t, 8.5, 8.9); css('#sheet', { opacity: sh, transform: `translateY(${(1 - eo(sh)) * 430}px)` });
+  press($('#st'), t, 10.4); css('#st i', { background: t > 10.4 && t < 10.8 ? '#555' : '' });
+  finger(t, [[2.6, 700, 1600], [4.65, 540, 1266], [5.4, 700, 1300], [10.35, 180, 1111], [11.0, 600, 1200]], [4.7, 10.4]);
+  endCard(t, 11.8);
+};
+adWrap();
+render(0);
+</script></body></html>

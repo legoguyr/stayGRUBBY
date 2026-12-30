@@ -1,0 +1,98 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R20 Grub Rank views (feature series, December 30, 2026). As the app has it (CookingRankingView): Grub Rank with
+   Dishes · All Cooks · Recipes, the filter rail (Course · Cuisine chips, round Sort), the Cuisine sheet (CuisinePicker:
+   "All cuisines", a "Cuisines" list with checkmarks, Done). Dish ranks and scores are the owner's own snapshot. */
+.seg { position: absolute; left: 40px; right: 40px; top: 130px; height: 76px; border-radius: 38px; background: #232323; display: flex; padding: 6px; font-size: 28px; font-weight: 700; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 32px; color: #bbb; } .seg span.on { background: #3a3a3a; color: #fff; }
+.rail { position: absolute; left: 40px; right: 40px; top: 228px; height: 64px; display: flex; gap: 14px; font-size: 26px; font-weight: 700; }
+.rail span { padding: 0 26px; border-radius: 32px; background: #232323; display: grid; place-items: center; color: #ddd; } .rail .on { background: #3a1616; color: #ff8a80; }
+.rail .sort { margin-left: auto; width: 64px; padding: 0; border-radius: 50%; }
+.lst { position: absolute; left: 40px; right: 40px; top: 310px; } .lst .row { position: absolute; left: 0; right: 0; height: 140px; } .lst .row .ph { width: 110px; height: 110px; }
+.lst .row .t em { font-size: 24px; }
+.noph { background: #2a2a2a; display: grid; place-items: center; color: #666; font-size: 44px; }
+.sheetx { position: absolute; left: 0; right: 0; bottom: 0; height: 820px; background: #1c1c1e; border-radius: 40px 40px 0 0; z-index: 6; transform: translateY(900px); }
+.sheetx .grab { position: absolute; left: 50%; top: 14px; width: 80px; height: 8px; border-radius: 4px; background: #555; transform: translateX(-50%); }
+.sheetx .ttl { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 34px; font-weight: 750; }
+.sheetx .done { position: absolute; right: 34px; top: 26px; padding: 14px 28px; border-radius: 40px; background: var(--red); color: #fff; font-size: 30px; font-weight: 700; }
+.sheetx .all { position: absolute; left: 40px; right: 40px; top: 130px; height: 90px; border-radius: 22px; background: #2a2a2c; display: flex; align-items: center; padding: 0 28px; font-size: 32px; color: #ff6b5e; }
+.sheetx .cap { position: absolute; left: 60px; top: 245px; color: var(--muted); font-size: 24px; font-weight: 700; letter-spacing: .06em; }
+.sheetx .opts { position: absolute; left: 40px; right: 40px; top: 285px; border-radius: 22px; background: #2a2a2c; overflow: hidden; }
+.sheetx .opts div { height: 84px; display: flex; align-items: center; padding: 0 28px; font-size: 32px; border-top: 1px solid #3a3a3c; } .sheetx .opts div:first-child { border-top: 0; }
+.sheetx .opts b { margin-left: auto; color: #ff6b5e; opacity: 0; }
+.dim { position: absolute; inset: 0; background: rgb(0 0 0 / .5); z-index: 5; opacity: 0; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Every Dish you’ve made. Ranked.</div>
+<div class="label" id="L1">Dishes: your food, ranked.</div>
+<div class="label" id="L2">All Cooks: every cook.</div>
+<div class="label" id="L3">Recipes: right in Grub Rank.</div>
+<div class="label" id="L4">Craving Italian? Filter it.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pRank" style="opacity:1">
+  <div class="hd"><img src="../../brand/wordmark-red.png" alt="">Grub Rank</div>
+  <div class="seg"><span id="sD" class="on">Dishes</span><span id="sA">All Cooks</span><span id="sR">Recipes</span></div>
+  <div class="rail" id="rail"><span>Course</span><span id="cu">Cuisine</span><span class="sort">⇅</span></div>
+  <div class="lst" id="dishes">
+   <div class="row" style="top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t"><small>Signature Dish</small>Lamb Chops<em>2 cooks</em></span><span class="gold">9.7</span></div>
+   <div class="row" style="top:140px"><span class="n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t"><small>Signature Dish</small>Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" style="top:280px"><span class="n">03</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t"><small>Signature Dish</small>Honey-Chili Duck Breast</span><span class="gold">9.4</span></div>
+   <div class="row" style="top:420px"><span class="n">04</span><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t">Butternut Squash Risotto</span><span class="gold">9.3</span></div>
+   <div class="row" style="top:560px"><span class="n">05</span><span class="ph" style="background-image:url(../../real-cooking/photos/french-onion-soup.jpg)"></span><span class="t">French Onion Soup</span><span class="gold">9.1</span></div>
+  </div>
+  <div class="lst" id="cooks" style="opacity:0">
+   <div class="row" style="top:0"><span class="n">01</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t">Lamb Chops<em>Herb Crust</em></span><span class="gold">9.7</span></div>
+   <div class="row" style="top:140px"><span class="n">02</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t">Braised Short Rib</span><span class="gold">9.6</span></div>
+   <div class="row" style="top:280px"><span class="n">03</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t">Honey-Chili Duck Breast<em>Honey chili glaze</em></span><span class="gold">9.4</span></div>
+   <div class="row" style="top:420px;opacity:.5"><span class="n">⋮</span><span class="t" style="color:var(--muted)">10 more cooks</span></div>
+   <div class="row" style="top:560px"><span class="n">14</span><span class="ph noph">🍴</span><span class="t">Lamb Chops<em>Double chop</em></span><span class="gold">8.3</span></div>
+  </div>
+  <div class="lst" id="recipes" style="opacity:0">
+   <div class="row" style="top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/pasta-alla-norma.jpg)"></span><span class="t">Pasta alla Norma<em>Serves 4 · 35 min</em></span></div>
+   <div class="row" style="top:140px"><span class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></span><span class="t">Beef Bolognese<em>6 servings · 75 min</em></span></div>
+   <div class="row" style="top:280px"><span class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></span><span class="t">Tandoori Chicken<em>2 servings</em></span></div>
+   <div class="row" style="top:420px"><span class="ph noph">🍴</span><span class="t">Miso Glazed Eggplant<em>Serves 6</em></span></div>
+  </div>
+  <div class="lst" id="ital" style="opacity:0">
+   <div class="row" style="top:0"><span class="n">04</span><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t">Butternut Squash Risotto</span><span class="gold">9.3</span></div>
+   <div class="row" style="top:140px"><span class="n">07</span><span class="ph noph">🍴</span><span class="t">Mushroom Risotto</span><span class="gold">9.0</span></div>
+   <div class="row" style="top:280px"><span class="n">09</span><span class="ph" style="background-image:url(../../real-cooking/photos/pasta-alla-norma.jpg)"></span><span class="t">Pasta alla Norma</span><span class="gold">8.8</span></div>
+   <div class="row" style="top:420px"><span class="n">13</span><span class="ph noph">🍴</span><span class="t">Chicken Marsala</span><span class="gold">8.4</span></div>
+  </div>
+ </div>
+ <div class="dim" id="dim"></div>
+ <div class="sheetx" id="sheet"><div class="grab"></div><div class="ttl">Cuisine</div><div class="done" id="done">Done</div>
+  <div class="all">All cuisines</div><div class="cap">CUISINES</div>
+  <div class="opts"><div>American</div><div>French</div><div>Indian</div><div id="oIt">Italian<b id="ck">✓</b></div><div>Japanese</div><div>Jewish</div></div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span>The Pass</span><span class="on">Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Best at Italian? Filter by cuisine. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 17.4;
+const views = ['#dishes', '#cooks', '#recipes', '#ital'];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.2);
+  labels(t, [['#L1', 2.3, 4.6], ['#L2', 4.7, 7.0], ['#L3', 7.1, 9.4], ['#L4', 9.5, 14.2]]);
+  // which list shows: Dishes → All Cooks (4.8) → Recipes (7.2) → Dishes (9.4) → Italian (12.6)
+  const sw = (a) => eo(prog(t, a, a + .3));
+  const w = [1 - sw(4.8) + sw(9.4) - sw(12.6), sw(4.8) - sw(7.2), sw(7.2) - sw(9.4), sw(12.6)];
+  views.forEach((v, i) => css(v, { opacity: clamp(w[i]), transform: `translateY(${(1 - clamp(w[i])) * 30}px)` }));
+  $('#sD').classList.toggle('on', t < 4.8 || t >= 9.4); $('#sA').classList.toggle('on', t >= 4.8 && t < 7.2); $('#sR').classList.toggle('on', t >= 7.2 && t < 9.4);
+  css('#rail', { opacity: t >= 7.2 && t < 9.4 ? .0 : 1 });
+  press($('#sA'), t, 4.75); press($('#sR'), t, 7.15); press($('#sD'), t, 9.35);
+  // Cuisine sheet 10.3–12.6
+  press($('#cu'), t, 10.2);
+  const sIn = prog(t, 10.3, 10.65), sOut = prog(t, 12.4, 12.7), s = eo(sIn) * (1 - eio(sOut));
+  css('#sheet', { transform: `translateY(${(1 - s) * 900}px)` }); css('#dim', { opacity: s });
+  css('#ck', { opacity: t > 11.4 ? 1 : 0 }); css('#oIt', { background: t > 11.4 && t < 11.6 ? '#3a3a3c' : '' });
+  press($('#done'), t, 12.25);
+  $('#cu').textContent = t > 12.6 ? 'Italian' : 'Cuisine'; $('#cu').classList.toggle('on', t > 12.6);
+  finger(t, [[2.6, 700, 1500], [4.7, 540, 548], [5.4, 640, 1100], [7.1, 846, 548], [7.8, 700, 1100], [9.3, 234, 548], [10.15, 342, 640], [10.9, 700, 1150], [11.35, 540, 1179], [11.9, 700, 900], [12.2, 910, 658], [12.9, 700, 1150]], [4.75, 7.15, 9.35, 10.2, 11.4, 12.25]);
+  endCard(t, 14.4);
+};
+adWrap();
+render(0);
+</script></body></html>
