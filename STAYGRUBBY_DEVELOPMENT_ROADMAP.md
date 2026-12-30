@@ -173,6 +173,8 @@ Ownership: Claude owns SwiftUI presentation, design system and client flows; Cod
 
 ## 6. Testing and release gates
 
+**December 30, 2026:** 1.0 (15) (`main` `75811c0`) is submitted for App Review: Waiting for Review, manual release. The next update carries the under-18 Declared Age Range check (draft PR 78; compile and sandbox-test on the Mac before merging).
+
 **November 22 release gate:** owner accepts Build 7; Website V2 is live; all 65 production migrations match. The focused audit found no confirmed live exposure/data-loss defect. Prior SQL moderation/erasure/privacy assertions and synthetic Edge evidence are reused. **34 real local signed Auth/Storage/moderation/erasure checks now pass** with the pending operation-prefix correction; 22 focused new SQL assertions cover it. Corrected the local harness’s obsolete `image_reviews` prerequisite/cleanup assertion; production behavior is unchanged. Sole-owner launch staffing replaces the backup-reviewer requirement. Minimal admin/moderator role management/audit/last-admin protection is locally implemented and tested, not activated. Staff enrollment/workflow, correction deployment approval, legal coverage, external alert delivery/recovery plan and App Review access/disclosures remain required. [Exact evidence and next actions](PUBLIC_LAUNCH_SECURITY_REVIEW.md). No integration, deployment or upload authorized in this cycle.
 
 - Focused tests for changed behavior plus narrow regression where shared code changed (AGENTS.md verification table). Don't rerun frozen ranking/photo-sync suites when untouched.
