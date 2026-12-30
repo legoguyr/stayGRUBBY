@@ -51,6 +51,12 @@ Owner restarted App Store release prep on 1.0 (11). Details and the remaining ow
 - [x] App Review notes and description updated (no "private by default", no Food Bible; reviewer path to Report/Block through a public post link).
 - [ ] Owner: approve publishing the policy, choose 1.0 (12) (recommended, after Tag a Sous Chef ordering) or 1.0 (11), App Store Connect entries, then "submit approved".
 
+## Shared link previews — December 30, 2026
+
+- [x] Previews show the Dish or Recipe name and photo card for Public items only (owner decision); everything else shows the brand card. Backend `20261230002737_link_preview` and Edge Function `link-preview` deployed; backend, function and website tests pass. No app change: 1.0 (13) works with it as archived.
+- [x] Privacy Policy updated, effective December 30. The bundled copy in 1.0 (13) keeps the December 29 text until the next build; the website copy is the one App Store Connect links.
+- [ ] Owner: send a new link in Messages and check the preview.
+
 ## Make and rank a deleted cook again — December 29, 2026
 
 - [x] Backend `20261229133323_rerank_after_delete` deployed (one nullable column, four private helpers, five function bodies); `rerank-after-delete.test.mjs` (39) and the full backend suite pass. No app, ranking, privacy or access change; works in shipped builds.

@@ -39,7 +39,7 @@ def policy_html(text):
 
 DESCRIPTION = "Rank everything you cook, keep the Recipes worth making again and share your best cooks with friends. StayGrubby for iPhone."
 BRAND = ROOT / "Website/media/brand"
-BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png", "app-store-badge.svg"]
+BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png", "app-store-badge.svg", "link-preview.png"]
 
 
 def page(title, route, content, extra_class="", action=None, social=None, store_id=None):
@@ -133,7 +133,7 @@ def build(output, distribution=None):
     association = json.loads((ROOT / 'Website/association.json').read_text())
     (output / ".well-known/apple-app-site-association").write_text(json.dumps(association, separators=(',', ':')), encoding="utf-8")
     text = POLICY.read_text(encoding="utf-8")
-    assert "Effective date: December 29, 2026" in text
+    assert "Effective date: December 30, 2026" in text
     # Website V2 homepage: CTAs come from the same validated Apple destination the Worker uses for /beta.
     home_destination = distribution_url(distribution)
     action = home.cta(home_destination)

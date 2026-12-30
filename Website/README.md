@@ -12,7 +12,7 @@ Owner direction, November 22, 2026: one visual, mobile-first landing page — He
 
 ## Architecture
 
-`link-worker.mjs` is a small stateless request handler over the existing static assets. It fetches no Supabase/account/content data, renders no private metadata, sets no cookies, runs no browser JavaScript and accepts only GET/HEAD. Ordinary pages/assets remain static. `association.json` is the shared AASA source for the build and handler. The app ID is `5DSB36G7LZ.com.guyrettig.StayGrubby`.
+`link-worker.mjs` is a small stateless request handler over the existing static assets. Its only application data is the public link preview below; it holds no key, renders no private metadata, sets no cookies, runs no browser JavaScript and accepts only GET/HEAD. Ordinary pages/assets remain static. `association.json` is the shared AASA source for the build and handler. The app ID is `5DSB36G7LZ.com.guyrettig.StayGrubby`.
 
 | Generated HTTPS pointer | Native destination after authentication and authorization |
 | --- | --- |
@@ -21,9 +21,28 @@ Owner direction, November 22, 2026: one visual, mobile-first landing page — He
 | `/r/<Recipe UUID>` | Current authorized Recipe |
 | `/p/<post UUID>/recipe` | The immutable Recipe revision deliberately attached to that post |
 
-These links confer no access. Invalid/deleted/private/blocked destinations show an unavailable state; the web deliberately gives the same generic fallback for every syntactically valid pointer, without checking object existence. No credentials, signatures, account identifiers, personal notes or content appear in URLs. Profile usernames retain the existing anti-recycling route rules; UUID pointers remain stable across content edits. No redirect parameters or arbitrary destinations are supported.
+These links confer no access. Invalid/deleted/private/blocked destinations show an unavailable state; the web page body is the same generic fallback for every syntactically valid pointer. Only the [link preview](#link-previews-december-30-2026) differs, and only for Public items. No credentials, signatures, account identifiers, personal notes or content appear in URLs. Profile usernames retain the existing anti-recycling route rules; UUID pointers remain stable across content edits. No redirect parameters or arbitrary destinations are supported.
 
 Dish/cook and Signature Dishes native exports remain approved branded images, with no private cook/ranking URL. Published cooking posts can separately share their authorized post pointer. Export colors/layouts and unlock rules are unchanged.
+
+## Link previews (December 30, 2026)
+
+Owner request (Guy): a shared link's preview should say what the food is and show its photo with #stayGRUBBY on it, instead of "Open in StayGrubby". He chose **name and photo, Public items only**, knowing that anyone holding the link sees them without an account.
+
+| Link | Title | Picture |
+| --- | --- | --- |
+| Public post | Dish name ("Shakshuka") | Photo card |
+| Public Recipe, or a post's Recipe | Name plus "Recipe", never doubled | Photo card from the Recipe's photo, else its public post's photo |
+| Public item without a shared photo | As above | Brand card (`media/brand/link-preview.png`) |
+| Kitchen | "@username on #stayGRUBBY" (no lookup) | Brand card |
+| Sous Chefs only, private, hidden, deleted, unknown, or lookup failed | "Shared on #stayGRUBBY" | Brand card |
+
+- The Worker asks the `link-preview` Edge Function for the title (4 s limit) and serves the card at `/preview/<p|r|c>/<uuid>.jpg` (9 s limit). `c` is a post's Recipe. `/preview/*` is outside the AASA paths, so it never opens the app. HEAD requests do no lookup.
+- What is public is decided only in the database (`link_preview` migration); the Worker and function hold no rule of their own.
+- Found answers are cached five minutes and misses never, so a link sent right after posting works. Messages, Instagram and others keep the copy they loaded; an old link in an old chat may keep its old preview.
+- The card is drawn in `supabase/functions/link-preview/card.ts` with `jpeg-js` (no image service, no cost). Its wordmark is the official artwork's outline, stored compressed in `wordmark.ts`.
+- Tests: `Website/test_links.mjs`, `Backend/tests/link-preview.test.mjs`, `deno test --allow-read` in the function folder. The live gate checks the brand preview on unknown items.
+- No app change: the app shares plain URLs.
 
 ## Confirmed failure and correction
 

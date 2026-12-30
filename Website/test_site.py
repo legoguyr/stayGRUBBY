@@ -54,7 +54,7 @@ class SiteTests(unittest.TestCase):
         config = json.loads((Path(__file__).parent / 'wrangler.jsonc').read_text())
         self.assertEqual(config['name'], 'staygrubby')
         self.assertEqual(config['assets']['directory'], './public')
-        self.assertEqual(config['assets']['run_worker_first'], ['/', '/@*', '/%40*', '/p/*', '/r/*', '/kitchen', '/beta', '/privacy', '/support', '/community-guidelines', '/.well-known/apple-app-site-association', '/apple-app-site-association'])
+        self.assertEqual(config['assets']['run_worker_first'], ['/', '/@*', '/%40*', '/p/*', '/r/*', '/preview/*', '/kitchen', '/beta', '/privacy', '/support', '/community-guidelines', '/.well-known/apple-app-site-association', '/apple-app-site-association'])
         self.assertEqual(config['main'],'link-worker.mjs')
         self.assertEqual(config['assets']['binding'],'ASSETS')
         self.assertEqual(config['assets']['html_handling'], 'none')
@@ -80,7 +80,7 @@ class SiteTests(unittest.TestCase):
         expected = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", canonical)
         expected = expected.replace("**", "").replace("#", "")
         self.assertEqual(" ".join("".join(doc.article_text).split()), " ".join(expected.split()))
-        self.assertIn("December 29, 2026", " ".join(doc.article_text))
+        self.assertIn("December 30, 2026", " ".join(doc.article_text))
 
     def test_build_refuses_unexpected_files_in_publish_directory(self):
         (self.output / "internal-notes.md").write_text("Synthetic internal fixture")

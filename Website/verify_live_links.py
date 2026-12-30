@@ -104,7 +104,10 @@ def verify():
                             assert "App Store is a service mark of Apple Inc." in html, (path, "missing Apple trademark credit")
                         if path in paths or path == "/beta":
                             verify_link(html, beta, acquisition_label)
-                            if path in paths: assert "Open StayGrubby" in html and "staygrubby://open" in html
+                            if path in paths:
+                                assert "Open StayGrubby" in html and "staygrubby://open" in html
+                                # Unknown items preview as the brand card; public ones by name (test_links.mjs).
+                                assert 'property="og:title"' in html and "/assets/brand/link-preview.png" in html, (path, "missing link preview")
                             if "beta_sample_123456" in path: assert "?ref=beta_sample_123456" in html
                             if "%22%3Ebad" in path: assert "%22%3Ebad" not in html
                             assert "<script" not in html.lower() and "supabase" not in html.lower(), (path, "unexpected script or backend reference")
