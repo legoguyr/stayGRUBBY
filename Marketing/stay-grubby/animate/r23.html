@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R23 Tickets (feature series, December 30, 2026). Seen from a Sous Chef's side ("You"), so only the owner's name shows.
+   As the app has it (SocialNotifications.swift): the Tickets bell with an unread dot, "N New Tickets" / "Earlier", rows
+   that read "gave your X Hands 🙌", "commented on X", "sent you the Recipe X", "tagged you in X" (Rank It, Decline Tag),
+   "accepted your Sous Chef request". Opening the Recipe Ticket opens the Recipe. */
+.bell { position: absolute; right: 40px; top: 34px; width: 70px; height: 70px; display: grid; place-items: center; font-size: 40px; }
+.bell i { position: absolute; right: 12px; top: 10px; width: 18px; height: 18px; border-radius: 50%; background: var(--red); }
+.tix .hd { font-size: 46px; }
+.sh { position: absolute; left: 44px; color: var(--muted); font-size: 24px; font-weight: 800; letter-spacing: .06em; }
+.tick { padding: 18px 22px; font-size: 28px; gap: 18px; align-items: flex-start; opacity: 0; } .tick .ph { width: 96px; height: 96px; border-radius: 18px; }
+.tick .acts2 { display: flex; gap: 16px; align-items: center; } .tick .lnk { color: var(--muted); font-size: 24px; margin-top: 14px; }
+.tick .btn { height: 64px; font-size: 26px; margin-top: 12px; }
+.tick.old { opacity: .55; }
+.rp { overflow: hidden; } .rp .inner { position: absolute; left: 0; right: 0; top: 0; }
+.rp .hero { height: 300px; } .rp .back { position: absolute; left: 30px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgb(0 0 0 / .55); display: grid; place-items: center; font-size: 44px; }
+.rp h3 { margin: 26px 40px 0; font-size: 52px; font-weight: 850; } .rp .meta2 { margin: 8px 40px 0; color: var(--muted); font-size: 28px; }
+.rp .cred { margin: 8px 40px 0; color: #ff6b5e; font-size: 26px; font-weight: 700; }
+.rp .sec2 { margin: 30px 40px 6px; color: var(--muted); font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+.rp ul { margin: 0 40px; padding: 0; list-style: none; } .rp li { padding: 14px 0; border-bottom: 2px solid var(--line); font-size: 30px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">See that little red dot?</div>
+<div class="label" id="L1">Tickets 🎟️</div>
+<div class="label" id="L2">Hands and comments.</div>
+<div class="label" id="L3">Recipes and tags.</div>
+<div class="label" id="L4">Tap a Ticket. Get the Recipe.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pPass" style="opacity:1">
+  <div class="hd">The Pass</div><div class="bell" id="bell">🔔<i></i></div>
+  <div class="feedpost"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><p>Bolognese</p></div>
+ </div>
+ <div class="pane tix" id="pTix">
+  <div class="hd">Tickets 🎟️</div>
+  <div class="sh" style="top:130px">4 NEW TICKETS</div>
+  <div class="tick" id="t1" style="top:170px"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div><b>@grubwithguy</b> gave your Honey Glazed Duck Hands 🙌<small>2m</small></div></div>
+  <div class="tick" id="t2" style="top:320px"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div><b>@grubwithguy</b> commented on Honey Glazed Duck<small>5m</small></div></div>
+  <div class="tick" id="t3" style="top:470px"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><div><b>@grubwithguy</b> sent you the Recipe Beef Bolognese<small>1h</small></div></div>
+  <div class="tick" id="t4" style="top:620px"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><div><b>@grubwithguy</b> tagged you in Braised Short Rib<small>3h</small>
+   <div class="acts2"><span class="btn red">Rank It</span><span class="lnk">Decline Tag</span></div></div></div>
+  <div class="sh" id="eh" style="top:880px;opacity:0">EARLIER</div>
+  <div class="tick old" id="t5" style="top:920px"><div><b>@grubwithguy</b> accepted your Sous Chef request<small>2d</small></div></div>
+ </div>
+ <div class="pane rp" id="pRec"><div class="inner">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><div class="back">‹</div>
+  <h3>Beef Bolognese</h3><div class="meta2">Italian · 6 servings · 75 min</div>
+  <div class="sec2">INGREDIENTS</div>
+  <ul><li>1½ lb ground beef</li><li>4 onions, diced</li><li>1 cup red wine</li><li>28 oz tomato purée</li><li>Fresh basil, thyme, rosemary</li></ul>
+ </div></div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">New Ticket? Somebody loved your Dish. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 16.4;
+const PANES = [['#pPass', 0, 3.6], ['#pTix', 3.6, 10.4], ['#pRec', 10.4, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 13.2);
+  labels(t, [['#L1', 2.3, 4.9], ['#L2', 5.0, 7.2], ['#L3', 7.3, 9.9], ['#L4', 10.0, 13.2]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t < 3.5 ? 1 : 0 });
+  press($('#bell'), t, 3.2); css('#bell i', { transform: `scale(${1 + .25 * Math.sin(t * 6) * (t < 3.2 ? 1 : 0)})` });
+  [['#t5', 4.0], ['#eh', 4.0], ['#t1', 5.2], ['#t2', 6.2], ['#t3', 7.5], ['#t4', 8.5]].forEach(([s, a]) => rise($(s), t, a, .4, -30));
+  css('#t5', { opacity: .55 * eo(prog(t, 4.0, 4.4)) });
+  press($('#t3'), t, 10.0); css('#t3', { background: t > 10.0 && t < 10.4 ? '#2c2c2c' : '' });
+  css('#pRec .inner', { transform: `translateY(${-120 * eio(prog(t, 11.6, 12.6))}px)` });
+  finger(t, [[2.4, 800, 1600], [3.15, 935, 449], [3.8, 700, 1100], [9.95, 600, 916], [10.7, 700, 1150]], [3.2, 10.0]);
+  endCard(t, 13.4);
+};
+adWrap();
+render(0);
+</script></body></html>

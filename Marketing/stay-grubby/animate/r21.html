@@ -1,0 +1,112 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R21 Combine Dishes (feature series, December 30, 2026). As the app has it (CombineDishes.swift): + → Combine Dishes →
+   "Choose the Dishes that are really one…", "Search dishes", "2 Dishes selected", Next → "Name the Dish" (each Dish's
+   name or "New name", "Dish name, like Risotto"), "2 cooks · each keeps its score and rank", "Combine 2 Dishes" → toast
+   "Combined 2 Dishes into Risotto" with Undo. The owner's real risottos: Butternut Squash (#4, 9.3), Mushroom (#7, 9.0). */
+.noph { background: #2a2a2a; display: grid; place-items: center; color: #666; font-size: 50px; }
+.top .next { position: absolute; right: 34px; top: 30px; padding: 14px 26px; border-radius: 40px; background: #2a2a2a; color: #777; font-size: 30px; font-weight: 700; }
+.srch { position: absolute; left: 40px; right: 40px; top: 130px; height: 80px; border-radius: 24px; background: #232323; display: flex; align-items: center; padding: 0 26px; font-size: 30px; } .srch .hint { color: #6d6d72; } .srch .mg { color: #888; margin-right: 14px; }
+.intro { position: absolute; left: 44px; right: 44px; top: 230px; color: var(--muted); font-size: 26px; line-height: 1.3; }
+.cnt { position: absolute; left: 44px; top: 340px; font-size: 26px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+.lst { position: absolute; left: 40px; right: 40px; top: 390px; } .lst .row { position: absolute; left: 0; right: 0; height: 130px; } .lst .row .ph { width: 100px; height: 100px; }
+.ck { width: 46px; height: 46px; border-radius: 50%; border: 3px solid #666; display: grid; place-items: center; font-size: 28px; color: #fff; flex: none; }
+.ck.on { background: var(--red); border-color: var(--red); }
+.nm h4 { position: absolute; left: 44px; top: 140px; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+.nm .lst { top: 185px; }
+.nm .new { position: absolute; left: 40px; right: 40px; top: 450px; height: 90px; display: flex; align-items: center; font-size: 34px; font-weight: 750; border-top: 2px solid var(--line); }
+.nm .new .ck { margin-left: auto; }
+.nm .fld { position: absolute; left: 40px; right: 40px; top: 550px; height: 96px; border-radius: 24px; background: #232323; display: flex; align-items: center; padding: 0 26px; font-size: 40px; font-weight: 800; opacity: 0; } .nm .fld .hint { color: #6d6d72; font-weight: 600; font-size: 34px; }
+.nm .prev { position: absolute; left: 44px; right: 44px; top: 680px; font-size: 32px; font-weight: 800; } .nm .prev small { display: block; color: var(--muted); font-size: 24px; font-weight: 500; margin-top: 8px; line-height: 1.3; }
+.nm .go { position: absolute; left: 40px; right: 40px; top: 880px; height: 96px; }
+.dp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; } .dp .back { position: absolute; left: 30px; top: 30px; width: 70px; height: 70px; border-radius: 50%; background: rgb(0 0 0 / .55); display: grid; place-items: center; font-size: 44px; }
+.dp .seg2 { position: absolute; left: 40px; right: 40px; top: 350px; height: 76px; border-radius: 38px; background: #232323; display: flex; padding: 6px; font-size: 28px; font-weight: 700; }
+.dp .seg2 span { flex: 1; display: grid; place-items: center; border-radius: 32px; color: #bbb; } .dp .seg2 span.on { background: #3a3a3a; color: #fff; }
+.dp h3 { position: absolute; left: 40px; top: 450px; margin: 0; font-size: 56px; font-weight: 850; } .dp .sub2 { position: absolute; left: 40px; top: 525px; color: var(--muted); font-size: 28px; }
+.dp .sec { top: 590px; } .dp .cks { position: absolute; left: 40px; right: 40px; top: 630px; }
+.dp .cks .row { position: absolute; left: 0; right: 0; height: 130px; } .dp .cks .row .ph { width: 100px; height: 100px; }
+.toast2 { position: absolute; left: 40px; right: 40px; top: 925px; height: 96px; border-radius: 26px; background: #2c2c2e; display: flex; align-items: center; padding: 0 28px; font-size: 28px; font-weight: 700; z-index: 5; opacity: 0; }
+.toast2 b { margin-left: auto; color: #ff6b5e; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Logged the same Dish twice?</div>
+<div class="label" id="L1">Combine Dishes.</div>
+<div class="label" id="L2">Pick the ones that match.</div>
+<div class="label" id="L3">Name the Dish.</div>
+<div class="label" id="L4">One Dish. Ranks kept.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pHome" style="opacity:1">
+  <div class="hd">The Pass</div>
+  <div class="feedpost"><div class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></div><p>Butternut Squash Risotto</p></div>
+ </div>
+ <div class="pane" id="pPick">
+  <div class="top"><span class="cancel">Cancel</span>Combine Dishes<span class="next" id="next">Next</span></div>
+  <div class="srch"><span class="mg">⌕</span><span id="typed"></span><span class="caret" id="caret"></span><span class="hint" id="hint">Search dishes</span></div>
+  <div class="intro">Choose the Dishes that are really one. They become cooks of a single Dish, and each cook keeps its score and rank.</div>
+  <div class="cnt" id="cnt">0 DISHES SELECTED</div>
+  <div class="lst">
+   <div class="row" id="rB" style="top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t">Butternut Squash Risotto</span><span class="ck" id="cB"></span></div>
+   <div class="row" id="rM" style="top:130px"><span class="ph noph">🍴</span><span class="t">Mushroom Risotto</span><span class="ck" id="cM"></span></div>
+  </div>
+ </div>
+ <div class="pane nm" id="pName">
+  <div class="top"><span class="cancel">‹ Back</span>Combine Dishes</div>
+  <h4>NAME THE DISH</h4>
+  <div class="lst">
+   <div class="row" style="top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t">Butternut Squash Risotto</span><span class="ck" id="nB">✓</span></div>
+   <div class="row" style="top:130px"><span class="ph noph">🍴</span><span class="t">Mushroom Risotto</span><span class="ck"></span></div>
+  </div>
+  <div class="new" id="nNew">New name<span class="ck" id="nN"></span></div>
+  <div class="fld" id="fld"><span id="typed2"></span><span class="caret" id="caret2"></span><span class="hint" id="hint2">Dish name, like Risotto</span></div>
+  <div class="prev">2 cooks · each keeps its score and rank<small>Cooks keep their names, photos, notes, Recipes, scores and ranks. You can separate them again later.</small></div>
+  <span class="btn red go" id="go">Combine 2 Dishes</span>
+ </div>
+ <div class="pane dp" id="pDish">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></div><div class="back">‹</div>
+  <div class="seg2"><span class="on">Dish</span><span>Recipe</span></div>
+  <h3>Risotto</h3><div class="sub2">2 cooks</div>
+  <div class="sec">ALL COOKS</div>
+  <div class="cks">
+   <div class="row" id="k1" style="top:0"><span class="ph" style="background-image:url(../../real-cooking/photos/butternut-squash-risotto.jpg)"></span><span class="t">Butternut Squash<em>#4 in Grub Rank</em></span><span class="gold">9.3</span></div>
+   <div class="row" id="k2" style="top:140px"><span class="ph noph">🍴</span><span class="t">Mushroom<em>#7 in Grub Rank</em></span><span class="gold">9.0</span></div>
+  </div>
+  <div class="toast2" id="toast">Combined 2 Dishes into Risotto<b>Undo</b></div>
+ </div>
+ <div class="menu" id="menu"><div>New Dish<small>Rank something you cooked</small></div><div>New Cook<small>Cook one of your Dishes again</small></div><div>New Recipe<small>Save a Recipe, cooked or not</small></div><div id="mComb">Combine Dishes<small>Join Dishes that are really the same</small></div></div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus" id="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Same Dish twice? Combine Dishes. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 19.8;
+const Q = 'risotto', NAME = 'Risotto';
+const PANES = [['#pHome', 0, 4.4], ['#pPick', 4.4, 8.4], ['#pName', 8.4, 12.2], ['#pDish', 12.2, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.6);
+  labels(t, [['#L1', 2.3, 4.4], ['#L2', 4.5, 8.3], ['#L3', 8.4, 12.1], ['#L4', 12.2, 14.6]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t < 4.2 ? 1 : 0 });
+  press($('#plus'), t, 3.0);
+  const m = prog(t, 3.1, 3.35), mo = prog(t, 4.1, 4.25); css('#menu', { opacity: m * (1 - mo), transform: `scale(${lerp(.5, 1, back(m))})` });
+  css('#mComb', { background: t > 3.85 && t < 4.25 ? '#444' : 'transparent' });
+  const n = Math.floor(Q.length * prog(t, 4.9, 5.6)); $('#typed').textContent = Q.slice(0, n);
+  css('#hint', { display: n ? 'none' : 'inline' }); css('#caret', { opacity: t > 4.7 && t < 6.0 && (t < 5.6 || Math.floor(t * 3) % 2) ? 1 : 0 });
+  const b = t > 6.4, mm = t > 7.1; $('#cB').classList.toggle('on', b); $('#cB').textContent = b ? '✓' : ''; $('#cM').classList.toggle('on', mm); $('#cM').textContent = mm ? '✓' : '';
+  press($('#rB'), t, 6.4); press($('#rM'), t, 7.1);
+  $('#cnt').textContent = (mm ? 2 : b ? 1 : 0) + (b && !mm ? ' DISH SELECTED' : ' DISHES SELECTED');
+  css('#next', { background: mm ? 'var(--red)' : '', color: mm ? '#fff' : '' }); press($('#next'), t, 8.0);
+  // Name step: New name → type Risotto → Combine
+  const nw = t > 9.3; $('#nB').classList.toggle('on', !nw); $('#nB').textContent = nw ? '' : '✓'; $('#nN').classList.toggle('on', nw); $('#nN').textContent = nw ? '✓' : '';
+  press($('#nNew'), t, 9.3); css('#fld', { opacity: prog(t, 9.35, 9.6) });
+  const n2 = Math.floor(NAME.length * prog(t, 9.9, 10.6)); $('#typed2').textContent = NAME.slice(0, n2);
+  css('#hint2', { display: n2 ? 'none' : 'inline' }); css('#caret2', { opacity: t > 9.6 && t < 11.3 && (t < 10.6 || Math.floor(t * 3) % 2) ? 1 : 0 });
+  press($('#go'), t, 11.8);
+  const tt = prog(t, 12.5, 12.8), to = prog(t, 14.2, 14.4); css('#toast', { opacity: tt * (1 - to), transform: `translateY(${30 * (1 - eo(tt))}px)` });
+  rise($('#k1'), t, 12.7, .4, 30); rise($('#k2'), t, 13.0, .4, 30);
+  finger(t, [[2.4, 800, 1600], [2.95, 965, 1362], [3.5, 820, 1150], [3.85, 686, 1209], [4.6, 600, 1100], [6.35, 947, 836], [7.05, 947, 966], [7.95, 916, 442], [8.7, 600, 1100], [9.25, 947, 876], [10.2, 700, 1200], [11.75, 540, 1308], [12.4, 700, 1250]], [3.0, 3.85, 6.4, 7.1, 8.0, 9.3, 11.8]);
+  endCard(t, 14.8);
+};
+adWrap();
+render(0);
+</script></body></html>
