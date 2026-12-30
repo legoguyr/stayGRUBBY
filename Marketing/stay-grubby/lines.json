@@ -434,7 +434,7 @@
    "lead": "Your top three: Signature Dishes.",
    "tail": "",
    "card": "rank",
-   "screen": "appstore-rank",
+   "screen": "store-rank",
    "visual": "rank5"
   },
   {
@@ -445,7 +445,7 @@
    "lead": "Can’t pick? This or that.",
    "tail": "",
    "card": "versus",
-   "screen": "appstore-versus",
+   "screen": "store-versus",
    "visual": "versus"
   },
   {
@@ -456,29 +456,29 @@
    "lead": "Forgot how you made it? Not anymore.",
    "tail": "",
    "card": "recipe",
-   "screen": "appstore-recipe",
+   "screen": "store-recipe",
    "visual": "crowd"
   },
   {
    "id": "a4",
    "style": "cream",
-   "eyebrow": "One Recipe box",
-   "headline": "Paste it. We’ll format it.",
-   "lead": "Messy Recipe? Paste it, we’ll format it.",
+   "eyebrow": "Recipes",
+   "headline": "Every step, in cooking order.",
+   "lead": "The cookbook you wrote by cooking.",
    "tail": "",
    "card": "paste",
-   "screen": "appstore-paste",
+   "screen": "store-method",
    "visual": "paste"
   },
   {
    "id": "a5",
    "style": "red",
-   "eyebrow": "All Cooks",
+   "eyebrow": "Grub Rank",
    "headline": "Every cook, remembered.",
    "lead": "Made it twice? Rank both cooks.",
    "tail": "",
    "card": "dish",
-   "screen": "appstore-cooks",
+   "screen": "store-cooked",
    "visual": "cooks"
   },
   {
@@ -486,32 +486,32 @@
    "style": "cream",
    "eyebrow": "The Pass",
    "headline": "Post it. Get Hands 🙌",
-   "lead": "Friend’s Dish looks good? Make My Version.",
+   "lead": "Proud of it? Post it to The Pass.",
    "tail": "",
    "card": "pass",
-   "screen": "appstore-pass",
+   "screen": "store-pass",
    "visual": "remake"
   },
   {
    "id": "a7",
    "style": "red",
-   "eyebrow": "The Pass",
-   "headline": "Cook what your friends cook.",
-   "lead": "What are your friends cooking? Check The Pass.",
+   "eyebrow": "My Kitchen",
+   "headline": "Your best, all in one place.",
+   "lead": "Number one? Signature Dish.",
    "tail": "",
    "card": "pass",
-   "screen": "appstore-feed",
+   "screen": "store-kitchen",
    "visual": "pass"
   },
   {
    "id": "a8",
    "style": "cream",
-   "eyebrow": "Sous Chefs",
-   "headline": "Cooked together? Rank it together.",
-   "lead": "Tagged in a cook? Rank It.",
+   "eyebrow": "Dish page",
+   "headline": "Cook it again. Rank it again.",
+   "lead": "Cook Again. Rank again.",
    "tail": "",
    "card": "pass",
-   "screen": "appstore-tag",
+   "screen": "store-dish",
    "visual": "tagged"
   }
  ]
