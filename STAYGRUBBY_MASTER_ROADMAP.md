@@ -40,6 +40,7 @@ Full checklist and evidence: [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md).
 
 ### Post-launch Priority
 
+- **First update after 1.0: under-18 check (owner, December 30, 2026: "roll it into the next update").** On iOS 26.2+, read Apple's Declared Age Range signal where Apple says an age law applies (Texas SB 2420 now; California AB 1043 and Alabama from January 1, 2027; Utah and Louisiana later in 2027) and show a one-screen "StayGrubby is for 18+" stop to anyone it says is under 18. No birthday collected, nothing sent to the server. Built and waiting in the `claude/age-check-next-update` pull request (not on `main`, so a 1.0 fix build stays unchanged). When it ships: compile and test it on the Mac, add one Privacy Policy line about reading Apple's age range, and mention it in the review notes. Details: [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#us-state-age-assurance-laws-checked-december-30-2026-not-legal-advice).
 - **Connected UI Phase 2:**
   - open my Dish from my own post (owner-only `sourceAttemptID`)
   - Recipe preview on cook posts
