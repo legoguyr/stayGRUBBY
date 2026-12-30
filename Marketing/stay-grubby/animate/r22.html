@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R22 Find your Sous Chefs (feature series, December 30, 2026). Seen from a new user's side ("You"), so only the owner's
+   name appears. As the app has it (FriendsView): Sous Chefs page, Sous Chefs · Find Sous Chefs · Requests, "Search
+   @username", "Search by username." → a row with Request → "Requested" → a Ticket "@grubwithguy accepted your Sous Chef
+   request" → their cooks show on The Pass. */
+.seg { position: absolute; left: 40px; right: 40px; top: 130px; height: 76px; border-radius: 38px; background: #232323; display: flex; padding: 6px; font-size: 26px; font-weight: 700; }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 32px; color: #bbb; } .seg span.on { background: #3a3a3a; color: #fff; }
+.srch { position: absolute; left: 40px; right: 40px; top: 240px; height: 86px; border-radius: 26px; background: #232323; display: flex; align-items: center; padding: 0 26px; font-size: 32px; } .srch .hint { color: #6d6d72; } .srch .mg { color: #888; margin-right: 14px; }
+.note2 { position: absolute; left: 44px; top: 340px; color: var(--muted); font-size: 26px; }
+.person { position: absolute; left: 40px; right: 40px; top: 400px; height: 130px; border-radius: 26px; background: #1f1f1f; display: flex; align-items: center; gap: 22px; padding: 0 24px; font-size: 32px; opacity: 0; }
+.person b { display: block; } .person small { color: var(--muted); font-size: 24px; } .person .rq { margin-left: auto; padding: 16px 30px; border-radius: 34px; background: var(--red); color: #fff; font-size: 28px; font-weight: 750; }
+.post .desc { padding: 0 26px 6px; font-size: 28px; color: #ddd; }
+#pPass .post .pic { height: 380px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Cooking is better with friends.</div>
+<div class="label" id="L1">Find your Sous Chefs.</div>
+<div class="label" id="L2">Send a Request.</div>
+<div class="label" id="L3">They accept. Sous Chefs!</div>
+<div class="label" id="L4">Now you see what they cook.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pFind" style="opacity:1">
+  <div class="top">Sous Chefs</div>
+  <div class="seg"><span id="s1" class="on">Sous Chefs</span><span id="s2">Find Sous Chefs</span><span>Requests</span></div>
+  <div class="srch"><span class="mg">⌕</span><span id="typed"></span><span class="caret" id="caret"></span><span class="hint" id="hint">Search @username</span></div>
+  <div class="note2">Search by username.</div>
+  <div class="person" id="person"><span class="avatar">G</span><span><b>@grubwithguy</b></span><span class="rq" id="rq">Request</span></div>
+  <div class="toast" id="toast" style="z-index:5;top:600px">🎟️ @grubwithguy accepted your Sous Chef request</div>
+ </div>
+ <div class="pane" id="pPass">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed">
+   <div class="post" style="top:0">
+    <div class="who"><span class="avatar">G</span><span><b>@grubwithguy</b></span><span class="time">2h</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div>
+    <div class="meta"><span>Braised Short Rib</span><span class="pill gold">9.6</span></div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Friends on here? Find your Sous Chefs. <span class="tag">#stayGRUBBY</span></div><div class="url">Add @grubwithguy as a Sous Chef</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 16.4;
+const Q = 'grubwithguy';
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 13.2);
+  labels(t, [['#L1', 2.3, 5.6], ['#L2', 5.7, 7.6], ['#L3', 7.7, 10.2], ['#L4', 10.3, 13.2]]);
+  press($('#s2'), t, 3.0); $('#s1').classList.toggle('on', t < 3.05); $('#s2').classList.toggle('on', t >= 3.05);
+  const n = Math.floor(Q.length * prog(t, 3.8, 4.9)); $('#typed').textContent = Q.slice(0, n);
+  css('#hint', { display: n ? 'none' : 'inline' }); css('#caret', { opacity: t > 3.6 && t < 5.6 && (t < 4.9 || Math.floor(t * 3) % 2) ? 1 : 0 });
+  rise($('#person'), t, 5.1, .35, 30);
+  press($('#rq'), t, 6.6); $('#rq').textContent = t > 6.6 ? 'Requested' : 'Request'; css('#rq', { background: t > 6.6 ? '#2a2a2a' : '', color: t > 6.6 ? '#bbb' : '' });
+  if (t > 8.4) { $('#rq').textContent = 'Sous Chef'; css('#rq', { background: '#1e3a26', color: '#7ee2a0' }); }
+  const tt = prog(t, 8.0, 8.3), to = prog(t, 9.8, 10.0); css('#toast', { opacity: tt * (1 - to), transform: `translateX(-50%) translateY(${-40 * (1 - eo(tt))}px)` });
+  const pIn = prog(t, 10.2, 10.5); css('#pPass', { opacity: pIn, transform: `translateX(${(1 - eo(pIn)) * 120}px)` }); css('#pFind', { opacity: 1 - pIn });
+  css('#tabs', { opacity: pIn }); css('#feed', { transform: `translateY(${lerp(500, 0, eo(prog(t, 10.4, 11.2)))}px)` });
+  finger(t, [[2.5, 700, 1500], [2.95, 540, 548], [3.5, 500, 700], [6.55, 860, 845], [7.2, 800, 1100]], [3.0, 6.6]);
+  endCard(t, 13.4);
+};
+adWrap();
+render(0);
+</script></body></html>

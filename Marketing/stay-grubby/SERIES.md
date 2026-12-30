@@ -14,11 +14,11 @@ Guy: "we just need a ton of videos … showcasing everything", one feature per v
 | R15 | New Recipe | + → New Recipe → one Recipe box → clean Recipe → "Rank it now?" | batch 4, sent |
 | R16 | View a Recipe | ingredients, scale the servings, steps in order, allergens (informational) | batch 4, sent |
 | R17 | Dish vs cook | a Dish holds every cook; each cook has a Cook Name and its own rank (lamb: Herb Crust #1, Double chop #14) | batch 4, sent |
-| R18 | Cook Again | + → New Cook → pick a Dish → rank the new cook against the old one | planned |
-| R19 | My Kitchen + Share Signature Dishes | My Kitchen → Share Signature Dishes → "My Top 3 Dishes So Far" card | planned |
+| R18 | Cook Again | + → New Cook → pick a Dish → rank the new cook against the old one | batch 5, sent |
+| R19 | My Kitchen + Share Signature Dishes | My Kitchen → Share Signature Dishes → "My Top 3 Dishes So Far" card | batch 5, sent |
 | R20 | Grub Rank views | Dishes · All Cooks · Recipes, cuisine filter | planned |
 | R21 | Combine Dishes | + → Combine Dishes → pick two → one Dish with every cook | planned |
-| R22 | Find your Sous Chefs | Search → Request → Accept | planned |
+| R22 | Find your Sous Chefs | Search → Request → Accept | batch 5, sent |
 | R23 | Tickets 🎟️ | Hands, comments, tags, Requests all land in Tickets | planned |
 | R24 | Hands and Comments | Give Hands 🙌, comment on a Sous Chef's cook | planned |
 | R25 | Share the card | result → Share → the share card for Instagram | planned |

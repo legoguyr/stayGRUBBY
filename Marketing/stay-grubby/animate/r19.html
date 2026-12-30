@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R19 My Kitchen + Share Signature Dishes (feature series, December 30, 2026). The owner's own page. As the app has it:
+   My Kitchen (ProfileContent) → "Signature Dishes" header with Share (TopThreeShareAction "Share Signature Dishes") → the
+   top-three card (TopThreeShareCardView: cream, official wordmark, "My Top 3 Dishes So Far", #1–#3 rows with photo, Dish,
+   cook name and red score) → the system share sheet. Generic share targets only, no other brands drawn. */
+.kit .prof { position: absolute; left: 40px; top: 50px; display: flex; align-items: center; gap: 24px; } .kit .prof .avatar { width: 120px; height: 120px; font-size: 56px; }
+.kit .prof b { display: block; font-size: 44px; } .kit .prof small { color: var(--muted); font-size: 28px; }
+.stats { position: absolute; left: 40px; right: 40px; top: 210px; display: flex; gap: 16px; } .stats div { flex: 1; border-radius: 22px; background: #1f1f1f; padding: 16px; text-align: center; font-size: 22px; color: var(--muted); } .stats b { display: block; color: #fff; font-size: 40px; }
+.sdh { position: absolute; left: 40px; right: 40px; top: 240px; display: flex; justify-content: space-between; align-items: center; } .sdh b { font-size: 40px; font-weight: 850; }
+.sdh .shr { padding: 12px 26px; border-radius: 30px; background: #2a2a2a; color: #ff6b5e; font-size: 28px; font-weight: 700; }
+.kit .tiles { top: 320px; }
+.card3 { position: absolute; left: 50%; top: 0; width: 1080px; height: 1350px; background: var(--cream); color: var(--ink); transform-origin: top left; padding: 48px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.card3 img.wm { width: 280px; height: 170px; object-fit: contain; } .card3 h4 { margin: 0; font-size: 44px; font-weight: 800; }
+.card3 .r { width: 100%; height: 260px; border-radius: 24px; background: rgb(255 255 255 / .45); display: flex; align-items: center; gap: 24px; padding: 20px; }
+.card3 .r .p { width: 48px; font-size: 30px; color: rgb(31 31 31 / .6); } .card3 .r .ph { width: 208px; height: 208px; border-radius: 22px; flex: none; }
+.card3 .r .t { flex: 1; font-size: 38px; font-weight: 800; } .card3 .r .t small { display: block; font-size: 27px; font-weight: 500; color: rgb(31 31 31 / .6); margin-top: 10px; }
+.card3 .r .s { width: 112px; text-align: right; font-size: 44px; font-weight: 800; color: var(--red); }
+.shsheet { position: absolute; left: 0; right: 0; bottom: 0; height: 430px; background: #1e1e1e; border-radius: 40px 40px 0 0; z-index: 8; opacity: 0; }
+.shsheet .apps { display: flex; gap: 30px; padding: 40px 40px 0; } .shsheet .apps div { width: 140px; text-align: center; font-size: 24px; color: #ddd; } .shsheet .apps i { display: grid; place-items: center; width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 28px; background: #333; font-style: normal; font-size: 52px; }
+.shsheet .act { margin: 40px; height: 96px; border-radius: 24px; background: #2b2b2b; display: flex; align-items: center; padding: 0 30px; font-size: 32px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">What are you known for?</div>
+<div class="label" id="L1">This is My Kitchen.</div>
+<div class="label" id="L2">Your Signature Dishes.</div>
+<div class="label" id="L3">Share them.</div>
+<div class="label" id="L4">Bragging rights, ready to post.</div>
+<div class="screen safe" id="screen">
+ <div class="pane kit" id="pKit" style="opacity:1">
+  <div class="prof"><span class="avatar">G</span><span><b>@grubwithguy</b><small>My Kitchen</small></span></div>
+  <div class="sdh"><b>Signature Dishes</b><span class="shr" id="shr">Share</span></div>
+  <div class="tiles">
+   <div class="tile" id="k1"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><b>Lamb Chops</b><span class="gold">9.7</span></div>
+   <div class="tile" id="k2"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><b>Braised Short Rib</b><span class="gold">9.6</span></div>
+   <div class="tile" id="k3"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></div><b>Honey-Chili Duck</b><span class="gold">9.4</span></div>
+  </div>
+ </div>
+ <div class="pane" id="pCard" style="background:#111">
+  <div class="card3" id="card3"><img class="wm" src="../../brand/wordmark-red.png" alt=""><h4>My Top 3 Dishes So Far</h4>
+   <div class="r" id="c1"><span class="p">#1</span><span class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></span><span class="t">Lamb Chops<small>Herb Crust</small></span><span class="s">9.7</span></div>
+   <div class="r" id="c2"><span class="p">#2</span><span class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></span><span class="t">Braised Short Rib</span><span class="s">9.6</span></div>
+   <div class="r" id="c3"><span class="p">#3</span><span class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></span><span class="t">Honey-Chili Duck Breast<small>Honey chili glaze</small></span><span class="s">9.4</span></div>
+  </div>
+  <div class="shsheet" id="sheet"><div class="apps"><div><i>💬</i>Messages</div><div><i>✉️</i>Mail</div><div><i>📷</i>Stories</div><div><i>⋯</i>More</div></div><div class="act" id="save">Save Image</div></div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span>The Pass</span><span>Grub Rank</span><span class="on">My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Number one? Signature Dish. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 18.2;
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 13.8);
+  labels(t, [['#L1', 2.3, 4.6], ['#L2', 4.7, 7.4], ['#L3', 7.5, 10.0], ['#L4', 10.1, 13.8]]);
+  [['#k1', 3.2], ['#k2', 3.45], ['#k3', 3.7]].forEach(([s, a]) => pop($(s), t, a, .4));
+  ['#k1', '#k2', '#k3'].forEach((s, i) => css(s + ' .ph', { boxShadow: t > 4.9 + i * .5 && t < 5.5 + i * .5 ? '0 0 0 6px rgb(241 6 7 / .9)' : 'none' }));
+  press($('#shr'), t, 7.6);
+  const cIn = prog(t, 7.9, 8.3); css('#pCard', { opacity: cIn }); css('#pKit', { opacity: 1 - cIn }); css('#tabs', { opacity: 1 - cIn });
+  // the card, scaled to fit the phone (940 wide pane): 1080×1350 at ~0.62
+  const sc = .6; css('#card3', { transform: `translateX(-50%) scale(${sc})`, left: (470 - 1080 * sc / 2) + 540 * sc + 'px', top: '60px' });
+  css('#card3', { transform: `scale(${sc})`, left: (940 - 1080 * sc) / 2 + 'px' });
+  [['#c1', 8.6], ['#c2', 8.9], ['#c3', 9.2]].forEach(([s, a]) => rise($(s), t, a, .4, 40));
+  const sh = prog(t, 10.4, 10.8); css('#sheet', { opacity: sh, transform: `translateY(${(1 - eo(sh)) * 430}px)` });
+  press($('#save'), t, 12.6); css('#save', { background: t > 12.6 ? '#3a3a3a' : '' });
+  finger(t, [[6.6, 700, 1500], [7.55, 904, 649], [8.4, 990, 960], [11.6, 990, 960], [12.0, 540, 1300], [12.55, 540, 1279], [13.1, 600, 1450]], [7.6, 12.6]);
+  endCard(t, 14.0);
+};
+adWrap();
+render(0);
+</script></body></html>
