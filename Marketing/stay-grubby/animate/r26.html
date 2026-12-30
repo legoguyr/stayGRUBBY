@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R26 Too Tough, Skip, Undo (feature series, December 30, 2026). The comparison screen as the app has it (ComparisonView):
+   "Your taste decides", "Which tastes better?", two cards with OR, and the bar Undo · Too Tough · Skip. Too Tough is a tie,
+   Skip passes on a pair, Undo takes back the last answer. Owner's real Dishes; no result is claimed. */
+.cbar span { padding: 10px 20px; border-radius: 20px; }
+.tag2 { position: absolute; left: 50%; top: 780px; transform: translateX(-50%); padding: 14px 30px; border-radius: 30px; background: #2f2f2f; font-size: 28px; font-weight: 750; white-space: nowrap; opacity: 0; z-index: 4; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Can’t decide? That’s fine.</div>
+<div class="label" id="L1">Too close? Too Tough.</div>
+<div class="label" id="L2">Not sure? Skip.</div>
+<div class="label" id="L3">Tapped wrong? Undo.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pCmp" style="opacity:1">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div class="n2">Honey Glazed Duck</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></div><div class="n2">Honey-Chili Duck Breast</div></div></div>
+  <div class="pair" id="q1"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div class="n2">Honey Glazed Duck</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/shakshuka.jpg)"></div><div class="n2">Shakshuka</div></div></div>
+  <div class="pair" id="q2"><div class="card a" id="q2a"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div class="n2">Honey Glazed Duck</div></div><div class="or">OR</div><div class="card b" id="q2b"><div class="ph" style="background-image:url(../../real-cooking/photos/french-onion-soup.jpg)"></div><div class="n2">French Onion Soup</div></div></div>
+  <div class="pair" id="q3"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><div class="n2">Honey Glazed Duck</div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><div class="n2">Bolognese</div></div></div>
+  <div class="tag2" id="tg">= Too Tough: counted as a tie</div>
+  <div class="cbar"><span id="bU"><i>↶</i>Undo</span><span id="bT"><i>=</i>Too Tough</span><span id="bS"><i>⏭</i>Skip</span></div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Too close to call? Too Tough. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 15.0;
+let t0 = 0;
+const slide = (sel, inn, out) => css(sel, { transform: `translateX(${(1 - eo(prog(t0, inn, inn + .35))) * 1000 - eio(prog(t0, out, out + .35)) * 1000}px)`, opacity: t0 < inn - .05 || t0 > out + .4 ? 0 : 1 });
+window.render = t => {
+  t0 = t;
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 11.8);
+  labels(t, [['#L1', 2.3, 5.3], ['#L2', 5.4, 7.6], ['#L3', 7.7, 11.8]]);
+  slide('#q0', 2.3, 5.1); slide('#q1', 5.4, 7.4);
+  // q2: in at 7.7; wrong tap 8.8 (slides out 9.1); Undo 9.9 brings it back; right pick 11.0
+  const out1 = eio(prog(t, 9.1, 9.4)), back1 = eo(prog(t, 10.05, 10.4));
+  css('#q2', { transform: `translateX(${(1 - eo(prog(t, 7.7, 8.05))) * 1000 - out1 * 1000 * (1 - back1)}px)`, opacity: t < 7.65 ? 0 : 1 });
+  // the next pair arrives after the wrong pick, and Undo sends it back
+  css('#q3', { transform: `translateX(${(1 - eo(prog(t, 9.3, 9.65))) * 1000 + eio(prog(t, 10.0, 10.35)) * 1000}px)`, opacity: t < 9.25 || t > 10.4 ? 0 : 1 });
+  press($('#bT'), t, 4.2); css('#bT', { background: t > 4.2 && t < 4.7 ? '#3a3a3a' : '' });
+  $$('#q0 .card').forEach(c => { const d = t - 4.2; css(c, { transform: `scale(${d > 0 && d < .4 ? 1 + .05 * Math.sin(d / .4 * Math.PI) : 1})` }); });
+  css('#tg', { opacity: Math.min(prog(t, 4.25, 4.45), 1 - prog(t, 5.0, 5.2)) });
+  press($('#bS'), t, 6.6); css('#bS', { background: t > 6.6 && t < 7.0 ? '#3a3a3a' : '' });
+  const pick = (el, tap) => { const d = t - tap; css(el.querySelector('.ph'), { outlineWidth: (d > 0 && d < .5 ? 10 : 0) + 'px' }); };
+  if (t < 10) pick($('#q2a'), 8.8); else { css('#q2a .ph', { outlineWidth: '0px' }); pick($('#q2b'), 11.0); }
+  press($('#bU'), t, 9.9); css('#bU', { background: t > 9.9 && t < 10.3 ? '#3a3a3a' : '' });
+  finger(t, [[2.6, 700, 1600], [4.15, 547, 1305], [5.0, 700, 1150], [6.55, 847, 1305], [7.4, 500, 1000], [8.75, 300, 850], [9.4, 300, 1100], [9.85, 240, 1305], [10.5, 700, 1000], [10.95, 780, 850], [11.5, 700, 1100]], [4.2, 6.6, 8.8, 9.9, 11.0]);
+  endCard(t, 12.0);
+};
+adWrap();
+render(0);
+</script></body></html>

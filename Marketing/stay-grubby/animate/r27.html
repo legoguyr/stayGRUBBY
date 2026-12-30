@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R27 Credit chain (feature series, December 30, 2026). As the app has it (SocialPostPresentation.remakeCredits): a remake
+   credits who it was made from, then the first creator, "Inspired by @a · Original by @b" (one name when they are the same).
+   A Ticket reads "was inspired by your X"; the Dish page counts Sous Remakes ("1 Your Cook · 1 Sous Remake").
+   Only the owner is a real person: "@you" stands for the viewer and "@yoursouschef" for any friend; their scores are a demo. */
+#feed .post .pic { height: 250px; } .post .credit { font-size: 28px; padding-top: 4px; } .post .credit b { color: #ff8a80; font-weight: 700; }
+.toast4 { position: absolute; left: 30px; right: 30px; top: 30px; padding: 22px 26px; border-radius: 26px; background: #2c2c2e; font-size: 28px; display: flex; gap: 18px; align-items: center; z-index: 6; opacity: 0; }
+.dp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; }
+.dp h3 { position: absolute; left: 40px; top: 360px; margin: 0; font-size: 50px; font-weight: 850; }
+.dp .stats2 { position: absolute; left: 40px; right: 40px; top: 450px; display: flex; gap: 16px; } .dp .stats2 div { flex: 1; border-radius: 22px; background: #1f1f1f; padding: 20px; text-align: center; font-size: 24px; color: var(--muted); } .dp .stats2 b { display: block; color: #fff; font-size: 52px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Who gets the credit?</div>
+<div class="label" id="L1">You made their Dish.</div>
+<div class="label" id="L2">Then a friend made yours.</div>
+<div class="label" id="L3">Both names stay on it.</div>
+<div class="label" id="L4">Every remake counts.</div>
+<div class="screen safe" id="screen">
+ <div class="pane" id="pPass" style="opacity:1">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed">
+   <div class="post" id="p1" style="top:0">
+    <div class="who"><span class="avatar you">Y</span><span><b>@you</b></span><span class="time">1d</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div>
+    <div class="meta"><span>Tandoori Chicken</span><span class="pill gold">9.0</span></div>
+    <div class="credit" id="c1">Inspired by <b>@grubwithguy</b></div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+   </div>
+   <div class="post" id="p2" style="top:600px">
+    <div class="who"><span class="avatar" style="background:#4a6b2f">S</span><span><b>@yoursouschef</b></span><span class="time">2m</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg);filter:saturate(1.15) hue-rotate(-6deg)"></div>
+    <div class="meta"><span>Tandoori Chicken</span><span class="pill gold">8.8</span></div>
+    <div class="credit" id="c2">Inspired by <b>@you</b> · Original by <b>@grubwithguy</b></div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+   </div>
+  </div>
+  <div class="toast4" id="tk"><span class="avatar" style="background:#4a6b2f;width:60px;height:60px;font-size:28px">S</span><span><b>@yoursouschef</b> was inspired by your Tandoori Chicken</span></div>
+ </div>
+ <div class="pane dp" id="pDish">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div>
+  <h3>Tandoori Chicken</h3>
+  <div class="stats2"><div><b>1</b>Your Cook</div><div><b id="sr">0</b><span id="srl">Sous Remakes</span></div><div><b>9.0</b>Average Score</div></div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Made their Dish? They get the credit. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 15.0;
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 12.0);
+  labels(t, [['#L1', 2.3, 4.8], ['#L2', 4.9, 7.2], ['#L3', 7.3, 9.4], ['#L4', 9.5, 12.0]]);
+  // feed: your post, then scroll to your Sous Chef's remake of yours
+  css('#feed', { transform: `translateY(${lerp(500, 0, eo(prog(t, 2.2, 3.0))) - 600 * eio(prog(t, 5.6, 6.6))}px)` });
+  $('#c1').classList.toggle('hl', t > 3.4 && t < 4.8); css('#p1', { opacity: 1 - prog(t, 5.8, 6.4) });
+  const tk = prog(t, 4.9, 5.2), tko = prog(t, 6.6, 6.9); css('#tk', { opacity: tk * (1 - tko), transform: `translateY(${-30 * (1 - eo(tk))}px)` });
+  $('#c2').classList.toggle('hl', t > 7.3 && t < 9.3);
+  const d = prog(t, 9.4, 9.7); css('#pDish', { opacity: d, transform: `translateX(${(1 - eo(d)) * 120}px)` }); css('#pPass', { opacity: 1 - d }); css('#tabs', { opacity: 1 - d });
+  const n = t > 10.4 ? 1 : 0; $('#sr').textContent = n; $('#srl').textContent = n === 1 ? 'Sous Remake' : 'Sous Remakes';
+  css('#sr', { transform: `scale(${t > 10.4 && t < 10.75 ? 1.25 : 1})`, color: t > 10.4 ? '#ff8a80' : '' });
+  css("#finger", { opacity: 0 });
+  endCard(t, 12.2);
+};
+adWrap();
+render(0);
+</script></body></html>
