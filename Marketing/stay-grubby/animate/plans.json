@@ -780,5 +780,219 @@
     "voice/R25-V3.wav"
    ]
   ]
+ },
+ "R26": {
+  "page": "r26.html",
+  "secs": 15.0,
+  "taps": [
+   4.2,
+   6.6,
+   8.8,
+   9.9,
+   11.0
+  ],
+  "pops": [
+   4.25
+  ],
+  "whoosh": [
+   1.9,
+   5.1,
+   7.4,
+   9.1,
+   10.05,
+   11.8
+  ],
+  "voice": [
+   [
+    0,
+    "voice/R26-V6.wav"
+   ]
+  ]
+ },
+ "R28": {
+  "page": "r28.html",
+  "secs": 16.4,
+  "taps": [
+   3.0,
+   4.9,
+   8.4,
+   11.0
+  ],
+  "pops": [
+   6.0,
+   6.6
+  ],
+  "whoosh": [
+   1.9,
+   5.4,
+   9.0,
+   12.6
+  ],
+  "voice": [
+   [
+    0,
+    "voice/R28-V1.wav"
+   ]
+  ]
+ },
+ "R29": {
+  "page": "r29.html",
+  "secs": 17.6,
+  "taps": [
+   4.0,
+   7.0,
+   9.6,
+   12.4
+  ],
+  "pops": [
+   12.6
+  ],
+  "whoosh": [
+   1.9,
+   4.4,
+   7.4,
+   10.6,
+   14.0
+  ],
+  "voice": [
+   [
+    0,
+    "voice/R29-V5.wav"
+   ]
+  ]
+ },
+ "R27": {
+  "page": "r27.html",
+  "secs": 15.0,
+  "taps": [],
+  "pops": [
+   4.9,
+   10.4
+  ],
+  "whoosh": [
+   1.9,
+   5.6,
+   9.4,
+   12.0
+  ],
+  "voice": [
+   [
+    0,
+    "voice/R27-V3.wav"
+   ]
+  ]
+ },
+ "A05": {
+  "page": "r13.html",
+  "query": "from=5.4&to=11.4&line=Sous+Chef+nailed+it%3F+Give+Hands+%F0%9F%99%8C&url=Free+on+iPhone+%C2%B7+link+in+bio",
+  "secs": 7.8,
+  "taps": [
+   1.0,
+   3.0,
+   5.2
+  ],
+  "pops": [
+   1.05,
+   5.25,
+   6.05
+  ],
+  "whoosh": [
+   3.2,
+   5.75
+  ],
+  "voice": []
+ },
+ "A06": {
+  "page": "r20.html",
+  "query": "from=9.4&to=13.4&line=Best+at+Italian%3F+Filter+by+cuisine.&url=Free+on+iPhone+%C2%B7+link+in+bio",
+  "secs": 5.8,
+  "taps": [
+   0.8,
+   2.0,
+   2.85
+  ],
+  "pops": [
+   3.2,
+   4.05
+  ],
+  "whoosh": [
+   0.9,
+   3.75
+  ],
+  "voice": []
+ },
+ "A07": {
+  "page": "r21.html",
+  "query": "from=8.4&to=13.6&line=Same+Dish+twice%3F+Combine+Dishes.&url=Free+on+iPhone+%C2%B7+link+in+bio",
+  "secs": 7.0,
+  "taps": [
+   0.9,
+   3.4
+  ],
+  "pops": [
+   4.1,
+   5.25
+  ],
+  "whoosh": [
+   0.0,
+   3.8,
+   4.95
+  ],
+  "voice": []
+ },
+ "A08": {
+  "page": "r25.html",
+  "query": "from=4.5&to=10.6&line=Want+it+on+Instagram%3F+Share+the+card.&url=Free+on+iPhone+%C2%B7+link+in+bio",
+  "secs": 7.9,
+  "taps": [
+   0.2,
+   5.9
+  ],
+  "pops": [
+   0.6,
+   6.15
+  ],
+  "whoosh": [
+   0.5,
+   4.0,
+   5.85
+  ],
+  "voice": []
+ },
+ "A09": {
+  "page": "r22.html",
+  "query": "from=5.5&to=11.0&line=Friends+on+here%3F+Find+your+Sous+Chefs.&url=Free+on+iPhone+%C2%B7+link+in+bio",
+  "secs": 7.3,
+  "taps": [
+   1.1
+  ],
+  "pops": [
+   2.5,
+   2.9,
+   5.55
+  ],
+  "whoosh": [
+   4.7,
+   5.25
+  ],
+  "voice": []
+ },
+ "A10": {
+  "page": "r26.html",
+  "query": "from=2.2&to=7.4&line=Too+close+to+call%3F+Too+Tough.&url=Free+on+iPhone+%C2%B7+link+in+bio",
+  "secs": 7.0,
+  "taps": [
+   2.0,
+   4.4
+  ],
+  "pops": [
+   2.05,
+   5.25
+  ],
+  "whoosh": [
+   2.9,
+   4.95
+  ],
+  "voice": []
  }
 }

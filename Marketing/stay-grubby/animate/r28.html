@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R28 Share My Kitchen (feature series, December 30, 2026). As the app has it (AppLinks ShareMyKitchen): My Kitchen's share
+   icon shares the link staygrubby.com/@username; it opens that Kitchen, where others see only posted cooks and a Request
+   button (kitchen-pages rules). Generic message bubble, no other brands drawn. Posts are the owner's real ones. */
+.kit .prof { position: absolute; left: 40px; top: 50px; display: flex; align-items: center; gap: 24px; } .kit .prof .avatar { width: 120px; height: 120px; font-size: 56px; }
+.kit .prof b { display: block; font-size: 44px; } .kit .prof small { color: var(--muted); font-size: 28px; }
+.kit .shi { position: absolute; right: 40px; top: 70px; width: 80px; height: 80px; border-radius: 50%; background: #2a2a2a; display: grid; place-items: center; font-size: 36px; color: #ff6b5e; }
+.sdh { position: absolute; left: 40px; right: 40px; top: 240px; font-size: 40px; font-weight: 850; }
+.kit .tiles { top: 320px; }
+.shsheet { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: #1e1e1e; border-radius: 40px 40px 0 0; z-index: 8; opacity: 0; }
+.shsheet .lk { margin: 30px 40px 0; height: 100px; border-radius: 22px; background: #2b2b2b; display: flex; align-items: center; gap: 20px; padding: 0 24px; font-size: 28px; } .shsheet .lk img { width: 70px; } .shsheet .lk small { display: block; color: var(--muted); font-size: 22px; }
+.shsheet .apps { display: flex; gap: 30px; padding: 34px 40px 0; } .shsheet .apps div { width: 140px; text-align: center; font-size: 24px; color: #ddd; } .shsheet .apps i { display: grid; place-items: center; width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 28px; background: #333; font-style: normal; font-size: 52px; }
+.shsheet .act { margin: 34px 40px; height: 90px; border-radius: 24px; background: #2b2b2b; display: flex; align-items: center; padding: 0 30px; font-size: 30px; }
+.chat .top2 { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-size: 30px; font-weight: 700; color: var(--muted); }
+.bub { position: absolute; right: 40px; max-width: 640px; border-radius: 36px; background: var(--red); color: #fff; padding: 22px 30px; font-size: 32px; opacity: 0; }
+.lcard { position: absolute; right: 40px; top: 260px; width: 640px; border-radius: 30px; overflow: hidden; background: #262626; opacity: 0; }
+.lcard .lp { height: 250px; background: var(--cream); display: grid; place-items: center; } .lcard .lp img { width: 300px; }
+.lcard .lt { padding: 18px 24px; font-size: 28px; font-weight: 700; } .lcard .lt small { display: block; color: var(--muted); font-size: 22px; font-weight: 500; margin-top: 4px; }
+.oth .rq { position: absolute; left: 40px; right: 40px; top: 210px; height: 90px; }
+.oth .sdh { top: 330px; } .oth .tiles { top: 410px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Your friends aren’t on here yet?</div>
+<div class="label" id="L1">Share My Kitchen.</div>
+<div class="label" id="L2">Send the link anywhere.</div>
+<div class="label" id="L3">They open your Kitchen.</div>
+<div class="label" id="L4">One tap: Sous Chefs.</div>
+<div class="screen safe" id="screen">
+ <div class="pane kit" id="pKit" style="opacity:1">
+  <div class="prof"><span class="avatar">G</span><span><b>@grubwithguy</b><small>My Kitchen</small></span></div><div class="shi" id="shi">⇪</div>
+  <div class="sdh">Signature Dishes</div>
+  <div class="tiles">
+   <div class="tile"><div class="ph" style="background-image:url(../../real-cooking/photos/lamb-chops-herb-crust.jpg)"></div><b>Lamb Chops</b><span class="gold">9.7</span></div>
+   <div class="tile"><div class="ph" style="background-image:url(../../real-cooking/photos/braised-short-rib.jpg)"></div><b>Braised Short Rib</b><span class="gold">9.6</span></div>
+   <div class="tile"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-chili-duck.png)"></div><b>Honey-Chili Duck</b><span class="gold">9.4</span></div>
+  </div>
+  <div class="shsheet" id="sheet"><div class="lk"><img src="../../brand/wordmark-red.png" alt=""><span>Share My Kitchen<small>staygrubby.com/@grubwithguy</small></span></div>
+   <div class="apps"><div id="msg"><i>💬</i>Messages</div><div><i>✉️</i>Mail</div><div><i>📷</i>Stories</div><div><i>⋯</i>More</div></div><div class="act">Copy Link</div></div>
+ </div>
+ <div class="pane chat" id="pChat">
+  <div class="top2">Group chat</div>
+  <div class="bub" id="b1" style="top:130px">Rank with me on here 👇</div>
+  <div class="bub" id="lc" style="top:250px;text-decoration:underline">staygrubby.com/@grubwithguy</div>
+ </div>
+ <div class="pane kit oth" id="pOth">
+  <div class="prof"><span class="avatar">G</span><span><b>@grubwithguy</b><small>Kitchen</small></span></div>
+  <span class="btn red rq" id="rq">Request</span>
+  <div class="sdh">Dishes Posted</div>
+  <div class="tiles">
+   <div class="tile"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><b>Tandoori Chicken</b><span class="gold">8.7</span></div>
+   <div class="tile"><div class="ph" style="background-image:url(../../real-cooking/photos/honey-glazed-duck.jpg)"></div><b>Honey Glazed Duck</b><span class="gold">8.6</span></div>
+  </div>
+ </div>
+ <div class="tabs" id="tabs"><div class="bar"><span>The Pass</span><span>Grub Rank</span><span class="on">My Kitchen</span></div><div class="plus">+</div></div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Want friends on here? Share My Kitchen. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 16.4;
+const PANES = [['#pKit', 0, 5.4], ['#pChat', 5.4, 9.0], ['#pOth', 9.0, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 12.6);
+  labels(t, [['#L1', 2.3, 5.3], ['#L2', 5.4, 8.9], ['#L3', 9.0, 10.9], ['#L4', 11.0, 12.6]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  css('#tabs', { opacity: t < 3.4 ? 1 : 0 });
+  press($('#shi'), t, 3.0);
+  const sh = prog(t, 3.2, 3.6); css('#sheet', { opacity: sh, transform: `translateY(${(1 - eo(sh)) * 560}px)` });
+  press($('#msg'), t, 4.9); css('#msg i', { background: t > 4.9 && t < 5.3 ? '#555' : '' });
+  rise($('#b1'), t, 6.0, .35, 30); rise($('#lc'), t, 6.6, .4, 30);
+  press($('#lc'), t, 8.4);
+  press($('#rq'), t, 11.0); $('#rq').textContent = t > 11.0 ? 'Requested' : 'Request'; css('#rq', { background: t > 11.0 ? '#2a2a2a' : '', color: t > 11.0 ? '#bbb' : '' });
+  finger(t, [[2.4, 800, 1600], [2.95, 930, 490], [3.7, 700, 1150], [4.85, 180, 1105], [5.6, 600, 1200], [8.35, 703, 672], [9.4, 600, 1200], [10.95, 540, 635], [11.6, 700, 1200]], [3.0, 4.9, 8.4, 11.0]);
+  endCard(t, 12.8);
+};
+adWrap();
+render(0);
+</script></body></html>

@@ -20,12 +20,12 @@ Guy: "we just need a ton of videos … showcasing everything", one feature per v
 | R21 | Combine Dishes | + → Combine Dishes → pick two → one Dish with every cook | batch 6, sent |
 | R22 | Find your Sous Chefs | Search → Request → Accept | batch 5, approved |
 | R23 | Tickets 🎟️ | Hands, comments, tags, Requests all land in Tickets | batch 6, sent |
-| R24 | Hands and Comments | Give Hands 🙌, comment on a Sous Chef's cook | planned |
+| R24 | Hands and Comments | Give Hands 🙌, comment on a Sous Chef's cook | covered by R13; quick ad A05 (batch 7) |
 | R25 | Share the card | result → Share → the share card for Instagram | batch 6, sent |
-| R26 | Too Tough, Skip, Undo | the comparison controls | planned |
-| R27 | Credit chain | Inspired by @last · Original by @first, Sous Remakes count | planned |
-| R28 | Share My Kitchen | your Kitchen link for friends | planned |
-| R29 | Recipe History and Recently Deleted | Recipe History; deleted Recipes come back for 30 days | planned |
+| R26 | Too Tough, Skip, Undo | the comparison controls | batch 7, sent |
+| R27 | Credit chain | Inspired by @last · Original by @first, Sous Remakes count | batch 7, sent |
+| R28 | Share My Kitchen | your Kitchen link for friends | batch 7, sent |
+| R29 | Recipe History and Recently Deleted | Recipe History; deleted Recipes come back for 30 days | batch 7, sent |
 
 Launch rule (Guy, December 29, 2026): the campaign starts only once the app is on the App Store; all Buffer posts are drafts until then and get rescheduled as launch day + N.
 

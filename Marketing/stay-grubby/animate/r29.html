@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R29 Recipe History and Recently Deleted (feature series, December 30, 2026). As the app has it: the Recipe's footer
+   "Revision N" with a Recipe History link (RecipeReader), the Recipe History list ("Revision 10 · Current"), a revision page
+   ("Revision 7 of this Recipe. The current one is revision 10.", "Restore as Current Revision"), then Grub Rank → Recipes →
+   Recently Deleted ("Recipes stay here for 30 days…", "N days left", Restore). The owner's Miso Glazed Eggplant really has
+   10 revisions; dates and the deleted Recipe's state are a demo and dates are not shown. */
+.noph { background: #2a2a2a; display: grid; place-items: center; color: #666; font-size: 70px; }
+.rp h3 { position: absolute; left: 40px; top: 330px; margin: 0; font-size: 52px; font-weight: 850; } .rp .meta2 { position: absolute; left: 40px; top: 400px; color: var(--muted); font-size: 28px; }
+.rp .hero { position: absolute; left: 0; right: 0; top: 0; height: 300px; }
+.rp .sec { top: 470px; } .rp ul { position: absolute; left: 40px; right: 40px; top: 505px; margin: 0; padding: 0; list-style: none; } .rp li { padding: 14px 0; border-bottom: 2px solid var(--line); font-size: 30px; }
+.rp .foot { position: absolute; left: 40px; right: 40px; top: 880px; font-size: 28px; color: var(--muted); } .rp .foot b { color: #ff6b5e; margin-left: 10px; }
+.hist .lst2 { position: absolute; left: 40px; right: 40px; top: 140px; border-radius: 24px; background: #1f1f1f; overflow: hidden; }
+.hist .lst2 div { padding: 22px 28px; border-top: 2px solid #2a2a2a; font-size: 26px; color: var(--muted); } .hist .lst2 div:first-child { border-top: 0; }
+.hist .lst2 b { display: block; color: #fff; font-size: 32px; margin-bottom: 4px; }
+.rev .note { position: absolute; left: 40px; right: 40px; top: 140px; padding: 24px 28px; border-radius: 24px; background: #1f1f1f; font-size: 28px; color: #ddd; line-height: 1.3; }
+.rev h3 { position: absolute; left: 40px; top: 300px; margin: 0; font-size: 46px; font-weight: 850; }
+.rev ul { position: absolute; left: 40px; right: 40px; top: 380px; margin: 0; padding: 0; list-style: none; } .rev li { padding: 14px 0; border-bottom: 2px solid var(--line); font-size: 30px; }
+.rev .go { position: absolute; left: 40px; right: 40px; top: 760px; height: 96px; font-size: 32px; }
+.rev .small2 { position: absolute; left: 44px; right: 44px; top: 880px; color: var(--muted); font-size: 24px; line-height: 1.3; }
+.del .expl { position: absolute; left: 44px; right: 44px; top: 140px; color: var(--muted); font-size: 26px; line-height: 1.3; }
+.del .row { position: absolute; left: 40px; right: 40px; top: 260px; height: 150px; } .del .row .t em { font-size: 24px; }
+.del .rs { margin-left: auto; padding: 16px 28px; border-radius: 32px; background: #2a2a2a; color: #ff6b5e; font-size: 28px; font-weight: 750; }
+.toast3 { position: absolute; left: 50%; top: 470px; transform: translateX(-50%); padding: 18px 32px; border-radius: 34px; background: #2f2f2f; font-size: 28px; font-weight: 700; white-space: nowrap; opacity: 0; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Changed your Recipe 10 times?</div>
+<div class="label" id="L1">Every edit is saved.</div>
+<div class="label" id="L2">Recipe History.</div>
+<div class="label" id="L3">Go back to any revision.</div>
+<div class="label" id="L4">Deleted one? 30 days to Restore.</div>
+<div class="screen safe" id="screen">
+ <div class="pane rp" id="pRcp" style="opacity:1">
+  <div class="hero noph">🍴</div>
+  <h3>Miso Glazed Eggplant</h3><div class="meta2">Japanese · Serves 6</div>
+  <div class="sec">INGREDIENTS</div>
+  <ul><li>2 tbsp miso paste</li><li>¼ cup mirin</li><li>¼ cup rice wine vinegar</li><li>3 cloves garlic, grated</li><li>3 eggplants</li></ul>
+  <div class="foot">Revision 10 ·<b id="hl">Recipe History</b></div>
+ </div>
+ <div class="pane hist" id="pHist">
+  <div class="top"><span class="cancel">Done</span>Recipe History</div>
+  <div class="lst2"><div><b>Revision 10 · Current</b>Miso Glazed Eggplant</div><div><b>Revision 9</b>Miso Glazed Eggplant</div><div><b>Revision 8</b>Miso Glazed Eggplant</div><div id="r7"><b>Revision 7</b>Miso Glazed Eggplant</div><div><b>Revision 6</b>Miso Glazed Eggplant</div></div>
+ </div>
+ <div class="pane rev" id="pRev">
+  <div class="top"><span class="cancel">‹ Back</span>Revision 7</div>
+  <div class="note">Revision 7 of this Recipe. The current one is revision 10.</div>
+  <h3>Miso Glazed Eggplant</h3>
+  <ul><li>2 tbsp miso paste</li><li>¼ cup mirin</li><li>¼ cup rice wine vinegar</li><li>3 cloves garlic, grated</li></ul>
+  <span class="btn red go" id="rest">↺ Restore as Current Revision</span>
+  <div class="small2">Restoring creates a new current revision. Earlier revisions and cooked snapshots stay unchanged.</div>
+ </div>
+ <div class="pane del" id="pDel">
+  <div class="top"><span class="cancel">‹ Recipes</span>Recently Deleted</div>
+  <div class="expl">Recipes stay here for 30 days, then are deleted permanently. Restoring brings back the Recipe and its Recipe History.</div>
+  <div class="row" id="drow"><span class="ph noph" style="font-size:50px">🍴</span><span class="t">Cucumber salad<em>29 days left</em></span><span class="rs" id="rs">Restore</span></div>
+  <div class="toast3" id="ts">“Cucumber salad” is back in Recipes.</div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Changed it 10 times? Recipe History. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on iPhone · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 17.6;
+const PANES = [['#pRcp', 0, 4.4], ['#pHist', 4.4, 7.4], ['#pRev', 7.4, 10.6], ['#pDel', 10.6, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.0);
+  labels(t, [['#L1', 2.3, 4.3], ['#L2', 4.4, 7.3], ['#L3', 7.4, 10.5], ['#L4', 10.6, 14.0]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  press($('#hl'), t, 4.0);
+  press($('#r7'), t, 7.0); css('#r7', { background: t > 7.0 && t < 7.4 ? '#2c2c2c' : '' });
+  press($('#rest'), t, 9.6);
+  press($('#rs'), t, 12.4); const g = prog(t, 12.5, 12.8); css('#drow', { opacity: 1 - g, transform: `translateX(${-200 * eio(g)}px)` });
+  css('#ts', { opacity: prog(t, 12.6, 12.9) });
+  finger(t, [[2.6, 700, 1600], [3.95, 384, 1277], [4.7, 600, 1200], [6.95, 540, 938], [7.7, 600, 1300], [9.55, 540, 1188], [10.2, 600, 1300], [12.35, 890, 716], [13.0, 600, 1300]], [4.0, 7.0, 9.6, 12.4]);
+  endCard(t, 14.2);
+};
+adWrap();
+render(0);
+</script></body></html>
