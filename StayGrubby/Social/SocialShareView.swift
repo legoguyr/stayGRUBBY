@@ -68,13 +68,30 @@ struct SocialPostComposer: View {
     private var lookup: String {
         "\(attempt.id):\(cookAccepted):\(lookupGeneration):\(publication?.status(attempt.rankedItemID) == .shared)"
     }
+    // Audience copy follows the account's Public / Sous Chefs only setting (wording only; who can see posts is server-enforced).
+    private var sharesPublicly: Bool { identity?.isPublic ?? true }
+    private var audienceLine: String {
+        sharesPublicly
+            ? "Your Sous Chefs see posts on The Pass. Your sharing is Public, so anyone with a link can see them too. Your other cooks stay private."
+            : "Only your Sous Chefs see posts. Your other cooks stay private."
+    }
+    private var postedAudienceLine: String {
+        sharesPublicly
+            ? "Your Sous Chefs see this post on The Pass, and anyone with the link can open it. Your private cook and ranking are unchanged."
+            : "Your Sous Chefs can see this post. Your private cook and ranking are unchanged."
+    }
+    private func postingAsLine(_ identity: SocialIdentity) -> String {
+        identity.isPublic
+            ? "Posting as \(identity.handle). Anyone with the link can open the post; it shows on The Pass once you have Sous Chefs."
+            : "Posting as \(identity.handle). Until you have Sous Chefs, only you can see the post."
+    }
     var body: some View {
         NavigationStack {
             SGEditorialList {
                 if didPublish {
                     Section {
                         Label(alreadyShared ? "Already on The Pass" : "Posted to The Pass", systemImage: "checkmark.circle.fill").accessibilityIdentifier("social-share-success")
-                        Text("Your Sous Chefs can see this post. Your private cook and ranking are unchanged.")
+                        Text(postedAudienceLine)
                         if preservedExistingDescription {
                             Text("This cook was already shared. Its description was kept. To change it, use Edit Post in the post’s menu in My Kitchen.").accessibilityIdentifier("social-existing-description-preserved")
                         }
@@ -95,7 +112,7 @@ struct SocialPostComposer: View {
                 } else {
                 // Plain copy, said once (UX pass, November 29, 2026); the title already says Post to The Pass.
                 Section {
-                    Text("Only your Sous Chefs see posts. Your other cooks stay private.")
+                    Text(audienceLine)
                     Text(model.title).font(SGTheme.TypeRole.headline)
                     if let version = model.versionSubtitle { Text(version).foregroundStyle(.secondary) }
                     if let score = model.scoreText { SGScore(text: score, role: .outOfTen) }
@@ -114,7 +131,7 @@ struct SocialPostComposer: View {
                     if !identity.isConfigured {
                         Button("Set up Profile") { editingIdentity = true }.accessibilityIdentifier("social-share-setup")
                     } else {
-                        Text("Posting as \(identity.handle). Until you have Sous Chefs, only you can see the post.")
+                        Text(postingAsLine(identity))
                         if revision == nil { Text(publishWhenSynced ? "Saving this cook’s description, then posting…" : "Waiting for this cook to sync.").accessibilityIdentifier("social-share-waiting-for-cook") }
                         else if checkingPost { ProgressView("Checking for an existing post") }
                         if let publicationError {
