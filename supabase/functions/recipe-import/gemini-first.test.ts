@@ -46,3 +46,8 @@ Deno.test('fresh real v27 responses replay without content reconstruction or new
  const f=JSON.parse(await Deno.readTextFile(new URL('RecipeGeminiFirstLive.json',root)));
  for(const c of f.cases){const r=await replay(c.provider,c.raw);assert(r.status===200&&JSON.stringify(r.value)===JSON.stringify(c.extraction));assert(r.value.description===c.provider.description);}
 });
+Deno.test('labels for how the text arrived are not a source; real attributions are untouched',async()=>{
+ const core={components:[{ingredients:['rice'],steps:['Simmer until tender.']}]};
+ for(const source of ['User dictation','Provided recipe text','Provided recipe transcript','Provided recipe','user dictation.']){const r=await replay({...core,source});assert(r.status===200&&r.value.source===null,source);}
+ for(const source of ['Zahav, page 112','samplekitchen.com','Grandma Rose','Provided by Aunt Lee','The Recipe Notes Cookbook']){const r=await replay({...core,source});assert(r.status===200&&r.value.source===source,source);}
+});
