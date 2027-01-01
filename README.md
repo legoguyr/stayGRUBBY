@@ -43,4 +43,14 @@ All other `*_REVIEW.md` files, [NEXT_RELEASE_SPEC.md](NEXT_RELEASE_SPEC.md) and 
 
 Open `StayGrubby.xcodeproj`, scheme `StayGrubby`. iOS 17.0 minimum, iPhone upright portrait only. Do not reset data to build or review; Debug review fixtures require an isolated `--ui-test-store <UUID>` (see [fixture rules](STAYGRUBBY_ARCHITECTURE.md#debug-fixtures-and-test-safety)).
 
+### Test app on an iPhone
+
+Run on a physical iPhone installs **Grubby Test** (`com.guyrettig.StayGrubby.test`, red icon with a TEST band) beside the App Store **StayGrubby**. Neither replaces the other. Nothing needs selecting: the Debug configuration changes the identity for `sdk=iphoneos*` only. Archives are Release and keep `com.guyrettig.StayGrubby`; Simulator builds also keep it, so tests, tools and Simulator libraries are unchanged. `check_release_excludes_preview.sh` fails if the test identity reaches a public build.
+
+- **Same backend, same account.** Only on-device storage is separate. Anything saved, edited, posted or deleted in Grubby Test is real and appears in the App Store app.
+- **Sign in with Apple** needs `com.guyrettig.StayGrubby.test` in Supabase → Authentication → Providers → Apple → Client IDs, beside the original ID.
+- **Links** to staygrubby.com open the App Store app. The test app's own scheme is `staygrubby-test`, so "Open StayGrubby" is never ambiguous.
+- **Delete Account** stops with an error in the test app before anything is deleted, because `delete-account` verifies Apple authorization for the App Store ID only. Test deletion with a Release or TestFlight build.
+- **TestFlight** builds use the App Store ID and do replace the App Store app.
+
 Recipe Creator uses the [Gemini-first boundary](STAYGRUBBY_ARCHITECTURE.md#recipe-creator--gemini-first-contract-4): Gemini is the only V1 AI provider; the app validates structure and the user reviews before Save. The production website is deployed only with `sh Website/deploy-production.sh`; assets-only publishing is invalid. No distribution is authorized by a development checkpoint.

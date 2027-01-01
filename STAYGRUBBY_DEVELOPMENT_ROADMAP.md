@@ -73,6 +73,7 @@ Product priority lives in Roadmap A; this is the implementation view. "Released"
 
 | Feature | Status | Notes / dependency |
 | --- | --- | --- |
+| Separate test app on iPhone (Jan 1) | Implemented (owner iPhone pending) | Xcode Run installs **Grubby Test** beside the App Store app; Debug `sdk=iphoneos*` settings only, archives unchanged. Sign-in needs the test ID in Supabase Apple Client IDs ([README](README.md#test-app-on-an-iphone)) |
 | Retry pop-up, discard warning, AI choices on one line (Dec 18) | Implemented (owner iPhone pending) | `RecipeIntakeCoordinator.failure` / `retryFormatting`, `RecipeFormatFailureAlert`; `AddCookingView` progress check + Discard alert; `SGSideBySide` in `AddRecipeFlow` / `RecipeImportView` |
 | Recipe formatting first-tap round 2 (Dec 18) | Deployed (`recipe-import` v8, Dec 18; owner iPhone pending) | `recipe-import` `handler.ts` five bounded retries, 45 s deadline, `FALLBACK_MODEL` alternation; `contract.ts` `FALLBACK_MODEL` |
 | Recipe formatting reliability + phased Recipes (Dec 18) | Verified + integrated (PR 25; Mac build + focused tests Dec 18; `recipe-import` v7 deployed Dec 18); owner iPhone pending | `recipe-import` `handler.ts` bounded in-request retry on provider 5xx (`retryDelays`, default 0.7 s / 1.6 s), `contract.ts` time-aware phases; app `RecipeIntakeCoordinator.scheduleRetry` capped at six |
