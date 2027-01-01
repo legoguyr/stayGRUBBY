@@ -141,7 +141,19 @@ struct AgeBlockedView: View {
 }
 
 enum AgeSignalReader {
+    /// Apple's answer, or `.unavailable` after 20 seconds, so a first launch is never stuck on a blank screen.
+    /// (The system sheet, when shown, normally gets an answer well within that.)
     @MainActor static func read() async -> AgeSignal {
+        await withTaskGroup(of: AgeSignal.self) { group in
+            group.addTask { await readFromApple() }
+            group.addTask { try? await Task.sleep(for: .seconds(20)); return .unavailable }
+            let first = await group.next() ?? .unavailable
+            group.cancelAll()
+            return first
+        }
+    }
+
+    @MainActor private static func readFromApple() async -> AgeSignal {
         #if canImport(DeclaredAgeRange)
         guard #available(iOS 26.2, *) else { return .unavailable }
         do {
