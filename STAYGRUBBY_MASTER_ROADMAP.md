@@ -322,6 +322,7 @@ Metadata, screenshots, reviewer instructions, switch `Website/distribution.json`
 - **Photography** — crop/reposition, advanced gallery, editing
 - **Rich external previews** — explicit share-safe preview artifact; never public general buckets; documented cache/revocation limits
 - **Community Discover** as a major update (distinct Dishes & Rankings / Recipes areas). Basic people discovery is near-term. **Planned December 16, 2026** together with system-wide search + hashtags, Flavor Profile, a streamlined My Kitchen and cook-date memories (calendar, Year in Grub, On This Day) in [POST_LAUNCH_MAJOR_UPDATE_PLAN.md](POST_LAUNCH_MAJOR_UPDATE_PLAN.md); open owner decisions Q1–Q5 there, including moving Supabase to Pro before launch marketing.
+- **Recipe Components and Build a Dish** (owner request, January 1, 2027, for the next App Store release): save a sauce, dough or steak once and put several together into a Dish’s Recipe, with the existing AI arranging the cooking order. **Planned**; mockups with the owner, not authorized to build. [Plan](RECIPE_COMPONENTS_PLAN.md).
 - **Early personalization** — interpretable, cost-efficient
 - **Push notifications** (APNs) after reliable in-app Tickets
 - **Referrals** — counts only a genuinely new attributed signup; rewards undecided; core functionality never requires recruiting
