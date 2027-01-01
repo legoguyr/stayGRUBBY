@@ -2,13 +2,40 @@
  "note": "Owner-supplied public media slots. Add a file with `python3 Website/prepare_media.py slot <name> <source>`; build.py publishes only slots whose file exists and lists the rest as missing. Never use private libraries, debug fixtures or invented screens.",
  "slots": [
   {
-   "name": "hero-screen",
+   "name": "pass-screen",
    "kind": "screenshot",
-   "file": "hero-screen.jpg",
+   "file": "pass-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "Which tastes better? Honey-Chili Duck Breast or Ribeye, a real comparison in StayGrubby on iPhone",
+   "alt": "The Pass on iPhone: a Fresh Cavatelli Pistu post with View Recipe and Give Hands",
+   "need": "Hero: the owner's own post on The Pass; keep other people's names and photos out of frame"
+  },
+  {
+   "name": "versus-screen",
+   "kind": "screenshot",
+   "file": "versus-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "Which tastes better? Chicken Parm or Ribeye, a real comparison in StayGrubby on iPhone",
    "need": "Hero: a Which tastes better? comparison while ranking"
+  },
+  {
+   "name": "remake-screen",
+   "kind": "screenshot",
+   "file": "remake-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "A friend's Dish on The Pass with Make My Version on iPhone",
+   "need": "The owner's tandoori chicken post seen from a Sous Chef's side, with Make My Version"
+  },
+  {
+   "name": "tag-screen",
+   "kind": "screenshot",
+   "file": "tag-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "A tag Ticket with Rank It on iPhone",
+   "need": "A tag Ticket with Rank It, seen from a Sous Chef's side so only the owner's name shows"
   },
   {
    "name": "rank-screen",
@@ -16,7 +43,7 @@
    "file": "rank-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "A real Grub Rank on iPhone: Dishes view with Lamb Chops as the number one Signature Dish",
+   "alt": "A real Grub Rank on iPhone: Dishes view with Lamb Chops as the number one Signature Dish, scored 9.7",
    "need": "Grub Rank, Dishes view, with Signature Dishes"
   },
   {
@@ -38,40 +65,29 @@
    "need": "Rank a Dish with the simple tomato sauce typed in the Recipe box, and the Recipe it makes"
   },
   {
-   "name": "pass-screen",
+   "name": "cooks-screen",
    "kind": "screenshot",
-   "file": "pass-screen.jpg",
+   "file": "cooks-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "The owner's Tandoori Chicken post on The Pass on iPhone",
-   "need": "The owner's tandoori chicken post on The Pass; keep other people's names and photos out of frame"
+   "alt": "A longer Grub Rank on iPhone: Risotto cooked 4 times, French Onion Soup, Honey glazed duck and Ribeye cooked 3 times",
+   "need": "Grub Rank further down, with Dishes cooked more than once"
   },
   {
-   "name": "tag-screen",
+   "name": "kitchen-screen",
    "kind": "screenshot",
-   "file": "tag-screen.jpg",
+   "file": "kitchen-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "A tag Ticket with Rank It on iPhone",
-   "need": "A tag Ticket with Rank It, seen from a Sous Chef's side so only the owner's name shows"
-  },
-  {
-   "name": "dish-lamb",
-   "kind": "photo",
-   "file": "dish-lamb.jpg",
-   "width": 720,
-   "height": 900,
-   "alt": "Herb-Crusted Lamb Chops, cooked and ranked in StayGrubby",
-   "title": "Herb-Crusted Lamb Chops",
-   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped to 4:5)",
-   "badge": "#1 Signature Dish"
+   "alt": "My Kitchen on iPhone with three Signature Dishes: Lamb Chops, Braised short rib and Honey-Chili Duck Breast",
+   "need": "The owner's own My Kitchen, top to Signature Dishes"
   },
   {
    "name": "dish-duck",
    "kind": "photo",
    "file": "dish-duck.jpg",
-   "width": 720,
-   "height": 900,
+   "width": 600,
+   "height": 750,
    "alt": "Honey-Chili Duck Breast, cooked and ranked in StayGrubby",
    "title": "Honey-Chili Duck Breast",
    "need": "Owner's own photo of Honey-Chili Duck Breast (any iPhone photo; centre-cropped to 4:5)"
@@ -80,8 +96,8 @@
    "name": "dish-norma",
    "kind": "photo",
    "file": "dish-norma.jpg",
-   "width": 720,
-   "height": 900,
+   "width": 600,
+   "height": 750,
    "alt": "Pasta alla Norma, cooked and ranked in StayGrubby",
    "title": "Pasta alla Norma",
    "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
@@ -90,8 +106,8 @@
    "name": "dish-short-rib",
    "kind": "photo",
    "file": "dish-short-rib.jpg",
-   "width": 720,
-   "height": 900,
+   "width": 600,
+   "height": 750,
    "alt": "Braised Short Rib, cooked and ranked in StayGrubby",
    "title": "Braised Short Rib",
    "need": "Owner's own photo of Braised Short Rib (any iPhone photo; centre-cropped to 4:5)"
@@ -100,21 +116,51 @@
    "name": "dish-tandoori",
    "kind": "photo",
    "file": "dish-tandoori.jpg",
-   "width": 720,
-   "height": 900,
+   "width": 600,
+   "height": 750,
    "alt": "Tandoori Chicken with Coconut Mint Chutney, cooked and ranked in StayGrubby",
    "title": "Tandoori Chicken with Coconut Mint Chutney",
    "need": "Owner's own photo of Tandoori Chicken with Coconut Mint Chutney (any iPhone photo; centre-cropped to 4:5)"
   },
   {
-   "name": "dish-bolognese",
+   "name": "step-cook",
    "kind": "photo",
-   "file": "dish-bolognese.jpg",
-   "width": 720,
-   "height": 900,
+   "file": "step-cook.jpg",
+   "width": 600,
+   "height": 450,
    "alt": "Bolognese, cooked and ranked in StayGrubby",
    "title": "Bolognese",
-   "need": "Owner's own photo of Bolognese (any iPhone photo; centre-cropped to 4:5)"
+   "need": "Owner's own photo of Bolognese (any iPhone photo; centre-cropped)"
+  },
+  {
+   "name": "step-pass",
+   "kind": "photo",
+   "file": "step-pass.jpg",
+   "width": 600,
+   "height": 450,
+   "alt": "Shakshuka, cooked and ranked in StayGrubby",
+   "title": "Shakshuka",
+   "need": "Owner's own photo of Shakshuka (any iPhone photo; centre-cropped)"
+  },
+  {
+   "name": "step-make",
+   "kind": "photo",
+   "file": "step-make.jpg",
+   "width": 600,
+   "height": 450,
+   "alt": "Kale Radiatori, cooked and ranked in StayGrubby",
+   "title": "Kale Radiatori",
+   "need": "Owner's own photo of Kale Radiatori (any iPhone photo; centre-cropped)"
+  },
+  {
+   "name": "step-rank",
+   "kind": "photo",
+   "file": "step-rank.jpg",
+   "width": 600,
+   "height": 450,
+   "alt": "Herb-Crusted Lamb Chops, cooked and ranked in StayGrubby",
+   "title": "Herb-Crusted Lamb Chops",
+   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped)"
   },
   {
    "name": "social-card",

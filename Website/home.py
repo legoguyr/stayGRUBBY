@@ -1,4 +1,4 @@
-"""Website V2 single-page home: Hero → How It Works → Features → Download → footer.
+"""Website V2 single-page home: Hero → How to stay grubby → With friends → Your kitchen → Download → footer.
 
 Copy and examples reuse the owner-approved first-run tutorial (StayGrubby/Tutorial/TutorialContent.swift,
 TutorialIllustration.swift). Screenshot/photo slots come from media/media.json; a missing slot falls back to
@@ -95,15 +95,6 @@ def versus_card():
             '<p class="or" aria-hidden="true">or</p><p class="pick">Honey-Chili Duck Breast</p></div></div>')
 
 
-def kitchen_card():
-    cooks = ["Butternut Squash Risotto", "Mushroom Risotto"]
-    rows = "".join(f'<li><span>{name}</span><span class="cook-tag">Cook {n}</span></li>' for n, name in enumerate(cooks, 1))
-    return ('<div class="card example" role="img" aria-label="Illustrative example of a Dish: Risotto with two cooks, Butternut Squash Risotto '
-            'and Mushroom Risotto, and a Cook Again button.">'
-            '<p class="eyebrow">Dish</p><p class="card-title">Risotto</p><p class="muted">2 cooks</p>'
-            f'<ul class="cook-list">{rows}</ul><p class="chip-button">Cook Again</p></div>')
-
-
 def recipe_card():
     rows = ["1 large eggplant, cubed", "1 lb rigatoni", "28 oz San Marzano tomatoes", "Ricotta salata and basil"]
     items = "".join(f"<li>{row}</li>" for row in rows)
@@ -155,8 +146,8 @@ def pass_card():
 # ranking, cook dates from the photo, several cuisines per Dish, shared posts and Recipes public by default).
 # #stayGRUBBY lines (owner direction, December 18, 2026): short phrases that always land on the exact brand tag, like
 # the lines on the back of a delivery truck. Every line lives in Marketing/stay-grubby-lines.json, shared with social
-# posts and App Store captions; the page only picks from it (about 40% short, 60% problem or Dish). Static copy only:
-# the owner removed the rolling tickers. The one moving piece is the red Download box's rotating lead-in.
+# posts and App Store captions; the page only picks from it. Static copy only: the owner removed the rolling tickers
+# (December 18, 2026) and, on January 1, 2027, the Download box's rotating lead-in too. Words on this page never move.
 LINES = json.loads((ROOT / "Marketing/stay-grubby-lines.json").read_text())
 BRAND_TAG = LINES["tag"]
 assert BRAND_TAG == "#stayGRUBBY"
@@ -183,58 +174,44 @@ def stay(line):
     return f'<span class="stay">{line} {tag()}</span>'
 
 
+# January 1, 2027 refresh (owner request): the social campaign's friends-first story, told with still pictures. Make food
+# with your friends, make what your friend made, see how it ranks for each of you, share the Recipe. A tagged friend
+# ranks in their own Grub Rank; never promise that you see their score.
+# (photo slot, verb, line)
 STEPS = [
-    ("cook", "Cook it.", "Log every cook of a Dish and tag the Sous Chefs you cooked with. Add a photo and the date fills "
-     "itself in.", "Made it twice? Rank both cooks."),
-    ("rank", "Rank it.", "Which tastes better? Pick between two things you made, and your Grub Rank builds itself.",
-     "Rank it in a tap."),
-    ("remember", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it with its Dish.",
-     "Lost the Recipe? It’s on the Dish."),
-    ("share", "Pass it.", "Post it to The Pass. Your Sous Chefs Give Hands 🙌 and can Make My Version.",
-     "Proud of it? Post it to The Pass."),
+    ("step-cook", "Cook it.", "Make dinner with a friend and tag them on the cook."),
+    ("step-pass", "Pass it.", "Post it to The Pass, Recipe and all, for your friends to see."),
+    ("step-make", "Make it.", "Like what a friend made? Make your own version. They get the credit."),
+    ("step-rank", "Rank it.", "Which tastes better? Keep picking and find out what you make best."),
 ]
 HERO_LINE = "Fridge empty? Time to"
-HOW_LINE = "Every cook, saved."
-FEATURES_LINE = "Cook what your friends cook."
-# The red Download box's rotating lead-in before a fixed #stayGRUBBY: the first shows without motion and is what
-# screen readers hear. Short and problem lines only (a Dish line puts the tag mid-sentence).
-STAY_ROTATION = ["Cook it. Rank it.", "Takeout again? Nah.", "Lick the spoon.", "Hungry at midnight?", "Garlic."]
+HOW_LINE = "Cooked together? Rank it together."
+FRIENDS_LINE = "What are your friends cooking? Check The Pass."
+KITCHEN_LINE = "The cookbook you wrote by cooking."
+DOWNLOAD_LINE = "Cook it. Rank it."
 
 
-def stay_rotator():
-    lines = "".join(f'<span>{known(w)}</span>' for w in STAY_ROTATION)
-    return (f'<p class="eyebrow on-red stay-rotate"><span class="visually-hidden">{STAY_ROTATION[0]} {BRAND_TAG}</span>'
-            f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
-
-
-# December 30, 2026 refresh (owner request: bring the site up to the app as it is now, pictures not videos). Real
-# iPhone screenshots from the owner's own kitchen fill the hero, Grub Rank and Recipe slots (the same vetted screens as
-# the social kit in Marketing/stay-grubby/screens/). Story leads with cooking with friends: make what your friend made,
-# see how it ranks for each of you, share Recipes. The ranking question is "Which tastes better?". Feature lines over
-# food suggestions (owner, December 29). Rows stay half text, half photo + app, mirrored.
+# Rows stay half text, half photo + app, mirrored. Panels alternate logo red and cream, like the campaign's feed.
 # (screenshot slot, owner photo, fallback card, glyph, name, title, line, #stayGRUBBY line)
-FEATURES = [
-    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Which tastes better? You decide.",
-     "No stars, no sliders. Pick between two things you made and everything you cook falls into order. Your top three are "
-     "your Signature Dishes. Flip between Dishes, All Cooks and Recipes, search every cook and filter by cuisine.",
-     "What’s your best Dish? Your Grub Rank knows."),
-    ("tag-screen", "dish-short-rib", tag_card, "TabPassFill", "Cook together", "Cooked together? Rank it together.",
-     "Tag a Sous Chef 🧑‍🍳 on the cook. They get a Ticket and rank it in their own Grub Rank, so you each find out how it "
-     "stacks up against everything else you’ve made.",
+FRIENDS = [
+    ("remake-screen", "dish-tandoori", pass_card, "TabPassFill", "Make My Version", "They made it. Now you make it.",
+     "See a friend’s Dish on The Pass? Grab the Recipe and tap Make My Version. Give Hands 🙌 while you’re there.",
+     "Made their Dish? They get the credit."),
+    ("tag-screen", "dish-short-rib", tag_card, "TabPassFill", "Cook together", "One dinner. Two opinions.",
+     "Tag a Sous Chef 🧑‍🍳 and they get a Ticket to rank it too. Same Dish, each in your own Grub Rank.",
      "Cooked with a friend? Tag a Sous Chef."),
-    ("pass-screen", "dish-tandoori", pass_card, "TabPassFill", "The Pass", "Cook what your friends cook.",
-     "The Pass shows what your Sous Chefs are cooking. Give Hands 🙌, grab their Recipe and Make My Version. They get the "
-     "credit, and every remake counts toward their Sous Remakes.",
-     "Friend’s Dish looks good? Make My Version."),
-    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your kitchen, not a test kitchen.",
-     "A Recipe library you build yourself, from the food you actually make. Every Recipe lives with its Dish, cooked or not "
-     "yet. Scale the servings, keep every change in Recipe History and share it with your Sous Chefs.",
-     "Feeding a crowd? Scale the servings."),
-    ("paste-screen", "dish-bolognese", paste_card, "TabRankFill", "One Recipe box", "Paste it. We’ll format it.",
-     "Ranking a new Dish? Drop the Recipe in one box, any way you like. Keep ranking while StayGrubby formats it, with the "
-     "steps in an efficient cooking order. Edit it anytime.",
-     "Messy Recipe? Paste it, we’ll format it."),
 ]
+KITCHEN = [
+    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Which tastes better? You decide.",
+     "No stars, no sliders. Pick between two things you made and everything you cook falls into order. Search it or "
+     "filter by cuisine.",
+     "What’s your best Dish? Your Grub Rank knows."),
+    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your kitchen, not a test kitchen.",
+     "Build a Recipe library from the food you actually make. Scale the servings, keep every change and share it with "
+     "friends.",
+     "Feeding a crowd? Scale the servings."),
+]
+FEATURES = FRIENDS + KITCHEN
 
 
 def dish_photo(spec, eager=False):
@@ -252,6 +229,30 @@ def pair(media, shot, dish, card, eager=False):
             f'<div class="shot">{app}</div></div>')
 
 
+# Three simple pictures in the App Store style: a feature line over the top of one app screen.
+# (screenshot slot, fallback card, name, title)
+TILES = [
+    ("paste-screen", paste_card, "Recipe box", "Messy Recipe? Paste it, we’ll format it."),
+    ("cooks-screen", rank_card, "Cook Again", "Made it twice? Rank both cooks."),
+    ("kitchen-screen", rank_card, "My Kitchen", "Your top three: Signature Dishes."),
+]
+
+
+def rows(media, features):
+    return "".join(
+        f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
+        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div>'
+        f'<div class="feature-visual">{pair(media, shot, dish, card)}</div></article>'
+        for shot, dish, card, glyph, name, title, line, riff in features)
+
+
+def tiles(media):
+    return "".join(
+        f'<li class="tile reveal"><p class="tile-name">{name}</p><h3>{known(title)}</h3>'
+        f'<div class="tile-visual">{phone(media[shot]) if media[shot]["present"] else preview(card())}</div></li>'
+        for shot, card, name, title in TILES)
+
+
 def home(destination):
     media = slots()
     href, label, note = cta(html.escape(destination, quote=True) if destination else None)
@@ -260,31 +261,32 @@ def home(destination):
     # keeps the text button because it rises in on scroll and Apple's badge must never animate.
     hero_action = store_badge(href) if is_store(destination) else button
 
-    hero_visual = pair(media, "hero-screen", "dish-lamb", versus_card, eager=True)
+    # Share it, then rank it: two real screens, staggered. A missing one falls back to its example card.
+    hero_visual = "".join(phone(media[shot], eager=True) if media[shot]["present"] else preview(card())
+                          for shot, card in [("pass-screen", pass_card), ("versus-screen", versus_card)])
 
     steps = []
-    for n, (slot, verb, line, riff) in enumerate(STEPS, 1):
-        steps.append(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span>'
-                     f'<h3>{verb}</h3><p>{line}</p><p class="step-tag">{stay(riff)}</p></li>')
-
-    features = []
-    for shot, dish, card, glyph, name, title, line, riff in FEATURES:
-        features.append(f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
-                        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div><div class="feature-visual">{pair(media, shot, dish, card)}</div></article>')
+    for n, (slot, verb, line) in enumerate(STEPS, 1):
+        spec = media[slot]
+        photo = (f'<img class="step-photo" src="/assets/media/{spec["file"]}" width="{spec["width"]}" height="{spec["height"]}" '
+                 f'alt="{html.escape(spec["alt"], quote=True)}" loading="lazy" decoding="async">') if spec["present"] else ''
+        steps.append(f'<li class="step reveal{" has-photo" if photo else ""}">{photo}'
+                     f'<h3>{verb}</h3><p>{line}</p></li>')
 
     # One page-level note names exactly which app screens are still drawn; it disappears once every slot is a screenshot.
     drawn = [name for shot, _, _, _, name, *_ in FEATURES if not media[shot]["present"]]
-    if not media["hero-screen"]["present"]:
-        drawn.insert(0, "This or that")
+    drawn += [name for shot, _, name, _ in TILES if not media[shot]["present"]]
+    if not all(media[shot]["present"] for shot in ("pass-screen", "versus-screen")):
+        drawn.insert(0, "opening")
     listed = ", ".join(drawn[:-1]) + (" and " if len(drawn) > 1 else "") + drawn[-1] if drawn else ""
-    note_html = (f'<p class="illustration-note">The {listed} screens are illustrative previews. The other screens are real '
+    note_html = (f'<p class="illustration-note">Illustrative previews: {listed}. The other screens are real '
                  'screenshots, and the photos are real cooks from the #stayGRUBBY kitchen.</p>') if drawn else ''
 
     return f'''<section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Cook it. Rank it. Grub it.</p>
-        <h1 id="hero-title">Your food, <em>ranked.</em></h1>
-        <p class="lede">Cook with your friends, rank what tastes better and share the Recipes. Find out what you make best.</p>
+        <p class="eyebrow">Cook it. Pass it. Rank it.</p>
+        <h1 id="hero-title">Cook what your <em>friends cook.</em></h1>
+        <p class="lede">See what your friends are making, cook your own version and rank which one tastes better.</p>
         <div class="cta">{hero_action}<p class="cta-note">{note}</p></div>
         <p class="hero-line">{stay(HERO_LINE)}</p>
       </div>
@@ -295,16 +297,22 @@ def home(destination):
       <p class="section-line reveal">{stay(HOW_LINE)}</p>
       <ol class="steps">{"".join(steps)}</ol>
     </section>
-    <section class="features" aria-labelledby="features-title">
-      <h2 id="features-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>
-      <p class="section-line reveal">{stay(FEATURES_LINE)}</p>
-      {"".join(features)}
+    <section class="features" aria-labelledby="friends-title">
+      <h2 id="friends-title" class="section-title reveal">Food’s better with friends.</h2>
+      <p class="section-line reveal">{stay(FRIENDS_LINE)}</p>
+      {rows(media, FRIENDS)}
+    </section>
+    <section class="features" aria-labelledby="kitchen-title">
+      <h2 id="kitchen-title" class="section-title reveal">Your kitchen. Your rank. Your grub.</h2>
+      <p class="section-line reveal">{stay(KITCHEN_LINE)}</p>
+      {rows(media, KITCHEN)}
+      <ul class="tiles">{tiles(media)}</ul>
     </section>
     {note_html}
     <section class="download" aria-labelledby="download-title">
       <div class="download-inner reveal">
-        {stay_rotator()}
-        <h2 id="download-title">Start your Grub Rank.</h2>
+        <p class="eyebrow on-red">{stay(DOWNLOAD_LINE)}</p>
+        <h2 id="download-title">Bring your friends.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>
       </div>
     </section>'''

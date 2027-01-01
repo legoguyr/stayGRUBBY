@@ -49,10 +49,10 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 /* Home */
 .home { width: 100%; max-width: none; }
 .home > section { width: min(var(--max), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
-.section-title { font-size: clamp(2rem, 7vw, 3.4rem); margin-bottom: 28px; max-width: 16ch; }
+.section-title { font-size: clamp(2rem, 7vw, 3.4rem); margin-bottom: 28px; max-width: 26ch; text-wrap: balance; }
 
 .hero { display: grid; gap: 40px; padding: 28px 0 64px; }
-.hero h1 { font-size: clamp(3.3rem, 15vw, 6.6rem); letter-spacing: -.055em; line-height: .95; }
+.hero h1 { font-size: clamp(2.6rem, 12.6vw, 5rem); letter-spacing: -.055em; line-height: .95; }
 .hero h1 em { font-style: normal; color: var(--red); display: block; }
 .lede { font-size: clamp(1.15rem, 4.2vw, 1.4rem); color: var(--muted); max-width: 30ch; margin: 22px 0 30px; line-height: 1.45; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
@@ -96,14 +96,13 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .stack .card { rotate: -1.5deg; }
 
 .how { padding: 40px 0 56px; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .step { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 18px; align-items: baseline; padding: 22px; border-radius: var(--radius); background: var(--surface); }
-.step-no { grid-row: span 2; font-size: 2.6rem; font-weight: 850; line-height: 1; color: var(--red); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.step h3 { font-size: 1.6rem; }
-.step p { color: var(--muted); margin-top: 6px; }
-.step.has-photo { grid-template-columns: 1fr; padding: 0 0 22px; overflow: hidden; }
-.step-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 16px; }
-.step.has-photo > :not(img) { padding-inline: 22px; }
+.step h3 { font-size: 1.45rem; }
+.step p { color: var(--muted); margin-top: 6px; font-size: .95rem; line-height: 1.45; }
+.step.has-photo { grid-template-columns: 1fr; align-content: start; padding: 0 0 22px; overflow: hidden; }
+.step-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 10px; }
+.step.has-photo > :not(img) { padding-inline: 16px; }
 
 .features { padding: 40px 0 24px; }
 .feature { display: grid; gap: 28px; align-items: center; padding: 28px 0 52px; }
@@ -166,21 +165,34 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 /* #stayGRUBBY lines (December 18, 2026): a short pun, then the brand tag exactly as spelled, delivery-truck style. */
 .stay { white-space: nowrap; text-transform: none; font-weight: 800; letter-spacing: -.01em; }
 .brand-tag { font-weight: 900; color: var(--accent); white-space: nowrap; }
-.step-tag .stay, .feature-tag .stay, .site-footer .stay, .policy .stay { white-space: normal; }
+.feature-tag .stay, .site-footer .stay, .policy .stay { white-space: normal; }
 .eyebrow .stay { letter-spacing: .02em; font-size: 1.1rem; }
-.step-tag, .feature-tag { margin-top: 12px; font-size: 1rem; }
-.step-tag { grid-column: 2; }
+.feature-tag { margin-top: 12px; font-size: 1rem; }
 .feature-tag { font-size: 1.1rem; margin-top: 18px; }
 /* Static #stayGRUBBY lines under the hero CTA and section titles (the owner removed the rolling tickers). */
 .hero-line { margin-top: 22px; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
-.section-line { font-size: clamp(1.1rem, 3.8vw, 1.45rem); margin: -12px 0 28px; max-width: 40ch; }
+.section-line { font-size: clamp(1.1rem, 3.8vw, 1.45rem); margin: -12px 0 28px; }
 .hero-line .stay, .section-line .stay { white-space: normal; }
-.stay-rotate { font-size: clamp(1.15rem, 4.2vw, 1.8rem) !important; font-weight: 800; letter-spacing: -.01em !important; }
-.stay-rotate { line-height: 1.2; }
-.rotor { display: inline-grid; justify-items: end; vertical-align: baseline; }
-.rotor span { grid-area: 1 / 1; }
-.rotor span:not(:first-child) { visibility: hidden; }
-.stay-rotate .brand-tag { color: var(--white); }
+.download .stay { font-size: clamp(1.15rem, 4.2vw, 1.8rem); white-space: normal; line-height: 1.2; }
+.download .brand-tag { color: var(--white); }
+
+/* Hero: two real screens, staggered and running off the bottom edge. */
+.hero-visual { display: flex; justify-content: center; align-items: flex-start; gap: 14px; height: 430px; padding: 32px 18px 0; }
+.hero-visual > * { flex: 0 1 260px; width: auto; min-width: 0; }
+.hero-visual > :last-child { margin-top: 56px; }
+.hero-visual .phone, .tile .phone { padding: 7px; border-radius: 34px; }
+.hero-visual .phone img, .tile .phone img { border-radius: 28px; }
+
+/* Panels alternate logo red and cream, like the campaign's feed. */
+.feature:nth-of-type(odd) .feature-visual { background: var(--red); }
+.tiles { list-style: none; margin: 0; padding: 8px 0 40px; display: grid; gap: 14px; }
+.tile { display: flex; flex-direction: column; align-items: center; height: 556px; padding: 32px 22px 0; border-radius: 32px; background: var(--cream); text-align: center; overflow: hidden; }
+.tile-name { font-weight: 750; font-size: .92rem; color: var(--accent); margin-bottom: 8px; }
+.tile h3 { font-size: 1.7rem; max-width: 13ch; text-wrap: balance; }
+.tile-visual { width: min(260px, 100%); margin-top: 26px; }
+.tile .phone, .tile .preview { width: 100%; }
+.tile:nth-child(even) { background: var(--red); color: var(--white); }
+.tile:nth-child(even) .tile-name { color: var(--white); }
 
 @media (min-width: 641px) {
   :root { --gutter: 32px; }
@@ -189,13 +201,11 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .site-footer span { flex-basis: auto; margin-right: auto; padding: 12px 0; }
   .steps { grid-template-columns: repeat(2, 1fr); }
   .step { grid-template-columns: 1fr; padding: 28px; }
-  .step-no { grid-row: auto; font-size: 3.4rem; margin-bottom: 18px; }
-  .step-tag { grid-column: auto; }
   .step.has-photo { padding: 0 0 28px; }
 }
 @media (min-width: 960px) {
+  .hero h1 { font-size: min(6.1vw, 4.7rem); }
   .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; padding: 40px 0 96px; }
-  .hero-visual { padding: 64px 40px; min-height: 600px; }
   .hero-visual .card, .feature-visual .card { width: 100%; }
   .hero-visual .card, .feature-visual .card { padding: 24px; font-size: 1.06rem; }
   .stack .card { rotate: -2.5deg; }
@@ -207,11 +217,11 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .pair { gap: 20px; }
   .feature:nth-of-type(even) .pair-photo { order: 2; }
   .pair .card { padding: 18px; font-size: .92rem; }
-  .hero-visual { padding: 48px 32px; min-height: 0; align-self: stretch; }
-  .hero-visual .pair { grid-template-columns: 180px 260px; gap: 20px; }
-  .hero-visual .shot { width: 260px; }
-  .hero-visual .pair-photo { width: 180px; }
-  .hero-visual .card { padding: 18px; font-size: .98rem; }
+  .hero-visual { height: 620px; padding: 56px 32px 0; gap: 22px; }
+  .hero-visual > :last-child { margin-top: 88px; }
+  .hero-visual .phone, .tile .phone { padding: 9px; border-radius: 42px; }
+  .hero-visual .phone img, .tile .phone img { border-radius: 34px; }
+  .tiles { grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .feature-visual { padding: 64px 40px; min-height: 480px; }
   .download-inner { padding: 96px 40px; }
 }
@@ -220,22 +230,16 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   /* The headline and CTA never wait on an animation (LCP and paused/background tabs); only the visual rises in. */
-  .hero-visual .card, .hero-visual .phone, .hero .pair-photo { animation: rise .8s cubic-bezier(.2, .7, .2, 1) .1s backwards; }
+  .hero-visual > * { animation: rise .8s cubic-bezier(.2, .7, .2, 1) .1s backwards; }
+  .hero-visual > :last-child { animation-delay: .25s; }
   @supports (animation-timeline: view()) {
     .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
     /* A little drama: photos tilt in, and the hero photo lifts away as you scroll past. */
     .feature .pair-photo { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    .tile-visual { animation: card-up linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
     .feature .shot { animation: card-up linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
   }
-  /* The red Download box's lead-in cycles before a fixed #stayGRUBBY. */
-  .rotor span:not(:first-child) { visibility: visible; }
-  .rotor span { opacity: 0; animation: stay-word 12.5s infinite; }
-  .rotor span:nth-child(2) { animation-delay: 2.5s; }
-  .rotor span:nth-child(3) { animation-delay: 5s; }
-  .rotor span:nth-child(4) { animation-delay: 7.5s; }
-  .rotor span:nth-child(5) { animation-delay: 10s; }
 }
-@keyframes stay-word { 0% { opacity: 0; transform: translateY(60%); } 3%, 18% { opacity: 1; transform: none; } 21%, 100% { opacity: 0; transform: translateY(-60%); } }
 @keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 @keyframes snap-in { from { opacity: 0; transform: translateY(50px) scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes card-up { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }

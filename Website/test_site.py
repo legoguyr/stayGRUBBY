@@ -170,16 +170,16 @@ class SiteTests(unittest.TestCase):
 
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()
-        for section in ['id="hero-title"', 'id="how-title"', 'id="features-title"', 'id="download-title"']:
+        for section in ['id="hero-title"', 'id="how-title"', 'id="friends-title"', 'id="kitchen-title"', 'id="download-title"']:
             self.assertIn(section, html)
         # Privacy, Community Guidelines and Support stay in the footer; Join/Download stays in the header.
         footer = html[html.index('<footer'):]
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "All Cooks", "Recipes", "One Recipe box", "cooking order",
-                     "cuisine", "The Pass", "Make My Version", "Which tastes better?", "Tag a Sous Chef", "Ticket",
-                     "Sous Remakes", "not a test kitchen"]:
+        for verb in ["Cook what your <em>friends cook.</em>", "Cook it.", "Pass it.", "Make it.", "Rank it.", "#stayGRUBBY", "Grub Rank", "Recipes",
+                     "Recipe box", "cooking order", "Signature Dishes", "cuisine", "The Pass", "Make My Version", "Which tastes better?", "Tag a Sous Chef", "Ticket",
+                     "get the credit", "not a test kitchen"]:
             self.assertIn(verb, html)
         # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
         self.assertNotIn("Food Bible", html)
@@ -188,15 +188,14 @@ class SiteTests(unittest.TestCase):
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
         examples = html.count('class="card example')
         slots = home.slots()
-        hero_card = not slots["hero-screen"]["present"]
-        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "tag-screen", "pass-screen", "recipe-screen", "paste-screen"]))
+        self.assertEqual(examples, sum(s["kind"] == "screenshot" and not s["present"] for s in slots.values()))
         # The note names exactly the rows whose app screen is still drawn (December 30, 2026).
         if examples:
             note = html[html.index('class="illustration-note"'):]
             note = note[:note.index("</p>")]
             for shot, _, _, _, name, *_ in home.FEATURES:
-                self.assertEqual(name in note, not slots[shot]["present"], name)
-        # A few owner Dish photos, each used once as a small rounded snapshot.
+                self.assertEqual(name in note.split(". The other")[0], not slots[shot]["present"], name)
+        # Owner Dish photos, each used once.
         for spec in home.slots().values():
             if spec["kind"] == "photo":
                 self.assertEqual(html.count(f'src="/assets/media/{spec["file"]}"'), int(spec["present"]), spec["name"])
@@ -217,29 +216,24 @@ class SiteTests(unittest.TestCase):
         css = (self.output / "assets/site.css").read_text()
         self.assertNotIn("stay-band", html + css)
         rendered = re.findall(r'<span class="stay">(.*?) <b class="brand-tag">#stayGRUBBY</b>(?: (.*?))?</span>', html)
-        self.assertGreaterEqual(len(rendered), 11)
+        self.assertGreaterEqual(len(rendered), 9)
         for lead, dish in rendered:
             if dish:
                 self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
             else:
                 self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
         # Feature lines over food suggestions (owner, December 29, 2026).
-        self.assertIn('<span class="stay">Cook what your friends cook. <b class="brand-tag">#stayGRUBBY</b></span>', html)
+        self.assertIn('<span class="stay">Cooked together? Rank it together. <b class="brand-tag">#stayGRUBBY</b></span>', html)
         self.assertIn('<span class="stay">Fridge empty? Time to <b class="brand-tag">#stayGRUBBY</b></span>', html)
         # The brand never changes: no #stay___ variant on any page.
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
             page = (self.output / name).read_text()
             self.assertEqual(re.findall(r"#stay(?!GRUBBY)\w", page.replace("<b>", "").replace("</b>", "")), [], name)
-        # The red Download box keeps its rotating lead-in; screen readers hear the first line only.
-        for lead in home.STAY_ROTATION:
-            self.assertIn(lead, lines["short"] + lines["problem"])
-        self.assertIn(f'<span class="visually-hidden">{home.STAY_ROTATION[0]} #stayGRUBBY</span>', html)
+        # No moving words: the owner removed the tickers, then the Download box's rotating lead-in (January 1, 2027).
+        self.assertNotIn("rotor", html + css)
+        self.assertNotIn("stay-word", css)
         # style-src 'self': no inline styles anywhere.
         self.assertNotIn('style="', html)
-        # The rotation lives only inside the opt-in motion block.
-        motion = css[css.index("@media (prefers-reduced-motion: no-preference)"):css.index("@media (prefers-reduced-motion: reduce)")]
-        self.assertIn("stay-word 12.5s", motion)
-        self.assertNotIn("stay-word 12.5s", css.replace(motion, ""))
         self.assertIn("Lost? Still", (self.output / "404.html").read_text())
         self.assertIn("Wash up later.", html[html.index("<footer"):])
 
