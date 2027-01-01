@@ -168,7 +168,7 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .rotor { display: inline-grid; justify-items: end; vertical-align: baseline; }
 .rotor span { grid-area: 1 / 1; white-space: nowrap; }
 .rotor span:not(:first-child) { visibility: hidden; }
-@media (max-width: 640px) { .stay-rotate .rotor { display: grid; justify-items: center; } }
+@media (max-width: 959px) { .stay-rotate .rotor { display: grid; justify-items: center; } }
 .stay-rotate .brand-tag { color: var(--white); }
 
 /* Hero: two real screens, staggered and running off the bottom edge. */
@@ -189,8 +189,32 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .home-header .brand img { width: 168px; }
   .site-footer span { flex-basis: auto; margin-right: auto; padding: 12px 0; }
 }
-@media (min-width: 960px) {
+/* Left and right from small windows up (owner, January 1, 2027); only phones stack text over picture. */
+@media (min-width: 480px) {
+  .hero, .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+  .feature:nth-of-type(even) .feature-visual { order: -1; }
+  .feature:nth-of-type(even) .pair-photo { order: 2; }
   .hero h1 { font-size: min(6.1vw, 4.7rem); }
+  .lede { font-size: clamp(1rem, 2vw, 1.4rem); margin: 16px 0 22px; }
+  .feature h3 { font-size: clamp(1.5rem, 3.7vw, 3rem); }
+  .feature-copy > h3 + p { font-size: clamp(1rem, 1.7vw, 1.15rem); }
+  .hero-line, .feature-tag { font-size: clamp(.95rem, 1.6vw, 1.15rem); }
+}
+@media (min-width: 480px) and (max-width: 959px) {
+  .hero-visual { height: auto; aspect-ratio: 1 / 1.1; padding: 24px 14px 0; gap: 10px; }
+  .hero-visual > :last-child { margin-top: 34px; }
+  .hero-visual .phone { padding: 5px; border-radius: 24px; }
+  .hero-visual .phone img { border-radius: 19px; }
+  .feature-visual { padding: 16px; }
+  .feature .phone { padding: 5px; border-radius: 24px; }
+  .feature .phone img { border-radius: 19px; }
+  .pair { grid-template-columns: 1fr 1.25fr; gap: 10px; }
+  .pair .card { padding: 10px; font-size: .72rem; }
+  .pair .card-title { font-size: .85rem; }
+  .pair .card-head { font-size: .8rem; }
+  .pair .chip-button { font-size: .68rem; padding: 5px 8px; margin-top: 6px; }
+}
+@media (min-width: 960px) {
   .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; padding: 40px 0 96px; }
   .hero-visual .card, .feature-visual .card { width: 100%; }
   .hero-visual .card, .feature-visual .card { padding: 24px; font-size: 1.06rem; }

@@ -68,7 +68,7 @@ Owner request, January 1, 2027: refresh the page with the social campaign's frie
 
 - **Headline.** "Cook what your friends cook." The hero shows two real screens, staggered: The Pass, then Which tastes better?
 - **Three features only** (owner, same day: "just minimal for this to quickly showcase a few key features"): cook the same things as friends (The Pass, with the Tag a Sous Chef line) → share Recipes easily (Recipes) → compare rankings (Grub Rank). Those three ideas are the owner’s (January 1, 2027). Do not add a row; replace one.
-- **Rows.** Half explanation, half picture (photo + app), mirrored on the middle row; panels alternate logo red and cream. He tried and rejected full-width stacking panels.
+- **Rows.** Half explanation, half picture (photo + app), mirrored on the middle row, side by side from 480 px wide (only phones stack); panels alternate logo red and cream. He tried and rejected full-width stacking panels.
 - **Static.** No scroll or load animation. Only the rotating line moves, and `test_site.py` checks that.
 - **Rotating line.** The Download box's lead-in before the fixed #stayGRUBBY stays (owner: "i liked the changing names on the bottom") and now has 12 lines. Changing the count means changing the delays and keyframes in `site.css`; a test checks it. Rolling ticker bands stay banned.
 - **Honest limit.** A tagged friend ranks the Dish in their own Grub Rank. Their score shows only if they post it, so the page says "Post your score and compare".
