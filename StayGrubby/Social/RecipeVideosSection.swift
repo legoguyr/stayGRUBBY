@@ -50,7 +50,7 @@ struct RecipeVideosSection: View {
                 }
                 if let failure { Text(failure).font(SGTheme.TypeRole.secondary).foregroundStyle(SGTheme.ColorToken.destructive).accessibilityIdentifier("recipe-video-failure") }
             }
-            .sheet(item: $watching) { RecipeVideoWatchView(video: $0) }
+            .sheet(item: $watching) { RecipeVideoWatchView(video: $0).presentationDetents($0.isTall ? [.large] : [.medium, .large]) }
             .sheet(isPresented: $adding) { if let editing { AddRecipeVideoView(existing: videos, editing: editing) } }
             .confirmationDialog("Remove this video?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { video in
                 Button("Remove Video", role: .destructive) { Task { await remove(video) } }.accessibilityIdentifier("recipe-video-remove-confirm")

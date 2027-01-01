@@ -80,9 +80,10 @@ nonisolated enum RecipeVideoLink: Equatable, Sendable {
             if path.count == 2, path[0] == "t" { return short() }
         case "vm.tiktok.com", "vt.tiktok.com": if path.count == 1 { return short() }
         case "instagram.com":
+            // First: "/share/reel/…" carries a share code, not the video's own ID.
+            if path.first == "share", path.count > 1 { return short() }
             if let at = path.firstIndex(where: { ["reel", "reels", "p", "tv"].contains($0) }), at <= 1, path.indices.contains(at + 1),
                path[at + 1].wholeMatch(of: /[A-Za-z0-9_-]{5,40}/) != nil { return .video(RecipeVideo(.instagram, path[at + 1], tall: true)) }
-            if path.first == "share", path.count > 1 { return short() }
         default: break
         }
         return .unsupported
@@ -131,7 +132,7 @@ nonisolated enum RecipeVideoPolicy {
             function onYouTubeIframeAPIReady(){player=new YT.Player("player",{host:"https://www.youtube-nocookie.com",videoId:id,width:"100%",height:"100%",
              playerVars:{autoplay:1,playsinline:1,rel:0,origin:"\(origin)"},
              events:{onStateChange:e=>{const now=player.getVideoData&&player.getVideoData().video_id;
-              if(now&&now!==id){player.stopVideo();tell("other");}else if(e.data===0)tell("ended");else if(e.data===1)tell("playing");},onError:()=>tell("failed")}});}
+              if(now&&now!==id){player.stopVideo();tell("other");}else if(e.data===0)tell("ended");else if(e.data===1)tell("playing");},onError:e=>tell("failed:"+e.data)}});}
             </script><script src="https://www.youtube.com/iframe_api" onerror="tell('failed')"></script>
             """
         case .tiktok:
@@ -139,7 +140,8 @@ nonisolated enum RecipeVideoPolicy {
             <iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" src="https://www.tiktok.com/player/v1/\(video.id)?autoplay=1&rel=0&description=0&music_info=0&loop=0"></iframe><script>
             addEventListener("message",e=>{if(e.origin!=="https://www.tiktok.com"||!e.data||!e.data["x-tiktok-player"])return;
              if(e.data.type==="onStateChange"){if(e.data.value===0)tell("ended");if(e.data.value===1)tell("playing");}
-             if(e.data.type==="onError")tell("failed");});
+             // 3002 only means it waits for a tap on its own play button. `onError` is retired.
+             const code=(e.data.value||{}).errorCode;if(e.data.type==="onPlayerError"&&code!==3002)tell("failed:"+code);});
             </script>
             """
         case .instagram:

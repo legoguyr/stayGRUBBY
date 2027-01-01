@@ -7,6 +7,8 @@ struct RecipeVideoPlayer: View {
     let video: RecipeVideo
     @State private var state = Playback.loading
     @State private var attempt = 0
+    /// The service's own error number, for support and tests.
+    @State private var code = ""
     enum Playback: String { case loading, playing, ended, other, failed }
     var body: some View {
         ZStack {
@@ -16,16 +18,16 @@ struct RecipeVideoPlayer: View {
             case .ended, .other:
                 finished(state == .ended ? "That’s the whole video." : "Only this Recipe’s video plays here.", button: "Watch Again", symbol: "arrow.counterclockwise")
             case .failed:
-                finished("\(video.known?.name ?? "The service") can’t play this video here.", button: "Try Again", symbol: "arrow.clockwise")
+                finished("\(video.known?.name ?? "The service") can’t play this video here\(code.isEmpty ? "" : " (\(code))").", button: "Try Again", symbol: "arrow.clockwise")
             case .loading, .playing:
-                RecipeVideoWeb(video: video, state: $state).id(attempt)
+                RecipeVideoWeb(video: video, state: $state, code: $code).id(attempt)
             }
         }
         .aspectRatio(ratio, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: SGTheme.Radius.card, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("recipe-video-player")
-        .accessibilityValue(state.rawValue)
+        .accessibilityValue(state == .failed ? "failed \(code)" : state.rawValue)
     }
     /// Instagram adds its own bars above and below the video.
     private var ratio: CGFloat { video.known == .instagram ? 9 / 19 : video.isTall ? 9 / 16 : 16 / 9 }
@@ -41,6 +43,7 @@ struct RecipeVideoPlayer: View {
 private struct RecipeVideoWeb: UIViewRepresentable {
     let video: RecipeVideo
     @Binding var state: RecipeVideoPlayer.Playback
+    @Binding var code: String
     @Environment(\.openURL) private var openURL
 
     func makeCoordinator() -> Coordinator { Coordinator(video: video) }
@@ -60,7 +63,7 @@ private struct RecipeVideoWeb: UIViewRepresentable {
         return view
     }
     func updateUIView(_ view: WKWebView, context: Context) {
-        context.coordinator.report = { state = $0 }
+        context.coordinator.report = { code = $1; state = $0 }
         context.coordinator.open = { openURL($0) }
     }
     static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
@@ -70,7 +73,7 @@ private struct RecipeVideoWeb: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         let video: RecipeVideo
-        var report: (RecipeVideoPlayer.Playback) -> Void = { _ in }
+        var report: (RecipeVideoPlayer.Playback, String) -> Void = { _, _ in }
         var open: (URL) -> Void = { _ in }
         init(video: RecipeVideo) { self.video = video }
 
@@ -85,12 +88,13 @@ private struct RecipeVideoWeb: UIViewRepresentable {
             return nil
         }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
-            if (error as NSError).code != NSURLErrorCancelled { report(.failed) }
+            if (error as NSError).code != NSURLErrorCancelled { report(.failed, "") }
         }
-        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { report(.failed) }
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { report(.failed, "") }
         func received(_ message: WKScriptMessage) {
-            guard message.frameInfo.isMainFrame, let text = message.body as? String, let next = RecipeVideoPlayer.Playback(rawValue: text) else { return }
-            report(next)
+            guard message.frameInfo.isMainFrame, let parts = (message.body as? String)?.split(separator: ":"), let first = parts.first,
+                  let next = RecipeVideoPlayer.Playback(rawValue: String(first)) else { return }
+            report(next, parts.count > 1 ? String(parts[1].prefix(8)) : "")
         }
     }
     /// The web view keeps its message handler, so it must not keep the coordinator.

@@ -112,7 +112,11 @@ extension EnvironmentValues {
     nonisolated private final class Redirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         private let lock = NSLock(); private var video: RecipeVideo?; private var hops = 0
         var found: RecipeVideo? { lock.withLock { video } }
-        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest) async -> URLRequest? {
+        // The async form of this method crashes the Swift 6.4 compiler.
+        func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse, newRequest request: URLRequest, completionHandler: @escaping @Sendable (URLRequest?) -> Void) {
+            completionHandler(next(request))
+        }
+        private func next(_ request: URLRequest) -> URLRequest? {
             guard let url = request.url, url.scheme == "https" else { return nil }
             return lock.withLock {
                 hops += 1

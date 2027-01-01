@@ -29,8 +29,8 @@ final class RecipeVideosUITests: StayGrubbyUITestCase {
         let app = recipe()
         paste("https://www.tiktok.com/@samplecook", app)
         XCTAssertTrue(app.staticTexts["recipe-video-message"].waitForExistence(timeout: 5)); shot("Not a video")
-        let field = app.textFields["recipe-video-link"]; field.tap(); field.typeText("/video/6718335390845095173")
-        app.buttons["recipe-video-use-link"].tap()
+        app.navigationBars.buttons["Cancel"].tap()
+        paste("https://www.tiktok.com/@samplecook/video/6718335390845095173", app)
         let title = app.textFields["recipe-video-title"]; XCTAssertTrue(title.waitForExistence(timeout: 5)); title.tap(); title.typeText("Norma in 60 seconds"); shot("After a link")
         app.buttons["recipe-video-save"].tap()
         let video = app.buttons["recipe-video-6718335390845095173"]; XCTAssertTrue(video.waitForExistence(timeout: 8)); XCTAssertTrue(video.label.contains("Norma in 60 seconds"))
@@ -60,6 +60,10 @@ final class RecipeVideosUITests: StayGrubbyUITestCase {
             player.swipeUp(); player.swipeLeft(); sleep(1)
             for (x, y) in [(0.1, 0.06), (0.9, 0.06), (0.1, 0.93), (0.5, 0.93), (0.9, 0.93), (0.92, 0.6)] { player.coordinate(withNormalizedOffset: .init(dx: x, dy: y)).tap(); sleep(1) }
             sleep(2); shot("\(id) 3 after swipes and edge taps")
+            let value = player.value as? String ?? "none"
+            if id == "6718335390845095173" || id == "M7lc1UVf-VE" { XCTAssertEqual(value, "playing", id) }
+            // YouTube doesn't allow its own links to be turned off, so only its player may leave, and only outward.
+            if id != "M7lc1UVf-VE" { XCTAssertEqual(app.state, .runningForeground, id) }
             if app.state != .runningForeground { shot("\(id) left the app"); app.activate() }
             print("LIVE \(id) state=\(player.value ?? "none") foreground=\(app.state == .runningForeground)")
             XCTAssertTrue(app.buttons["recipe-video-done"].waitForExistence(timeout: 5)); app.buttons["recipe-video-done"].tap()
