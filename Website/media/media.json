@@ -29,15 +29,6 @@
    "need": "The owner's tandoori chicken post seen from a Sous Chef's side, with Make My Version"
   },
   {
-   "name": "tag-screen",
-   "kind": "screenshot",
-   "file": "tag-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "A tag Ticket with Rank It on iPhone",
-   "need": "A tag Ticket with Rank It, seen from a Sous Chef's side so only the owner's name shows"
-  },
-  {
    "name": "rank-screen",
    "kind": "screenshot",
    "file": "rank-screen.jpg",
@@ -74,16 +65,6 @@
    "alt": "Pasta alla Norma, cooked and ranked in StayGrubby",
    "title": "Pasta alla Norma",
    "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
-  },
-  {
-   "name": "dish-short-rib",
-   "kind": "photo",
-   "file": "dish-short-rib.jpg",
-   "width": 720,
-   "height": 900,
-   "alt": "Braised Short Rib, cooked and ranked in StayGrubby",
-   "title": "Braised Short Rib",
-   "need": "Owner's own photo of Braised Short Rib (any iPhone photo; centre-cropped to 4:5)"
   },
   {
    "name": "dish-tandoori",

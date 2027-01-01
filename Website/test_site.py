@@ -177,12 +177,12 @@ class SiteTests(unittest.TestCase):
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook what your <em>friends cook.</em>", "#stayGRUBBY", "The Pass", "Make My Version", "get the credit", "Tag a Sous Chef",
-                     "Ticket", "Grub Rank", "Which tastes better?", "Recipes", "Scale the servings", "not a test kitchen"]:
+        for verb in ["Cook what your <em>friends cook.</em>", "#stayGRUBBY", "The Pass", "Make My Version", "Tag a Sous Chef",
+                     "Grub Rank", "Which tastes better?", "Recipes", "not a test kitchen"]:
             self.assertIn(verb, html)
         # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
         self.assertNotIn("Food Bible", html)
-        self.assertEqual(html.count('<article class="feature"'), 4)  # four highlights only (owner, January 1, 2027)
+        self.assertEqual(html.count('<article class="feature"'), 3)  # three features only (owner, January 1, 2027)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
@@ -216,14 +216,14 @@ class SiteTests(unittest.TestCase):
         css = (self.output / "assets/site.css").read_text()
         self.assertNotIn("stay-band", html + css)
         rendered = re.findall(r'<span class="stay">(.*?) <b class="brand-tag">#stayGRUBBY</b>(?: (.*?))?</span>', html)
-        self.assertGreaterEqual(len(rendered), 6)
+        self.assertGreaterEqual(len(rendered), 4)
         for lead, dish in rendered:
             if dish:
                 self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
             else:
                 self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
         # Feature lines over food suggestions (owner, December 29, 2026).
-        self.assertIn('<span class="stay">Cooked together? Rank it together. <b class="brand-tag">#stayGRUBBY</b></span>', html)
+        self.assertIn('<span class="stay">Cooked with a friend? Tag a Sous Chef. <b class="brand-tag">#stayGRUBBY</b></span>', html)
         self.assertIn('<span class="stay">Fridge empty? Time to <b class="brand-tag">#stayGRUBBY</b></span>', html)
         # The brand never changes: no #stay___ variant on any page.
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
@@ -300,7 +300,9 @@ class SiteTests(unittest.TestCase):
         self.assertIn("min-width: 641px", css)
         self.assertIn("#f10607", css)
         self.assertNotIn("#ff2d1f", css)
-        # Scroll motion is CSS-only, opt-in and disabled under Reduce Motion; no script-src is needed.
+        # The page is static apart from the rotating line (owner, January 1, 2027); CSS-only, off under Reduce Motion.
+        self.assertNotIn("animation-timeline", css)
+        self.assertEqual(css.count("@keyframes"), 1)
         self.assertIn("@media (prefers-reduced-motion: no-preference)", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertNotIn("script-src", headers)

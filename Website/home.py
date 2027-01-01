@@ -1,4 +1,4 @@
-"""Website V2 single-page home: Hero → four highlights (The Pass, tagging, Grub Rank, Recipes) → Download → footer.
+"""Website V2 single-page home: Hero → three features (The Pass with tagging, Grub Rank, Recipes) → Download → footer.
 
 Copy and examples reuse the owner-approved first-run tutorial (StayGrubby/Tutorial/TutorialContent.swift,
 TutorialIllustration.swift). Screenshot/photo slots come from media/media.json; a missing slot falls back to
@@ -106,16 +106,6 @@ def recipe_card():
             '<ul class="cook-list ingredients">' + items + '</ul></div>')
 
 
-def tag_card():
-    # Drawn from the Sous Chef's side, so the only name shown is the owner's (marketing rule, December 29, 2026).
-    return ('<div class="card example ticket" role="img" aria-label="Illustrative example of a tag Ticket: Chef Guy tagged you in Braised '
-            'Short Rib, with a Rank It button to rank it in your own Grub Rank.">'
-            '<p class="card-head"><span class="ticket-glyph" aria-hidden="true">🎟️</span>Tickets</p>'
-            '<p class="eyebrow">New Ticket</p><p class="card-title">Chef Guy tagged you in Braised Short Rib</p>'
-            '<p class="muted">You cooked this together. Rank it in your own Grub Rank.</p>'
-            '<p class="post-actions"><span class="chip-button">Rank It</span></p></div>')
-
-
 def pass_card():
     return ('<div class="card example" role="img" aria-label="Illustrative example of a post on The Pass: @grubwithguy\'s Tandoori Chicken '
             'with Coconut Mint Chutney, scored 8.6, with Give Hands, Make My Version and View Recipe.">'
@@ -165,7 +155,6 @@ def stay(line):
 # with your friends, make what your friend made, see how it ranks for each of you, share the Recipe. A tagged friend
 # ranks in their own Grub Rank; never promise that you see their score.
 HERO_LINE = "Fridge empty? Time to"
-HIGHLIGHTS_LINE = "Cooked together? Rank it together."
 # The red Download box's rotating lead-in before a fixed #stayGRUBBY: the first shows without motion and is what
 # screen readers hear. Keep each under about 22 characters so it stays on one line on a phone; the count must match
 # the .rotor delays and the stay-word keyframes in site.css.
@@ -180,21 +169,18 @@ def stay_rotator():
             f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
 
 
-# Four highlights only (owner, January 1, 2027), friends first. Each is one full panel, logo red or cream like the
-# campaign's feed: half text, half photo + app, mirrored on alternate panels.
+# Three features only, quick and static (owner, January 1, 2027), friends first. Each row is half explanation, half
+# picture (owner photo + app), mirrored on the middle row.
 # (screenshot slot, owner photo, fallback card, glyph, name, title, line, #stayGRUBBY line)
 FEATURES = [
     ("remake-screen", "dish-tandoori", pass_card, "TabPassFill", "The Pass", "They made it. Now you make it.",
-     "See what your friends are cooking, grab the Recipe and tap Make My Version. They get the credit.",
-     "What are your friends cooking? Check The Pass."),
-    ("tag-screen", "dish-short-rib", tag_card, "TabPassFill", "Tag a Sous Chef", "One dinner. Two opinions.",
-     "Cooked with a friend? Tag them. They get a Ticket and rank it in their own Grub Rank.",
-     "Tagged in a cook? Rank It."),
+     "See what your friends are cooking, grab the Recipe and make your own version.",
+     "Cooked with a friend? Tag a Sous Chef."),
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Which tastes better? You decide.",
-     "No stars, no sliders. Keep picking between two things you made and find out what you make best.",
+     "No stars, no sliders. Pick between two things you made and find out what you make best.",
      "What’s your best Dish? Your Grub Rank knows."),
     ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your kitchen, not a test kitchen.",
-     "Paste or type a Recipe any way you like and we’ll format it. Scale the servings and share it with friends.",
+     "Type or paste a Recipe any way you like. We’ll format it, scale it and keep it with its Dish.",
      "Messy Recipe? Paste it, we’ll format it."),
 ]
 
@@ -237,7 +223,7 @@ def home(destination):
     if not all(media[shot]["present"] for shot in ("pass-screen", "versus-screen")):
         drawn.insert(0, "opening")
     listed = ", ".join(drawn[:-1]) + (" and " if len(drawn) > 1 else "") + drawn[-1] if drawn else ""
-    note_html = (f'<p class="illustration-note">Illustrative previews: {listed}. The other screens are real '
+    note_html = (f'<p class="illustration-note">Illustrative preview{"s" if len(drawn) > 1 else ""}: {listed}. The other screens are real '
                  'screenshots, and the photos are real cooks from the #stayGRUBBY kitchen.</p>') if drawn else ''
 
     return f'''<section class="hero" aria-labelledby="hero-title">
@@ -251,13 +237,12 @@ def home(destination):
       <div class="hero-visual">{hero_visual}</div>
     </section>
     <section class="features" aria-labelledby="features-title">
-      <h2 id="features-title" class="section-title reveal">How to stay grubby</h2>
-      <p class="section-line reveal">{stay(HIGHLIGHTS_LINE)}</p>
+      <h2 id="features-title" class="section-title">How to stay grubby</h2>
       {"".join(features)}
     </section>
     {note_html}
     <section class="download" aria-labelledby="download-title">
-      <div class="download-inner reveal">
+      <div class="download-inner">
         {stay_rotator()}
         <h2 id="download-title">Bring your friends.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>

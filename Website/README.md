@@ -64,15 +64,15 @@ Without the app, the website offers the App Store download, explains privacy, an
 
 ## Current homepage (January 1, 2027, friends first)
 
-Owner request, January 1, 2027: refresh the page with the social campaign's friends-first message and feature set; keep the look, stay minimal, a little more dynamic, simple still pictures, no video and no ticker. Supersedes the December 30 story, rows and lines below. The launch switch, CSP, badge rules and the 1 MB budget are unchanged.
+Owner request, January 1, 2027: refresh the page with the social campaign's friends-first message and feature set; keep the look, stay minimal, static, simple still pictures, no video and no ticker. Supersedes the December 30 story, rows and lines below. The launch switch, CSP, badge rules and the 1 MB budget are unchanged.
 
 - **Headline.** "Cook what your friends cook." The hero shows two real screens, staggered: The Pass, then Which tastes better?
-- **Four highlights only** (owner, same day: "a little too long"), under How to stay grubby: The Pass → Tag a Sous Chef → Grub Rank → Recipes. The Recipe box is part of Recipes. The four steps and every other feature row are gone; do not add a fifth.
-- **Panels.** Each highlight is one full panel, logo red or cream in turn, half text, half photo + app, mirrored.
-- **Motion** (CSS only, off under Reduce Motion): the hero phones drift apart on scroll, photos swing in with a slight tilt while the app rises, and on wide screens at least 700 px tall the panels stack over each other.
+- **Three features only** (owner, same day: "just minimal for this to quickly showcase a few key features"): The Pass (with the Tag a Sous Chef line) → Grub Rank → Recipes. Do not add a row; replace one.
+- **Rows.** Half explanation, half picture (photo + app), mirrored on the middle row; panels alternate logo red and cream. He tried and rejected full-width stacking panels.
+- **Static.** No scroll or load animation. Only the rotating line moves, and `test_site.py` checks that.
 - **Rotating line.** The Download box's lead-in before the fixed #stayGRUBBY stays (owner: "i liked the changing names on the bottom") and now has 12 lines. Changing the count means changing the delays and keyframes in `site.css`; a test checks it. Rolling ticker bands stay banned.
 - **Honest limit.** A tagged friend ranks the Dish in their own Grub Rank. Never say you can see their score.
-- **Screens** are the App Store set in `Marketing/stay-grubby/screens/` (`store-*`). Still drawn, each replaceable with `prepare_media.py slot`: `remake-screen`, `tag-screen`.
+- **Screens** are the App Store set in `Marketing/stay-grubby/screens/` (`store-*`). Still drawn, each replaceable with `prepare_media.py slot`: `remake-screen`.
 
 ## Homepage of December 30, 2026 (superseded January 1, 2027)
 
