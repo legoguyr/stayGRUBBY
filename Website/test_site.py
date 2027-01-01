@@ -124,19 +124,21 @@ class SiteTests(unittest.TestCase):
 
     def test_homepage_download_ctas_come_from_distribution_config(self):
         html = (self.output / "index.html").read_text()
-        self.assertTrue(DISTRIBUTION.startswith("https://testflight.apple.com/join/"))
-        self.assertEqual(html.count(f'<a class="button" href="{DISTRIBUTION}">Join the Beta</a>'), 2)
-        self.assertIn(f'<a class="pill-button" href="{DISTRIBUTION}">Join the Beta</a>', html)
-        self.assertIn("iPhone beta · via Apple TestFlight", html)
-        store = "https://apps.apple.com/us/app/staygrubby/id1234567890"
-        self.assertEqual(home.cta(distribution_url(store)), (store, "Download on the App Store", "Free for iPhone"))
+        self.assertEqual(DISTRIBUTION, "https://apps.apple.com/us/app/staygrubby/id6822883725")  # live since January 1, 2027
+        self.assertEqual(html.count(f'<a class="store-badge" href="{DISTRIBUTION}">'), 1)
+        self.assertEqual(html.count(f'<a class="button" href="{DISTRIBUTION}">Download on the App Store</a>'), 1)
+        self.assertIn(f'<a class="pill-button" href="{DISTRIBUTION}">Get the app</a>', html)
+        self.assertEqual(home.cta(distribution_url(DISTRIBUTION)), (DISTRIBUTION, "Download on the App Store", "Free for iPhone"))
+        invite = "https://testflight.apple.com/join/EXAMPLE1"
+        self.assertEqual(home.cta(distribution_url(invite)), (invite, "Join the Beta", "iPhone beta · via Apple TestFlight"))
         self.assertEqual(home.cta(None), ("/beta", "Join the Beta", "iPhone beta"))
 
     def test_app_store_launch_flip_removes_every_beta_mention(self):
-        """Launch day: the only change is the App Store URL in distribution.json. Build that state and prove it."""
+        """An App Store URL in distribution.json is the whole launch switch; a TestFlight invite shows no Apple badge."""
         store = "https://apps.apple.com/us/app/staygrubby/id1234567890"
         self.assertEqual(app_store_id(store), "1234567890")
-        self.assertIsNone(app_store_id(DISTRIBUTION))
+        invite = "https://testflight.apple.com/join/EXAMPLE1"
+        self.assertIsNone(app_store_id(invite))
         with self.assertRaises(ValueError):
             distribution_url("https://apps.apple.com/us/app/stay_grubby!/id1")  # the Worker would reject this slug
         with tempfile.TemporaryDirectory() as out:
@@ -159,10 +161,12 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn("testflight", text, page_file.name)
                 self.assertNotIn("join the beta", text, page_file.name)
                 self.assertNotIn("iphone beta", text, page_file.name)
-        current = (self.output / "index.html").read_text()
-        self.assertNotIn("apple-itunes-app", current)
-        self.assertNotIn("app-store-badge", current)
-        self.assertNotIn("Apple Inc.", current)
+        with tempfile.TemporaryDirectory() as out:
+            build(Path(out), invite)
+            beta = (Path(out) / "index.html").read_text()
+            self.assertNotIn("apple-itunes-app", beta)
+            self.assertNotIn("app-store-badge", beta)
+            self.assertNotIn("Apple Inc.", beta)
 
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()
@@ -173,9 +177,9 @@ class SiteTests(unittest.TestCase):
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "All Cooks", "Recipes", "One Recipe box", "cooking order",
-                     "cuisine", "The Pass", "Make My Version", "Which tastes better?", "Tag a Sous Chef", "Ticket",
-                     "Sous Remakes", "not a test kitchen"]:
+        for verb in ["Cook what your <em>friends cook.</em>", "Cook it.", "Rank it.", "Save it.", "Pass it.", "#stayGRUBBY", "Grub Rank", "Recipes",
+                     "The Pass", "Make My Version", "Which tastes better?", "Tag a Sous Chef", "get the credit",
+                     "Share the Recipe", "Whose is better?", "Post your score"]:
             self.assertIn(verb, html)
         # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
         self.assertNotIn("Food Bible", html)
@@ -185,13 +189,13 @@ class SiteTests(unittest.TestCase):
         examples = html.count('class="card example')
         slots = home.slots()
         hero_card = not slots["hero-screen"]["present"]
-        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "tag-screen", "pass-screen", "recipe-screen", "paste-screen"]))
+        self.assertEqual(examples, hero_card + sum(not slots[s]["present"] for s in ["rank-screen", "pass-screen", "recipe-screen"]))
         # The note names exactly the rows whose app screen is still drawn (December 30, 2026).
         if examples:
             note = html[html.index('class="illustration-note"'):]
             note = note[:note.index("</p>")]
             for shot, _, _, _, name, *_ in home.FEATURES:
-                self.assertEqual(name in note, not slots[shot]["present"], name)
+                self.assertEqual(name in note.split(". The other")[0], not slots[shot]["present"], name)
         # A few owner Dish photos, each used once as a small rounded snapshot.
         for spec in home.slots().values():
             if spec["kind"] == "photo":
@@ -213,14 +217,14 @@ class SiteTests(unittest.TestCase):
         css = (self.output / "assets/site.css").read_text()
         self.assertNotIn("stay-band", html + css)
         rendered = re.findall(r'<span class="stay">(.*?) <b class="brand-tag">#stayGRUBBY</b>(?: (.*?))?</span>', html)
-        self.assertGreaterEqual(len(rendered), 11)
+        self.assertGreaterEqual(len(rendered), 10)
         for lead, dish in rendered:
             if dish:
                 self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
             else:
                 self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
         # Feature lines over food suggestions (owner, December 29, 2026).
-        self.assertIn('<span class="stay">Cook what your friends cook. <b class="brand-tag">#stayGRUBBY</b></span>', html)
+        self.assertIn('<span class="stay">Cooked with a friend? Tag a Sous Chef. <b class="brand-tag">#stayGRUBBY</b></span>', html)
         self.assertIn('<span class="stay">Fridge empty? Time to <b class="brand-tag">#stayGRUBBY</b></span>', html)
         # The brand never changes: no #stay___ variant on any page.
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
@@ -228,14 +232,17 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(re.findall(r"#stay(?!GRUBBY)\w", page.replace("<b>", "").replace("</b>", "")), [], name)
         # The red Download box keeps its rotating lead-in; screen readers hear the first line only.
         for lead in home.STAY_ROTATION:
-            self.assertIn(lead, lines["short"] + lines["problem"])
+            self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
+            self.assertLessEqual(len(lead), 22)
         self.assertIn(f'<span class="visually-hidden">{home.STAY_ROTATION[0]} #stayGRUBBY</span>', html)
         # style-src 'self': no inline styles anywhere.
         self.assertNotIn('style="', html)
         # The rotation lives only inside the opt-in motion block.
         motion = css[css.index("@media (prefers-reduced-motion: no-preference)"):css.index("@media (prefers-reduced-motion: reduce)")]
-        self.assertIn("stay-word 12.5s", motion)
-        self.assertNotIn("stay-word 12.5s", css.replace(motion, ""))
+        duration = f"stay-word {len(home.STAY_ROTATION) * 2.5:g}s"
+        self.assertIn(duration, motion)
+        self.assertNotIn(duration, css.replace(motion, ""))
+        self.assertEqual(motion.count(".rotor span:nth-child"), len(home.STAY_ROTATION) - 1)
         self.assertIn("Lost? Still", (self.output / "404.html").read_text())
         self.assertIn("Wash up later.", html[html.index("<footer"):])
 

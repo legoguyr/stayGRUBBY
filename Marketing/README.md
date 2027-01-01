@@ -1,5 +1,7 @@
 # #stayGRUBBY marketing kit
 
+> **The app is on the App Store since January 1, 2027** (https://apps.apple.com/us/app/staygrubby/id6822883725). The November beta pieces below (`story-01-beta-open`, `flyer-beta-letter`, anything in `campaign.json` or `library.json` saying "Join the iPhone beta") are retired: don't post or print them. Use the [December campaign](stay-grubby/README.md).
+
 Status: **visual direction owner-approved (November 22, 2026)**. Nothing here has been posted or wired into the website; final assets swap in real screenshots and photos as the owner supplies them.
 
 ## #stayGRUBBY lines
@@ -25,7 +27,7 @@ Status: **visual direction owner-approved (November 22, 2026)**. Nothing here ha
   - When a screenshot or photo slot is supplied, the renderer swaps it in automatically. A screenshot appears inside a plain device outline; a photo fills its area.
 - **Copy** reuses approved website and tutorial wording and product vocabulary: Grub Rank, Signature Dishes, My Kitchen, Food Bible, The Pass, Sous Chefs, Give Hands 🙌.
 - **Links.**
-  - Printed links say `staygrubby.com`, which stays valid when TestFlight is replaced by the App Store. The homepage CTA already points at the TestFlight URL in `Website/distribution.json`.
+  - Printed links say `staygrubby.com`, which offers the App Store download.
   - The flyer QR code encodes `https://staygrubby.com`.
 
 ## Deliverables (`export/`)

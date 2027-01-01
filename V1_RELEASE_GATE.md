@@ -4,6 +4,15 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
+## App Store release — 1.0 (15) live January 1, 2027
+
+- [x] **Released:** the public listing is https://apps.apple.com/us/app/staygrubby/id6822883725 (free, 18+).
+- [x] **Website launch switch:** `Website/distribution.json` holds the listing; the homepage, `/beta` and shared-link pages offer the App Store download ([details](Website/README.md#app-store-launch-switch)).
+
+- [x] **Submitted for App Review** by Guy on December 30, 2026 (owner: "submit approved"). Release was set to **manual**.
+- App Store Connect state at submission: build 15; listing text, review notes (public demo post for Report/Block, no recording), review contact; sign-in not required; 18+ (questionnaire computes 13+); App Privacy published; Free in 174 regions (all except China mainland); China compliance answered No; EU DSA: non-trader; eight 1206×2622 screenshots in the medium Dynamic Island iPhone slot.
+- Next update: the under-18 Declared Age Range check (draft PR 78), see Roadmap A Post-launch Priority.
+
 ## TestFlight 1.0 (15) — prepared December 29–30, 2026 (replaces the unuploaded 1.0 (12), (13) and (14) archives)
 
 Owner order (December 29): finish "Rank dishes from tag notifications", quick owner test, then TestFlight. Later that day Guy changed the ranking question to **"Which tastes better?"** (wording only, no ranking change), so the 1.0 (12) archive was never uploaded and is superseded by 1.0 (13) from the updated `main`. TestFlight only; App Store review is separate and needs its own "submit approved".
@@ -16,8 +25,8 @@ Owner order (December 29): finish "Rank dishes from tag notifications", quick ow
 - [x] **1.0 (12) archived December 29, 2026 (superseded, not uploaded)** from `main` `47d3d49` (includes PR 54 What to Test and PR 55 rerank-after-delete), built from a clean `git archive` copy. `check_release_excludes_preview.sh` PASS on the source and on the archive. Archive: `CFBundleVersion` 12, `CFBundleShortVersionString` 1.0, `ITSAppUsesNonExemptEncryption` false, `com.guyrettig.StayGrubby`. Archive copied to `~/Library/Developer/Xcode/Archives/2026-12-29/StayGrubby 1.0 (12).xcarchive`.
 - [x] **1.0 (13) archived December 29, 2026** from `main` `73ac52d` (PR 58, "Which tastes better?"), built from a clean `git archive` copy. `check_release_excludes_preview.sh` PASS on the source and on the archive; `CFBundleVersion` 13, version 1.0, `ITSAppUsesNonExemptEncryption` false. 0 errors, the same 102 existing Swift concurrency warnings as 12. In Organizer as StayGrubby 1.0 (13). 1.0 (12) was confirmed never distributed.
 - [x] **1.0 (14) archived December 30, 2026 (superseded, not uploaded)** from `main` `383c023`: adds the December 30 bundled Privacy Policy (link previews). Same checks passed.
-- [ ] **1.0 (15) archive** from `main` after the Post to The Pass audience wording fix (December 30): the composer said "Only your Sous Chefs see posts" even for Public accounts, whose posts open for anyone with the link. The copy now follows the Public / Sous Chefs only setting. Wording only; visibility is unchanged and server-enforced.
-- [ ] **Upload 1.0 (15).** For 1.0 (12), `xcodebuild -exportArchive` (App Store Connect upload, automatic signing) failed with "Failed to Use Accounts": the Apple ID credentials need an interactive keychain unlock. Guy uploads from Xcode Organizer → StayGrubby 1.0 (15) → Distribute App → App Store Connect → Upload. Tick this when App Store Connect shows the build.
+- [x] **1.0 (15) archive** (December 30, from `main` `75811c0`) from `main` after the Post to The Pass audience wording fix (December 30): the composer said "Only your Sous Chefs see posts" even for Public accounts, whose posts open for anyone with the link. The copy now follows the Public / Sous Chefs only setting. Wording only; visibility is unchanged and server-enforced.
+- [x] **Upload 1.0 (15)** (December 30: Guy clicked Distribute in Xcode Organizer; processed the same evening, What to Test notes saved in TestFlight). For 1.0 (12), `xcodebuild -exportArchive` (App Store Connect upload, automatic signing) failed with "Failed to Use Accounts": the Apple ID credentials need an interactive keychain unlock. Guy uploads from Xcode Organizer → StayGrubby 1.0 (15) → Distribute App → App Store Connect → Upload. Tick this when App Store Connect shows the build.
 - Report/Block review recording exists: `Grub Ranked/AppStoreDrafts/report-block-demo.mp4` (November 23, 2026, 54 s, 1320×2868; git-ignored). It predates the December UI changes; re-record before App Store review if it no longer matches.
 
 **What to Test (paste into TestFlight):**

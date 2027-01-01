@@ -15,6 +15,10 @@ Owner (December 28): the changes being built now are the last before the App Sto
 | Screenshots | Capture **only after** the last UI work lands (new Pass post layout, Tickets page, bottom-bar +, large-text wrapping); frame designs in `Marketing/stay-grubby/` wait on them |
 | Build | **1.0 (15)** for TestFlight and then App Store review: "Which tastes better?" (December 29), the December 30 in-app Privacy Policy, and Post to The Pass audience copy that matches Public / Sous Chefs only. 1.0 (12)–(14) were archived but never uploaded ([steps and What to Test](V1_RELEASE_GATE.md#testflight-10-15--prepared-december-2930-2026-replaces-the-unuploaded-10-12-13-and-14-archives)); App Store submission still needs its own go |
 
+## Released — January 1, 2027 (submitted December 30, 2026)
+
+**Live:** https://apps.apple.com/us/app/staygrubby/id6822883725. Guy submitted 1.0 (15) for App Review on December 30, 2026, with manual release. Screenshots: eight 1206×2622 images (medium Dynamic Island iPhone), from real build-15 screens; iPad isn't needed (iPhone-only). EU DSA: non-trader. Release gate: [V1_RELEASE_GATE.md](V1_RELEASE_GATE.md).
+
 ## App Store Connect entries — December 30, 2026 (entered by Claude in Guy's signed-in browser; nothing submitted)
 
 | Area | Saved state |

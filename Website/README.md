@@ -8,7 +8,7 @@ The existing Cloudflare Worker `staygrubby` serves `staygrubby.com` in account `
 
 ## Single-page redesign direction
 
-Owner direction, November 22, 2026: one visual, mobile-first landing page — Hero, Cook/Rank/Remember/Share, a short feature showcase, Download CTA and minimal Privacy/Terms/Support footer. Claude owns the frontend after Build 7. Preserve the existing beta and private app-link utilities; no CMS, email signup or extra marketing pages. Use real approved screenshots/photography and the official wordmark. Codex's [technical preflight and handoff](REDESIGN_HANDOFF.md) records the infrastructure audit, download configuration and launch gaps it found before implementation. The implemented page is described in [Website V2](#website-v2-single-page-homepage).
+Owner direction, November 22, 2026: one visual, mobile-first landing page — Hero, Cook/Rank/Remember/Share, a short feature showcase, Download CTA and minimal Privacy/Terms/Support footer. Claude owns the frontend after Build 7. Preserve the existing `/beta` address and private app-link utilities; no CMS, email signup or extra marketing pages. Use real approved screenshots/photography and the official wordmark. Codex's [technical preflight and handoff](REDESIGN_HANDOFF.md) records the infrastructure audit, download configuration and launch gaps it found before implementation. The implemented page is described in [Website V2](#website-v2-single-page-homepage).
 
 ## Architecture
 
@@ -50,7 +50,7 @@ The old `/@* → /kitchen.html` rewrite interacted with default HTML canonicaliz
 
 The handler now returns direct 200 fallbacks retaining the validated destination, and direct JSON AASA at both `/.well-known/apple-app-site-association` and `/apple-app-site-association`. `html_handling=none`, empty `_redirects` and explicit Worker-first paths prevent the loop. The fallback offers a user-initiated `staygrubby://open/...` button, registered by the native Info.plist. There is no automatic app-open loop.
 
-Without the app, the website explains beta access and privacy, and keeps Support/Privacy available. `distribution.json` holds the verified Apple acquisition URL. iOS Universal Links depend on installation/provisioning, Apple association caching and the recipient's browser preference. Same-domain Safari navigation may stay in Safari; use the explicit Open button or long-press from Messages/Mail.
+Without the app, the website offers the App Store download, explains privacy, and keeps Support/Privacy available. `distribution.json` holds the verified Apple acquisition URL. iOS Universal Links depend on installation/provisioning, Apple association caching and the recipient's browser preference. Same-domain Safari navigation may stay in Safari; use the explicit Open button or long-press from Messages/Mail.
 
 ## Branded copy refresh (December 11, 2026)
 
@@ -62,7 +62,21 @@ Without the app, the website explains beta access and privacy, and keeps Support
 - The homepage header (with the Join/Download pill) is sticky, solid white. Footer links are unchanged: Privacy Policy, Community Guidelines, Support.
 - **Real media and layout (owner direction, December 11: base it on the live V2 page, normal-size photos side by side with the app, half the row visuals and half text, no callouts, one illustration note).** The story is: rank your food, find out what you cook best, share it with your Sous Chefs (never "palate" or "specialty"). Features: Grub Rank, Recipes, One Recipe box and The Pass since December 18 ([current copy](#current-feature-copy-december-18-2026); Food Bible and Paste Recipe before that); no My Kitchen section, owner decision. Each feature row is half text, half a cream panel holding an owner Dish photo beside the app, mirrored on alternate rows; phones keep the pair side by side. Pairs: lamb chops + This-or-that (hero, on red), duck + Grub Rank, pasta alla Norma + Recipes, French onion soup + the Recipe box, chimichurri ribeye sandwich + The Pass. App cards use his real Dish names but invent no scores or dates. There are no per-card captions: one note under the features says the app screens are illustrative previews and the photos are real cooks, and it disappears once every screenshot slot (`hero-screen`, `rank-screen`, `recipe-screen`, `paste-screen`, `pass-screen`) is supplied. Motion (supported browsers, off under Reduce Motion): photo rises, then the app lifts in. `prepare_media.py slot` applies camera rotation, centre-crops photos to 4:5 and drops all EXIF/GPS. The photos live in private app Storage, so the owner supplies them; never pull them with a privileged key.
 
-## Current homepage (December 30, 2026)
+## Current homepage (January 1, 2027, friends first)
+
+**Owner-approved and deployed January 1, 2027:** merge `753bc92` ([PR 83](https://github.com/legoguyr/stayGRUBBY/pull/83)); the Workers Build and the live gate passed.
+
+Owner request, January 1, 2027: **keep how the live site works** and update it with the social campaign's message. After trying stacking panels, photo steps and a fully static page, he chose the December layout: hero, four text steps, half-text half-picture rows, gentle rise-in, rotating line. Change the words, not the structure.
+
+- **Headline.** "Cook what your friends cook.", beside the lamb chops and a real screen of The Pass.
+- **Steps.** Cook it → Save it → Pass it → Rank it.
+- **Three features**, his three ideas: cook the same things as friends (The Pass) → share Recipes easily (Recipes) → compare rankings (Grub Rank). He found five too long; replace a row rather than adding one.
+- **Honest limit.** A friend's score shows only if they post it, so the page says "Post your score and compare".
+- **Side by side** from 480 px wide; only phones stack.
+- **Rotating line.** 12 lines. Changing the count means changing the delays and keyframes in `site.css`; a test checks it. Rolling ticker bands stay banned.
+- **Still drawn:** The Pass card in the first row (`pass-screen`).
+
+## Homepage of December 30, 2026 (superseded January 1, 2027)
 
 Owner request, December 30, 2026: bring the site up to the app as it is now, with feature showcases and pictures (no videos); modernize, not redesign. Same V2 layout (half text, half Dish photo + app, mirrored rows), launch switch, CSP and motion rules. Supersedes the December 18 feature list below.
 
@@ -87,22 +101,22 @@ Owner direction, December 18, 2026: use #stayGRUBBY all over, like the endless l
 
 - **One shared source.** Every line lives in [`Marketing/stay-grubby-lines.json`](../Marketing/stay-grubby-lines.json): `short` ("Lick the spoon.", "Garlic.", "Wash up later."), `problem` ("Fridge empty? Time to", "Long day? Cook it off.") `feature` (December 29: lines that show what the app does, such as "Made it twice? Rank both cooks." and "Cooked with a friend? Tag a Sous Chef."; `home.known()` accepts them) and `dish` (lead + Dish, the tag mid-sentence: "Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca."). Social posts and App Store captions reuse the same file. Mix about 40% short and 60% problem, feature or Dish; the owner prefers feature lines over food suggestions (December 29).
 - **Where they sit (static copy).** Under the hero CTA (fridge line), under How to stay grubby and under the features title (puttanesca), one per step and one per feature (the Recipes and Recipe box rows name the Dish in their photo: pasta alla Norma, French onion soup), the footer (Wash up later.), Support (Need a hand?) and the 404 (Lost? Still). `home.stay()` refuses any line that is not in the shared file.
-- **The one moving piece.** The red Download box keeps its rotating lead-in before a fixed #stayGRUBBY (Cook it. Rank it. → Takeout again? Nah. → Lick the spoon. → Hungry at midnight? → Garlic.). CSS only and opt-in; screen readers and Reduce Motion get the first line.
+- **The one moving piece.** The red Download box keeps its rotating lead-in before a fixed #stayGRUBBY ([current list](#current-homepage-january-1-2027-friends-first)). CSS only and opt-in; screen readers and Reduce Motion get the first line.
 - No JavaScript and no inline `style` attributes (CSP `style-src 'self'`). `test_stay_grubby_lines_never_alter_the_brand_tag` checks the tag on every page, that every rendered line comes from the shared file and that no ticker remains.
 
 ## App Store launch switch
 
-`Website/distribution.json` is the single launch switch. It holds the TestFlight invite until launch. On launch day replace it with the live App Store listing, for example `{"url": "https://apps.apple.com/us/app/staygrubby/id1234567890"}`, then merge to `main` (the Workers Build runs `deploy-production.sh` and its live gate). That one edit:
+**Flipped January 1, 2027:** the app is live at https://apps.apple.com/us/app/staygrubby/id6822883725 and `Website/distribution.json` holds that listing. The file stays the single switch for every download link; merging a change to `main` deploys it (the Workers Build runs `deploy-production.sh` and its live gate). An App Store URL there:
 
 - puts Apple's official **Download on the App Store** badge in the hero, changes the closing red button to "Download on the App Store" (note "Free for iPhone") and the sticky header pill to "Get the app";
 - changes `/beta` and every shared-link fallback to "Your cooking. Your taste." with the same badge;
 - adds Apple's trademark credit line to the footer of every page that shows the badge;
 - adds Safari's Smart App Banner (`<meta name="apple-itunes-app" content="app-id=…">`) to the homepage and the fallbacks;
-- removes every TestFlight and beta mention. `test_app_store_launch_flip_removes_every_beta_mention` and the matching Worker test build that state and prove it, and the live gate fails if beta wording survives the flip.
+- removes every TestFlight and beta mention. `test_app_store_launch_flip_removes_every_beta_mention` and the matching Worker test prove it, and the live gate fails if beta wording returns.
 
-`build.py` and `link-worker.mjs` accept the same URL patterns, so a URL the build accepts can never silently drop the Worker's button. Do not put the App Store URL in before the listing is live: the site would send people to a missing page. The static `kitchen.html` copy is store-neutral ("Get the app" links home) and needs no change.
+`build.py` and `link-worker.mjs` accept the same URL patterns, so a URL the build accepts can never silently drop the Worker's button. The static `kitchen.html` copy is store-neutral ("Get the app" links home) and needs no change.
 
-**Apple badge rules (owner request, December 11, 2026).** `Website/media/brand/app-store-badge.svg` is Apple's black US-UK badge, byte-for-byte as served from Apple's [marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/) (SHA-256 `a26fc5b3…fb99f`); the build copies it unchanged and a test compares the bytes. It is published before launch but linked only in store mode. Apple requires: never modify, angle or animate the badge; at least 40 px tall on screen (we use 48 px); clear space of a quarter of its height (the `.cta` gap); one badge per layout; and the Apple/App Store trademark credit. That is why only the hero (which never animates) carries it, and the closing section, which rises in on scroll, keeps a text button. The store-mode tests and the live gate check one badge per page plus the credit.
+**Apple badge rules (owner request, December 11, 2026).** `Website/media/brand/app-store-badge.svg` is Apple's black US-UK badge, byte-for-byte as served from Apple's [marketing guidelines](https://developer.apple.com/app-store/marketing/guidelines/) (SHA-256 `a26fc5b3…fb99f`); the build copies it unchanged and a test compares the bytes. It is linked only in store mode. Apple requires: never modify, angle or animate the badge; at least 40 px tall on screen (we use 48 px); clear space of a quarter of its height (the `.cta` gap); one badge per layout; and the Apple/App Store trademark credit. That is why only the hero (which never animates) carries it, and the closing section, which rises in on scroll, keeps a text button. The store-mode tests and the live gate check one badge per page plus the credit.
 
 ## Website V2 single-page homepage
 
@@ -115,11 +129,11 @@ Owner direction, December 18, 2026: use #stayGRUBBY all over, like the endless l
 - **Local preview.** Run `python3 Website/build.py && node Website/preview.mjs`, then open `http://127.0.0.1:8788/`. The preview runs the real Worker over `public/` with the production `/*` headers. It is never a deployment path.
 - **Open before launch.** The owner needs to supply current iPhone screenshots (hero, Grub Rank, My Kitchen/Food Bible, The Pass) from a safe demo account, four owned or licensed 4:5 food photos, a 1200×630 link-preview image and approved Terms of Use. The footer has no Terms link until a canonical Terms document exists; no Terms text was written. Also open: a sitemap and a deliberate decision on Cloudflare Web Analytics and the CSP (see the [handoff](REDESIGN_HANDOFF.md)).
 
-## Beta acquisition and referral metadata
+## App acquisition and referral metadata
 
-See the [App Store launch switch](#app-store-launch-switch) for launch day. The homepage's Join the Beta buttons link directly to the Apple destination in `distribution.json` (Website V2). The Worker still serves the branded beta page and uses the same acquisition action on generic profile, post and Recipe fallbacks. `distribution.json` controls the Apple destination. At App Store release, switch the destination to the verified listing; the homepage changes its wording to Download on the App Store automatically. AASA and canonical paths stay unchanged. No public content is fetched.
+Since January 1, 2027 every download link goes to the App Store listing in `distribution.json` ([switch](#app-store-launch-switch)). `/beta` stays up for old links and shows the same App Store download page, as do the generic profile, post and Recipe fallbacks. AASA and canonical paths stay unchanged. No public content is fetched.
 
-The optional `?ref=<opaque token>` is 16–64 ASCII letters, digits, underscores or hyphens. A single valid value travels in the explicit Open StayGrubby URL; invalid or duplicate values are ignored. Every other query parameter, such as the `fbclid`, `utm_*` or `igshid` that Facebook, Instagram and other apps append, is ignored and never forwarded, so a shared link keeps working (December 13, 2026; before this, any extra parameter turned the page into "Link unavailable"). The app parser (`AppRoute`) follows the same rule. TestFlight receives the verified invitation URL alone. After installation, reopen the original shared link to recover the intended destination and any referral metadata. Attribution at signup requires future work.
+The optional `?ref=<opaque token>` is 16–64 ASCII letters, digits, underscores or hyphens. A single valid value travels in the explicit Open StayGrubby URL; invalid or duplicate values are ignored. Every other query parameter, such as the `fbclid`, `utm_*` or `igshid` that Facebook, Instagram and other apps append, is ignored and never forwarded, so a shared link keeps working (December 13, 2026; before this, any extra parameter turned the page into "Link unavailable"). The app parser (`AppRoute`) follows the same rule. Apple receives the listing URL alone. After installation, reopen the original shared link to recover the intended destination and any referral metadata. Attribution at signup requires future work.
 
 Worker version `f5164ec8-90ca-44b9-b567-697963dc1f09` shipped beta acquisition with the ASSETS binding and the existing static bytes, including the current Privacy page.
 
@@ -141,7 +155,7 @@ The script builds the public asset allowlist, runs the local tests and Wrangler 
 
 Use existing authentication. If Wrangler is unavailable during an incident, the authenticated Cloudflare connector can restore a previously verified full version after confirming the active deployment and the target's `fetch` handler and `ASSETS` binding. Run the same live gate immediately and verify the active version afterward. Keep the existing domain, disabled workers.dev/previews and public asset allowlist.
 
-The live gate requires direct, browser-renderable HTML for the beta and shared-link fallbacks, with one `text/html; charset=utf-8` type, `no-store, no-transform`, and no `Content-Disposition` header. It verifies the beta heading, the actual TestFlight anchor and the homepage CTA to that same Apple destination, along with Privacy, Support, branded 404s and both AASA endpoints. Its 30 GET/HEAD checks validate a deployed version at a point in time. Physical iPhone Safari remains a separate check.
+The live gate requires direct, browser-renderable HTML for the beta and shared-link fallbacks, with one `text/html; charset=utf-8` type, `no-store, no-transform`, and no `Content-Disposition` header. It verifies the App Store link on the homepage, `/beta` and the shared-link fallbacks, and that no beta wording remains, along with Privacy, Support, branded 404s and both AASA endpoints. Its 30 GET/HEAD checks validate a deployed version at a point in time. Physical iPhone Safari remains a separate check.
 
 ## Deployment incident history
 

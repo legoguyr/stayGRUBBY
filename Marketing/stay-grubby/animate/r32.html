@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R32 Share a Recipe link (friends series, January 1, 2027). As the app has it: a Recipe's toolbar share icon is
+   "Share Recipe Link" (RecipeToolbarActions, AppRoute.recipeURL = staygrubby.com/r/<id>) and opens the system share sheet;
+   the link opens the Recipe, where another creator's Recipe offers Rank My Version and Save Recipe → Saved
+   (RecipeReaderContent). Generic message bubbles, no other brands drawn. The owner's real Beef Bolognese. */
+.rp { overflow: hidden; } .rp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; }
+.rp .tb { position: absolute; right: 26px; top: 26px; display: flex; gap: 16px; } .rp .tb i { width: 74px; height: 74px; border-radius: 50%; background: rgb(0 0 0 / .6); display: grid; place-items: center; font-style: normal; font-size: 34px; color: #fff; }
+.rp h3 { position: absolute; left: 40px; top: 360px; margin: 0; font-size: 54px; font-weight: 850; }
+.rp .meta2 { position: absolute; left: 40px; top: 436px; color: var(--muted); font-size: 28px; }
+.rp .two { position: absolute; left: 40px; right: 40px; display: flex; gap: 16px; } .rp .two .btn { flex: 1; height: 84px; font-size: 30px; }
+.rp .sec2 { position: absolute; left: 40px; color: var(--muted); font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+.rp ul { position: absolute; left: 40px; right: 40px; margin: 0; padding: 0; list-style: none; } .rp li { padding: 14px 0; border-bottom: 2px solid var(--line); font-size: 30px; }
+.shsheet { position: absolute; left: 0; right: 0; bottom: 0; height: 560px; background: #1e1e1e; border-radius: 40px 40px 0 0; z-index: 8; opacity: 0; }
+.shsheet .lk { margin: 30px 40px 0; height: 100px; border-radius: 22px; background: #2b2b2b; display: flex; align-items: center; gap: 20px; padding: 0 24px; font-size: 28px; } .shsheet .lk .ph { width: 70px; height: 70px; border-radius: 14px; } .shsheet .lk small { display: block; color: var(--muted); font-size: 22px; }
+.shsheet .apps { display: flex; gap: 30px; padding: 34px 40px 0; } .shsheet .apps div { width: 140px; text-align: center; font-size: 24px; color: #ddd; } .shsheet .apps i { display: grid; place-items: center; width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 28px; background: #333; font-style: normal; font-size: 52px; }
+.shsheet .act { margin: 34px 40px; height: 90px; border-radius: 24px; background: #2b2b2b; display: flex; align-items: center; padding: 0 30px; font-size: 30px; }
+.chat .top2 { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-size: 30px; font-weight: 700; color: var(--muted); }
+.bub { position: absolute; right: 40px; max-width: 640px; border-radius: 36px; background: var(--red); color: #fff; padding: 22px 30px; font-size: 32px; opacity: 0; }
+.bub.in { right: auto; left: 40px; background: #2c2c2e; }
+.who2 { position: absolute; left: 0; right: 0; top: 0; height: 90px; display: grid; place-items: center; background: #2f5d7c; font-size: 28px; font-weight: 800; letter-spacing: .08em; z-index: 7; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Friends want the Recipe?</div>
+<div class="label" id="L1">Share the Recipe link.</div>
+<div class="label" id="L2">Send it anywhere.</div>
+<div class="label" id="L3">One tap opens it.</div>
+<div class="label" id="L4">Save it. Cook it. Rank it.</div>
+<div class="screen safe" id="screen">
+ <div class="pane rp" id="pRec" style="opacity:1">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div>
+  <div class="tb"><i id="shb">⇪</i><i>⋯</i></div>
+  <h3>Beef Bolognese</h3><div class="meta2">Italian · 6 servings · 75 min</div>
+  <div class="sec2" style="top:520px">INGREDIENTS</div>
+  <ul style="top:560px"><li>1½ lb ground beef</li><li>4 onions, diced</li><li>1 cup red wine</li><li>28 oz tomato purée</li><li>Fresh basil, thyme, rosemary</li></ul>
+  <div class="shsheet" id="sheet"><div class="lk"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><span>Beef Bolognese<small>staygrubby.com/r/…</small></span></div>
+   <div class="apps"><div id="msg"><i>💬</i>Messages</div><div><i>✉️</i>Mail</div><div><i>📋</i>Notes</div><div><i>⋯</i>More</div></div><div class="act">Copy Link</div></div>
+ </div>
+ <div class="pane chat" id="pChat">
+  <div class="top2">Group chat</div>
+  <div class="bub in" id="b0" style="top:130px">ok what was in that bolognese 😮</div>
+  <div class="bub" id="b1" style="top:270px">Here you go 👇</div>
+  <div class="bub" id="lc" style="top:390px;text-decoration:underline">staygrubby.com/r/7f3c9a…</div>
+ </div>
+ <div class="pane rp" id="pOpen">
+  <div class="who2">ON YOUR FRIEND’S PHONE</div>
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg);top:90px"></div>
+  <h3 style="top:450px">Beef Bolognese</h3><div class="meta2" style="top:526px">Italian · 6 servings · 75 min · by @grubwithguy</div>
+  <div class="two" style="top:590px"><span class="btn red">Rank My Version</span><span class="btn" id="save">Save Recipe</span></div>
+  <div class="sec2" style="top:710px">INGREDIENTS</div>
+  <ul style="top:750px"><li>1½ lb ground beef</li><li>4 onions, diced</li></ul>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Friends want the Recipe? Pass it. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on the App Store · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 18.8;
+const PANES = [['#pRec', 0, 6.4], ['#pChat', 6.4, 10.4], ['#pOpen', 10.4, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.6);
+  labels(t, [['#L1', 2.3, 4.2], ['#L2', 4.3, 7.4], ['#L3', 7.5, 10.4], ['#L4', 10.5, 14.6]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  press($('#shb'), t, 3.4);
+  const sh = prog(t, 3.6, 4.0); css('#sheet', { opacity: sh, transform: `translateY(${(1 - eo(sh)) * 560}px)` });
+  press($('#msg'), t, 5.8); css('#msg i', { background: t > 5.8 && t < 6.2 ? '#555' : '' });
+  rise($('#b0'), t, 6.8, .35, 30); rise($('#b1'), t, 7.8, .35, 30); rise($('#lc'), t, 8.3, .4, 30);
+  press($('#lc'), t, 9.8);
+  press($('#save'), t, 12.6); const sv = t > 12.6; $('#save').textContent = sv ? 'Saved' : 'Save Recipe';
+  finger(t, [[2.5, 800, 1400], [3.35, 857, 443], [4.4, 700, 1300], [5.75, 180, 1084], [6.8, 700, 1300], [9.75, 735, 812], [11.0, 700, 1300], [12.55, 759, 1012], [13.6, 700, 1350]], [3.4, 5.8, 9.8, 12.6]);
+  endCard(t, 14.8);
+};
+adWrap();
+render(0);
+</script></body></html>

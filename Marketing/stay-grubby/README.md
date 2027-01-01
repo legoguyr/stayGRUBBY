@@ -74,7 +74,7 @@ Still drawn, waiting on a screenshot (same file names):
 1. **Week 1:** post feed 01–07 daily around 6 pm local (dinner decision time) and one Story a day.
 2. **Weeks 2–5:** keep one feed post a day in order through 30, and Stories 3–4 times a week. Reuse Dish lines as Stories with a Poll sticker ("Making it tonight?").
 3. **Everywhere else:** the same PNGs work on TikTok photo mode, Threads, Facebook and Pinterest (4:5 is fine on all). Keep the caption's first line identical to the card so the tag repeats in text and search.
-4. **Every post:** first hashtag is #stayGRUBBY, then 4–5 food tags. Link in bio → staygrubby.com (switch to the App Store link at launch).
+4. **Every post:** first hashtag is #stayGRUBBY, then 4–5 food tags. Link in bio → the App Store listing (https://apps.apple.com/us/app/staygrubby/id6822883725).
 
 ## Automating Instagram posting
 
