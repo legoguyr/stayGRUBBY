@@ -54,23 +54,28 @@ struct SGFilterChip: View {
     let count: Int
     var summary: String? = nil
     var identifier: String
+    /// Off for a one-tap choice that opens nothing (Discover's cuisine and course chips).
+    var showsChevron = true
+    /// Off in a scrolling row, where each chip keeps its natural width.
+    var fillsWidth = true
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             HStack(spacing: SGTheme.Space.hairline) {
                 Text(title).lineLimit(1).fixedSize()
-                Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                if showsChevron { Image(systemName: "chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true) }
             }
             .font(SGTheme.TypeRole.secondary.weight(.medium))
             .foregroundStyle(count > 0 ? SGTheme.ColorToken.accent : SGTheme.ColorToken.primaryText)
-            .padding(.horizontal, SGTheme.Space.small)
-            .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap)
+            .padding(.horizontal, fillsWidth ? SGTheme.Space.small : SGTheme.Space.medium)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: SGTheme.Size.minimumTap)
             .background(count > 0 ? SGTheme.ColorToken.selected : SGTheme.ColorToken.surface, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain).accessibilityIdentifier(identifier)
-        .accessibilityLabel(count > 0 ? "\(title), \(count) active" : title)
-        .accessibilityValue(summary ?? (count > 0 ? "\(count) selected" : "Any"))
+        .accessibilityLabel(count > 0 && showsChevron ? "\(title), \(count) active" : title)
+        .accessibilityValue(showsChevron ? (summary ?? (count > 0 ? "\(count) selected" : "Any")) : "")
+        .accessibilityAddTraits(!showsChevron && count > 0 ? .isSelected : [])
     }
 }
 

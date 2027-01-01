@@ -28,6 +28,10 @@ nonisolated enum FeatureFlag: String, CaseIterable, Sendable {
     /// and `api.staff_status` on the hosted project. The flag only allows the one staff-status read; the row
     /// appears only for a current admin or moderator, and the server checks every moderation action.
     case staffModeration = "staff_moderation"
+    /// Discover, the second side of The Pass (Following | Discover; POST_LAUNCH_MAJOR_UPDATE_PLAN.md §3.2). Needs
+    /// `20270101230000_discover_feed` (renamed to its hosted version once deployed) for the `social_feed`
+    /// discover actions. Off until the owner enables it; with it off The Pass is exactly Following.
+    case discover = "discover"
 
     /// Built and server-enabled features the owner has hidden in the app for now. The server flag and every
     /// stored value stay untouched; the app simply treats the flag as off, so every entry point disappears.
