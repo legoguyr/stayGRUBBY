@@ -4,9 +4,12 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Cook / Pass description integrity:** backend chain deployed November 21, client correction integrated into the accepted baseline. Owner approves Build 7 and existing-data checks. Blank new Cooks use nil; intentional unsupported descriptions preserve the causal queue without retry storms. [Contract](COOK_DESCRIPTION_INTEGRITY.md).
 
-## App Store submission — 1.0 (15) submitted December 30, 2026
+## App Store release — 1.0 (15) live January 1, 2027
 
-- [x] **Submitted for App Review** by Guy on December 30, 2026 (owner: "submit approved"). App Store Connect shows **Waiting for Review**. Release is **manual**: after approval, Guy releases it himself.
+- [x] **Released:** the public listing is https://apps.apple.com/us/app/staygrubby/id6822883725 (free, 18+).
+- [x] **Website launch switch:** `Website/distribution.json` holds the listing; the homepage, `/beta` and shared-link pages offer the App Store download ([details](Website/README.md#app-store-launch-switch)).
+
+- [x] **Submitted for App Review** by Guy on December 30, 2026 (owner: "submit approved"). Release was set to **manual**.
 - App Store Connect state at submission: build 15; listing text, review notes (public demo post for Report/Block, no recording), review contact; sign-in not required; 18+ (questionnaire computes 13+); App Privacy published; Free in 174 regions (all except China mainland); China compliance answered No; EU DSA: non-trader; eight 1206×2622 screenshots in the medium Dynamic Island iPhone slot.
 - Next update: the under-18 Declared Age Range check (draft PR 78), see Roadmap A Post-launch Priority.
 

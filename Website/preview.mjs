@@ -8,7 +8,7 @@ import worker from './link-worker.mjs';
 
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 const port = Number(process.argv[2] ?? 8788);
-const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json'};
+const types = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json'};
 const global = {};
 for (const line of (await readFile(join(root, '_headers'), 'utf8')).split('\n').slice(1)) {
   if (!line.startsWith('  ')) break;

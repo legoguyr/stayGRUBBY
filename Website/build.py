@@ -91,7 +91,7 @@ STORE_PATH = r'/[A-Za-z]{2}/app/[A-Za-z0-9-]+/id([0-9]+)'
 
 
 def configured_distribution():
-    """The single launch switch: Website/distribution.json (TestFlight invite now, App Store listing at launch)."""
+    """The single launch switch: Website/distribution.json (the live App Store listing since January 1, 2027)."""
     return json.loads((ROOT / "Website/distribution.json").read_text()).get("url")
 
 

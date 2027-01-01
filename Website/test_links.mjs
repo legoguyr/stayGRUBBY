@@ -33,15 +33,15 @@ test('root explicitly serves index without HTML canonicalization',async()=>{
  assert.equal(r.status,200);assert.equal(seen,'/index.html');assert.equal(await r.text(),'home');
 });
 
-test('beta and private pointers offer the verified Apple invitation without a redirect', async () => {
+test('the /beta address and private pointers offer the live App Store listing without a redirect', async () => {
  for (const path of ['/beta','/@friendly_cook','/p/'+id,'/p/'+id+'/recipe','/r/'+id]) {
   const response = await worker.fetch(new Request('https://staygrubby.com'+path),{});
   assert.equal(response.status,200);
   assert.equal(response.headers.get('location'),null);
   const html=await response.text();
-  if (path === '/beta') assert.match(html,/<h1>We’re in beta\.<\/h1>/);
-  assert.match(html,/Join StayGrubby Beta/);
-  assert.match(html,/<a class="button" href="https:\/\/testflight\.apple\.com\/join\/JWckxC4r">Join StayGrubby Beta<\/a>/);
+  assert.match(html,/<h1>Your cooking\. Your taste\.<\/h1>/);
+  assert.match(html,/<a class="store-badge" href="https:\/\/apps\.apple\.com\/us\/app\/staygrubby\/id6822883725">/);
+  assert.doesNotMatch(html,/testflight|in beta|join[^<]*beta/i);
   assert.doesNotMatch(html,/<script|supabase|private-notes/i);
  }
 });

@@ -12,7 +12,11 @@ StayGrubby (`#stayGRUBBY`) is a personal cooking journal built around comparison
 
 Cooking, saving a Recipe and publishing a post are separate actions. Saving or discovering never means something was cooked or ranked. Popularity, engagement and social activity never change personal ranking. StayGrubby is not a generic social network, a short-video food feed, a generic Recipe manager, an AI chatbot around Recipes, or gamification disconnected from cooking. Long-term it grows into a private, personalized cooking intelligence built from normal use ([PERSONAL_COOKING_INTELLIGENCE.md](PERSONAL_COOKING_INTELLIGENCE.md); approved future, not implemented).
 
-## Current state — owner-accepted Build 7 and public-launch gates
+## Current state
+
+**January 1, 2027: StayGrubby 1.0 (15) is live on the App Store** (https://apps.apple.com/us/app/staygrubby/id6822883725; free, 18+). The website and every shared-link page offer that download. The paragraphs below record earlier checkpoints.
+
+### Earlier checkpoint — owner-accepted Build 7 and public-launch gates
 
 Build **1.0 (7)** has owner physical acceptance for onboarding, Recipe recovery, launch experience and existing data. Website V2 is live. The migrated target has all **65** accepted-baseline migrations, including moderation, sharing, text screening and canonical Cook descriptions. This follow-up prepares two local security corrections—staff-photo operation normalization and admin/moderator roles—neither deployed. Read-only November 22 verification matched critical function/grant definitions and Storage policies to current source. Public launch still requires approval/deployment of the locally verified staff-photo operation correction, sole-owner admin enrollment/role controls, approved legal/safety coverage and App Review preparation. Local signed HTTP/Storage/erasure acceptance now passes 34 checks; the hosted project remains on 65 migrations with both security corrections pending. See the [release gate](V1_RELEASE_GATE.md) and [focused security evidence](PUBLIC_LAUNCH_SECURITY_REVIEW.md). The production queue has no enrolled reviewers yet. Sole-owner staffing is approved; admin/moderator role management is locally implemented and tested, not deployed or enrolled. No production behavior changed during this audit.
 
@@ -33,7 +37,7 @@ iPhone app (SwiftUI + SwiftData, iOS 17+, portrait)
  ├─ Edge Functions: recipe-import (Gemini), delete-account (Apple revocation + staged erasure)
  │
  └─ Universal Links ◄── staygrubby.com (Cloudflare Worker `staygrubby` + static assets)
-                         └─ AASA, browser fallbacks, /beta → TestFlight invitation
+                         └─ AASA, browser fallbacks, /beta → App Store listing
 ```
 
 The website never reads Supabase. Links are pointers; the app authenticates and authorizes every destination.
@@ -241,7 +245,7 @@ Recipes are private by default and optional for cooking or posting. AI creation 
 
 **Links are authenticated pointers, not public content:** `/@username`, `/p/<post UUID>`, `/r/<Recipe UUID>` (living Recipe), `/p/<post UUID>/recipe` (pinned revision). Optional single `?ref=<16–64 char opaque token>` is carried to the app-open URL and never affects access; every other query item (for example Facebook `fbclid`, `utm_*`, `igshid`) and any fragment is ignored, never forwarded and never makes a link invalid (Worker and app, December 13, 2026); no referral counting exists. UUID links survive edits. Own-profile links select My Kitchen. Public authors' posts and shared Recipes open for any signed-in account (December 13, 2026); someone who still can't open a link sees **Request as Sous Chef** (`profile_link author`, discoverable authors only). A link never bypasses RLS, the author's Public setting, friendship, block or visibility checks.
 
-**Universal Link ownership.** App ID `5DSB36G7LZ.com.guyrettig.StayGrubby`; AASA (`Website/association.json`) covers `/@*`, `/p/*`, `/r/*` and is served at `/.well-known/apple-app-site-association` and `/apple-app-site-association`; the app registers `applinks:staygrubby.com` and the `staygrubby://open/...` scheme for the explicit fallback button. Installed app → native destination after authentication/authorization. Not installed → generic, `noindex`, no-store fallback HTML with the configured TestFlight invitation (`Website/distribution.json`; switch to the App Store URL at V1) and Support/Privacy links. Apple caching and the recipient's browser can keep same-domain navigation in Safari.
+**Universal Link ownership.** App ID `5DSB36G7LZ.com.guyrettig.StayGrubby`; AASA (`Website/association.json`) covers `/@*`, `/p/*`, `/r/*` and is served at `/.well-known/apple-app-site-association` and `/apple-app-site-association`; the app registers `applinks:staygrubby.com` and the `staygrubby://open/...` scheme for the explicit fallback button. Installed app → native destination after authentication/authorization. Not installed → generic, `noindex`, no-store fallback HTML with the App Store download (`Website/distribution.json`) and Support/Privacy links. Apple caching and the recipient's browser can keep same-domain navigation in Safari.
 
 **Website** (Cloudflare Worker `staygrubby`, account `a53a5efe…`, `staygrubby.com`): `link-worker.mjs` is a stateless GET/HEAD handler in front of static assets (`ASSETS` binding, `run_worker_first` for `/`, `/@*`, `/%40*`, `/p/*`, `/r/*`, `/preview/*`, `/kitchen`, `/beta`, `/privacy`, `/support`, both AASA paths). Its only application data is the public [link preview](#sharing-links-and-the-website); it holds no key and sets no cookies. workers.dev and preview URLs are disabled.
 

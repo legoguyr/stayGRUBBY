@@ -124,19 +124,21 @@ class SiteTests(unittest.TestCase):
 
     def test_homepage_download_ctas_come_from_distribution_config(self):
         html = (self.output / "index.html").read_text()
-        self.assertTrue(DISTRIBUTION.startswith("https://testflight.apple.com/join/"))
-        self.assertEqual(html.count(f'<a class="button" href="{DISTRIBUTION}">Join the Beta</a>'), 2)
-        self.assertIn(f'<a class="pill-button" href="{DISTRIBUTION}">Join the Beta</a>', html)
-        self.assertIn("iPhone beta · via Apple TestFlight", html)
-        store = "https://apps.apple.com/us/app/staygrubby/id1234567890"
-        self.assertEqual(home.cta(distribution_url(store)), (store, "Download on the App Store", "Free for iPhone"))
+        self.assertEqual(DISTRIBUTION, "https://apps.apple.com/us/app/staygrubby/id6822883725")  # live since January 1, 2027
+        self.assertEqual(html.count(f'<a class="store-badge" href="{DISTRIBUTION}">'), 1)
+        self.assertEqual(html.count(f'<a class="button" href="{DISTRIBUTION}">Download on the App Store</a>'), 1)
+        self.assertIn(f'<a class="pill-button" href="{DISTRIBUTION}">Get the app</a>', html)
+        self.assertEqual(home.cta(distribution_url(DISTRIBUTION)), (DISTRIBUTION, "Download on the App Store", "Free for iPhone"))
+        invite = "https://testflight.apple.com/join/EXAMPLE1"
+        self.assertEqual(home.cta(distribution_url(invite)), (invite, "Join the Beta", "iPhone beta · via Apple TestFlight"))
         self.assertEqual(home.cta(None), ("/beta", "Join the Beta", "iPhone beta"))
 
     def test_app_store_launch_flip_removes_every_beta_mention(self):
-        """Launch day: the only change is the App Store URL in distribution.json. Build that state and prove it."""
+        """An App Store URL in distribution.json is the whole launch switch; a TestFlight invite shows no Apple badge."""
         store = "https://apps.apple.com/us/app/staygrubby/id1234567890"
         self.assertEqual(app_store_id(store), "1234567890")
-        self.assertIsNone(app_store_id(DISTRIBUTION))
+        invite = "https://testflight.apple.com/join/EXAMPLE1"
+        self.assertIsNone(app_store_id(invite))
         with self.assertRaises(ValueError):
             distribution_url("https://apps.apple.com/us/app/stay_grubby!/id1")  # the Worker would reject this slug
         with tempfile.TemporaryDirectory() as out:
@@ -159,10 +161,12 @@ class SiteTests(unittest.TestCase):
                 self.assertNotIn("testflight", text, page_file.name)
                 self.assertNotIn("join the beta", text, page_file.name)
                 self.assertNotIn("iphone beta", text, page_file.name)
-        current = (self.output / "index.html").read_text()
-        self.assertNotIn("apple-itunes-app", current)
-        self.assertNotIn("app-store-badge", current)
-        self.assertNotIn("Apple Inc.", current)
+        with tempfile.TemporaryDirectory() as out:
+            build(Path(out), invite)
+            beta = (Path(out) / "index.html").read_text()
+            self.assertNotIn("apple-itunes-app", beta)
+            self.assertNotIn("app-store-badge", beta)
+            self.assertNotIn("Apple Inc.", beta)
 
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()
