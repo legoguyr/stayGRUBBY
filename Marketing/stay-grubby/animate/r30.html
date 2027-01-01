@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R30 Send a Recipe (friends series, January 1, 2027). As the app has it: a Recipe's ⋯ menu has "Send to Sous Chefs"
+   (RecipeActions / SendToSousChefsButton) → the Sous Chef picker "Send to Sous Chefs" with Send → "Sent" / "Your Sous Chefs
+   can open it from their New Ticket." (SocialSendView). The Sous Chef's Ticket reads "sent you the Recipe X"
+   (SocialNotifications) and opens the Recipe, where another creator's Recipe offers Rank My Version and Save Recipe
+   (RecipeReaderContent). The cook form shows "Made from X’s Recipe". The owner's real Beef Bolognese; "@yoursouschef" and
+   "@yoursister" stand in for friends. */
+.rp { overflow: hidden; } .rp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; }
+.rp .tb { position: absolute; right: 26px; top: 26px; display: flex; gap: 16px; } .rp .tb i { width: 74px; height: 74px; border-radius: 50%; background: rgb(0 0 0 / .6); display: grid; place-items: center; font-style: normal; font-size: 34px; color: #fff; }
+.rp h3 { position: absolute; left: 40px; top: 360px; margin: 0; font-size: 54px; font-weight: 850; }
+.rp .meta2 { position: absolute; left: 40px; top: 436px; color: var(--muted); font-size: 28px; }
+.rp .two { position: absolute; left: 40px; right: 40px; top: 500px; display: flex; gap: 16px; } .rp .two .btn { flex: 1; height: 84px; font-size: 30px; }
+.rp .sec2 { position: absolute; left: 40px; color: var(--muted); font-size: 26px; font-weight: 700; letter-spacing: .08em; }
+.rp ul { position: absolute; left: 40px; right: 40px; margin: 0; padding: 0; list-style: none; } .rp li { padding: 14px 0; border-bottom: 2px solid var(--line); font-size: 30px; }
+.dots { position: absolute; right: 26px; top: 110px; width: 560px; border-radius: 30px; background: #2a2a2a; overflow: hidden; opacity: 0; transform-origin: top right; z-index: 6; box-shadow: 0 30px 60px rgb(0 0 0 / .6); }
+.dots div { padding: 24px 30px; border-bottom: 2px solid #383838; font-size: 32px; font-weight: 650; } .dots div:last-child { border: 0; color: #ff6b5e; }
+.snd .top3 { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 36px; font-weight: 800; }
+.snd .srch { position: absolute; left: 40px; right: 40px; top: 120px; height: 80px; border-radius: 22px; background: #232323; color: #6d6d72; font-size: 30px; display: flex; align-items: center; padding: 0 26px; }
+.prow { position: absolute; left: 40px; right: 40px; height: 120px; display: flex; align-items: center; gap: 22px; border-bottom: 2px solid var(--line); font-size: 32px; }
+.prow .avatar { width: 80px; height: 80px; font-size: 36px; } .prow .ck { margin-left: auto; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #555; display: grid; place-items: center; font-size: 30px; color: #fff; }
+.prow .ck.on { background: var(--red); border-color: var(--red); }
+.snd .foot3 { position: absolute; left: 40px; right: 40px; top: 640px; text-align: center; } .snd .foot3 small { display: block; font-size: 26px; color: var(--muted); margin-bottom: 16px; } .snd .foot3 .btn { height: 88px; }
+.sent { position: absolute; left: 40px; right: 40px; top: 540px; text-align: center; opacity: 0; } .sent b { display: block; font-size: 44px; color: #fff; } .sent b i { font-style: normal; color: var(--red); } .sent span { display: block; margin-top: 12px; color: var(--muted); font-size: 28px; }
+.who2 { position: absolute; left: 0; right: 0; top: 0; height: 90px; display: grid; place-items: center; background: #2f5d7c; font-size: 28px; font-weight: 800; letter-spacing: .08em; z-index: 7; }
+.tix .hd { top: 116px; } .tix .sh { position: absolute; left: 44px; top: 206px; color: var(--muted); font-size: 24px; font-weight: 800; letter-spacing: .06em; }
+.form .ey { position: absolute; left: 40px; top: 135px; color: #ff6b5e; font-size: 26px; font-weight: 800; letter-spacing: .12em; }
+.form .dn { position: absolute; left: 40px; top: 170px; font-size: 54px; font-weight: 850; }
+.form .slot { top: 260px; height: 260px; }
+.form .rec { position: absolute; left: 40px; right: 40px; top: 560px; border-radius: 26px; background: #1d1d1d; padding: 26px; font-size: 32px; font-weight: 800; }
+.form .rec small { display: block; margin-top: 8px; font-size: 28px; font-weight: 600; color: #ff8a80; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Made something worth sharing?</div>
+<div class="label" id="L1">Send the Recipe.</div>
+<div class="label" id="L2">Pick your Sous Chefs.</div>
+<div class="label" id="L3">They get a Ticket 🎟️</div>
+<div class="label" id="L4">They cook it. They rank it.</div>
+<div class="screen safe" id="screen">
+ <div class="pane rp" id="pRec" style="opacity:1">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div>
+  <div class="tb"><i>⇪</i><i id="dotsb">⋯</i></div>
+  <h3>Beef Bolognese</h3><div class="meta2">Italian · 6 servings · 75 min</div>
+  <div class="sec2" style="top:520px">INGREDIENTS</div>
+  <ul style="top:560px"><li>1½ lb ground beef</li><li>4 onions, diced</li><li>1 cup red wine</li><li>28 oz tomato purée</li><li>Fresh basil, thyme, rosemary</li></ul>
+  <div class="dots" id="dots"><div>Edit Recipe</div><div id="mSend">Send to Sous Chefs</div><div>Recipe History</div><div>Delete Recipe</div></div>
+ </div>
+ <div class="pane snd" id="pSend">
+  <div class="top3">Send to Sous Chefs</div>
+  <div class="srch">Search Sous Chefs</div>
+  <div class="prow" id="r1" style="top:230px"><span class="avatar" style="background:#4a6b2f">S</span><b>@yoursouschef</b><span class="ck" id="k1"></span></div>
+  <div class="prow" id="r2" style="top:350px"><span class="avatar" style="background:#7a4a8c">S</span><b>@yoursister</b><span class="ck"></span></div>
+  <div class="foot3" id="f3"><small id="nsel">1 selected</small><div class="btn red" id="sendb">Send</div></div>
+  <div class="sent" id="sent"><b><i>✓</i> Sent</b><span>Your Sous Chefs can open it from their New Ticket.</span></div>
+ </div>
+ <div class="pane tix" id="pTix">
+  <div class="who2">ON YOUR SOUS CHEF’S PHONE</div>
+  <div class="hd">Tickets 🎟️</div>
+  <div class="sh">1 NEW TICKET</div>
+  <div class="tick" id="t1" style="top:250px"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><div><b>@grubwithguy</b> sent you the Recipe Beef Bolognese<small>now</small></div></div>
+  <div class="tick" style="top:440px;opacity:.55"><div><b>@grubwithguy</b> accepted your Sous Chef request<small>2d</small></div></div>
+ </div>
+ <div class="pane rp" id="pOpen">
+  <div class="who2">ON YOUR SOUS CHEF’S PHONE</div>
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg);top:90px"></div>
+  <h3 style="top:450px">Beef Bolognese</h3><div class="meta2" style="top:526px">Italian · 6 servings · 75 min</div>
+  <div class="two" style="top:590px"><span class="btn red" id="rmv">Rank My Version</span><span class="btn">Save Recipe</span></div>
+  <div class="sec2" style="top:710px">INGREDIENTS</div>
+  <ul style="top:750px"><li>1½ lb ground beef</li><li>4 onions, diced</li></ul>
+ </div>
+ <div class="pane form" id="pForm">
+  <div class="top"><span class="cancel">Cancel</span>Rank My Version</div>
+  <div class="ey">RANK MY VERSION</div><div class="dn">Beef Bolognese</div>
+  <div class="slot">＋ Add Photo</div>
+  <div class="rec">Recipe · Beef Bolognese<small>Made from @grubwithguy’s Recipe</small></div>
+  <div class="cont btn red">Continue</div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Made it? Send the Recipe. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on the App Store · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 21.0;
+const PANES = [['#pRec', 0, 4.8], ['#pSend', 4.8, 8.6], ['#pTix', 8.6, 11.4], ['#pOpen', 11.4, 14.0], ['#pForm', 14.0, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 16.2);
+  labels(t, [['#L1', 2.3, 4.8], ['#L2', 4.9, 8.5], ['#L3', 8.7, 11.3], ['#L4', 11.5, 16.2]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  press($('#dotsb'), t, 3.2);
+  const m = prog(t, 3.35, 3.6); css('#dots', { opacity: m * (1 - prog(t, 4.6, 4.8)), transform: `scale(${lerp(.85, 1, eo(m))})` });
+  $('#mSend').style.background = t > 4.3 && t < 4.8 ? '#3a3a3a' : '';
+  $('#k1').classList.toggle('on', t > 5.9); $('#k1').textContent = t > 5.9 ? '✓' : '';
+  css('#f3', { opacity: t > 5.9 ? 1 - prog(t, 7.0, 7.2) : .35 });
+  press($('#sendb'), t, 6.8);
+  rise($('#sent'), t, 7.1, .4, 30);
+  css('#r1', { opacity: 1 - .0 }); css('#r2', { opacity: 1 - .5 * prog(t, 7.0, 7.2) });
+  rise($('#t1'), t, 9.2, .4, -30);
+  press($('#t1'), t, 10.8); css('#t1', { background: t > 10.8 && t < 11.3 ? '#2c2c2c' : '' });
+  press($('#rmv'), t, 13.4);
+  finger(t, [[2.4, 800, 1500], [3.15, 947, 443], [3.9, 800, 700], [4.35, 704, 624], [5.2, 700, 900], [5.85, 944, 669], [6.75, 540, 1111], [7.6, 700, 1200], [10.0, 700, 1100], [10.75, 540, 721], [12.4, 600, 1100], [13.35, 321, 1012], [14.6, 700, 1300]], [3.2, 4.4, 5.9, 6.8, 10.8, 13.4]);
+  endCard(t, 16.4);
+};
+adWrap();
+render(0);
+</script></body></html>

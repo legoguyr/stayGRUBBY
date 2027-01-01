@@ -1,0 +1,81 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R31 Same Dish, two scores (friends series, January 1, 2027). As the app has it: a remake Ticket reads "was inspired by your X"
+   and opens the post; a remake credits "Inspired by @a" (SocialPostPresentation.remakeCredits); the Dish page counts
+   "Your Cooks · Sous Remakes · Average Score" and has Cook Again; the comparison asks "Which tastes better?" against the
+   Dishes and cooks in your own Grub Rank; the Ranking Result shows the score and "#N overall"; an unnamed cook is "Cook 2".
+   The owner's real Tandoori Chicken (8.7). "@yoursouschef" stands in for any friend; their 9.1 and the new 9.2 are a demo. */
+.tix .sh { position: absolute; left: 44px; top: 116px; color: var(--muted); font-size: 24px; font-weight: 800; letter-spacing: .06em; }
+#feed .post .pic { height: 330px; } .post .credit { font-size: 28px; padding-top: 4px; } .post .credit b { color: #ff8a80; font-weight: 700; }
+.dp .hero { position: absolute; left: 0; right: 0; top: 0; height: 330px; }
+.dp h3 { position: absolute; left: 40px; top: 360px; margin: 0; font-size: 50px; font-weight: 850; }
+.dp .stats2 { position: absolute; left: 40px; right: 40px; top: 450px; display: flex; gap: 16px; } .dp .stats2 div { flex: 1; border-radius: 22px; background: #1f1f1f; padding: 20px; text-align: center; font-size: 24px; color: var(--muted); } .dp .stats2 b { display: block; color: #fff; font-size: 52px; }
+.dp .ca { position: absolute; left: 40px; right: 40px; top: 640px; height: 88px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">Your friend made your Dish.</div>
+<div class="label" id="L1">A Sous Chef made it too.</div>
+<div class="label" id="L2">Their taste: 9.1</div>
+<div class="label" id="L3">Yours: 8.7 🤔</div>
+<div class="label" id="L4">Cook Again. Taste decides.</div>
+<div class="screen safe" id="screen">
+ <div class="pane tix" id="pTix" style="opacity:1">
+  <div class="hd">Tickets 🎟️</div>
+  <div class="sh" style="top:206px">1 NEW TICKET</div>
+  <div class="tick" id="t1" style="top:250px"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><div><b>@yoursouschef</b> was inspired by your Tandoori Chicken<small>now</small></div></div>
+ </div>
+ <div class="pane" id="pPost">
+  <div class="hd">Post</div>
+  <div class="feedx" id="feed">
+   <div class="post" style="top:0">
+    <div class="who"><span class="avatar" style="background:#4a6b2f">S</span><span><b>@yoursouschef</b></span><span class="time">now</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg);filter:saturate(1.15) hue-rotate(-6deg)"></div>
+    <div class="meta"><span>Tandoori Chicken</span><span class="pill gold" id="their">9.1</span></div>
+    <div class="credit">Inspired by <b>@grubwithguy</b></div>
+    <div class="acts"><span class="btn red">Make My Version</span><span class="btn">View Recipe</span></div>
+   </div>
+  </div>
+ </div>
+ <div class="pane dp" id="pDish">
+  <div class="hero ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div>
+  <h3>Tandoori Chicken</h3>
+  <div class="stats2"><div><b>1</b>Your Cook</div><div><b>1</b>Sous Remake</div><div><b id="avg">8.7</b>Average Score</div></div>
+  <div class="btn red ca" id="ca">Cook Again</div>
+ </div>
+ <div class="pane" id="pCmp">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph noph">🍴</div><div class="n2">Tandoori Chicken<br><small style="color:var(--muted);font-size:28px">Cook 2</small></div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><div class="n2">Tandoori Chicken<br><small style="color:var(--muted);font-size:28px">Cook 1</small></div></div></div>
+  <div class="cbar"><span><i>↶</i>Undo</span><span><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="pane res" id="pRes">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Tandoori Chicken · Cook 2</div><div class="score"><span id="sc" data-v="9.2">9.2</span><small> / 10</small></div><div class="rank">#5 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red">Post to The Pass</span><span class="btn">Share</span><span class="btn">Done</span></div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Same Dish. Two scores. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on the App Store · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 21.0;
+const PANES = [['#pTix', 0, 4.6], ['#pPost', 4.6, 7.4], ['#pDish', 7.4, 10.6], ['#pCmp', 10.6, 13.6], ['#pRes', 13.6, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 16.4);
+  labels(t, [['#L1', 2.3, 4.5], ['#L2', 4.7, 7.3], ['#L3', 7.5, 10.5], ['#L4', 10.7, 16.4]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  rise($('#t1'), t, 2.4, .4, -30);
+  press($('#t1'), t, 4.0); css('#t1', { background: t > 4.0 && t < 4.6 ? '#2c2c2c' : '' });
+  css('#feed', { transform: `translateY(${lerp(300, 0, eo(prog(t, 4.7, 5.3)))}px)` });
+  css('#their', { transform: `scale(${1 + .25 * Math.sin(clamp((t - 5.6) / .45) * Math.PI)})` });
+  press($('#ca'), t, 10.0);
+  const q = $('#q0'); css(q, { transform: `translateX(${(1 - eo(prog(t, 10.7, 11.05))) * 1000}px)` });
+  q.querySelectorAll('.card').forEach((c, k) => { const d = t - 12.4, ch = k === 0;
+    css(c, { transform: `scale(${ch && d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})`, opacity: ch || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+    css(c.querySelector('.ph'), { outlineWidth: (ch && d > 0 ? 10 : 0) + 'px' }); });
+  count('#sc', t, 13.9, 14.8); css('.res .rank', { opacity: prog(t, 14.8, 15.1) });
+  finger(t, [[3.0, 800, 1300], [3.95, 540, 721], [4.8, 800, 1300], [9.2, 800, 1300], [9.95, 540, 1064], [10.9, 700, 1200], [12.35, 300, 904], [13.4, 700, 1300]], [4.0, 10.0, 12.4]);
+  endCard(t, 16.6);
+};
+adWrap();
+render(0);
+</script></body></html>
