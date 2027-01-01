@@ -62,4 +62,10 @@ if [ -n "$found" ]; then
     echo "FAIL Debug-only preview code is present. Do not upload or submit this build:"
     printf '%s\n' "$found"; exit 1
 fi
+# Debug iPhone builds use their own identity (README "Test app on an iPhone"); it must never reach a public build.
+bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+name=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Info.plist")
+if [ "$bundle" != "com.guyrettig.StayGrubby" ] || [ "$name" != "StayGrubby" ]; then
+    echo "FAIL not the App Store identity: $name ($bundle)"; exit 1
+fi
 echo "PASS no preview code in $(basename "$app") (Release configuration; StayGrubby scheme archives Release)"

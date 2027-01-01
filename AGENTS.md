@@ -18,7 +18,7 @@ Preserve accepted/frozen systems unless the prompt reopens them or an evidenced 
 
 ## Identity and design
 
-- Product/brand: **StayGrubby / #stayGRUBBY**. Project, target, scheme, executable and module: `StayGrubby`; tests: `StayGrubbyTests`, `StayGrubbyUITests`; project: `StayGrubby.xcodeproj`; bundle: `com.guyrettig.StayGrubby`; repository: `legoguyr/StayGrubby`.
+- Product/brand: **StayGrubby / #stayGRUBBY**. Project, target, scheme, executable and module: `StayGrubby`; tests: `StayGrubbyTests`, `StayGrubbyUITests`; project: `StayGrubby.xcodeproj`; bundle: `com.guyrettig.StayGrubby` (Debug builds on a physical iPhone are the separate **Grubby Test**, `com.guyrettig.StayGrubby.test`; see [README](README.md#test-app-on-an-iphone)); repository: `legoguyr/StayGrubby`.
 - Do not restore old branding. Legacy names and the historical checkout path belong only to intentional compatibility/history.
 - Reuse the official asset-catalog wordmark/icons; never reconstruct the wordmark typography. Cream `#FAF3EC`, charcoal `#1F1F1F`; canonical logo red is **`#F10607`**, as recorded in `SGTheme.Brand.red`, taking precedence over conceptual `#FF2D1F`. Reuse adaptive control tokens, not literal export colors, for accessible controls.
 - Design for editorial food photography, contemporary restaurant identity and polished native interaction: strong type, whitespace and restrained motion. Avoid generic gradients, excessive glass, glowing buttons, kitschy chef/fork decoration and stock controls where an accepted StayGrubby pattern exists.
