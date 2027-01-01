@@ -8,6 +8,8 @@ StayGrubby is a private cooking journal and personal ranking app with optional s
 
 StayGrubby is only for people 18 and older. Do not use StayGrubby if you are under 18.
 
+To check this, StayGrubby asks Apple for your age range (for example, "18 or older") where your iPhone provides one. Otherwise it asks you once to confirm that you are 18 or older. StayGrubby never asks for your birthday, and the answer stays on your iPhone; it is not sent to StayGrubby's servers.
+
 ## Information StayGrubby handles
 
 When you create an account, StayGrubby uses Sign in with Apple and Supabase Authentication. Apple and Supabase may process an Apple account identifier, a Supabase user and session identifier, and an email address or Apple private-relay address supplied through Sign in with Apple. StayGrubby assigns a separate internal account identifier.

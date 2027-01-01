@@ -119,6 +119,8 @@ Bare minimum for App Store approval. No iOS, Gemini or backend change.
 
 > StayGrubby is a personal cooking journal. You log each time you cook a Dish (a "cook"), rank it through quick this-or-that comparisons (Grub Rank), keep Recipes (Grub Rank → Recipes) and share cooks on The Pass with mutual friends ("Sous Chefs").
 >
+> **Age (from the first update after 1.0):** StayGrubby is 18+. On iOS 26.2 or later the app reads Apple's Declared Age Range where Apple provides it; otherwise it asks once, "Are you 18 or older?" Tap **Yes, I'm 18 or older** to continue. No birthday is collected.
+>
 > **Sign-in:** Sign in with Apple only; please use your own Apple ID. A new account goes through a short kitchen setup (name and @username, then Public or Sous Chefs only for what you share, then an optional photo).
 >
 > **Try it:** Tap + → New Dish → enter a name → Continue → Liked it. Add a second Dish to see a comparison. Scores unlock after 10 ranked cooks; until then the order is shown. While ranking a Dish you can paste a Recipe into the Recipe box; it is formatted in the background and added to the Dish. + → New Recipe adds a Recipe on its own.

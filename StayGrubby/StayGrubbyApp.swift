@@ -10,7 +10,8 @@ struct StayGrubbyApp: App {
     @State private var accountSession = AccountSessionCoordinator()
     var body: some Scene {
         WindowGroup {
-            Group {
+            // Under-18 check on Apple's age signal (iOS 26.2+); see `AgeGate`.
+            AgeGate {
                 #if DEBUG && RECIPE_LIVE_REGRESSION
                 if RecipeLiveRegressionView.requested { RecipeLiveRegressionView() }
                 else { AccountApplicationRoot() }
