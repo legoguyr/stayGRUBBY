@@ -146,7 +146,7 @@ class SiteTests(unittest.TestCase):
             index = (Path(out) / "index.html").read_text()
             # Apple's rules: one badge per layout, outside every animation, with the trademark credit.
             self.assertEqual(index.count("app-store-badge.svg"), 1)
-            hero = index[index.index('<section class="hero"'):index.index('<section class="how"')]
+            hero = index[index.index('<section class="hero"'):index.index('<section class="features"')]
             self.assertIn(f'<a class="store-badge" href="{store}"><img src="/assets/brand/app-store-badge.svg" '
                           'alt="Download on the App Store" width="120" height="40"></a>', hero)
             self.assertNotIn("reveal", hero)
@@ -170,19 +170,19 @@ class SiteTests(unittest.TestCase):
 
     def test_homepage_sections_and_honest_media_fallbacks(self):
         html = (self.output / "index.html").read_text()
-        for section in ['id="hero-title"', 'id="how-title"', 'id="friends-title"', 'id="kitchen-title"', 'id="download-title"']:
+        for section in ['id="hero-title"', 'id="features-title"', 'id="download-title"']:
             self.assertIn(section, html)
         # Privacy, Community Guidelines and Support stay in the footer; Join/Download stays in the header.
         footer = html[html.index('<footer'):]
         for link in ['href="/privacy"', 'href="/community-guidelines"', 'href="/support"']:
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
-        for verb in ["Cook what your <em>friends cook.</em>", "Cook it.", "Pass it.", "Make it.", "Rank it.", "#stayGRUBBY", "Grub Rank", "Recipes",
-                     "Recipe box", "cooking order", "Signature Dishes", "cuisine", "The Pass", "Make My Version", "Which tastes better?", "Tag a Sous Chef", "Ticket",
-                     "get the credit", "not a test kitchen"]:
+        for verb in ["Cook what your <em>friends cook.</em>", "#stayGRUBBY", "The Pass", "Make My Version", "get the credit", "Tag a Sous Chef",
+                     "Ticket", "Grub Rank", "Which tastes better?", "Recipes", "Scale the servings", "not a test kitchen"]:
             self.assertIn(verb, html)
         # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
         self.assertNotIn("Food Bible", html)
+        self.assertEqual(html.count('<article class="feature"'), 4)  # four highlights only (owner, January 1, 2027)
         for spec in home.slots().values():
             self.assertEqual(spec["present"], f'/assets/media/{spec["file"]}' in html, spec["name"])
         # Missing screenshots fall back to labelled tutorial example cards, never an invented screen.
@@ -216,7 +216,7 @@ class SiteTests(unittest.TestCase):
         css = (self.output / "assets/site.css").read_text()
         self.assertNotIn("stay-band", html + css)
         rendered = re.findall(r'<span class="stay">(.*?) <b class="brand-tag">#stayGRUBBY</b>(?: (.*?))?</span>', html)
-        self.assertGreaterEqual(len(rendered), 9)
+        self.assertGreaterEqual(len(rendered), 6)
         for lead, dish in rendered:
             if dish:
                 self.assertIn({"lead": lead, "dish": dish}, lines["dish"])
@@ -229,9 +229,14 @@ class SiteTests(unittest.TestCase):
         for name in ["index.html", "support.html", "404.html", "privacy.html", "community-guidelines.html", "kitchen.html"]:
             page = (self.output / name).read_text()
             self.assertEqual(re.findall(r"#stay(?!GRUBBY)\w", page.replace("<b>", "").replace("</b>", "")), [], name)
-        # No moving words: the owner removed the tickers, then the Download box's rotating lead-in (January 1, 2027).
-        self.assertNotIn("rotor", html + css)
-        self.assertNotIn("stay-word", css)
+        # The red Download box keeps its rotating lead-in (owner, January 1, 2027); screen readers hear the first line only.
+        for lead in home.STAY_ROTATION:
+            self.assertIn(lead, lines["short"] + lines["problem"] + lines["feature"])
+            self.assertLessEqual(len(lead), 22)
+        self.assertIn(f'<span class="visually-hidden">{home.STAY_ROTATION[0]} #stayGRUBBY</span>', html)
+        motion = css[css.index("@media (prefers-reduced-motion: no-preference)"):css.index("@media (prefers-reduced-motion: reduce)")]
+        self.assertIn(f"stay-word {len(home.STAY_ROTATION) * 2.5:g}s", motion)
+        self.assertEqual(len(re.findall(r"\.rotor span:nth-child", motion)), len(home.STAY_ROTATION) - 1)
         # style-src 'self': no inline styles anywhere.
         self.assertNotIn('style="', html)
         self.assertIn("Lost? Still", (self.output / "404.html").read_text())

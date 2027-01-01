@@ -56,38 +56,11 @@
    "need": "A Recipe open from Grub Rank, servings scaled"
   },
   {
-   "name": "paste-screen",
-   "kind": "screenshot",
-   "file": "paste-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "The Recipe box turning a typed simple tomato sauce into a formatted Recipe on iPhone",
-   "need": "Rank a Dish with the simple tomato sauce typed in the Recipe box, and the Recipe it makes"
-  },
-  {
-   "name": "cooks-screen",
-   "kind": "screenshot",
-   "file": "cooks-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "A longer Grub Rank on iPhone: Risotto cooked 4 times, French Onion Soup, Honey glazed duck and Ribeye cooked 3 times",
-   "need": "Grub Rank further down, with Dishes cooked more than once"
-  },
-  {
-   "name": "kitchen-screen",
-   "kind": "screenshot",
-   "file": "kitchen-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "My Kitchen on iPhone with three Signature Dishes: Lamb Chops, Braised short rib and Honey-Chili Duck Breast",
-   "need": "The owner's own My Kitchen, top to Signature Dishes"
-  },
-  {
    "name": "dish-duck",
    "kind": "photo",
    "file": "dish-duck.jpg",
-   "width": 600,
-   "height": 750,
+   "width": 720,
+   "height": 900,
    "alt": "Honey-Chili Duck Breast, cooked and ranked in StayGrubby",
    "title": "Honey-Chili Duck Breast",
    "need": "Owner's own photo of Honey-Chili Duck Breast (any iPhone photo; centre-cropped to 4:5)"
@@ -96,8 +69,8 @@
    "name": "dish-norma",
    "kind": "photo",
    "file": "dish-norma.jpg",
-   "width": 600,
-   "height": 750,
+   "width": 720,
+   "height": 900,
    "alt": "Pasta alla Norma, cooked and ranked in StayGrubby",
    "title": "Pasta alla Norma",
    "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
@@ -106,8 +79,8 @@
    "name": "dish-short-rib",
    "kind": "photo",
    "file": "dish-short-rib.jpg",
-   "width": 600,
-   "height": 750,
+   "width": 720,
+   "height": 900,
    "alt": "Braised Short Rib, cooked and ranked in StayGrubby",
    "title": "Braised Short Rib",
    "need": "Owner's own photo of Braised Short Rib (any iPhone photo; centre-cropped to 4:5)"
@@ -116,51 +89,11 @@
    "name": "dish-tandoori",
    "kind": "photo",
    "file": "dish-tandoori.jpg",
-   "width": 600,
-   "height": 750,
+   "width": 720,
+   "height": 900,
    "alt": "Tandoori Chicken with Coconut Mint Chutney, cooked and ranked in StayGrubby",
    "title": "Tandoori Chicken with Coconut Mint Chutney",
    "need": "Owner's own photo of Tandoori Chicken with Coconut Mint Chutney (any iPhone photo; centre-cropped to 4:5)"
-  },
-  {
-   "name": "step-cook",
-   "kind": "photo",
-   "file": "step-cook.jpg",
-   "width": 600,
-   "height": 450,
-   "alt": "Bolognese, cooked and ranked in StayGrubby",
-   "title": "Bolognese",
-   "need": "Owner's own photo of Bolognese (any iPhone photo; centre-cropped)"
-  },
-  {
-   "name": "step-pass",
-   "kind": "photo",
-   "file": "step-pass.jpg",
-   "width": 600,
-   "height": 450,
-   "alt": "Shakshuka, cooked and ranked in StayGrubby",
-   "title": "Shakshuka",
-   "need": "Owner's own photo of Shakshuka (any iPhone photo; centre-cropped)"
-  },
-  {
-   "name": "step-make",
-   "kind": "photo",
-   "file": "step-make.jpg",
-   "width": 600,
-   "height": 450,
-   "alt": "Kale Radiatori, cooked and ranked in StayGrubby",
-   "title": "Kale Radiatori",
-   "need": "Owner's own photo of Kale Radiatori (any iPhone photo; centre-cropped)"
-  },
-  {
-   "name": "step-rank",
-   "kind": "photo",
-   "file": "step-rank.jpg",
-   "width": 600,
-   "height": 450,
-   "alt": "Herb-Crusted Lamb Chops, cooked and ranked in StayGrubby",
-   "title": "Herb-Crusted Lamb Chops",
-   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped)"
   },
   {
    "name": "social-card",

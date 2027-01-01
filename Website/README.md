@@ -67,12 +67,12 @@ Without the app, the website offers the App Store download, explains privacy, an
 Owner request, January 1, 2027: refresh the page with the social campaign's friends-first message and feature set; keep the look, stay minimal, a little more dynamic, simple still pictures, no video and no ticker. Supersedes the December 30 story, rows and lines below. The launch switch, CSP, badge rules and the 1 MB budget are unchanged.
 
 - **Headline.** "Cook what your friends cook." The hero shows two real screens, staggered: The Pass, then Which tastes better?
-- **How to stay grubby.** Cook it → Pass it → Make it → Rank it, one owner food photo each (`step-*` slots, 600×450). Save it moved into the Recipes row.
-- **Food’s better with friends.** Make My Version (tandoori, drawn) and Cook together (short rib, drawn).
-- **Your kitchen. Your rank. Your grub.** Grub Rank (duck) and Recipes (Norma) with real screens, then three App Store style tiles: Recipe box (drawn), Cook Again and My Kitchen (real). The My Kitchen tile is a picture of Signature Dishes, not the separate section the owner rejected on December 11.
-- **Panels** alternate logo red and cream, like the campaign's feed. Motion is only the existing rise-in on load and scroll; **no words move**. The Download box's rotating lead-in is gone and `test_site.py` refuses it.
+- **Four highlights only** (owner, same day: "a little too long"), under How to stay grubby: The Pass → Tag a Sous Chef → Grub Rank → Recipes. The Recipe box is part of Recipes. The four steps and every other feature row are gone; do not add a fifth.
+- **Panels.** Each highlight is one full panel, logo red or cream in turn, half text, half photo + app, mirrored.
+- **Motion** (CSS only, off under Reduce Motion): the hero phones drift apart on scroll, photos swing in with a slight tilt while the app rises, and on wide screens at least 700 px tall the panels stack over each other.
+- **Rotating line.** The Download box's lead-in before the fixed #stayGRUBBY stays (owner: "i liked the changing names on the bottom") and now has 12 lines. Changing the count means changing the delays and keyframes in `site.css`; a test checks it. Rolling ticker bands stay banned.
 - **Honest limit.** A tagged friend ranks the Dish in their own Grub Rank. Never say you can see their score.
-- **Screens** are the App Store set in `Marketing/stay-grubby/screens/` (`store-*`). Still drawn, each replaceable with `prepare_media.py slot`: `remake-screen`, `tag-screen`, `paste-screen`.
+- **Screens** are the App Store set in `Marketing/stay-grubby/screens/` (`store-*`). Still drawn, each replaceable with `prepare_media.py slot`: `remake-screen`, `tag-screen`.
 
 ## Homepage of December 30, 2026 (superseded January 1, 2027)
 
@@ -99,7 +99,7 @@ Owner direction, December 18, 2026: use #stayGRUBBY all over, like the endless l
 
 - **One shared source.** Every line lives in [`Marketing/stay-grubby-lines.json`](../Marketing/stay-grubby-lines.json): `short` ("Lick the spoon.", "Garlic.", "Wash up later."), `problem` ("Fridge empty? Time to", "Long day? Cook it off.") `feature` (December 29: lines that show what the app does, such as "Made it twice? Rank both cooks." and "Cooked with a friend? Tag a Sous Chef."; `home.known()` accepts them) and `dish` (lead + Dish, the tag mid-sentence: "Don’t know what’s for dinner? How about #stayGRUBBY with linguine puttanesca."). Social posts and App Store captions reuse the same file. Mix about 40% short and 60% problem, feature or Dish; the owner prefers feature lines over food suggestions (December 29).
 - **Where they sit (static copy).** Under the hero CTA (fridge line), under How to stay grubby and under the features title (puttanesca), one per step and one per feature (the Recipes and Recipe box rows name the Dish in their photo: pasta alla Norma, French onion soup), the footer (Wash up later.), Support (Need a hand?) and the 404 (Lost? Still). `home.stay()` refuses any line that is not in the shared file.
-- **No moving words.** The Download box’s rotating lead-in was removed on January 1, 2027 (owner); it now reads "Cook it. Rank it. #stayGRUBBY".
+- **The one moving piece.** The red Download box keeps its rotating lead-in before a fixed #stayGRUBBY ([current list](#current-homepage-january-1-2027-friends-first)). CSS only and opt-in; screen readers and Reduce Motion get the first line.
 - No JavaScript and no inline `style` attributes (CSP `style-src 'self'`). `test_stay_grubby_lines_never_alter_the_brand_tag` checks the tag on every page, that every rendered line comes from the shared file and that no ticker remains.
 
 ## App Store launch switch
