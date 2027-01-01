@@ -1,6 +1,6 @@
 /* StayGrubby website. Brand: logo red #F10607 (SGTheme.Brand.red), cream #FAF3EC, charcoal #1F1F1F.
    Text/controls use the app's accessible accent #CB1015 (SGTheme.ColorToken.accent/buttonAccent).
-   Mobile-first; system fonts only; the only motion is one rotating line, off under Reduce Motion. */
+   Mobile-first; system fonts only; motion is CSS scroll-driven, opt-in and off under Reduce Motion. */
 :root {
   color-scheme: light;
   --red: #f10607; --accent: #cb1015; --cream: #faf3ec; --ink: #1f1f1f; --muted: #5e554e;
@@ -49,10 +49,10 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 /* Home */
 .home { width: 100%; max-width: none; }
 .home > section { width: min(var(--max), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
-.section-title { font-size: clamp(2rem, 7vw, 3.4rem); margin-bottom: 28px; max-width: 26ch; text-wrap: balance; }
+.section-title { font-size: clamp(2rem, 7vw, 3.4rem); margin-bottom: 28px; max-width: 16ch; }
 
 .hero { display: grid; gap: 40px; padding: 28px 0 64px; }
-.hero h1 { font-size: clamp(2.6rem, 12.6vw, 5rem); letter-spacing: -.055em; line-height: .95; }
+.hero h1 { font-size: clamp(2.6rem, 12.6vw, 4.7rem); letter-spacing: -.055em; line-height: .95; }
 .hero h1 em { font-style: normal; color: var(--red); display: block; }
 .lede { font-size: clamp(1.15rem, 4.2vw, 1.4rem); color: var(--muted); max-width: 30ch; margin: 22px 0 30px; line-height: 1.45; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
@@ -94,6 +94,16 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 .or { text-align: center; color: var(--muted); font-size: .85rem; font-weight: 650; }
 .stack { display: grid; gap: 16px; justify-items: center; width: 100%; }
 .stack .card { rotate: -1.5deg; }
+
+.how { padding: 40px 0 56px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.step { position: relative; display: grid; align-content: start; grid-template-columns: auto 1fr; column-gap: 18px; align-items: baseline; padding: 22px; border-radius: var(--radius); background: var(--surface); }
+.step-no { grid-row: span 2; font-size: 2.6rem; font-weight: 850; line-height: 1; color: var(--red); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.step h3 { font-size: 1.6rem; }
+.step p { color: var(--muted); margin-top: 6px; }
+.step.has-photo { grid-template-columns: 1fr; padding: 0 0 22px; overflow: hidden; }
+.step-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 16px; }
+.step.has-photo > :not(img) { padding-inline: 22px; }
 
 .features { padding: 40px 0 24px; }
 .feature { display: grid; gap: 28px; align-items: center; padding: 28px 0 52px; }
@@ -156,86 +166,89 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
 /* #stayGRUBBY lines (December 18, 2026): a short pun, then the brand tag exactly as spelled, delivery-truck style. */
 .stay { white-space: nowrap; text-transform: none; font-weight: 800; letter-spacing: -.01em; }
 .brand-tag { font-weight: 900; color: var(--accent); white-space: nowrap; }
-.feature-tag .stay, .site-footer .stay, .policy .stay { white-space: normal; }
+.step-tag .stay, .feature-tag .stay, .site-footer .stay, .policy .stay { white-space: normal; }
 .eyebrow .stay { letter-spacing: .02em; font-size: 1.1rem; }
-.feature-tag { margin-top: 12px; font-size: 1rem; }
+.step-tag, .feature-tag { margin-top: 12px; font-size: 1rem; }
+.step-tag { grid-column: 2; }
 .feature-tag { font-size: 1.1rem; margin-top: 18px; }
 /* Static #stayGRUBBY lines under the hero CTA and section titles (the owner removed the rolling tickers). */
 .hero-line { margin-top: 22px; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
-.section-line { font-size: clamp(1.1rem, 3.8vw, 1.45rem); margin: -12px 0 28px; }
+.section-line { font-size: clamp(1.1rem, 3.8vw, 1.45rem); margin: -12px 0 28px; max-width: 40ch; }
 .hero-line .stay, .section-line .stay { white-space: normal; }
-.stay-rotate { font-size: clamp(1.15rem, 4.2vw, 1.8rem) !important; font-weight: 800; letter-spacing: -.01em !important; line-height: 1.2; }
+.stay-rotate { font-size: clamp(1.15rem, 4.2vw, 1.8rem) !important; font-weight: 800; letter-spacing: -.01em !important; }
+.stay-rotate { line-height: 1.2; }
 .rotor { display: inline-grid; justify-items: end; vertical-align: baseline; }
-.rotor span { grid-area: 1 / 1; white-space: nowrap; }
+.rotor span { grid-area: 1 / 1; }
 .rotor span:not(:first-child) { visibility: hidden; }
 @media (max-width: 959px) { .stay-rotate .rotor { display: grid; justify-items: center; } }
 .stay-rotate .brand-tag { color: var(--white); }
-
-/* Hero: two real screens, staggered and running off the bottom edge. */
-.hero-visual { display: flex; justify-content: center; align-items: flex-start; gap: 14px; height: 430px; padding: 32px 18px 0; }
-.hero-visual > * { flex: 0 1 260px; width: auto; min-width: 0; }
-.hero-visual > :last-child { margin-top: 56px; }
-.hero-visual .phone { padding: 7px; border-radius: 34px; }
-.hero-visual .phone img { border-radius: 28px; }
-
-/* Three feature rows: half explanation, half picture. The picture panels alternate logo red and cream. */
-.features { padding: 8px 0 32px; }
-.feature { gap: 22px; padding: 20px 0 36px; }
-.feature:nth-of-type(odd) .feature-visual { background: var(--red); }
 
 @media (min-width: 641px) {
   :root { --gutter: 32px; }
   .brand img { width: 136px; }
   .home-header .brand img { width: 168px; }
   .site-footer span { flex-basis: auto; margin-right: auto; padding: 12px 0; }
+  .steps { grid-template-columns: repeat(2, 1fr); }
+  .step { grid-template-columns: 1fr; padding: 28px; }
+  .step-no { grid-row: auto; font-size: 3.4rem; margin-bottom: 18px; }
+  .step-tag { grid-column: auto; }
+  .step.has-photo { padding: 0 0 28px; }
 }
 /* Left and right from small windows up (owner, January 1, 2027); only phones stack text over picture. */
 @media (min-width: 480px) {
   .hero, .feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
-  .feature:nth-of-type(even) .feature-visual { order: -1; }
+  .feature:nth-of-type(even) .feature-visual { order: 2; }
   .feature:nth-of-type(even) .pair-photo { order: 2; }
   .hero h1 { font-size: min(6.1vw, 4.7rem); }
-  .lede { font-size: clamp(1rem, 2vw, 1.4rem); margin: 16px 0 22px; }
+  .lede { font-size: clamp(1rem, 2vw, 1.4rem); }
   .feature h3 { font-size: clamp(1.5rem, 3.7vw, 3rem); }
   .feature-copy > h3 + p { font-size: clamp(1rem, 1.7vw, 1.15rem); }
   .hero-line, .feature-tag { font-size: clamp(.95rem, 1.6vw, 1.15rem); }
 }
 @media (min-width: 480px) and (max-width: 959px) {
-  .hero-visual { height: auto; aspect-ratio: 1 / 1.1; padding: 24px 14px 0; gap: 10px; }
-  .hero-visual > :last-child { margin-top: 34px; }
-  .hero-visual .phone { padding: 5px; border-radius: 24px; }
-  .hero-visual .phone img { border-radius: 19px; }
-  .feature-visual { padding: 16px; }
-  .feature .phone { padding: 5px; border-radius: 24px; }
-  .feature .phone img { border-radius: 19px; }
-  .pair { grid-template-columns: 1fr 1.25fr; gap: 10px; }
+  .hero-visual, .feature-visual { padding: 18px 14px; }
+  .pair { gap: 10px; }
+  .pair .phone { padding: 5px; border-radius: 24px; }
+  .pair .phone img { border-radius: 19px; }
   .pair .card { padding: 10px; font-size: .72rem; }
   .pair .card-title { font-size: .85rem; }
-  .pair .card-head { font-size: .8rem; }
   .pair .chip-button { font-size: .68rem; padding: 5px 8px; margin-top: 6px; }
 }
 @media (min-width: 960px) {
   .hero { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 56px; padding: 40px 0 96px; }
+  .hero-visual { padding: 64px 40px; min-height: 600px; }
   .hero-visual .card, .feature-visual .card { width: 100%; }
   .hero-visual .card, .feature-visual .card { padding: 24px; font-size: 1.06rem; }
   .stack .card { rotate: -2.5deg; }
-  .feature { grid-template-columns: 1fr 1fr; gap: 64px; padding: 16px 0 32px; }
-  .feature:nth-of-type(even) .feature-visual { order: -1; }
+  .steps { grid-template-columns: repeat(4, 1fr); }
+  /* Features: the photo | app pair fills half the row, the text the other half; alternate rows mirror. */
+  .feature { grid-template-columns: 1fr 1fr; gap: 64px; padding: 40px 0 72px; }
+  .feature:nth-of-type(even) .feature-visual { order: 2; }
+  .feature-visual { padding: 32px; min-height: 0; }
+  .pair { gap: 20px; }
   .feature:nth-of-type(even) .pair-photo { order: 2; }
-  .feature-visual { padding: 40px; }
-  .feature .pair { gap: 24px; }
   .pair .card { padding: 18px; font-size: .92rem; }
-  .hero-visual { height: 620px; padding: 56px 32px 0; gap: 22px; }
-  .hero-visual > :last-child { margin-top: 88px; }
-  .hero-visual .phone { padding: 9px; border-radius: 42px; }
-  .hero-visual .phone img { border-radius: 34px; }
+  .hero-visual { padding: 48px 32px; min-height: 0; align-self: stretch; }
+  .hero-visual .pair { grid-template-columns: 180px 260px; gap: 20px; }
+  .hero-visual .shot { width: 260px; }
+  .hero-visual .pair-photo { width: 180px; }
+  .hero-visual .card { padding: 18px; font-size: .98rem; }
+  .feature-visual { padding: 64px 40px; min-height: 480px; }
   .download-inner { padding: 96px 40px; }
 }
 
-/* Motion: opt-in only. The page is static (owner, January 1, 2027); only the Download box's line rotates. */
+/* Motion: opt-in only. Content is fully visible without support or with Reduce Motion. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  /* The red Download box's lead-in cycles before a fixed #stayGRUBBY: 12 lines, 2.5 s each. */
+  /* The headline and CTA never wait on an animation (LCP and paused/background tabs); only the visual rises in. */
+  .hero-visual .card, .hero-visual .phone, .hero .pair-photo { animation: rise .8s cubic-bezier(.2, .7, .2, 1) .1s backwards; }
+  @supports (animation-timeline: view()) {
+    .reveal { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    /* A little drama: photos tilt in, and the hero photo lifts away as you scroll past. */
+    .feature .pair-photo { animation: snap-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+    .feature .shot { animation: card-up linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  }
+  /* The red Download box's lead-in cycles before a fixed #stayGRUBBY. */
   .rotor span:not(:first-child) { visibility: visible; }
   .rotor span { opacity: 0; animation: stay-word 30s infinite; }
   .rotor span:nth-child(2) { animation-delay: 2.5s; }
@@ -251,6 +264,11 @@ nav a { display: inline-block; padding-block: 12px; text-decoration: none; }
   .rotor span:nth-child(12) { animation-delay: 27.5s; }
 }
 @keyframes stay-word { 0% { opacity: 0; transform: translateY(60%); } 1.2%, 7.2% { opacity: 1; transform: none; } 8.4%, 100% { opacity: 0; transform: translateY(-60%); } }
+@keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes snap-in { from { opacity: 0; transform: translateY(50px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes card-up { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
+@keyframes lift-away { to { transform: translateY(-12%) scale(1.04); } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

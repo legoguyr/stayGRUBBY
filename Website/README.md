@@ -64,15 +64,15 @@ Without the app, the website offers the App Store download, explains privacy, an
 
 ## Current homepage (January 1, 2027, friends first)
 
-Owner request, January 1, 2027: refresh the page with the social campaign's friends-first message and feature set; keep the look, stay minimal, static, simple still pictures, no video and no ticker. Supersedes the December 30 story, rows and lines below. The launch switch, CSP, badge rules and the 1 MB budget are unchanged.
+Owner request, January 1, 2027: **keep how the live site works** and update it with the social campaign's message. After trying stacking panels, photo steps and a fully static page, he chose the December layout: hero, four text steps, half-text half-picture rows, gentle rise-in, rotating line. Change the words, not the structure.
 
-- **Headline.** "Cook what your friends cook." The hero shows two real screens, staggered: The Pass, then Which tastes better?
-- **Three features only** (owner, same day: "just minimal for this to quickly showcase a few key features"): cook the same things as friends (The Pass, with the Tag a Sous Chef line) → share Recipes easily (Recipes) → compare rankings (Grub Rank). Those three ideas are the owner’s (January 1, 2027). Do not add a row; replace one.
-- **Rows.** Half explanation, half picture (photo + app), mirrored on the middle row, side by side from 480 px wide (only phones stack); panels alternate logo red and cream. He tried and rejected full-width stacking panels.
-- **Static.** No scroll or load animation. Only the rotating line moves, and `test_site.py` checks that.
-- **Rotating line.** The Download box's lead-in before the fixed #stayGRUBBY stays (owner: "i liked the changing names on the bottom") and now has 12 lines. Changing the count means changing the delays and keyframes in `site.css`; a test checks it. Rolling ticker bands stay banned.
-- **Honest limit.** A tagged friend ranks the Dish in their own Grub Rank. Their score shows only if they post it, so the page says "Post your score and compare".
-- **Screens** are the App Store set in `Marketing/stay-grubby/screens/` (`store-*`). Still drawn, each replaceable with `prepare_media.py slot`: `remake-screen`.
+- **Headline.** "Cook what your friends cook.", beside the lamb chops and a real screen of The Pass.
+- **Steps.** Cook it → Save it → Pass it → Rank it.
+- **Three features**, his three ideas: cook the same things as friends (The Pass) → share Recipes easily (Recipes) → compare rankings (Grub Rank). He found five too long; replace a row rather than adding one.
+- **Honest limit.** A friend's score shows only if they post it, so the page says "Post your score and compare".
+- **Side by side** from 480 px wide; only phones stack.
+- **Rotating line.** 12 lines. Changing the count means changing the delays and keyframes in `site.css`; a test checks it. Rolling ticker bands stay banned.
+- **Still drawn:** The Pass card in the first row (`pass-screen`).
 
 ## Homepage of December 30, 2026 (superseded January 1, 2027)
 

@@ -1,4 +1,4 @@
-"""Website V2 single-page home: Hero → three features (The Pass with tagging, Grub Rank, Recipes) → Download → footer.
+"""Website V2 single-page home: Hero → How It Works → Features → Download → footer.
 
 Copy and examples reuse the owner-approved first-run tutorial (StayGrubby/Tutorial/TutorialContent.swift,
 TutorialIllustration.swift). Screenshot/photo slots come from media/media.json; a missing slot falls back to
@@ -88,13 +88,6 @@ def rank_card():
             f'<ol class="rank-list">{items}</ol></div>')
 
 
-def versus_card():
-    return ('<div class="card example versus" role="img" aria-label="Illustrative example of a comparison: Herb-Crusted Lamb Chops or '
-            'Honey-Chili Duck Breast. The lamb chops are chosen."><p class="card-title">This or that?</p>'
-            '<div class="picks"><p class="pick chosen">Herb-Crusted Lamb Chops<span class="check" aria-hidden="true">✓</span></p>'
-            '<p class="or" aria-hidden="true">or</p><p class="pick">Honey-Chili Duck Breast</p></div></div>')
-
-
 def recipe_card():
     rows = ["1 large eggplant, cubed", "1 lb rigatoni", "28 oz San Marzano tomatoes", "Ricotta salata and basil"]
     items = "".join(f"<li>{row}</li>" for row in rows)
@@ -123,8 +116,8 @@ def pass_card():
 # ranking, cook dates from the photo, several cuisines per Dish, shared posts and Recipes public by default).
 # #stayGRUBBY lines (owner direction, December 18, 2026): short phrases that always land on the exact brand tag, like
 # the lines on the back of a delivery truck. Every line lives in Marketing/stay-grubby-lines.json, shared with social
-# posts and App Store captions; the page only picks from it. Static copy, no rolling tickers (owner). The one moving line
-# is the red Download box's rotating lead-in, which the owner asked to keep and extend (January 1, 2027).
+# posts and App Store captions; the page only picks from it (about 40% short, 60% problem or Dish). Static copy only:
+# the owner removed the rolling tickers. The one moving piece is the red Download box's rotating lead-in.
 LINES = json.loads((ROOT / "Marketing/stay-grubby-lines.json").read_text())
 BRAND_TAG = LINES["tag"]
 assert BRAND_TAG == "#stayGRUBBY"
@@ -151,13 +144,22 @@ def stay(line):
     return f'<span class="stay">{line} {tag()}</span>'
 
 
-# January 1, 2027 refresh (owner request): the social campaign's friends-first story, told with still pictures. Make food
-# with your friends, make what your friend made, see how it ranks for each of you, share the Recipe. A tagged friend
-# ranks in their own Grub Rank; never promise that you see their score.
+STEPS = [
+    ("cook", "Cook it.", "Make the same Dish as a friend, or cook it together and tag them.",
+     "Cooked with a friend? Tag a Sous Chef."),
+    ("save", "Save it.", "Paste or type the Recipe any way you like. We’ll format it and keep it with its Dish.",
+     "Messy Recipe? Paste it, we’ll format it."),
+    ("share", "Pass it.", "Post it to The Pass, Recipe and all, so your friends can make it too.",
+     "Proud of it? Post it to The Pass."),
+    ("rank", "Rank it.", "Which tastes better? Keep picking and find out what you make best.",
+     "Rank it in a tap."),
+]
 HERO_LINE = "Fridge empty? Time to"
+HOW_LINE = "Every cook, saved."
+FEATURES_LINE = "What are your friends cooking? Check The Pass."
 # The red Download box's rotating lead-in before a fixed #stayGRUBBY: the first shows without motion and is what
-# screen readers hear. Keep each under about 22 characters so it stays on one line on a phone; the count must match
-# the .rotor delays and the stay-word keyframes in site.css.
+# screen readers hear. Keep each at 22 characters or fewer; the count must match the .rotor delays and the stay-word
+# keyframes in site.css (a test checks it).
 STAY_ROTATION = ["Cook it. Rank it.", "Takeout again? Nah.", "Make My Version.", "Lick the spoon.", "Nailed it? Rank it.",
                  "Hungry at midnight?", "Pass the plate.", "Every cook, saved.", "Garlic.", "Rank it in a tap.",
                  "Burnt it? Try again.", "Seconds, please."]
@@ -169,17 +171,16 @@ def stay_rotator():
             f'<span aria-hidden="true"><span class="rotor">{lines}</span> {tag()}</span></p>')
 
 
-# Three features only, quick and static (owner, January 1, 2027), friends first. Each row is half explanation, half
-# picture (owner photo + app), mirrored on the middle row.
+# January 1, 2027 (owner): the live layout stays; the message is the social campaign's. Three features, his three ideas:
+# cook the same things as friends, share Recipes easily, compare rankings. A friend's score shows only if they post it.
 # (screenshot slot, owner photo, fallback card, glyph, name, title, line, #stayGRUBBY line)
 FEATURES = [
-    ("remake-screen", "dish-tandoori", pass_card, "TabPassFill", "The Pass", "They made it. Now you make it.",
-     "See what your friends are cooking, grab the Recipe and make your own version.",
-     "Cooked with a friend? Tag a Sous Chef."),
+    ("pass-screen", "dish-tandoori", pass_card, "TabPassFill", "The Pass", "They made it. Now you make it.",
+     "See what your friends are cooking, grab the Recipe and make your own version. They get the credit.",
+     "Friend’s Dish looks good? Make My Version."),
     ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Share the Recipe, not a screenshot.",
-     "Paste or type it any way you like and we’ll format it. Post it with your Dish and your friends can cook it too.",
+     "Every Recipe lives with its Dish. Post it or send the link, and your friends can cook it too.",
      "Friends want the Recipe? Pass it."),
-    # A friend's ranking shows only if they post it, so the copy says "post" and never promises more.
     ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Same Dish. Whose is better?",
      "Pick which tastes better and everything you cook falls into order. Post your score and compare with your friends.",
      "Cooked together? Rank it together."),
@@ -209,19 +210,21 @@ def home(destination):
     # keeps the text button because it rises in on scroll and Apple's badge must never animate.
     hero_action = store_badge(href) if is_store(destination) else button
 
-    # Share it, then rank it: two real screens, staggered. A missing one falls back to its example card.
-    hero_visual = "".join(phone(media[shot], eager=True) if media[shot]["present"] else preview(card())
-                          for shot, card in [("pass-screen", pass_card), ("versus-screen", versus_card)])
+    hero_visual = pair(media, "hero-screen", "dish-lamb", pass_card, eager=True)
+
+    steps = []
+    for n, (slot, verb, line, riff) in enumerate(STEPS, 1):
+        steps.append(f'<li class="step reveal"><span class="step-no" aria-hidden="true">0{n}</span>'
+                     f'<h3>{verb}</h3><p>{line}</p><p class="step-tag">{stay(riff)}</p></li>')
 
     features = []
     for shot, dish, card, glyph, name, title, line, riff in FEATURES:
-        features.append(f'<article class="feature"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
-                        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div>'
-                        f'<div class="feature-visual">{pair(media, shot, dish, card)}</div></article>')
+        features.append(f'<article class="feature reveal"><div class="feature-copy"><p class="feature-name">{icon(glyph)}{name}</p>'
+                        f'<h3>{title}</h3><p>{line}</p><p class="feature-tag">{stay(riff)}</p></div><div class="feature-visual">{pair(media, shot, dish, card)}</div></article>')
 
     # One page-level note names exactly which app screens are still drawn; it disappears once every slot is a screenshot.
     drawn = [name for shot, _, _, _, name, *_ in FEATURES if not media[shot]["present"]]
-    if not all(media[shot]["present"] for shot in ("pass-screen", "versus-screen")):
+    if not media["hero-screen"]["present"]:
         drawn.insert(0, "opening")
     listed = ", ".join(drawn[:-1]) + (" and " if len(drawn) > 1 else "") + drawn[-1] if drawn else ""
     note_html = (f'<p class="illustration-note">Illustrative preview{"s" if len(drawn) > 1 else ""}: {listed}. The other screens are real '
@@ -237,13 +240,19 @@ def home(destination):
       </div>
       <div class="hero-visual">{hero_visual}</div>
     </section>
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title" class="section-title reveal">How to stay grubby</h2>
+      <p class="section-line reveal">{stay(HOW_LINE)}</p>
+      <ol class="steps">{"".join(steps)}</ol>
+    </section>
     <section class="features" aria-labelledby="features-title">
-      <h2 id="features-title" class="section-title">How to stay grubby</h2>
+      <h2 id="features-title" class="section-title reveal">Food’s better with friends.</h2>
+      <p class="section-line reveal">{stay(FEATURES_LINE)}</p>
       {"".join(features)}
     </section>
     {note_html}
     <section class="download" aria-labelledby="download-title">
-      <div class="download-inner">
+      <div class="download-inner reveal">
         {stay_rotator()}
         <h2 id="download-title">Bring your friends.</h2>
         <div class="cta">{button}<p class="cta-note">{note}</p></div>

@@ -2,31 +2,13 @@
  "note": "Owner-supplied public media slots. Add a file with `python3 Website/prepare_media.py slot <name> <source>`; build.py publishes only slots whose file exists and lists the rest as missing. Never use private libraries, debug fixtures or invented screens.",
  "slots": [
   {
-   "name": "pass-screen",
+   "name": "hero-screen",
    "kind": "screenshot",
-   "file": "pass-screen.jpg",
+   "file": "hero-screen.jpg",
    "width": 590,
    "height": 1279,
    "alt": "The Pass on iPhone: a Fresh Cavatelli Pistu post with View Recipe and Give Hands",
    "need": "Hero: the owner's own post on The Pass; keep other people's names and photos out of frame"
-  },
-  {
-   "name": "versus-screen",
-   "kind": "screenshot",
-   "file": "versus-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "Which tastes better? Chicken Parm or Ribeye, a real comparison in StayGrubby on iPhone",
-   "need": "Hero: a Which tastes better? comparison while ranking"
-  },
-  {
-   "name": "remake-screen",
-   "kind": "screenshot",
-   "file": "remake-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "A friend's Dish on The Pass with Make My Version on iPhone",
-   "need": "The owner's tandoori chicken post seen from a Sous Chef's side, with Make My Version"
   },
   {
    "name": "rank-screen",
@@ -34,7 +16,7 @@
    "file": "rank-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "A real Grub Rank on iPhone: Dishes view with Lamb Chops as the number one Signature Dish, scored 9.7",
+   "alt": "A real Grub Rank on iPhone: Dishes view with Lamb Chops as the number one Signature Dish",
    "need": "Grub Rank, Dishes view, with Signature Dishes"
   },
   {
@@ -45,6 +27,26 @@
    "height": 1279,
    "alt": "The Pasta alla Norma Recipe on iPhone, scaled from 4 to 8 servings",
    "need": "A Recipe open from Grub Rank, servings scaled"
+  },
+  {
+   "name": "pass-screen",
+   "kind": "screenshot",
+   "file": "pass-screen.jpg",
+   "width": 590,
+   "height": 1279,
+   "alt": "The owner's Tandoori Chicken post on The Pass on iPhone",
+   "need": "The owner's tandoori chicken post on The Pass; keep other people's names and photos out of frame"
+  },
+  {
+   "name": "dish-lamb",
+   "kind": "photo",
+   "file": "dish-lamb.jpg",
+   "width": 720,
+   "height": 900,
+   "alt": "Herb-Crusted Lamb Chops, cooked and ranked in StayGrubby",
+   "title": "Herb-Crusted Lamb Chops",
+   "need": "Owner's own photo of Herb-Crusted Lamb Chops (any iPhone photo; centre-cropped to 4:5)",
+   "badge": "#1 Signature Dish"
   },
   {
    "name": "dish-duck",
