@@ -148,6 +148,20 @@ Tracking: **No.** No analytics, advertising or crash-reporting SDKs (Privacy Pol
 - **Supabase** (database, Auth, Storage, Edge Functions) and **Apple** (Sign in with Apple) process data only to run the app, so they're covered by App Functionality.
 - **Google Gemini** receives Paste Recipe text (§3a). On the unpaid tier, Google may also use that text for its own product improvement. While that's true, add **Other Purposes** to *User Content › Other User Content*, or move to paid so App Functionality alone stays accurate. Owner decision.
 
+### 3-videos. Next update with cooking videos (proposed January 1, 2027; not submitted)
+
+Apple counts what an in-app web view collects as the app's own, so the next update that turns `recipe_videos` on needs these label changes, checked against each service's current terms on submission day:
+
+| Data type | Linked | Purpose | Why |
+| --- | --- | --- | --- |
+| Search History | Yes | App Functionality | YouTube search words, kept about a day with the account reference |
+| Usage Data › Product Interaction | No | App Functionality, Third-Party Advertising | What is played in a service's player |
+| Identifiers › Device ID | No | App Functionality, Third-Party Advertising | The player's own identifiers and network address |
+
+Tracking stays **No** on this basis: nothing loads before a tap, the player gets no StayGrubby data, YouTube uses its privacy-enhanced host, and each player has a fresh store with no cookies that is discarded on close. This is a judgment, not a confirmed Apple position, and is the main review risk. If App Review disagrees, the fallback for that service is opening the video in its own app.
+
+Draft review note: "Recipes can show up to three YouTube, TikTok or Instagram videos the owner linked. Each plays only after a tap, in the service's official embedded player; videos are never downloaded, and no feed or browsing is available inside the app."
+
 ### 3a. Gemini (Paste Recipe): confirmed configuration, November 22, 2026
 
 - **Path:** app → authenticated Supabase Edge Function `recipe-import` → `generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`, called with the project key `STAYGRUBBY_GEMINI_API_KEY` from the server, never the app. The owner confirmed the project has no billing, so it's **unpaid**.

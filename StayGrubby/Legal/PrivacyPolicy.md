@@ -1,6 +1,6 @@
 # StayGrubby Privacy Policy
 
-**Effective date: December 30, 2026**
+**Effective date: January 1, 2027**
 
 StayGrubby is a private cooking journal and personal ranking app with optional social sharing. Your cooking library is private; what you choose to share is Public (any signed-in StayGrubby user can open it) or Sous Chefs only (mutual friends), based on your Public setting. This policy describes the implemented app, including social identity, Sous Chefs, cooks you post to The Pass, Hands (likes), comments, Tickets (in-app notifications), blocking and reporting. It also covers Recipes (in Grub Rank), Saved Recipes, recipe-to-cook provenance and app-first profile links. It does not describe planned community recipe-discovery, advertising or public-web cooking profiles.
 
@@ -64,6 +64,14 @@ Automatic formatting can omit or misassign information. With Create with AI, the
 
 Grub Rank can guess a Dish's cuisine from its name on your device, with nothing sent anywhere. If you choose **Sort Cuisines with AI** in the Cuisine filter and confirm the disclosure, the names of your cooked Dishes are sent through an authenticated Supabase Edge Function to Google's Gemini service, which suggests up to three cuisines for each. Only Dish names are sent: not photos, notes, Recipes, rankings, scores or your identity beyond the account authentication the request needs. The same unbilled Gemini terms described above apply: sent names and responses may be used to improve Google's products and may be reviewed by humans. The suggested cuisines are kept on your device for that account; they are never saved as your Dish's cuisine. A cuisine you set always counts, and the suggestions can add other cuisines the Dish also belongs to in the Cuisine filter. StayGrubby does not log Dish names in this function. You can turn it off in the Cuisine filter at any time, which also removes the stored suggestions from your device; they are also removed when you delete your account.
 
+## Cooking videos on Recipes
+
+In app versions that offer it, a Recipe's owner can add up to three videos from YouTube, TikTok or Instagram. StayGrubby stores only which service it is, the video's ID, its name and its creator's public name with the Recipe; it never stores or copies the video. Anyone who can read the Recipe can see and open its videos.
+
+Nothing is requested from a video service just by opening a Recipe. When you tap a video, or play one before adding it, it plays in that service's own player inside the app, and the service receives what any website would, such as your IP address, device type and what you play, under its own terms and privacy policy: [YouTube Terms of Service](https://www.youtube.com/t/terms) and [Google Privacy Policy](https://policies.google.com/privacy), [TikTok Privacy Policy](https://www.tiktok.com/legal/privacy-policy), [Instagram Privacy Policy](https://privacycenter.instagram.com/policy). StayGrubby gives the player no StayGrubby account information, and discards its cookies and website data when you close it. "Open in YouTube", "Open in TikTok" and "Open in Instagram" leave StayGrubby.
+
+StayGrubby uses YouTube API Services to search YouTube and to check that a video may be shown. Your search words go to YouTube through StayGrubby's server without your name or account; the results then load small pictures from YouTube. The server keeps the words, your account reference and the results for about a day, so that the same search can be reused and daily limits kept. They are removed by a later search, or when you delete your account. When you paste a TikTok or Instagram link, the app asks that service for the video's public details.
+
 ## Retention and deletion
 
 StayGrubby keeps account data while your account is active so the library can synchronize and restore. Individual cooking deletions use synchronization tombstones and receipts to prevent deleted records from returning. These synchronization records may remain while the account is active.
@@ -78,7 +86,7 @@ Infrastructure providers may retain limited security logs or backup copies for t
 
 ## Service providers
 
-StayGrubby currently uses Apple for authentication and native sharing/Photos actions, Supabase for authentication, private database synchronization, private photo storage, and related service security, and Google Gemini for Recipe formatting (the Recipe box and Create with AI) and optional AI cuisine sorting as described above. The product website is hosted through Cloudflare, which also delivers and briefly caches link previews of publicly shared items. The site requires no analytics, tracking scripts, cookies, account sign-in, or access to your private cooking library; the hosting provider processes network requests to deliver it.
+StayGrubby currently uses Apple for authentication and native sharing/Photos actions, Supabase for authentication, private database synchronization, private photo storage, and related service security, and Google Gemini for Recipe formatting (the Recipe box and Create with AI) and optional AI cuisine sorting as described above. YouTube, TikTok and Instagram play videos you choose to open. The product website is hosted through Cloudflare, which also delivers and briefly caches link previews of publicly shared items. The site requires no analytics, tracking scripts, cookies, account sign-in, or access to your private cooking library; the hosting provider processes network requests to deliver it.
 
 ## Contact and public policy URL
 
