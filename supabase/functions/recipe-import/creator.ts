@@ -18,11 +18,15 @@ export function metadata(_raw:string,input:any,_polished=false):CreatorMetadata 
  out.allergenHints=Array.isArray(v.allergenHints)?[...new Set(v.allergenHints.filter((x:any)=>allergens.includes(x)))].slice(0,9):[];
  return out;
 }
+// A label for how the text arrived ("User dictation", "Provided recipe text") is not where a Recipe
+// came from. Whole-label match only; any real attribution is left exactly as written.
+const inputLabel=/^(?:the )?(?:user(?:'s)?|provided|supplied|pasted|dictated)(?: recipe)? (?:dictation|text|transcript|notes|input|recipe)$/i;
+const attribution=(v:string|null|undefined)=>v==null||inputLabel.test(v.trim().replace(/\.$/,''))?null:v;
 export function construct(value:Extraction,_raw='',_polished=false):Extraction {
  const copy=structuredClone(value);
  if(copy.metadata!=null)copy.metadata=metadata('',copy.metadata);else delete copy.metadata;
  copy.description=optionalText(copy.description,1200);
- copy.title=copy.title??null;copy.yield=copy.yield??null;copy.source=copy.source??null;
+ copy.title=copy.title??null;copy.yield=copy.yield??null;copy.source=attribution(copy.source);
  // Only topological ordering required by explicit dependencies. Never extract
  // ingredients from methods, repair prose, deduplicate allocations or fact-lock.
  const done:number[]=[];while(done.length<copy.components.length){const i=copy.components.findIndex((p,n)=>!done.includes(n)&&(p.after??[]).every(j=>done.includes(j)));if(i<0)throw Error('invalid_dependencies');done.push(i);}
