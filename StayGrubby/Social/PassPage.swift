@@ -12,7 +12,7 @@ nonisolated struct PassPage: Codable, Sendable {
     /// How many items the server returned before filtering (a full page means more may exist).
     var serverCount: Int
 
-    nonisolated struct Cursor: Equatable, Sendable { var createdAt: Double; var id: UUID }
+    nonisolated struct Cursor: Codable, Equatable, Sendable { var createdAt: Double; var id: UUID }
     static let pageSize = 25
     var hasMore: Bool { serverCount >= Self.pageSize }
 
