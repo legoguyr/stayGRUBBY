@@ -60,6 +60,8 @@ struct SocialActivityHost: ViewModifier {
 extension Notification.Name {
     static let socialRemoteRefresh = Notification.Name("StayGrubby.socialRemoteRefresh")
     static let socialEngagementChanged = Notification.Name("StayGrubby.socialEngagementChanged")
+    /// Settings › Clear Saved Data ran: regenerable copies are gone; screens may reload.
+    static let savedDataCleared = Notification.Name("StayGrubby.savedDataCleared")
 }
 
 /// Read screens refresh only while visible; editors/drafts are never replaced by polling.

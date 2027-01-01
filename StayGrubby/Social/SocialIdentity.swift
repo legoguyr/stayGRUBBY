@@ -55,6 +55,10 @@ nonisolated struct SocialPayload: Codable, Sendable {
     var beforeID: UUID?
     var order: String?
     var beforeScore: Double?
+    /// Discover: the first page's moment (epoch seconds), the page offset, and Recipe kind (recipe | component).
+    var asOf: Double?
+    var offset: Int?
+    var kind: String?
     var commentID: UUID?
     var body: String?
     var assetID: UUID?

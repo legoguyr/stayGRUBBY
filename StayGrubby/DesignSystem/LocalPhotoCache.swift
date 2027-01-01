@@ -47,6 +47,8 @@ import ImageIO
         return image
     }
 
+    func removeAll() { images.removeAll() }
+
     func store(_ image: UIImage, key: String) {
         images.insert(image, key: key, cost: Int(image.size.width * image.scale * image.size.height * image.scale * 4))
     }

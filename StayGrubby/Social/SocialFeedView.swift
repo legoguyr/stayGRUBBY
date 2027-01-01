@@ -25,6 +25,11 @@ struct SocialFeedView: View {
     /// Make My Version opens the ranking form right here (owner request, December 29, 2026).
     @State private var ranking = TaggedRankingModel()
     @Environment(\.sharedCooking) private var sharedCooking
+    @Environment(\.featureFlags) private var flags
+    /// Following | Discover (Discover, January 1, 2027). Remembers the side picked last; Following by default.
+    @AppStorage("pass-side") private var side: PassSide = .following
+    @State private var discoverRefresh = 0
+    private var showsDiscover: Bool { flags.isOn(.discover) && side == .discover }
     var body: some View {
         SGEditorialList {
             if request == nil {
@@ -35,6 +40,20 @@ struct SocialFeedView: View {
                     Button("Set up Profile") { editingIdentity = true }
                 }
             } else {
+                if flags.isOn(.discover) {
+                    // The same segmented switch as Dish | Recipe and Grub Rank's views.
+                    Picker("The Pass", selection: $side) {
+                        ForEach(PassSide.allCases) { Text($0.title).tag($0) }
+                    }.pickerStyle(.segmented).accessibilityIdentifier("pass-sides")
+                        .listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background)
+                }
+                if showsDiscover {
+                    DiscoverSection(refreshToken: discoverRefresh, navigate: { route = $0 }, showPerson: { person = $0 }) { post in
+                        SocialFeedCard(post: post, profile: { person = post.author }, delete: {}, navigate: { route = $0 }, showPerson: { person = $0 },
+                                       openingRemake: ranking.working == .remake(postID: post.id), remake: { remake(post) })
+                            .listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background)
+                    }
+                } else {
                 if let identity { PublicSharingNotice(identity: identity) { self.identity = $0 }.listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background) }
                 if loading && posts.isEmpty { SGLoadingState(label: "Loading posts") }
                 // Shared empty/error states with one clear action (UI overhaul): no list chrome around them.
@@ -57,6 +76,7 @@ struct SocialFeedView: View {
                                    openingRemake: ranking.working == .remake(postID: post.id), remake: { remake(post) })
                 }.listRowSeparator(.hidden).listRowBackground(SGTheme.ColorToken.background)
                 if hasMore { SGLoadMore(loading: loading, identifier: "feed-more") { Task { await load(more: true) } } }
+                }
             }
         }
         .accessibilityIdentifier("grub-list")
@@ -71,7 +91,7 @@ struct SocialFeedView: View {
         .safeAreaPadding(.bottom, SGTheme.Space.medium)
         .navigationDestination(item: $route) { SocialPostDestination(route: $0) }
         .taggedRanking(ranking) {}
-        .refreshable { await load() }
+        .refreshable { if showsDiscover { discoverRefresh += 1 } else { await load() } }
         .onSocialRefresh { if isSelected { await load(poll: true) } }
         .onReceive(NotificationCenter.default.publisher(for: .socialEngagementChanged)) { notice in
             // A Hands tap or comment carries its fresh post: patch that row (and the cached first page)
@@ -89,7 +109,7 @@ struct SocialFeedView: View {
             if posts.isEmpty, identity == nil, let snapshot = cache?.pass.value { restore(snapshot) }
             // Fresh and unchanged (an empty feed counts): nothing to fetch. `refresh()` withdraws freshness.
             if cache?.pass.isFresh() == true { return }
-            await load(poll: cache?.pass.hasValue == true && identity?.isConfigured == true)
+            await load(poll: cache?.pass.hasValue == true && identity?.isConfigured == true && cache?.passRestoredFromDisk != true)
         }
         .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in refresh() }
         .onChange(of: scenePhase) { _, phase in
