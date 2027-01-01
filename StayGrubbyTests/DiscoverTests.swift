@@ -39,7 +39,7 @@ import Testing
     @Test func recipeWithoutCreatorOrCountStillDecodes() throws {
         let json = #"{"recipeID":"\#(UUID())","recipeTitle":"Tomato Sauce","dishTitle":"Tomato Sauce","revision":1,"author":null,"kind":"component","cooks":6}"#
         let recipe = try JSONDecoder().decode(DiscoverRecipe.self, from: Data(json.utf8))
-        #expect(recipe.author == nil && recipe.kind == "component" && recipe.detail == "6 cooks")
+        #expect(recipe.author == nil && recipe.kind == "component" && recipe.detail == "Component · 6 cooks")
     }
 
     @Test func searchNeedsTwoCharactersAndDropsLeadingHandleMarks() {

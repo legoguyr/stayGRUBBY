@@ -37,9 +37,9 @@ nonisolated struct DiscoverRecipe: Decodable, Identifiable, Sendable {
         cooks = try c.decodeIfPresent(Int.self, forKey: .cooks) ?? 0
         kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "recipe"
     }
-    /// "By @maya · 6 cooks" / "By @maya · Not cooked yet".
+    /// "By @maya · 6 cooks" / "By @maya · Not cooked yet"; a Component (content kind "component") says so first.
     var detail: String {
-        [author.map { "By \($0.handle)" }, cooks == 0 ? "Not cooked yet" : cooks == 1 ? "1 cook" : "\(cooks) cooks"].compactMap { $0 }.joined(separator: " · ")
+        [kind == "component" ? "Component" : nil, author.map { "By \($0.handle)" }, cooks == 0 ? "Not cooked yet" : cooks == 1 ? "1 cook" : "\(cooks) cooks"].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
