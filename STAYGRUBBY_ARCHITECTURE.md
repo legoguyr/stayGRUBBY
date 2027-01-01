@@ -116,7 +116,7 @@ The app reads a link (`RecipeVideoLink`), checks it, and saves it with the Recip
 - **What it caches:** post photos and avatars by Storage path; Recipe photos by asset ID. Since the December 16, 2026 speed pass the verified bytes of all three kinds go to the disk tier (before, only Recipe photos did, so shared photos re-downloaded after every relaunch).
 - **Memory:** decoded images only, in a strict least-recently-used store capped at 48 MB. An item larger than the cap is never kept, and a memory warning empties it.
 - **Disk:** verified bytes in `Library/Caches/StayGrubbyRemoteMedia/<account>/`, which iOS may reclaim under storage pressure and is excluded from backup.
-  - Capped at 120 MB, or 24 MB when the device has less than 1 GB available.
+  - Capped at 300 MB, or 40 MB when the device has less than 2 GB available (raised from 120 MB / 24 MB under 1 GB in speed round 2, January 1, 2027).
   - An in-memory index (rebuilt at launch) evicts least-recently-used entries before every write.
   - At launch it removes entries unused for 30 days and any file it did not write.
 - **Account lifecycle:**
@@ -138,8 +138,17 @@ Owner request: make ranking, comments and the rest of the app feel faster withou
 - **Optimistic comments.** A sent comment appears at once (dimmed, "Sending…") and the field clears; the client-chosen comment ID keeps retries idempotent, and a failure removes it and puts the text back. Delete removes the comment at once and restores it on failure. The comments sheet reads the post and its comments in parallel and keeps the last 40 posts' first comments page (`AccountContentCache.comments`) so a reopened sheet shows them immediately; a failed background refresh keeps what is shown.
 - **No full feed reload per tap.** `socialEngagementChanged` now carries the fresh `SocialPost` when it has one. The Pass, Dish Details and the cached Pass page patch that one post instead of re-reading identity, Sous Chefs and the feed; a notice without a post keeps the old invalidate-and-reload behavior.
 - **Fewer waits on The Pass.** A full load reads Sous Chefs and the first feed page in parallel after identity (two round trips of wait instead of three).
-- **Storage budget (unchanged caps).** Remote media: 48 MB memory, 120 MB disk (24 MB when the device has under 1 GB free), 30-day expiry, all in `Library/Caches` (iOS may reclaim it, excluded from backup). Local photo cache: 40 MB memory, no disk. Nothing new grows without a bound.
+- **Storage budget.** Superseded by speed round 2 below.
 - **Debug vs App Store speed.** Debug builds compile Swift without optimization (`-Onone`), so the owner's Debug installs run app code slower than the App Store (Release, `-O`, whole module) build. Judge final speed on a Release build.
+
+### Speed round 2: saved on the phone, with Clear Saved Data (January 1, 2027)
+
+Owner request for the next App Store release: rely more on device storage so screens and photos open instantly, and let people clear it. App-only; no schema, server, RLS or ranking change.
+
+- **Saved screens (`ScreenSnapshotStore`, shared piece).** A screen's first page is saved as JSON in the account's remote-media folder (`Library/Caches/StayGrubbyRemoteMedia/<account>/screens/`), so it shares that folder's lifecycle: excluded from backup, reclaimable by iOS, removed on sign-out, account switch, account deletion and Clear Saved Data. Limits: 1 MB per snapshot, 6 MB for the folder (oldest removed first), and a snapshot older than 48 hours is never shown. The Pass uses it today (`AccountContentCache.pass` saves itself whenever its content changes); Discover and other lists should store their first page the same way (`screens.write(_:name:)` / `screens.read(_:as:)`).
+- **Privacy of saved screens.** A saved page is stale from the start: it is shown only while the first full load (identity, Sous Chefs, feed, recoveries) replaces it. Photos inside it still need a fresh server permission, because photo grants live only in memory, so a deleted post, a block or a privacy change never shows a photo from the saved copy; at most its text shows until the refresh lands. Blocking, deleting and privacy changes in the app post `socialContentChanged`, which withdraws freshness everywhere.
+- **Bigger photo cache.** Remote media: 64 MB memory (was 48), 300 MB disk (was 120), 40 MB when the device has under 2 GB free, 30-day expiry. Local photo memory cache stays 40 MB with no disk. Every cap stays hard, and a larger disk cap means fewer repeat Storage downloads (Supabase Free egress).
+- **Settings › Storage.** Shows "Saved for speed" (photos plus saved screens) and **Clear Saved Data** with a confirmation. `AccountContentCache.clearSavedData()` removes remote photos (memory and disk), decoded local photos in memory, saved screens, remembered reads, comment pages and photo permissions, then posts `savedDataCleared`. It never touches the SwiftData cooking library, the owner's own photo files (`StayGrubbyMedia`), sync journals or outboxes.
 
 Rules for future reads:
 - Use these caches instead of adding per-screen ones.

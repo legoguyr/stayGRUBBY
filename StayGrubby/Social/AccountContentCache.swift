@@ -20,7 +20,19 @@ import CryptoKit
     let media: RemoteMediaCache
     var cookbook = CachedRead<[CookbookEntry]>()
     var savedRecipes = CachedRead<[RecipeTicket]>()
-    var pass = CachedRead<PassSnapshot>()
+    /// The Pass's first page. Also saved to the phone (`screens`), so the next launch opens with it while
+    /// a fresh read runs; a saved copy is stale from the start and never counts as fresh.
+    var pass = CachedRead<PassSnapshot>() {
+        didSet {
+            if pass.fetchedAt != .distantPast { passRestoredFromDisk = false }
+            savePassIfChanged(from: oldValue)
+        }
+    }
+    /// True while `pass` holds only the copy saved on the phone: the first load is then a full one
+    /// (identity, Sous Chefs, feed and recoveries), not the light 30-second refresh.
+    private(set) var passRestoredFromDisk = false
+    /// Saved screens on the phone (speed round 2, January 1, 2027). Shared by every screen.
+    let screens: ScreenSnapshotStore
     /// The Dish's own Recipe (nil = known to have none), keyed by Dish identity. Bounded.
     private var dishRecipes: [UUID: CachedRead<Recipe?>] = [:]
     /// Only the first exact-Dish page per source post and order. Pagination lives in the open screen.
@@ -41,8 +53,16 @@ import CryptoKit
 
     private var observers: [NSObjectProtocol] = []
 
+    nonisolated static let passSnapshotName = "the-pass"
+
     init(mediaDirectory: URL?) {
         media = RemoteMediaCache(directory: mediaDirectory)
+        screens = ScreenSnapshotStore(mediaDirectory: mediaDirectory)
+        if let saved = screens.read(Self.passSnapshotName, as: PassSnapshot.self), saved.value.identity.isConfigured {
+            // Shown at once on launch; stale, so The Pass refreshes it in the background straight away.
+            pass = CachedRead(value: saved.value, fetchedAt: .distantPast)
+            passRestoredFromDisk = true
+        }
         // Any content write anywhere in the app withdraws freshness (values stay for display), so the
         // next appearance of an affected screen refreshes even if that screen never saw the notification.
         let center = NotificationCenter.default
@@ -117,6 +137,27 @@ import CryptoKit
     private static func recipeDescriptorKey(_ id: UUID) -> String { "recipe-descriptor/\(id.uuidString.lowercased())" }
     func revokeImageGrants() { imageGrants.removeAll() }
 
+    /// Writes The Pass's first page to the phone when its content changed (not on freshness-only changes).
+    private func savePassIfChanged(from old: CachedRead<PassSnapshot>) {
+        guard let value = pass.value else { screens.remove(Self.passSnapshotName); return }
+        if let previous = old.value, previous == value { return }
+        guard value.identity.isConfigured else { return }
+        screens.write(value, name: Self.passSnapshotName)
+    }
+
+    /// Bytes this account's saved data uses on the phone (photos and saved screens).
+    var savedDataBytes: Int { media.diskUsage + screens.diskUsage }
+    /// Settings › Clear Saved Data. Removes only regenerable copies: remote photos (memory and disk),
+    /// decoded local photos in memory, saved screens, remembered reads and photo permissions. Never touches
+    /// the cooking library (SwiftData), your own photo files (`StayGrubbyMedia`) or anything waiting to sync.
+    func clearSavedData() {
+        media.removeAll(); screens.removeAll(); LocalPhotoCache.shared.removeAll()
+        cookbook = CachedRead(); savedRecipes = CachedRead(); pass = CachedRead()
+        dishRecipes.removeAll(); sharedCookPages.removeAll(); commentPages.removeAll()
+        revokeImageGrants(); recipeDescriptors.removeAll()
+        NotificationCenter.default.post(name: .savedDataCleared, object: nil)
+    }
+
     /// Replaces one post in The Pass's cached first page without touching its freshness.
     func patchPass(with post: SocialPost) {
         guard var snapshot = pass.value, let index = snapshot.posts.firstIndex(where: { $0.id == post.id }) else { return }
@@ -181,7 +222,13 @@ struct CommentsSnapshot {
 }
 
 /// The Pass's first page and the viewer context it was loaded with.
-struct PassSnapshot {
+struct PassSnapshot: Codable, Equatable {
+    static func == (lhs: PassSnapshot, rhs: PassSnapshot) -> Bool {
+        // Cheap content check: the same posts with the same engagement, identity and page state.
+        lhs.hasMore == rhs.hasMore && lhs.cursor == rhs.cursor && lhs.identity == rhs.identity && lhs.friendCount == rhs.friendCount
+            && lhs.posts.count == rhs.posts.count
+            && (try? JSONEncoder().encode(lhs.posts)) == (try? JSONEncoder().encode(rhs.posts))
+    }
     var posts: [SocialPost]
     var cursor: PassPage.Cursor?
     var hasMore: Bool
@@ -251,11 +298,11 @@ nonisolated enum RemoteMediaCacheLocation {
 /// entries unused for `expiry` and files the cache did not write are removed at startup, and the disk
 /// budget shrinks when the device is low on storage.
 @MainActor final class RemoteMediaCache {
-    nonisolated static let memoryLimit = 48 * 1_024 * 1_024
-    nonisolated static let diskLimit = 120 * 1_024 * 1_024
+    nonisolated static let memoryLimit = 64 * 1_024 * 1_024
+    nonisolated static let diskLimit = 300 * 1_024 * 1_024
     /// The disk budget when the volume has less than `lowStorageThreshold` available.
-    nonisolated static let lowStorageDiskLimit = 24 * 1_024 * 1_024
-    nonisolated static let lowStorageThreshold: Int64 = 1_024 * 1_024 * 1_024
+    nonisolated static let lowStorageDiskLimit = 40 * 1_024 * 1_024
+    nonisolated static let lowStorageThreshold: Int64 = 2 * 1_024 * 1_024 * 1_024
     static let expiry: TimeInterval = 30 * 24 * 3_600
     /// `order` is a monotonic recency counter (no clock ties); file dates carry recency across launches.
     private struct DiskEntry { var size: Int; var order: UInt64 }
@@ -285,7 +332,7 @@ nonisolated enum RemoteMediaCacheLocation {
     }
     deinit { if let memoryObserver { NotificationCenter.default.removeObserver(memoryObserver) } }
 
-    /// 120 MB normally; 24 MB when the device is low on space.
+    /// 300 MB normally; 40 MB when the device has less than 2 GB free (speed round 2, January 1, 2027).
     nonisolated static func adaptiveDiskLimit(for directory: URL?) -> Int {
         guard let directory, let available = try? directory.deletingLastPathComponent()
             .resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage,
@@ -303,6 +350,7 @@ nonisolated enum RemoteMediaCacheLocation {
         for url in files {
             let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isRegularFileKey])
             let name = url.lastPathComponent
+            if name == ScreenSnapshotStore.folder { continue } // Saved screens live beside the photos.
             let date = values?.contentModificationDate ?? .distantPast
             guard values?.isRegularFile == true, Self.isCacheName(name), now.timeIntervalSince(date) < Self.expiry else {
                 try? FileManager.default.removeItem(at: url); continue
@@ -351,6 +399,13 @@ nonisolated enum RemoteMediaCacheLocation {
         let result = try await task.value
         store(result, key: key)
         return result
+    }
+    /// Empties memory and every cached photo file (Settings › Clear Saved Data).
+    func removeAll() {
+        images.removeAll()
+        guard let directory else { return }
+        for name in Array(index.keys) { removeEntry(name, file: directory.appendingPathComponent(name, isDirectory: false)) }
+        diskUsage = 0
     }
     func remove(_ key: String) {
         images.remove(key)

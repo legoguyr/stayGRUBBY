@@ -89,7 +89,7 @@ struct SocialFeedView: View {
             if posts.isEmpty, identity == nil, let snapshot = cache?.pass.value { restore(snapshot) }
             // Fresh and unchanged (an empty feed counts): nothing to fetch. `refresh()` withdraws freshness.
             if cache?.pass.isFresh() == true { return }
-            await load(poll: cache?.pass.hasValue == true && identity?.isConfigured == true)
+            await load(poll: cache?.pass.hasValue == true && identity?.isConfigured == true && cache?.passRestoredFromDisk != true)
         }
         .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in refresh() }
         .onChange(of: scenePhase) { _, phase in
