@@ -206,7 +206,7 @@ TestFlight feedback, December 8, 2026. These are reader projections of the Recip
 
 ## 6. Two lenses over one library
 
-**One tab (owner decision, December 16, 2026).** The Food Bible tab is gone: both lenses live in Grub Rank's one selector, **Dishes · All Cooks · Recipes** (Grub Folders joins as a fourth once its gate is on). "Recipes" below is the former Food Bible lens, unchanged in what it lists, filters and opens; it shares Grub Rank's header and search text (+ is app-wide in the tab bar since December 28, 2026). Saved Recipes (other Sous Chefs' Recipes you bookmarked) is a **Saved** switch at the start of its filter rail instead of a second selector. The tab bar is The Pass · Grub Rank · My Kitchen, with + on its own to the right. Internal names (`FoodBibleView`, `bible-*` identifiers) stay stable.
+**Two tabs (owner decision, January 1, 2027; replaces the December 16, 2026 merge).** Grub Rank holds ranked food only: **Dishes · All Cooks** (Grub Folders joins once its gate is on). The **Recipe Box** tab holds **Recipes · Components · Saved**. "Recipes" is the former Food Bible lens, unchanged in what it lists, filters and opens; **Components** are Recipes marked `kind: "component"`, which never have a Dish, a cook or a rank; **Saved** holds other cooks' Recipes and Components you bookmarked. The tab bar is The Pass · Grub Rank · Recipe Box · My Kitchen, with + on its own to the right. A Recipe built from Components keeps its own full copy plus a **Made with** list and never changes by itself ([RECIPE_COMPONENTS_PLAN.md](RECIPE_COMPONENTS_PLAN.md)). `bible-*` identifiers stay stable; the view is `RecipeBoxView`.
 
 | | Grub Rank (Dishes / All Cooks) | Recipes (formerly Food Bible) |
 | --- | --- | --- |

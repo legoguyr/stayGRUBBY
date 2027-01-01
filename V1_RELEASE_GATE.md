@@ -460,6 +460,8 @@ Record the build, date, device and result here. A failure message on the gate sc
 - Broader performance profiling only if observed latency/memory/crash evidence warrants it. The December 16, 2026 speed pass (owner-observed slowness in ranking and comments) is implemented; owner iPhone acceptance pending ([detail](STAYGRUBBY_ARCHITECTURE.md#speed-pass-december-16-2026)). Speed round 2 (saved screens, 300 MB photo cache, Clear Saved Data; January 1, 2027) is implemented for the next release; owner iPhone acceptance pending.
 - Larger moderation tooling only when necessary scale/operations evidence exists; roles and entitlements remain separate.
 
+- Recipe Box, Components and Build a Dish (January 1, 2027): server deployed, app implemented for the next release. Before that release: owner iPhone acceptance, one live check of each new AI mode, and a check that the Privacy Policy covers the Component names and main ingredients sent for Describe It. [Design](RECIPE_COMPONENTS_PLAN.md)
+
 ## Post-V1 — not release blockers
 
 - Crop/reposition/advanced galleries/editing and optional photography improvements; existing upload/ownership/multi-photo/sync/restore remain V1.
