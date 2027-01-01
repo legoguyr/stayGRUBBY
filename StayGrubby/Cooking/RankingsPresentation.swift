@@ -47,9 +47,9 @@ struct GrubRankRequest: Equatable {
 /// Grub Rank’s three views (owner, December 11, 2026): Dishes (one row per Dish, its best cook), All Cooks
 /// (every ranked cook) and Grub Folders (Smart Collections, gated).
 nonisolated enum GrubRankSection: String, CaseIterable, Identifiable {
-    // Recipes (owner decision, December 16, 2026) replaces the Food Bible tab: every Dish with a Recipe,
-    // cooked or not. Folders stays last and only appears while its gate is on.
-    case dishes, cooks, recipes, folders
+    // Ranked food only: Recipes moved to the Recipe Box tab (owner decision, January 1, 2027).
+    // Folders stays last and only appears while its gate is on.
+    case dishes, cooks, folders
     var id: String { rawValue }
-    var title: String { switch self { case .dishes: "Dishes"; case .cooks: "All Cooks"; case .recipes: "Recipes"; case .folders: DishVariationCopy.plural } }
+    var title: String { switch self { case .dishes: "Dishes"; case .cooks: "All Cooks"; case .folders: DishVariationCopy.plural } }
 }

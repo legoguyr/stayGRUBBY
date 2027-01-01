@@ -2,17 +2,35 @@ import Foundation
 import Supabase
 
 @MainActor protocol RecipeImportBackend: AccountBackend { func importRecipeText(_ raw: String) async throws -> Data }
+@MainActor protocol ComponentAIBackend: AccountBackend { func askComponentAI(_ ask: ComponentAsk) async throws -> Data }
+/// `recipe-import` request. Without a mode it is Paste Recipe; absent keys are not sent.
+private nonisolated struct RecipeImportInput: Encodable, Sendable {
+    let text: String
+    var mode: String? = nil
+    var candidates: [ComponentCandidate]? = nil
+    var cloudConsent = true
+    var contractVersion = 4
+}
+extension SupabaseAccountBackend: ComponentAIBackend {
+    func askComponentAI(_ ask: ComponentAsk) async throws -> Data {
+        switch ask {
+        case .name(let text): try await invokeRecipeImport(.init(text: text, mode: "name"))
+        case .combine(let text): try await invokeRecipeImport(.init(text: text, mode: "combine"))
+        case .ideas(let text, let candidates): try await invokeRecipeImport(.init(text: text, mode: "ideas", candidates: candidates))
+        }
+    }
+}
 extension SupabaseAccountBackend: RecipeImportBackend {
-    func importRecipeText(_ raw: String) async throws -> Data {
+    func importRecipeText(_ raw: String) async throws -> Data { try await invokeRecipeImport(.init(text: raw)) }
+    private func invokeRecipeImport(_ input: RecipeImportInput) async throws -> Data {
         #if DEBUG
         RecipeIntelligenceDiagnostics.shared.sessionValid = client.auth.currentSession.map { !$0.isExpired }
         RecipeIntelligenceDiagnostics.shared.stage = "edge_function"
         #endif
         guard let user = client.auth.currentSession?.user.id else { throw RecipeImportFailure.session }
-        struct Input: Encodable { let text: String; let cloudConsent: Bool; let contractVersion = 4 }
         let result: Data
         do {
-            result = try await client.functions.invoke("recipe-import", options: FunctionInvokeOptions(body: Input(text: raw, cloudConsent: true)), decode: { data, response in
+            result = try await client.functions.invoke("recipe-import", options: FunctionInvokeOptions(body: input), decode: { data, response in
                 #if DEBUG
                 let configured = response.value(forHTTPHeaderField: "x-recipe-configured").map { $0 == "true" }
                 Task { @MainActor in RecipeIntelligenceDiagnostics.shared.response(status: response.statusCode, configured: configured) }

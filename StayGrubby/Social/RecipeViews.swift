@@ -35,7 +35,7 @@ struct RecipeDetailView: View {
                 SGLoadFailure(recipe?.isOwner == true ? "Offline. Showing your previously opened Recipe. Changes need a connection to save." : "Recipe unavailable, changed, or offline. Your cooking history is unchanged.", identifier: "recipe") { Task { await load() } }
                 if recipe == nil { LinkAuthorRequest(target: .recipe, id: id) }
             }
-        }.navigationTitle("Recipe").navigationBarTitleDisplayMode(.inline)
+        }.navigationTitle(recipe?.content.isComponent == true ? "Component" : "Recipe").navigationBarTitleDisplayMode(.inline)
             .toolbar { RecipeReaderToolbar(model: model) }
             .task(id: id) { await load() }.refreshable { await load() }
             .onSocialRefresh { if !model.busy && recipe?.isOwner != true { await load() } }

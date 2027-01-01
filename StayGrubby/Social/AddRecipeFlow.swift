@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import Supabase
 
-/// Stage F: one Add Recipe flow for Grub Rank → New Recipe and Dish Detail (FOOD_ARCHITECTURE §7.1).
+/// Stage F: one Add Recipe flow for + → New Recipe and Dish Detail (FOOD_ARCHITECTURE §7.1).
 /// Dish and Recipe are one Dish, so every path ends with the Recipe on exactly one Dish:
 /// - New Recipe (Grub Rank +): New Dish + Recipe (Paste / Add Manually, then Rank it now? / Not Now), or
 ///   Add to a Ranked Dish (choose a ranked Dish without a Recipe, then Paste / Add Manually).
@@ -12,6 +12,8 @@ struct AddRecipeFlow: View {
     enum Context { case library, dish(Dish) }
     let context: Context
     var entries: [CookbookEntry] = []
+    /// Build a Dish: a Recipe already saved, so only Rank it now? is left.
+    var finishing: Recipe? = nil
     var onFinish: () -> Void = {}
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
@@ -21,6 +23,7 @@ struct AddRecipeFlow: View {
     @State private var choosingDish = false
     @State private var mode: RecipeCreationMode?
     @State private var usingExisting = false
+    @State private var addingComponent = false
     @State private var saved: Recipe?
     @State private var claim: SocialCookingClaim?
     @State private var list: RankingList?
@@ -51,6 +54,8 @@ struct AddRecipeFlow: View {
                 .background(SGTheme.ColorToken.background)
                 .navigationTitle(saved == nil ? "Add Recipe" : "Recipe Saved").navigationBarTitleDisplayMode(.inline)
                 .navigationDestination(item: $mode) { mode in composer(mode) }
+                .sheet(isPresented: $addingComponent) { NewComponentView { _ in finish() } }
+                .onAppear { if saved == nil { saved = finishing } }
                 .navigationDestination(isPresented: $usingExisting) {
                     if let dish { ExistingRecipePicker(dish: dish) { finish() } }
                 }
@@ -71,6 +76,10 @@ struct AddRecipeFlow: View {
             Text("Keep a recipe, whether you’ve cooked it yet or not.").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
         }
         sourceButtons(importID: "bible-import", manualID: "bible-manual")
+        Button { addingComponent = true } label: {
+            Label("Just one part, like a sauce…", systemImage: RecipeBoxSection.componentSymbol).font(SGTheme.TypeRole.secondary.weight(.medium))
+                .frame(maxWidth: .infinity, minHeight: SGTheme.Size.minimumTap, alignment: .leading).contentShape(Rectangle())
+        }.buttonStyle(.plain).foregroundStyle(SGTheme.ColorToken.accent).accessibilityLabel("New Component, just one part like a sauce").accessibilityIdentifier("new-recipe-component")
         if !rankedWithoutRecipe.isEmpty {
             Button { choosingDish = true } label: {
                 Label("For a Dish you’ve ranked…", systemImage: "fork.knife").font(SGTheme.TypeRole.secondary.weight(.medium))
@@ -186,6 +195,7 @@ struct ExistingRecipePicker: View {
         let local = Dictionary(uniqueKeysWithValues: dishes.map { ($0.id, $0) })
         // Recipes on other Dishes (combine) and Recipes without a Dish (Unlinked; relink as-is).
         return entries.filter { entry in
+            guard !entry.isComponent else { return false }
             guard let id = entry.dishID else { return true }
             return id != dish.id && local[id] != nil
         }.filter { CookbookSearch.matches($0.searchableText, query: query) }

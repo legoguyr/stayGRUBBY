@@ -92,6 +92,8 @@ nonisolated struct SocialPayload: Codable, Sendable {
     var decision: String?
     var afterID: UUID?
     var afterTime: String?
+    /// `recipes.components`: only Components that share a word with `query`.
+    var match: Bool?
 }
 
 /// Sets who can open shared posts and Recipes (`social_identity audience`): Public or Sous Chefs only.

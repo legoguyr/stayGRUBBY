@@ -79,7 +79,7 @@ struct RecipeCopyPage<Actions: View, Footer: View>: View {
     @ViewBuilder var footer: Footer
     var body: some View {
         RecipePage(content: content, hero: hero ?? content.photoID.map { .recipe(RecipePhoto(id: $0, name: content.title)) }, identifiers: identifiers,
-                   credit: credit ?? RecipeSharingPolicy.originalCreator(content), note: note) { EmptyView() } stats: { EmptyView() } actions: { actions } more: { EmptyView() } footer: { footer }
+                   credit: credit ?? RecipeSharingPolicy.originalCreator(content), note: note) { EmptyView() } stats: { EmptyView() } actions: { actions } more: { MadeWithLines(items: content.madeWith ?? []) } footer: { footer }
     }
 }
 extension RecipeCopyPage where Actions == EmptyView, Footer == EmptyView {

@@ -108,15 +108,13 @@ extension XCUIApplication {
 }
 
 extension XCUIApplication {
-    /// Grub Rank → Recipes (December 16, 2026; replaces the Food Bible tab).
-    @MainActor func openRecipes() {
-        for _ in 0..<3 {
-            tabBars.buttons["Grub Rank"].tap()
-            if segmentedControls["grub-rank-sections"].waitForExistence(timeout: 3) { break }
-        }
-        let sections = segmentedControls["grub-rank-sections"]
+    /// Recipe Box → Recipes (January 1, 2027; Recipes were in Grub Rank before).
+    @MainActor func openRecipes() { openRecipeBox("Recipes") }
+    @MainActor func openRecipeBox(_ section: String) {
+        let sections = segmentedControls["recipe-box-sections"]
+        for _ in 0..<3 { tabBars.buttons["Recipe Box"].tap(); if sections.waitForExistence(timeout: 3) { break } }
         XCTAssertTrue(sections.waitForExistence(timeout: 8), debugDescription)
-        sections.buttons["Recipes"].tap()
+        if !sections.buttons[section].isSelected { sections.buttons[section].tap() }
         XCTAssertTrue(textFields["bible-search"].waitForExistence(timeout: 8), debugDescription)
     }
     /// + → New Recipe.

@@ -2,12 +2,11 @@ import SwiftUI
 import SwiftData
 import Supabase
 
-/// Grub Rank → Recipes (owner decision, December 16, 2026; formerly the Food Bible tab): independent authorized
-/// Recipes, cooked or not; optional cooking links never define Recipe identity. Grub Rank supplies the header
-/// (brand title, search and the Dishes · All Cooks · Recipes selector) and the shared search text.
-struct FoodBibleView<Header: View>: View {
-    @Binding var query: String
-    @ViewBuilder var header: Header
+/// The Recipe Box tab (owner decision, January 1, 2027): Recipes · Components · Saved. Recipes are independent of
+/// cooking: a cooking link never defines Recipe identity. Components are Recipes for one part of a meal; they are
+/// never a Dish and never ranked. Saved holds references to other cooks' Recipes and Components.
+struct RecipeBoxView: View {
+    @State private var query = ""
     @Environment(\.socialRequest) private var request
     @Environment(\.scenePhase) private var phase
     @Environment(\.accountContentCache) private var cache
@@ -23,44 +22,54 @@ struct FoodBibleView<Header: View>: View {
     @State private var choosing = false
     @State private var selected: CookbookRoute?
     /// Connected UI Phase 1: owned Recipes vs saved references to other Sous Chefs' Recipes.
-    @State private var library = FoodBibleLibrary.mine
+    @State private var section = RecipeBoxSection.recipes
+    @State private var building: BuildDishStart?
+    @State private var addingComponent = false
     @State private var saved: [RecipeTicket] = []
     @State private var savedLoaded = false
     @State private var savedFailed = false
     @State private var savedGeneration = UUID()
     @State private var openingSaved: UUID?
-    private var visible: [CookbookEntry] { filters.entries(CookbookIndex.resolvingCooked(entries, dishes: dishLookup), query: query, sort: sort) }
+    /// This section's own Recipes or Components.
+    private var shelf: [CookbookEntry] { entries.filter { $0.isComponent == (section == .components) } }
+    private var visible: [CookbookEntry] { filters.entries(CookbookIndex.resolvingCooked(shelf, dishes: dishLookup), query: query, sort: sort) }
+    private var showsComponents: Bool { section == .components }
     private var dishLookup: [UUID: Dish] { Dictionary(uniqueKeysWithValues: dishes.map { ($0.id,$0) }) }
     var body: some View {
-        let lookup = dishLookup
+        let lookup = dishLookup, uses = showsComponents ? ComponentUse.counts(entries) : [:], shown = visible, shelf = self.shelf
         ScrollView {
-            if library == .saved { savedRecipes } else {
+            if section == .saved { savedRecipes } else {
             VStack(alignment: .leading, spacing: SGTheme.Space.large) {
-                if loading && entries.isEmpty { SGLoadingState(label: "Opening your cookbook") }
+                if showsComponents { componentActions }
+                if loading && entries.isEmpty { SGLoadingState(label: "Opening your Recipe Box") }
                 if failed {
-                    SGContentState(title: "Couldn’t refresh", symbol: "wifi.exclamationmark", message: "Your cookbook needs a connection to refresh.") {
+                    SGContentState(title: "Couldn’t refresh", symbol: "wifi.exclamationmark", message: "Your Recipe Box needs a connection to refresh.") {
                         Button("Retry") { Task { await load() } }.buttonStyle(SGButtonStyle())
                     }
                 }
-                if !loading && !failed && visible.isEmpty {
-                    SGContentState(title: entries.isEmpty ? "No Recipes yet" : "No matching Recipes", symbol: "book.closed",
-                                   message: entries.isEmpty ? "Keep a Recipe here, whether you’ve cooked it yet or not." : "Try another search or clear your filters.") {
-                        Button(entries.isEmpty ? "New Recipe" : "Clear search & filters") {
-                            if entries.isEmpty { choosing = true } else { query = ""; filters = RecipeFilters() }
-                        }.buttonStyle(SGButtonStyle(prominent: entries.isEmpty)).accessibilityIdentifier("bible-empty-add")
+                if !loading && !failed && shown.isEmpty {
+                    SGContentState(title: shelf.isEmpty ? "No \(section.title) yet" : "No matching \(section.title)", symbol: showsComponents ? RecipeBoxSection.componentSymbol : "book.closed",
+                                   message: !shelf.isEmpty ? "Try another search or clear your filters."
+                                       : showsComponents ? "A Component is one part of a meal, like a tomato sauce or a steak. Make it once, then build Dishes with it."
+                                       : "Keep a Recipe here, whether you’ve cooked it yet or not.") {
+                        if !(shelf.isEmpty && showsComponents) {
+                            Button(shelf.isEmpty ? "New Recipe" : "Clear search & filters") {
+                                if shelf.isEmpty { choosing = true } else { query = ""; filters = RecipeFilters() }
+                            }.buttonStyle(SGButtonStyle(prominent: shelf.isEmpty)).accessibilityIdentifier("bible-empty-add")
+                        }
                     }
                 }
                 // Grub Rank rows (owner, December 17, 2026): one compact row per Recipe, thumbnail beside the
                 // Dish name, divided like Grub Rank, instead of the two-column photo cards.
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    ForEach(visible) { entry in
+                    ForEach(shown) { entry in
                         Button { selected = .init(recipeID: entry.recipeID, dishID: entry.dishID) } label: {
-                            CookbookRow(entry: entry, dish: entry.dishID.flatMap { lookup[$0] })
+                            CookbookRow(entry: entry, dish: entry.dishID.flatMap { lookup[$0] }, uses: showsComponents ? uses[entry.recipeID, default: 0] : nil)
                         }.buttonStyle(.plain).accessibilityIdentifier("bible-entry-\(entry.recipeID)")
                         Divider().overlay(SGTheme.ColorToken.border).accessibilityHidden(true)
                     }
                 }
-                if !entries.isEmpty { Text(entries.count == 1 ? "1 Recipe" : "\(entries.count) Recipes").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).accessibilityIdentifier("bible-count") }
+                if !shelf.isEmpty { Text(shelf.count == 1 ? "1 \(showsComponents ? "Component" : "Recipe")" : "\(shelf.count) \(section.title)").font(SGTheme.TypeRole.footnote).foregroundStyle(.secondary).accessibilityIdentifier("bible-count") }
                 if flags.isOn(.recipeRecovery) {
                     NavigationLink { RecentlyDeletedRecipesView() } label: {
                         Label("Recently Deleted", systemImage: "trash").font(SGTheme.TypeRole.secondary.weight(.medium))
@@ -73,15 +82,17 @@ struct FoodBibleView<Header: View>: View {
         }.accessibilityIdentifier("bible-scroll").background(SGTheme.ColorToken.background).scrollDismissesKeyboard(.interactively)
             .safeAreaPadding(.bottom, SGTheme.Space.medium)
             .safeAreaInset(edge: .top, spacing: 0) { searchHeader }
-            .navigationTitle("Grub Rank").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Recipe Box").navigationBarTitleDisplayMode(.inline)
             .toolbar(.hidden, for: .navigationBar)
             // Read caching (MVP stabilization): tab switches, back navigation and returning to the app show
             // the cookbook at once; it refreshes in the background only when stale or after a change.
             .task { await load(onlyIfStale: true) }.refreshable { await load() }
             .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in cache?.invalidateRecipes(); Task { await load() } }
             .onChange(of: phase) { _, next in generation = UUID(); if next == .active { Task { await load(onlyIfStale: true) } } }
-            .sheet(item: $filterGroup) { group in SGFilterGroupSheet { RecipeFilterView(filters: $filters, group: group, entries: entries) } }
+            .sheet(item: $filterGroup) { group in SGFilterGroupSheet { RecipeFilterView(filters: $filters, group: group, entries: shelf) } }
             .sheet(isPresented: $choosing) { AddRecipeFlow(context: .library, entries: entries) }
+            .sheet(isPresented: $addingComponent) { NewComponentView { _ in } }
+            .sheet(item: $building) { BuildDishFlow(start: $0) }
             // Connected UI: an owned Recipe whose Dish is on this device opens that Dish's page on its
             // Recipe tab; otherwise the standalone reader (it still links to the Dish when it can).
             .navigationDestination(item: $selected) { route in
@@ -89,27 +100,36 @@ struct FoodBibleView<Header: View>: View {
                 else { RecipeDetailView(id: route.recipeID, dishID: route.dishID) }
             }
             .navigationDestination(item: $openingSaved) { RecipeDetailView(id: $0) }
-            .onChange(of: library) { _, next in if next == .saved { Task { await loadSaved(onlyIfStale: true) } } }
+            .onChange(of: section) { _, next in filters = RecipeFilters(); if next == .saved { Task { await loadSaved(onlyIfStale: true) } } }
             .onReceive(NotificationCenter.default.publisher(for: .recipeSavesChanged)) { _ in cache?.savedRecipes.invalidate(); if savedLoaded { Task { await loadSaved() } } }
     }
-    /// Same LEGO filter grammar as Grub Rank (`SGFilterChip` → `SGFilterGroupSheet`, Sort, one clear X), with
-    /// the deeper Recipe groups. Order: Grub Rank's header (title, search, views) → Saved switch and filters.
+    /// New Component, and a Dish built from them, side by side.
+    private var componentActions: some View {
+        SGSideBySide {
+            Button { addingComponent = true } label: { Label("New Component", systemImage: "plus").sgLineLimit(1).frame(maxWidth: .infinity) }
+                .buttonStyle(SGButtonStyle()).accessibilityIdentifier("component-new")
+            Button { building = .choose } label: { Label("Build a Dish", systemImage: RecipeBoxSection.componentSymbol).sgLineLimit(1).frame(maxWidth: .infinity) }
+                .buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("component-build")
+        }
+    }
+    /// The same header as Grub Rank (brand title, search, views), then the shared filter rail.
     private var searchHeader: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
-            header
-            // The shared filter rail (Nov 18, 2026): one scrolling row, circular Sort beside it. Saved Recipes
-            // (other Sous Chefs' Recipes you bookmarked) is a switch at its start instead of a second selector.
-            SGFilterRail(clearActive: library == .mine && clearActive, clearTitle: filters.isActive ? "Clear Search and Filters" : "Clear Search",
+            SGLibraryHeader(page: "Recipe Box", identifier: "staygrubby-header-recipes")
+            SGSearchField(placeholder: showsComponents ? "Sauce, protein, side…" : "Dish, ingredient, cuisine…", text: $query, identifier: "bible-search", clearIdentifier: "bible-search-clear")
+            Picker("Recipe Box view", selection: $section) {
+                ForEach(RecipeBoxSection.allCases) { Text($0.title).tag($0) }
+            }.pickerStyle(.segmented).accessibilityIdentifier("recipe-box-sections")
+            if section != .saved {
+            SGFilterRail(clearActive: clearActive, clearTitle: filters.isActive ? "Clear Search and Filters" : "Clear Search",
                          clearIdentifier: "bible-clear-filters", clear: { filters = RecipeFilters(); query = "" }) {
-                SGBrowseToggle(title: "Saved", isOn: Binding(get: { library == .saved }, set: { library = $0 ? .saved : .mine }),
-                               identifier: "bible-library", spokenTitle: "Saved Recipes")
-                if library == .mine { filterChips([.course, .cuisine, .diet, .cooked, .contains, .avoid, .source]) }
+                // A Component is never cooked on its own, so it has no Cooked filter.
+                filterChips(showsComponents ? [.cuisine, .diet, .contains, .avoid, .source] : [.course, .cuisine, .diet, .cooked, .contains, .avoid, .source])
             } sort: {
-                if library == .mine {
-                    SGBrowseSortMenu(options: RecipeBrowseSort.allCases, selection: $sort, title: { $0.rawValue },
-                                     active: sort != .updated, identifier: "bible-sort", label: sort.rawValue, circular: true)
-                }
+                SGBrowseSortMenu(options: RecipeBrowseSort.allCases, selection: $sort, title: { $0.rawValue },
+                                 active: sort != .updated, identifier: "bible-sort", label: sort.rawValue, circular: true)
             }.accessibilityElement(children: .contain).accessibilityIdentifier("bible-filters")
+            }
         }.padding(.horizontal, SGTheme.Space.medium).padding(.vertical, SGTheme.Space.xSmall)
             .background(SGTheme.ColorToken.background)
     }
@@ -193,10 +213,21 @@ struct FoodBibleView<Header: View>: View {
     }
 }
 struct CookbookRoute: Hashable { let recipeID: UUID; let dishID: UUID? }
-enum FoodBibleLibrary: String, CaseIterable, Identifiable {
-    case mine, saved
+nonisolated enum RecipeBoxSection: String, CaseIterable, Identifiable {
+    case recipes, components, saved
+    static let componentSymbol = "square.stack.3d.up"
     var id: String { rawValue }
-    var title: String { switch self { case .mine: "My Recipes"; case .saved: "Saved Recipes" } }
+    var title: String { switch self { case .recipes: "Recipes"; case .components: "Components"; case .saved: "Saved" } }
+}
+/// How many of your Recipes each Component is in, read from the Made with lists already loaded.
+nonisolated enum ComponentUse {
+    static func counts(_ entries: [CookbookEntry]) -> [UUID: Int] {
+        entries.reduce(into: [:]) { counts, entry in for id in Set((entry.madeWith ?? []).compactMap(\.recipeID)) { counts[id, default: 0] += 1 } }
+    }
+    static func recipes(using id: UUID, in entries: [CookbookEntry]) -> [CookbookEntry] {
+        entries.filter { entry in entry.madeWith?.contains { $0.recipeID == id } == true }.sorted { $0.recipeTitle.localizedStandardCompare($1.recipeTitle) == .orderedAscending }
+    }
+    static func text(_ count: Int) -> String { count == 0 ? "Not in a Dish yet" : count == 1 ? "In 1 Dish" : "In \(count) Dishes" }
 }
 /// A saved Sous Chef Recipe as a Grub Rank-style row: its own title, photo and creator credit (never
 /// presented as the saver's).
@@ -208,6 +239,7 @@ struct SavedRecipeRow: View {
             RecipePhoto(id: recipe.content.photoID, name: recipe.content.title, role: .thumbnail).sgPhotoFrame(.thumbnail).accessibilityHidden(true)
         } identity: {
             CookbookRowTitle(text: recipe.content.title)
+            if recipe.content.isComponent { Text("Component").font(.caption.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent) }
             if let creator { Text("by \(creator)").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
         }.accessibilityElement(children: .ignore)
             .accessibilityLabel([recipe.content.title, creator.map { "by \($0)" }].compactMap { $0 }.joined(separator: ", "))
@@ -270,14 +302,18 @@ struct CookbookPhoto: View {
         }
     }
 }
-/// One Recipe in Grub Rank → Recipes and the Kitchen Recipes list, as a Grub Rank-style row (owner,
+/// One Recipe in the Recipe Box and the Kitchen Recipes list, as a Grub Rank-style row (owner,
 /// December 17, 2026; replaces the two-column CookbookCard grid). The Dish name leads, the Recipe title follows
 /// only when it differs, then cuisine and time, the cook status, and the Dish's score when it has a ranked cook.
 struct CookbookRow: View {
     let entry: CookbookEntry
     var dish: Dish?
+    /// The Components list shows how many Dishes use each one instead of a cook status.
+    var uses: Int? = nil
     private var title: String { dish?.name ?? entry.recipeTitle }
     private var status: String? {
+        if let uses { return ComponentUse.text(uses) }
+        if entry.isComponent { return "Component" }
         guard let dish else { return entry.cooked == false ? "Not cooked yet" : nil }
         let count = dish.attempts.count
         return count == 0 ? "Not cooked yet" : count == 1 ? "Cooked once" : "Cooked \(count) times"
