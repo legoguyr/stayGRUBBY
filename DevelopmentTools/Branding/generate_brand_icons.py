@@ -6,7 +6,7 @@ product launch hook. Crop only transparent margins; preserve the supplied ink.
 """
 from pathlib import Path
 import json
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'StayGrubby' / 'Assets.xcassets'
@@ -37,4 +37,17 @@ for name, appearance in [('AppIcon-Light.png', None), ('AppIcon-Dark.png', 'dark
         entry['appearances'] = [dict(appearance='luminosity', value=appearance)]
     images.append(entry)
 (ICON / 'Contents.json').write_text(json.dumps(dict(images=images, info=dict(author='xcode', version=1)), indent=2) + '\n')
+# Debug iPhone builds install beside the App Store app as "Grubby Test". The
+# official ink stays unmodified, reversed on brand red above a charcoal TEST band.
+TEST = ASSETS / 'AppIconTest.appiconset'
+TEST.mkdir(exist_ok=True)
+test = Image.new('RGB', (1024, 1024), (241, 6, 7))
+test.paste(Image.new('RGB', logo.size, CREAM), (position[0], 130), logo.getchannel('A'))
+draw = ImageDraw.Draw(test)
+draw.rectangle((0, 730, 1024, 1024), fill=CHARCOAL)
+draw.text((512, 868), 'TEST', font=ImageFont.load_default(size=210), fill=CREAM, anchor='mm', stroke_width=8, stroke_fill=CREAM)
+test.save(TEST / 'AppIconTest.png')
+(TEST / 'Contents.json').write_text(json.dumps(dict(
+    images=[dict(filename='AppIconTest.png', idiom='universal', platform='ios', size='1024x1024')],
+    info=dict(author='xcode', version=1)), indent=2) + '\n')
 print(f'Prepared three opaque 1024px native icon variants; official ink bounds {bounds}.')

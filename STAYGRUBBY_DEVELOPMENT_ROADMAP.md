@@ -73,6 +73,7 @@ Product priority lives in Roadmap A; this is the implementation view. "Released"
 
 | Feature | Status | Notes / dependency |
 | --- | --- | --- |
+| Separate test app on iPhone (Jan 1) | Implemented (owner iPhone pending) | Xcode Run installs **Grubby Test** beside the App Store app; Debug `sdk=iphoneos*` settings only, archives unchanged. Sign-in needs the test ID in Supabase Apple Client IDs ([README](README.md#test-app-on-an-iphone)) |
 | Retry pop-up, discard warning, AI choices on one line (Dec 18) | Implemented (owner iPhone pending) | `RecipeIntakeCoordinator.failure` / `retryFormatting`, `RecipeFormatFailureAlert`; `AddCookingView` progress check + Discard alert; `SGSideBySide` in `AddRecipeFlow` / `RecipeImportView` |
 | Recipe sources (Jan 1, 2027; owner-approved design) | AI label fix deployed (`recipe-import` v9, Jan 1); the rest planned | Next: a structured optional source on Recipe content, the source line and Source window, Books you've used, Sous Chef source, Friend / Family names hidden from other viewers. Blocked until cooking videos merges, because both add an optional field that `staygrubby.recipe_content` would drop |
 | Recipe formatting first-tap round 2 (Dec 18) | Deployed (`recipe-import` v8, Dec 18; owner iPhone pending) | `recipe-import` `handler.ts` five bounded retries, 45 s deadline, `FALLBACK_MODEL` alternation; `contract.ts` `FALLBACK_MODEL` |
