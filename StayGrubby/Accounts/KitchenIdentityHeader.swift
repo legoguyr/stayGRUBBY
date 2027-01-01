@@ -15,6 +15,22 @@ struct KitchenIdentityPresentation: View {
     }
 }
 
+/// Your own Sous Chefs and Sous Remakes. Yours shows zero too, so you know what is counted; a visitor's page
+/// leaves a zero out.
+struct MyKitchenCounts: View {
+    @Environment(\.socialRequest) private var request
+    @State private var remakes: Int?
+    var body: some View {
+        KitchenCounts(remakes: remakes) { SocialFriendsLink() }
+            .task { await load() }.onSocialRefresh { await load() }
+            .onReceive(NotificationCenter.default.publisher(for: .socialContentChanged)) { _ in
+                SousRemakeCache.clear(); Task { await load() }
+            }
+    }
+    /// A failed read keeps the last count.
+    private func load() async { if let next = await SousRemakeCount.load(.mine, request: request) { remakes = next } }
+}
+
 struct KitchenIdentityHeader: View {
     @Environment(\.socialRequest) private var request
     @State private var identity: SocialIdentity?

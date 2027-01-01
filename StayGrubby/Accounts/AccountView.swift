@@ -34,7 +34,7 @@ struct AccountView: View {
         let ranking = sharingRanking
         let snapshot = ProfileSnapshot(context: context, list: ranking, includesCollections: flags.isOn(.dishCollections))
         KitchenPage {
-            KitchenIdentityHeader(); SocialFriendsLink()
+            KitchenIdentityHeader(); MyKitchenCounts()
         } content: {
             ProfileCookingContent(snapshot: snapshot, ranking: ranking)
             KitchenSharedContent(open: { socialRoute = .post($0) }) {

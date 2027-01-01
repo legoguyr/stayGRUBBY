@@ -41,8 +41,8 @@ extension SousRemakeCount {
     }
 }
 
-/// "28 Sous Remakes" and its My Kitchen tile, shown only for a genuine count above zero. A server without the
-/// endpoint, offline or any failure shows nothing; nothing is estimated or stored. Statistics lines use
+/// "28 Sous Remakes". Every Kitchen shows the total under the name (`KitchenCounts`). A server without the
+/// endpoint or any failure shows nothing; nothing is estimated or stored. Statistics lines use
 /// `FoodStatsLine`, which loads the same count.
 enum SousRemakesLabel {
     static func text(_ value: Int) -> String { value == 1 ? "1 Sous Remake" : "\(value) Sous Remakes" }
