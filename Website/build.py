@@ -37,7 +37,7 @@ def policy_html(text):
     return "\n".join(blocks)
 
 
-DESCRIPTION = "Rank everything you cook, keep the Recipes worth making again and share your best cooks with friends. StayGrubby for iPhone."
+DESCRIPTION = "Cook what your friends cook. Make the same Dishes, share the Recipes and compare how they rank. StayGrubby for iPhone."
 BRAND = ROOT / "Website/media/brand"
 BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png", "app-store-badge.svg", "link-preview.png"]
 
@@ -141,7 +141,7 @@ def build(output, distribution=None):
         # The hero holds the page's one App Store badge, so the sticky header pill stays short.
         action = (action[0], "Get the app")
     social = media["social-card"] if media["social-card"]["present"] else None
-    (output / "index.html").write_text(page("StayGrubby — Your food, ranked.", "/", home.home(home_destination), "home", action, social,
+    (output / "index.html").write_text(page("StayGrubby — Cook what your friends cook.", "/", home.home(home_destination), "home", action, social,
                                             app_store_id(home_destination)), encoding="utf-8")
     (output / "privacy.html").write_text(page("Privacy Policy — StayGrubby", "/privacy",
         '<article class="policy">\n' + policy_html(text) + '\n</article>', "reading"), encoding="utf-8")

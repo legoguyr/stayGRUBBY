@@ -5,7 +5,7 @@ redrawn. Owner-supplied screenshots and food photos are resized into the slots l
 Outputs are committed under Website/media so `build.py` stays standard-library only.
 
     python3 Website/prepare_media.py brand
-    python3 Website/prepare_media.py slot hero-screen ~/Desktop/rank.png
+    python3 Website/prepare_media.py slot pass-screen ~/Desktop/rank.png
 """
 import json
 import sys

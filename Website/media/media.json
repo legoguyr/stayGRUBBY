@@ -7,8 +7,8 @@
    "file": "hero-screen.jpg",
    "width": 590,
    "height": 1279,
-   "alt": "Which tastes better? Honey-Chili Duck Breast or Ribeye, a real comparison in StayGrubby on iPhone",
-   "need": "Hero: a Which tastes better? comparison while ranking"
+   "alt": "The Pass on iPhone: a Fresh Cavatelli Pistu post with View Recipe and Give Hands",
+   "need": "Hero: the owner's own post on The Pass; keep other people's names and photos out of frame"
   },
   {
    "name": "rank-screen",
@@ -29,15 +29,6 @@
    "need": "A Recipe open from Grub Rank, servings scaled"
   },
   {
-   "name": "paste-screen",
-   "kind": "screenshot",
-   "file": "paste-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "The Recipe box turning a typed simple tomato sauce into a formatted Recipe on iPhone",
-   "need": "Rank a Dish with the simple tomato sauce typed in the Recipe box, and the Recipe it makes"
-  },
-  {
    "name": "pass-screen",
    "kind": "screenshot",
    "file": "pass-screen.jpg",
@@ -45,15 +36,6 @@
    "height": 1279,
    "alt": "The owner's Tandoori Chicken post on The Pass on iPhone",
    "need": "The owner's tandoori chicken post on The Pass; keep other people's names and photos out of frame"
-  },
-  {
-   "name": "tag-screen",
-   "kind": "screenshot",
-   "file": "tag-screen.jpg",
-   "width": 590,
-   "height": 1279,
-   "alt": "A tag Ticket with Rank It on iPhone",
-   "need": "A tag Ticket with Rank It, seen from a Sous Chef's side so only the owner's name shows"
   },
   {
    "name": "dish-lamb",
@@ -87,16 +69,6 @@
    "need": "Owner's own photo of Pasta alla Norma (any iPhone photo; centre-cropped to 4:5)"
   },
   {
-   "name": "dish-short-rib",
-   "kind": "photo",
-   "file": "dish-short-rib.jpg",
-   "width": 720,
-   "height": 900,
-   "alt": "Braised Short Rib, cooked and ranked in StayGrubby",
-   "title": "Braised Short Rib",
-   "need": "Owner's own photo of Braised Short Rib (any iPhone photo; centre-cropped to 4:5)"
-  },
-  {
    "name": "dish-tandoori",
    "kind": "photo",
    "file": "dish-tandoori.jpg",
@@ -105,16 +77,6 @@
    "alt": "Tandoori Chicken with Coconut Mint Chutney, cooked and ranked in StayGrubby",
    "title": "Tandoori Chicken with Coconut Mint Chutney",
    "need": "Owner's own photo of Tandoori Chicken with Coconut Mint Chutney (any iPhone photo; centre-cropped to 4:5)"
-  },
-  {
-   "name": "dish-bolognese",
-   "kind": "photo",
-   "file": "dish-bolognese.jpg",
-   "width": 720,
-   "height": 900,
-   "alt": "Bolognese, cooked and ranked in StayGrubby",
-   "title": "Bolognese",
-   "need": "Owner's own photo of Bolognese (any iPhone photo; centre-cropped to 4:5)"
   },
   {
    "name": "social-card",
