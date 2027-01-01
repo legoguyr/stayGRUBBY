@@ -60,7 +60,7 @@ The picker and Describe It include public Components from other cooks (blocks re
 
 Limits that already apply: 20 sections, 100 ingredients, 100 steps, 40 KB per AI request. Ranking, score unlocking and The Pass are untouched.
 
-**Per-cycle check.** No new table, column or index: a Component is a Recipe row, so growth and retention are those of Recipes. The Made with lists record which building blocks people really combine, which is useful to later recommendations without collecting anything more. Before release, confirm the Privacy Policy's AI paragraph covers sending Component names and main ingredients, including other cooks' public ones.
+**Per-cycle check.** No new table, column or index: a Component is a Recipe row, so growth and retention are those of Recipes. The Made with lists record which building blocks people really combine, which is useful to later recommendations without collecting anything more. The Privacy Policy describes what each AI mode sends, including other cooks' public Component names and main ingredients.
 
 ## 6. Decisions (owner, January 1, 2027)
 
