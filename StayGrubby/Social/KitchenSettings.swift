@@ -33,6 +33,8 @@ struct KitchenSettings<AccountUtilities: View>: View {
                 }
             }
 
+            SavedDataSection()
+
             if staffRole != nil {
                 Section {
                     NavigationLink { ModerationQueueView() } label: { Label("Moderation", systemImage: "checkmark.shield") }
