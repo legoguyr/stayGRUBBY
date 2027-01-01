@@ -176,12 +176,13 @@ FEATURES = [
     ("remake-screen", "dish-tandoori", pass_card, "TabPassFill", "The Pass", "They made it. Now you make it.",
      "See what your friends are cooking, grab the Recipe and make your own version.",
      "Cooked with a friend? Tag a Sous Chef."),
-    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Which tastes better? You decide.",
-     "No stars, no sliders. Pick between two things you made and find out what you make best.",
-     "What’s your best Dish? Your Grub Rank knows."),
-    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Your kitchen, not a test kitchen.",
-     "Type or paste a Recipe any way you like. We’ll format it, scale it and keep it with its Dish.",
-     "Messy Recipe? Paste it, we’ll format it."),
+    ("recipe-screen", "dish-norma", recipe_card, "TabRankFill", "Recipes", "Share the Recipe, not a screenshot.",
+     "Paste or type it any way you like and we’ll format it. Post it with your Dish and your friends can cook it too.",
+     "Friends want the Recipe? Pass it."),
+    # A friend's ranking shows only if they post it, so the copy says "post" and never promises more.
+    ("rank-screen", "dish-duck", rank_card, "TabRankFill", "Grub Rank", "Same Dish. Whose is better?",
+     "Pick which tastes better and everything you cook falls into order. Post your score and compare with your friends.",
+     "Cooked together? Rank it together."),
 ]
 
 
@@ -230,7 +231,7 @@ def home(destination):
       <div class="hero-copy">
         <p class="eyebrow">Cook it. Pass it. Rank it.</p>
         <h1 id="hero-title">Cook what your <em>friends cook.</em></h1>
-        <p class="lede">See what your friends are making, cook your own version and rank which one tastes better.</p>
+        <p class="lede">Make the same Dishes, share the Recipes and compare how they rank.</p>
         <div class="cta">{hero_action}<p class="cta-note">{note}</p></div>
         <p class="hero-line">{stay(HERO_LINE)}</p>
       </div>

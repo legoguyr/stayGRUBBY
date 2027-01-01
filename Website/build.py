@@ -37,7 +37,7 @@ def policy_html(text):
     return "\n".join(blocks)
 
 
-DESCRIPTION = "Cook what your friends cook. Share Recipes, make your own version and rank which one tastes better. StayGrubby for iPhone."
+DESCRIPTION = "Cook what your friends cook. Make the same Dishes, share the Recipes and compare how they rank. StayGrubby for iPhone."
 BRAND = ROOT / "Website/media/brand"
 BRAND_FILES = ["wordmark-240.png", "wordmark-480.png", "apple-touch-icon.png", "favicon-64.png", "app-store-badge.svg", "link-preview.png"]
 

@@ -178,7 +178,7 @@ class SiteTests(unittest.TestCase):
             self.assertIn(link, footer)
         self.assertIn('class="pill-button"', html[html.index('<header'):html.index('</header>')])
         for verb in ["Cook what your <em>friends cook.</em>", "#stayGRUBBY", "The Pass", "Make My Version", "Tag a Sous Chef",
-                     "Grub Rank", "Which tastes better?", "Recipes", "not a test kitchen"]:
+                     "Grub Rank", "Which tastes better?", "Recipes", "Share the Recipe", "Whose is better?", "Post your score"]:
             self.assertIn(verb, html)
         # Food Bible folded into Grub Rank (December 16, 2026); the site must not advertise the retired tab.
         self.assertNotIn("Food Bible", html)
