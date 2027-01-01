@@ -2,18 +2,21 @@ import Testing
 @testable import StayGrubby
 
 struct AgeGatePolicyTests {
-    @Test func minorIsBlocked() {
-        #expect(AgeGatePolicy.blocked(after: .minor, wasBlocked: false))
-        #expect(AgeGatePolicy.blocked(after: .minor, wasBlocked: true))
+    @Test func appleSignalDecides() {
+        for blocked in [false, true] { for confirmed in [false, true] {
+            #expect(AgeGatePolicy.state(after: .minor, wasBlocked: blocked, confirmedAdult: confirmed) == .blocked)
+            #expect(AgeGatePolicy.state(after: .adult, wasBlocked: blocked, confirmedAdult: confirmed) == .allowed)
+        } }
     }
-    @Test func adultAndNoLawAreNeverBlocked() {
-        for signal in [AgeSignal.adult, .declined, .notRequired] {
-            #expect(!AgeGatePolicy.blocked(after: signal, wasBlocked: false))
-            #expect(!AgeGatePolicy.blocked(after: signal, wasBlocked: true))
+    @Test func noSignalAsksOnceThenRemembers() {
+        for signal in [AgeSignal.declined, .notRequired, .unavailable] {
+            #expect(AgeGatePolicy.state(after: signal, wasBlocked: false, confirmedAdult: false) == .needsConfirmation)
+            #expect(AgeGatePolicy.state(after: signal, wasBlocked: false, confirmedAdult: true) == .allowed)
         }
     }
-    @Test func failedCheckKeepsTheLastAnswer() {
-        #expect(!AgeGatePolicy.blocked(after: .unavailable, wasBlocked: false))
-        #expect(AgeGatePolicy.blocked(after: .unavailable, wasBlocked: true))
+    @Test func knownMinorStaysBlockedWithoutASignal() {
+        for signal in [AgeSignal.declined, .notRequired, .unavailable] {
+            #expect(AgeGatePolicy.state(after: signal, wasBlocked: true, confirmedAdult: false) == .blocked)
+        }
     }
 }
