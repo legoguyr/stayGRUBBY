@@ -29,7 +29,7 @@ nonisolated enum FeatureFlag: String, CaseIterable, Sendable {
     /// appears only for a current admin or moderator, and the server checks every moderation action.
     case staffModeration = "staff_moderation"
     /// Discover, the second side of The Pass (Following | Discover; POST_LAUNCH_MAJOR_UPDATE_PLAN.md §3.2). Needs
-    /// `20270101230000_discover_feed` (renamed to its hosted version once deployed) for the `social_feed`
+    /// `20270101231758_discover_feed` (deployed January 1, 2027) for the `social_feed`
     /// discover actions. Off until the owner enables it; with it off The Pass is exactly Following.
     case discover = "discover"
 
