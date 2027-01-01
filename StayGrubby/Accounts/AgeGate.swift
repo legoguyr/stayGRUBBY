@@ -62,6 +62,9 @@ struct AgeGate<Content: View>: View {
     @Environment(\.scenePhase) private var phase
     @State private var checkedThisLaunch = false
     @State private var asking = false
+    /// Set once this launch's check has answered. Until then only a confirmed adult sees the app, so a first
+    /// launch never flashes the app before the question.
+    @State private var resolved = false
 
     var body: some View {
         Group {
@@ -71,12 +74,14 @@ struct AgeGate<Content: View>: View {
                 blocked = !adult
                 asking = false
             } }
-            else { content }
+            else if confirmedAdult || resolved || !Self.checksAge { content }
+            else { SGTheme.ColorToken.background.ignoresSafeArea() }
         }
         .task(id: phase) {
             // Once per launch, when the app is active (the system sheet needs a visible window).
             guard phase == .active, !checkedThisLaunch, Self.checksAge else { return }
             checkedThisLaunch = true
+            defer { resolved = true }
             let signal = await AgeSignalReader.read()
             switch AgeGatePolicy.state(after: signal, wasBlocked: blocked, confirmedAdult: confirmedAdult) {
             case .allowed:
