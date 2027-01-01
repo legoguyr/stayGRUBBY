@@ -60,11 +60,11 @@ final class RecipeVideosUITests: StayGrubbyUITestCase {
             player.swipeUp(); player.swipeLeft(); sleep(1)
             for (x, y) in [(0.1, 0.06), (0.9, 0.06), (0.1, 0.93), (0.5, 0.93), (0.9, 0.93), (0.92, 0.6)] { player.coordinate(withNormalizedOffset: .init(dx: x, dy: y)).tap(); sleep(1) }
             sleep(2); shot("\(id) 3 after swipes and edge taps")
-            let value = player.value as? String ?? "none"
-            if id == "6718335390845095173" || id == "M7lc1UVf-VE" { XCTAssertEqual(value, "playing", id) }
             // YouTube doesn't allow its own links to be turned off, so only its player may leave, and only outward.
             if id != "M7lc1UVf-VE" { XCTAssertEqual(app.state, .runningForeground, id) }
             if app.state != .runningForeground { shot("\(id) left the app"); app.activate() }
+            let value = player.value as? String ?? "none"
+            if id == "6718335390845095173" || id == "M7lc1UVf-VE" { XCTAssertEqual(value, "playing", id) }
             print("LIVE \(id) state=\(player.value ?? "none") foreground=\(app.state == .runningForeground)")
             XCTAssertTrue(app.buttons["recipe-video-done"].waitForExistence(timeout: 5)); app.buttons["recipe-video-done"].tap()
         }
