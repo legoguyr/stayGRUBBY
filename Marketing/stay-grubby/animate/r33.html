@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="cycle.css"><style>
+/* R33 Launch Reel (January 1, 2027, the day StayGrubby went live on the App Store). No Apple badge or App Store page is drawn
+   (Apple's badge may not be animated); the launch card is StayGrubby's own. Then the friends loop as the app has it: a Sous
+   Chef's post on The Pass with Make My Version, "Which tastes better?", the Ranking Result, and a Recipe's
+   "Send to Sous Chefs" → "Sent". "@yoursouschef" stands in for any friend; the scores are a demo. */
+.live { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; background: var(--cream); color: var(--ink); }
+.live img { width: 560px; }
+.live .now { font-size: 64px; font-weight: 900; text-align: center; line-height: 1.05; }
+.live .free { font-size: 36px; font-weight: 800; color: #fff; background: var(--red); border-radius: 60px; padding: 20px 46px; }
+#feed .post .pic { height: 300px; } .post .credit { font-size: 28px; padding-top: 4px; }
+.snd .top3 { position: absolute; left: 0; right: 0; top: 40px; text-align: center; font-size: 36px; font-weight: 800; }
+.prow { position: absolute; left: 40px; right: 40px; height: 120px; display: flex; align-items: center; gap: 22px; border-bottom: 2px solid var(--line); font-size: 32px; }
+.prow .avatar { width: 80px; height: 80px; font-size: 36px; } .prow .ck { margin-left: auto; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #555; display: grid; place-items: center; font-size: 30px; color: #fff; }
+.prow .ck.on { background: var(--red); border-color: var(--red); }
+.snd .sbtn { position: absolute; left: 40px; right: 40px; top: 520px; height: 88px; }
+.sent { position: absolute; left: 40px; right: 40px; top: 540px; text-align: center; opacity: 0; } .sent b { display: block; font-size: 44px; } .sent b i { font-style: normal; color: var(--red); } .sent span { display: block; margin-top: 12px; color: var(--muted); font-size: 28px; }
+.snd .rhead { position: absolute; left: 40px; right: 40px; top: 110px; height: 100px; display: flex; gap: 20px; align-items: center; font-size: 32px; font-weight: 800; } .snd .rhead .ph { width: 100px; height: 100px; border-radius: 18px; }
+</style></head><body><div id="stage">
+<div class="big" id="hook" style="top:720px">It’s finally here.</div>
+<div class="label" id="L1">Now on the App Store.</div>
+<div class="label" id="L2">Cook what your friends cook.</div>
+<div class="label" id="L3">Rank yours by taste.</div>
+<div class="label" id="L4">Pass the Recipe on.</div>
+<div class="screen safe" id="screen">
+ <div class="pane live" id="pLive" style="opacity:1">
+  <img src="../../brand/wordmark-red.png" alt="" id="wm">
+  <div class="now" id="now">Now on the<br>App Store</div>
+  <div class="free" id="free">Free on iPhone</div>
+ </div>
+ <div class="pane" id="pPass">
+  <div class="hd">The Pass</div>
+  <div class="feedx" id="feed">
+   <div class="post" id="p1" style="top:0">
+    <div class="who"><span class="avatar" style="background:#4a6b2f">S</span><span><b>@yoursouschef</b></span><span class="time">2h</span></div>
+    <div class="pic ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div>
+    <div class="meta"><span>Tandoori Chicken</span><span class="pill gold">9.1</span></div>
+    <div class="acts"><span class="btn red" id="mmv">Make My Version</span><span class="btn">View Recipe</span></div>
+   </div>
+  </div>
+  <div class="tabs"><div class="bar"><span class="on">The Pass</span><span>Grub Rank</span><span>My Kitchen</span></div><div class="plus">+</div></div>
+ </div>
+ <div class="pane" id="pCmp">
+  <div class="kick2">YOUR TASTE DECIDES</div><div class="q">Which tastes better?</div>
+  <div class="pair" id="q0"><div class="card a"><div class="ph" style="background-image:url(../../real-cooking/photos/tandoori-chicken.jpg)"></div><div class="n2">Tandoori Chicken<br><small style="color:var(--muted);font-size:28px">Your version</small></div></div><div class="or">OR</div><div class="card b"><div class="ph" style="background-image:url(../../real-cooking/photos/bolognese.jpg)"></div><div class="n2">Bolognese</div></div></div>
+  <div class="cbar"><span><i>↶</i>Undo</span><span><i>=</i>Too Tough</span><span><i>⏭</i>Skip</span></div>
+ </div>
+ <div class="pane res" id="pRes">
+  <div class="ok">✓</div><div class="kick2">SAVED IN YOUR GRUB RANK</div><h2>Your dish is ranked!</h2><div class="sub">Here’s how it did.</div>
+  <div class="rc"><div class="t">Tandoori Chicken</div><div class="score"><span id="sc" data-v="9.2">9.2</span><small> / 10</small></div><div class="rank">#5 overall</div><div class="priv">Your overall position and movement stay in the app.</div></div>
+  <div class="acts"><span class="btn red">Post to The Pass</span><span class="btn">Share</span><span class="btn">Done</span></div>
+ </div>
+ <div class="pane snd" id="pSend">
+  <div class="top3">Send to Sous Chefs</div>
+  <div class="prow" id="r1" style="top:230px"><span class="avatar" style="background:#4a6b2f">S</span><b>@yoursouschef</b><span class="ck" id="k1"></span></div>
+  <div class="prow" id="r2" style="top:350px"><span class="avatar" style="background:#7a4a8c">S</span><b>@yoursister</b><span class="ck" id="k2"></span></div>
+  <div class="btn red sbtn" id="sendb">Send</div>
+  <div class="sent" id="sent"><b><i>✓</i> Sent</b><span>Your Sous Chefs can open it from their New Ticket.</span></div>
+ </div>
+</div>
+<div class="end" id="end"><img src="../../brand/wordmark-red.png" alt=""><div class="big" id="endline">Cook what your friends cook. <span class="tag">#stayGRUBBY</span></div><div class="url">Free on the App Store · link in bio</div></div>
+<div id="ripple"></div><div id="finger"></div>
+</div>
+<script src="anim.js"></script><script>
+splitWords($('#hook'));
+window.DURATION = 18.8;
+const PANES = [['#pLive', 0, 5.0], ['#pPass', 5.0, 8.2], ['#pCmp', 8.2, 10.4], ['#pRes', 10.4, 12.6], ['#pSend', 12.6, 30]];
+window.render = t => {
+  hook(t, '#hook', .15, 1.9);
+  screenMove(t, 2.0, 14.8);
+  labels(t, [['#L1', 2.3, 4.9], ['#L2', 5.1, 8.1], ['#L3', 8.3, 12.5], ['#L4', 12.7, 14.8]]);
+  PANES.forEach(([s, a, b], i) => { const k = i ? prog(t, a, a + .3) : 1, o = prog(t, b, b + .3); css(s, { opacity: Math.min(k, 1 - o), transform: `translateX(${(1 - eo(k)) * 120}px)` }); });
+  rise($('#wm'), t, 2.2, .45, 40); rise($('#now'), t, 2.6, .45, 40); rise($('#free'), t, 3.1, .45, 40);
+  css('#free', { transform: `scale(${1 + .06 * Math.sin(clamp((t - 3.7) / .4) * Math.PI)})` });
+  css('#feed', { transform: `translateY(${lerp(400, 0, eo(prog(t, 5.1, 5.8)))}px)` });
+  press($('#mmv'), t, 7.4);
+  const q = $('#q0'); css(q, { transform: `translateX(${(1 - eo(prog(t, 8.3, 8.65))) * 1000}px)` });
+  q.querySelectorAll('.card').forEach((c, k) => { const d = t - 9.4, ch = k === 0;
+    css(c, { transform: `scale(${ch && d > 0 && d < .35 ? 1 + .06 * Math.sin(d / .35 * Math.PI) : 1})`, opacity: ch || d < 0 ? 1 : 1 - .55 * clamp(d / .3) });
+    css(c.querySelector('.ph'), { outlineWidth: (ch && d > 0 ? 10 : 0) + 'px' }); });
+  count('#sc', t, 10.7, 11.5); css('.res .rank', { opacity: prog(t, 11.5, 11.8) });
+  ['#k1', '#k2'].forEach((k, i) => { const on = t > 13.2 + .35 * i; $(k).classList.toggle('on', on); $(k).textContent = on ? '✓' : ''; });
+  press($('#sendb'), t, 14.0); css('#sendb', { opacity: 1 - prog(t, 14.2, 14.4) });
+  rise($('#sent'), t, 14.3, .4, 30);
+  finger(t, [[5.6, 800, 1500], [7.35, 329, 1063], [8.6, 600, 1200], [9.35, 300, 904], [10.2, 700, 1300], [12.8, 800, 1300], [13.15, 944, 669], [13.5, 944, 789], [13.95, 540, 944], [14.6, 700, 1300]], [7.4, 9.4, 13.2, 13.55, 14.0]);
+  endCard(t, 15.0);
+};
+adWrap();
+render(0);
+</script></body></html>
