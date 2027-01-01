@@ -64,6 +64,8 @@ Without the app, the website offers the App Store download, explains privacy, an
 
 ## Current homepage (January 1, 2027, friends first)
 
+**Owner-approved and deployed January 1, 2027:** merge `753bc92` ([PR 83](https://github.com/legoguyr/stayGRUBBY/pull/83)); the Workers Build and the live gate passed.
+
 Owner request, January 1, 2027: **keep how the live site works** and update it with the social campaign's message. After trying stacking panels, photo steps and a fully static page, he chose the December layout: hero, four text steps, half-text half-picture rows, gentle rise-in, rotating line. Change the words, not the structure.
 
 - **Headline.** "Cook what your friends cook.", beside the lamb chops and a real screen of The Pass.
