@@ -215,6 +215,15 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         items.removeAll { $0.id == id }; persist()
     }
 
+    /// The Dish was deleted with its Recipe: its saved text goes too, so no waiting Recipe recreates it.
+    func dishDeleted(_ dishID: UUID) {
+        let gone = Set(items.filter { $0.dishID == dishID }.map(\.id))
+        guard !gone.isEmpty else { return }
+        items.removeAll { gone.contains($0.id) }; gone.forEach { recipes[$0] = nil }
+        if let failure, gone.contains(failure) { self.failure = nil }
+        persist()
+    }
+
     // MARK: Review
 
     func markReviewed(_ id: UUID) { update(id) { if $0.stage == .saved { $0.stage = .reviewed } } }

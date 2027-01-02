@@ -190,7 +190,7 @@ extension XCUIApplication {
         "recipe-delete": "Delete Recipe", "social-report-recipe": "Report Recipe", "recipe-send-friend": "Send to Sous Chefs",
         "detail-edit-cook": "Edit Dish", "dish-edit-recipe": "Edit Recipe", "dish-add-recipe": "Add Recipe",
         "dish-text-edit": "Edit Private Notes", "share-with-friends": "Post to The Pass", "detail-rerank": "Re-rank",
-        "dish-combine": "Combine with Other Dishes", "cook-separate": "Separate Cooks",
+        "dish-combine": "Combine with Other Dishes", "cook-separate": "Separate Cooks", "cook-delete": "Delete Cook", "dish-delete": "Delete Dish",
         "post-edit-": "Edit Dish", "post-recipe-edit": "Edit Recipe", "post-recipe-sharing": "Recipe Sharing",
         "feed-delete-": "Delete Post", "social-report-post": "Report Post"
     ]

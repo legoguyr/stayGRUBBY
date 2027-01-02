@@ -98,7 +98,8 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | `CookedWithLine` | same file | Your Dish page, posts, Recipes: tapping a name opens their Kitchen; several people slide up in a *Cooked with* sheet of `SousChefRow`s (December 28, 2026) |
 | Post parts: `SocialPostByline`, `SocialPostCredit`, `SocialPostCookActions` | `Social/SocialFeedView.swift` | The Pass card and the post page (Dish Details), same order (December 28, 2026) |
 | `TicketRow` | `Social/SocialNotifications.swift` | Every Ticket: avatar with a small mark of what happened (opens their Kitchen), one sentence naming the Dish with its age, the food on the right, then Rank It or Accept |
-| `HandsButton`; `.blockPerson`; `.deletePostConfirmation`; `.personSheet` | `Social/SocialSharedControls.swift` | Posts, comments, profiles |
+| `HandsButton`; `.blockPerson`; `.personSheet` | `Social/SocialSharedControls.swift` | Posts, comments, profiles |
+| `.deletePostConfirmation`; `DishDeletion`; `DeletionCopy` (connected deletes) | `Cooking/DishDeletion.swift` | Dish page, The Pass, post page |
 | `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove, stacked when large text needs it |
 | `SGDetailRow` / `SGDetailLabel` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
 | `SGWrapStack`, `sgLineLimit(_:)` | same file | Large text (owner request, December 28, 2026): side-by-side parts stack and text wraps whole words instead of breaking or being cut off; anything taller than its box scrolls. Use these, not a fixed `HStack` or `lineLimit(1)`, wherever words share a row |

@@ -8,6 +8,8 @@ struct SocialFeedView: View {
     @Environment(\.socialMedia) private var media
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accountContentCache) private var cache
+    @Environment(\.cookingMediaRoot) private var mediaRoot
+    @Environment(\.recipeIntake) private var intake
     @State private var posts: [SocialPost] = []
     @State private var cursor: PassPage.Cursor?
     @State private var identity: SocialIdentity?
@@ -21,6 +23,7 @@ struct SocialFeedView: View {
     @State private var person: SocialPerson?
     @State private var deleting: SocialPost?
     @State private var confirmingDelete = false
+    @State private var deletionIncomplete = false
     @State private var route: SocialPostRoute?
     /// Make My Version opens the ranking form right here (owner request, December 29, 2026).
     @State private var ranking = TaggedRankingModel()
@@ -121,7 +124,8 @@ struct SocialFeedView: View {
         .sheet(isPresented: $editingIdentity, onDismiss: { refresh() }) {
             if let identity { SocialIdentityEditor(identity: identity) { self.identity = $0; refresh() } }
         }
-        .deletePostConfirmation(isPresented: $confirmingDelete) { if let deleting { Task { await delete(deleting) } } }
+        .deletePostConfirmation(isPresented: $confirmingDelete, post: deleting) { scope in if let deleting { Task { await delete(deleting, scope) } } }
+        .incompleteDeletionAlert(isPresented: $deletionIncomplete)
     }
     /// `poll`: the 30 s foreground refresh. It re-reads only the first feed page; identity and Sous Chefs
     /// already loaded on this screen are reused (they change through their own screens, which notify).
@@ -179,14 +183,17 @@ struct SocialFeedView: View {
     private func remake(_ post: SocialPost) {
         Task { await ranking.rank(.remake(postID: post.id), creator: post.author, context: modelContext, request: request, media: media, sharedCooking: sharedCooking) }
     }
-    private func delete(_ post: SocialPost) async {
+    private func delete(_ post: SocialPost, _ scope: PostDeletionScope) async {
         guard let request else { return }
         do {
             _ = try await request("social_content", "delete", .init(postID: post.id))
             posts.removeAll { $0.id == post.id }; cache?.pass.value?.posts.removeAll { $0.id == post.id }
             await SocialPhotoCleanup.run(request: request, media: media, afterRetirement: true)
-            NotificationCenter.default.post(name: .socialContentChanged, object: nil)
-        } catch is CancellationError { } catch { posts = []; failed = true }
+        } catch is CancellationError { return } catch { posts = []; failed = true; return }
+        var cooks: [UUID] = []
+        do { cooks = try await DishDeletion.finish(scope, post: post, context: modelContext, mediaRoot: mediaRoot, request: request, intake: intake) }
+        catch { deletionIncomplete = true }
+        await DishDeletion.retirePosts(of: cooks, cache: cache, request: request, media: media)
     }
 }
 
