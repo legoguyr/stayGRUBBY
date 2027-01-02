@@ -98,6 +98,10 @@ Completed initial ranks and re-ranks record a private dated reaction in the exis
   - The Dish header shows the noninteractive stats row *Your Cooks · Sous Remakes · Average Score* below score and rank (December 9, 2026; was *Cooked N times*).
   - A Recipe photo that can't load falls back to the Dish's own cook photo.
 
+### Cooking videos (January 1, 2027; behind `recipe_videos`, off until the owner's update)
+
+The app reads a link (`RecipeVideoLink`), checks it, and saves it with the Recipe. YouTube goes through the JWT-protected `recipe-videos` Edge Function: `search` (YouTube allows 100 a day for the whole app, so `api.video_search` reuses an identical search for a day and allows 15 new ones per account a day) and `check` (the Made for Kids and embedding lookup YouTube requires). Its key, `STAYGRUBBY_YOUTUBE_API_KEY`, is free with no billing; without it YouTube reads as unavailable and the other two keep working. TikTok and Instagram details come straight from their public oEmbed addresses with no key. [Rules](FOOD_ARCHITECTURE.md#52-cooking-videos).
+
 ### Read caching (MVP stabilization, November 16, 2026)
 
 `AccountContentCache` (one per signed-in account, created in `AccountApplicationRoot`, injected as `\.accountContentCache`) is a convenience layer, never a source of truth.

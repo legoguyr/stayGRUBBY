@@ -319,6 +319,10 @@ private struct ModerationRecipeText: View {
                     }
                 }
             }
+            // Videos open in their own service, so a reviewer sees exactly what was linked.
+            ForEach(content.playableVideos, id: \.self) { video in
+                if let link = video.link { Link("\(video.detail): \(video.name)", destination: link).font(SGTheme.TypeRole.secondary) }
+            }
             if let tips = content.tips, !tips.isEmpty { Text(tips).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
         }
     }

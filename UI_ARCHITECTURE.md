@@ -91,6 +91,7 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | --- | --- | --- |
 | Food page: `FoodPage`, `FoodHero`, `FoodSummary`, `FoodSource` | `DesignSystem/SGFoodPage.swift` | Dish page, Dish Details (post) and tag pages, every Recipe page |
 | Recipe page: `RecipePage`, `RecipeCopyPage` | `Social/RecipePage.swift` | Recipe, Dish page's Recipe tab, Recipe as posted, Recipe used for a cook, Recipe History revisions, attached and tagged Recipes. A copy adds one note saying which revision it is |
+| Videos on a Recipe: `RecipeVideosSection`, `RecipeVideoRow`, `AddRecipeVideoView`, `RecipeVideoPlayer` (January 1, 2027; behind `recipe_videos`) | `Social/RecipeVideosSection.swift`, `RecipeVideoPlayer.swift` | In every `RecipeReadingBody`, after the actions and before Ingredients; hidden when a reader's Recipe has none. The owner gets Add Video and ⋯ → Remove Video. Rows load nothing from a service. The player shows one video, and Watch Again covers it when it ends |
 | Cook row: `SGCookRow` | `DesignSystem/SGFoodPage.swift` | All Cooks, Recent Cooks, Previous Cooks, Separate Cooks, cook pickers |
 | `SousChefPicker` | `Social/SousChefPicker.swift` | Tag a Sous Chef (cook and Recipe), Send to Sous Chefs (Recipes only). Most tagged first in both |
 | `SousChefButton`, `SousChefRow` | `Social/SocialSharedControls.swift` | Profiles, locked links, both Sous Chefs lists. Wording: **Request**, **Accept**, *Requested*, *Sous Chef*, *You*; Decline, Cancel Request and Unblock on a profile |

@@ -238,6 +238,16 @@ nonisolated enum AccountDeletionProgress: Equatable {
         return result
     }
 
+    func performYouTube(_ request: YouTubeRequest) async throws -> [YouTubeVideo] {
+        try Task.checkCancellation()
+        guard case .resolved(let account) = state, let service = backend as? any RecipeVideoBackend else { throw RecipeVideoError.youTubeOff }
+        let current = generation
+        let result = try await service.youTube(request)
+        try Task.checkCancellation()
+        guard generation == current, case .resolved(let latest) = state, latest.accountID == account.accountID, latest.authUserID == account.authUserID else { throw AccountFoundationError.identityChanged }
+        return result
+    }
+
     func openResolvedLibrary() async throws -> AccountLibrarySnapshot {
         guard case .resolved(let account) = state, let service = backend as? any AccountLibraryBackend else { throw AccountFoundationError.accountNotResolved }
         let current = generation
