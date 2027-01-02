@@ -31,6 +31,10 @@ nonisolated enum FeatureFlag: String, CaseIterable, Sendable {
     /// Cooking videos on Recipes (owner-approved January 1, 2027). Needs the `recipe_videos` migration: without
     /// it the server drops a Recipe's videos. YouTube also needs the `recipe-videos` Edge Function and its key.
     case recipeVideos = "recipe_videos"
+    /// Discover, the second side of The Pass (Following | Discover; POST_LAUNCH_MAJOR_UPDATE_PLAN.md §3.2). Needs
+    /// `20270101231758_discover_feed` (deployed January 1, 2027) for the `social_feed`
+    /// discover actions. Off until the owner enables it; with it off The Pass is exactly Following.
+    case discover = "discover"
 
     /// Built and server-enabled features the owner has hidden in the app for now. The server flag and every
     /// stored value stay untouched; the app simply treats the flag as off, so every entry point disappears.

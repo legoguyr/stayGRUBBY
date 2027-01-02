@@ -172,9 +172,13 @@ Owner-authorized November 21, 2026 ("Yes, deploy chain"). The connector applied 
 
 ## Cooking videos on Recipes — January 1, 2027
 
-**Not deployed yet.** Migration `20270101220000_recipe_videos` (local name) and Edge Function `recipe-videos` (`verify_jwt` on). Additive: `recipe_content` also accepts `videos`, a trigger keeps them when an older app saves the Recipe, and the operational table `video_searches` (RLS, no client access, at most 100 rows a day, one-day life) backs `api.video_search` (`service_role` only).
+**Not deployed yet.** Migration `20270102003000_recipe_videos` (local name) and Edge Function `recipe-videos` (`verify_jwt` on). Additive: `recipe_content` also accepts `videos`, a trigger keeps them when an older app saves the Recipe, and the operational table `video_searches` (RLS, no client access, at most 100 rows a day, one-day life) backs `api.video_search` (`service_role` only).
 
 To turn it on: deploy both, have the owner save a free YouTube Data API key (no billing) as the Edge Function secret `STAYGRUBBY_YOUTUBE_API_KEY`, then add the flag row: `insert into staygrubby.feature_flags(key,enabled,audience,description) values('recipe_videos',true,'everyone','Cooking videos on Recipes');`. Rollback: set the flag to false; saved videos stay with their Recipes.
+
+## Discover — January 1, 2027
+
+**Deployed January 1, 2027** (23:17 UTC; safe migration under the standing workflow, owner: Claude, thread "Build Discover for next release"): connector applied `20270101231758_discover_feed` (local `20270101230000`, renamed byte-identically; stored statement SHA-256 `8eb5defc…dcd34` equals the file). Read-only and additive: `social_feed` gains `discover`, `discover_home`, `discover_recipes` and `discover_search` in front of `social_feed_before_discover` (the previous body, byte-identical, no grants); internal helpers `discover_posts` and `discover_recipes` (no grants). No table, index, policy, grant change or write. Pre/post counts identical (posts 55, Recipes 22, Hands 44, comments 9, profiles 17); a read-only transaction as a real account returned Discover posts, facets and Recipes, and `profile` still loads. Health: not read-only, database 35 MB, WAL 112 MB, no 40001/40P01 raisers, no busy backends, no bloat. Security advisor: only the existing notes. Local: `discover-feed.test.mjs` (39), schema and hosted-order rehearsal pass. The app side stays hidden behind `FeatureFlag.discover` (server flag not created). Recovery: `create or replace` `social_feed` with the body of `social_feed_before_discover`, then drop the three new functions.
 
 ## Link previews — December 30, 2026
 
