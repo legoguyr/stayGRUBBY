@@ -140,8 +140,10 @@ struct FriendProfileView: View {
             else {
                 KitchenIdentityPresentation(name: person.displayName, username: person.username, avatarPath: person.avatarPath)
                 if let kitchen {
-                    Button { showingSousChefs = true } label: { KitchenSousChefsLabel(count: kitchen.sousChefCount) }
-                        .buttonStyle(.plain).accessibilityIdentifier("kitchen-sous-chefs-open")
+                    KitchenCounts(remakes: kitchen.sousRemakeCount.flatMap { $0 > 0 ? $0 : nil }) {
+                        Button { showingSousChefs = true } label: { KitchenSousChefsLabel(count: kitchen.sousChefCount) }
+                            .buttonStyle(.plain).accessibilityIdentifier("kitchen-sous-chefs-open")
+                    }
                 }
                 // Already Sous Chefs: nothing here, like My Kitchen (Remove Sous Chef is in the ••• menu).
                 if person.relationship != .friends {

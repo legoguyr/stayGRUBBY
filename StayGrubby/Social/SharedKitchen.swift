@@ -9,6 +9,9 @@ nonisolated struct SharedKitchen: Codable, Sendable {
     let cookCount: Int
     let signature: [SocialPost]
     let recent: [SocialPost]
+    /// How often other people remade their Dishes and Recipes: the total only, never who or what.
+    /// Missing from a server without it.
+    var sousRemakeCount: Int? = nil
 
     @MainActor static func load(_ id: UUID, request: SocialRequest) async throws -> SharedKitchen {
         try JSONDecoder().decode(SharedKitchen.self, from: await request("kitchen", "summary", .init(peerID: id)))

@@ -62,6 +62,38 @@ try {
  check(page.cookCount === 4 && page.signature[0].id === ids[1], 'Hidden posts drop out');
  check((await rpc('kitchen','summary',{ peerID: users[3].id })).sousChefCount === 0, 'An empty Kitchen');
 
+ // Total Sous Remakes (owner request, January 1, 2027): a remake by someone who is not a Sous Chef counts while
+ // the Kitchen is Public, the person's own cooks never do, and visitors read the total only.
+ const strangerLibrary = await cooking(3, 1);
+ await actor(0); await rpc('social_people','unblock',{ peerID: users[3].id });
+ const total = async n => { await actor(n); return (await rpc('kitchen','summary',peer)).sousRemakeCount; };
+ check(await total(1) === 0, 'No Sous Remakes yet');
+ const make = async (n, ranking, claim) => { const dish = randomUUID(); await db.exec('reset role');
+  await db.query("insert into staygrubby.dishes(account_id,id,name,default_course_code,created_at_ref) values($1,$2,'My version','soup',2000)",[users[n].id,dish]);
+  await db.query("insert into staygrubby.ranked_items(account_id,id,ranking_id,name,created_at_ref,strength,uncertainty) values($1,$2,$3,'My version',2000,0,1)",[users[n].id,claim.itemID,ranking]);
+  await db.query("insert into staygrubby.cooking_attempts(account_id,id,dish_id,ranked_item_id,course_code,sequence_number,created_at_ref,updated_at_ref,is_legacy_import) values($1,$2,$3,$4,'soup',1,2000,2000,false)",[users[n].id,randomUUID(),dish,claim.itemID]); };
+ await actor(3); const postClaim = await rpc('social_cooking','recreate',{ postID: ids[0] });
+ await make(3, strangerLibrary.ranking, postClaim); await actor(3); await rpc('social_cooking','complete',{ originID: postClaim.id });
+ check(await total(1) === 1, "A stranger's version of a Public Dish counts");
+ const recipe = randomUUID(); await actor(0);
+ await rpc('recipes','save',{ recipeID: recipe, recipe:{ title:'Bread', ingredients:['Flour'], steps:['Bake'] }, visibility:'friends' });
+ await actor(3); const recipeClaim = await rpc('recipes','begin',{ recipeID: recipe, originID: randomUUID() });
+ await make(3, strangerLibrary.ranking, recipeClaim);
+ check(await total(1) === 2, "A stranger's cook of a Public Recipe counts");
+ await db.exec('reset role');
+ const ownRanking = (await db.query('select ranking_id from staygrubby.ranked_items where account_id=$1 limit 1',[users[0].id])).rows[0].ranking_id;
+ await actor(0); const ownClaim = await rpc('recipes','begin',{ recipeID: recipe, originID: randomUUID() });
+ await make(0, ownRanking, ownClaim);
+ check(await total(1) === 2, "Your own cook of your Recipe never counts");
+ await actor(0); check((await rpc('sous_remakes','mine')).remakes === 2, 'Your own page reads the same total');
+ await rpc('social_identity','audience',{ shareAudience:'sous_chefs' });
+ await actor(3); await rejects(() => rpc('kitchen','summary',peer));
+ await rejects(() => rpc('social_cooking','recreate',{ postID: ids[1] }));
+ check(await total(1) === 2, 'Sous Chefs only: strangers can no longer remake, and earlier remakes stay counted');
+ await db.exec('reset role');
+ check((await db.query("select not has_function_privilege('authenticated','staygrubby.sous_remake_cooks(uuid)','EXECUTE') and not has_function_privilege('anon','staygrubby.sous_remake_cooks(uuid)','EXECUTE') ok")).rows[0].ok, 'Who remade something is never readable');
+ await actor(1);
+
  await rejects(() => rpc('kitchen','everything',peer),'22023'); await rejects(() => rpc('kitchen','summary',{}),'22023');
  await rejects(() => rpc('kitchen','summary',{ peerID:'nope' }),'22023'); await rejects(() => rpc('kitchen','summary',{ peerID: randomUUID() }));
  await db.exec('reset role');
