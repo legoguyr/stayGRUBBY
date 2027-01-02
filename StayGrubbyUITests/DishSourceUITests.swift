@@ -28,6 +28,9 @@ final class DishSourceUITests: StayGrubbyUITestCase {
             else if app.keyboards.buttons["return"].exists { app.keyboards.buttons["return"].tap() }
             XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
         }
+        func source(_ sentence: String) -> XCUIElement {
+            app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ AND label == %@", "food-source", sentence)).firstMatch
+        }
         func chooseSource(_ name: String) {
             // Source lives in the Details sheet ("This Dish"); open it before resolving the row.
             app.openCookingDetails()
@@ -41,7 +44,7 @@ final class DishSourceUITests: StayGrubbyUITestCase {
             let option = app.buttons[name]
             XCTAssertTrue(option.waitForExistence(timeout: 5), "Missing source option \(name): \(app.debugDescription)")
             option.tap()
-            if name == "No source" || name == "My Own" { return }
+            if name == "My Own" { tapWhenVisible(app.buttons["source-done"]) }
         }
         app.revealCreation()
         tapWhenVisible(app.buttons["new-dish"])
@@ -66,7 +69,7 @@ final class DishSourceUITests: StayGrubbyUITestCase {
             XCTFail("Could not open the saved Pasta cook: \(app.debugDescription)")
         }
         openRow()
-        XCTAssertTrue(app.staticTexts["Cookbook · Zahav"].waitForExistence(timeout: 15))
+        XCTAssertTrue(source("From Zahav").waitForExistence(timeout: 15))
 
 
         app.cookAction("detail-edit-cook").press(forDuration: 0.2)
@@ -75,23 +78,23 @@ final class DishSourceUITests: StayGrubbyUITestCase {
         XCTAssertFalse(app.textFields["Original dish name"].exists)
         tapWhenVisible(app.buttons["source-done"])
         tapWhenVisible(app.buttons["save-cook-metadata"])
-        XCTAssertTrue(app.staticTexts["Restaurant · Carbone"].waitForExistence(timeout: 15))
-        XCTAssertFalse(app.staticTexts["Cookbook · Zahav"].exists)
+        XCTAssertTrue(source("Inspired by Carbone").waitForExistence(timeout: 15))
+        XCTAssertFalse(source("From Zahav").exists)
 
         app.cookAction("detail-edit-cook").press(forDuration: 0.2)
-        chooseSource("No source")
+        chooseSource("Remove Source")
         tapWhenVisible(app.buttons["save-cook-metadata"])
         XCTAssertTrue(app.buttons["cook-more-actions"].waitForExistence(timeout: 15))
-        XCTAssertFalse(app.staticTexts["Restaurant · Carbone"].exists)
+        XCTAssertFalse(source("Inspired by Carbone").exists)
         app.terminate(); app.launchWithReviewOptions()
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
         openRow()
-        XCTAssertFalse(app.staticTexts["Restaurant · Carbone"].exists)
+        XCTAssertFalse(source("Inspired by Carbone").exists)
         app.cookAction("detail-edit-cook").press(forDuration: 0.2)
         chooseSource("My Own")
         XCTAssertFalse(app.textFields["source-online-url"].exists)
         tapWhenVisible(app.buttons["save-cook-metadata"])
-        XCTAssertTrue(app.staticTexts["My Own"].waitForExistence(timeout: 15))
+        XCTAssertTrue(source("My own Dish").waitForExistence(timeout: 15))
         app.cookAction("detail-edit-cook").press(forDuration: 0.2)
         chooseSource("Online")
         XCTAssertTrue(app.buttons["source-choice-myOwn"].exists)
@@ -107,7 +110,7 @@ final class DishSourceUITests: StayGrubbyUITestCase {
         fill(app.textFields["source-online-url"], url)
         tapWhenVisible(app.buttons["source-done"])
         tapWhenVisible(app.buttons["save-cook-metadata"])
-        let savedURL = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", url)).firstMatch
+        let savedURL = source("From example.com")
         for _ in 0..<5 { if savedURL.exists { break }; app.swipeUp() }
         XCTAssertTrue(savedURL.exists)
         app.terminate(); app.launchWithReviewOptions()

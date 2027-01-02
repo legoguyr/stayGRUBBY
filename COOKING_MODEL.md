@@ -54,7 +54,7 @@ The original Phase 2B discovery read ranked CookingAttempts without introducing 
 
 Source records **where the dish idea came from**. A future Recipe would record **how the user makes it**. Neither concept enters the ranking engine. Source is optional: leaving the optional editor at No source creates no record and adds no questions to ranking.
 
-Phase 2C uses six centralized user-facing `SourceChoice` options: **My Own, Online, Cookbook, Restaurant, Friend / Family, Other**. `CookingProductOptions` is the product selection source for Courses, Dietary, Contains/Avoid allergens and Source choices. Views consume it rather than maintaining duplicate lists. Underlying raw enum codes remain unchanged for persistence and discovery compatibility; Category is called **Course** throughout the interface.
+Phase 2C uses six centralized user-facing `SourceChoice` options: **My Own, Cookbook, Online, Restaurant, Friend / Family, Other**. `CookingProductOptions` is the product selection source for Courses, Dietary, Contains/Avoid allergens and Source choices. Views consume it rather than maintaining duplicate lists. Underlying raw enum codes remain unchanged for persistence and discovery compatibility; Category is called **Course** throughout the interface. Since January 1, 2027 a Recipe also offers **Sous Chef** and "I changed the Recipe"; a Dish has no column for either, so they stay on the Recipe.
 
 Source asks only where the idea came from:
 

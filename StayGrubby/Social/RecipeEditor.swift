@@ -154,7 +154,7 @@ struct RecipeEditor: View {
                 }
                 ingredientEntry.forget(corrected.id)
             }
-        }.sheet(isPresented: $choosingSource, onDismiss: { RecipeSource.apply(source, to: &content) }) { DishSourceEditor(source: $source, subject: "Recipe") }
+        }.sheet(isPresented: $choosingSource, onDismiss: { RecipeSource.apply(source, to: &content) }) { DishSourceEditor(source: $source, forRecipe: true) }
         .sheet(isPresented: $choosingDiet) { DietarySelector(selection: $content.dietTags, dietOnly: true) }
         .sheet(isPresented: $choosingCuisine) {
             CuisinePicker(selection: Binding(get: { content.cuisine.flatMap { CuisineCatalog.resolve($0) } }, set: { content.cuisine = $0?.label }))
@@ -407,6 +407,7 @@ struct RecipeEditor: View {
             // Dish and Recipe are one Dish: a new Food Bible Recipe gets its local Dish immediately,
             // only once the server confirms the identity (an older server leaves it Recipe-only).
             if createsDish, let id = newDishIdentity, next.dishID == id { try? DishIdentityStore.ensureDish(id: id, for: next.content, context: modelContext) }
+            if RecipeSource.draft(next.content) != recipe.flatMap({ RecipeSource.draft($0.content) }) { try? SourceSharing.fillDish(next.dishID, from: next.content, context: modelContext) }
             if shared, let known = savedTags, tags != known {
                 do { try await RecipeTags.save(tags, recipeID: next.id, request: request); savedTags = tags }
                 catch is CancellationError { throw CancellationError() }

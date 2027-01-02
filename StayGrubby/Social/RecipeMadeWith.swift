@@ -168,6 +168,7 @@ nonisolated enum DishComposer {
         let lines = parts.flatMap(\.ingredients).map(\.displayText), diet = RecipeDietInference.derive(lines).map(\.rawValue).sorted()
         var content = RecipeContent(title: parts.count == 1 ? parts[0].title ?? "" : "", cuisine: recipe.cuisine, source: recipe.source,
                                     externalURL: recipe.externalURL, components: parts, originalCreator: recipe.originalCreator)
+        content.sourceDetails = recipe.sourceDetails
         content.kind = RecipeContent.componentKind
         content.allergens = RecipeAllergenAssessment.derive(lines)
         content.dietary = diet.isEmpty ? nil : diet

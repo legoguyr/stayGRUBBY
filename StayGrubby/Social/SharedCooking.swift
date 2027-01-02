@@ -87,10 +87,10 @@ nonisolated struct SocialCookingClaim: Codable, Identifiable, Sendable {
         if let recipeSnapshot {
             value.cuisine = recipeSnapshot.cuisine.flatMap { CuisineCatalog.resolve($0) } ?? value.cuisine
             // The Recipe's Source carries over with its choice. Someone's "My Own" is theirs, not the cook's.
-            if var source = RecipeSource.draft(recipeSnapshot), source.type != .original {
+            if var source = RecipeSource.draft(recipeSnapshot), source.type != .original, !source.isSousChef {
                 if source.type == .onlineRecipe {
                     if source.onlineWebsite.isEmpty { source.onlineWebsite = URL(string: source.onlineURL)?.host ?? "" }
-                    source.onlineRecipeName = recipeSnapshot.title
+                    if source.onlineRecipeName.isEmpty { source.onlineRecipeName = recipeSnapshot.title }
                 }
                 value.source = source
             }

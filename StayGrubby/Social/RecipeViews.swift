@@ -59,7 +59,7 @@ struct RecipeCookingProvenance: View {
             ForEach(cooks) { cook in
                 Text("Recipe · \(cook.snapshot.title)").font(SGTheme.TypeRole.headline)
                 if let creator = cook.credit { Text("Made from \(creator)’s Recipe").font(SGTheme.TypeRole.body) }
-                if let source = FoodSource(cook.snapshot) { SourceSummary(source: source) }
+                if let source = FoodSource(cook.snapshot, isMine: false) { SourceSummary(source: source) }
                 Text("Recipe revision \(cook.revision) when this cook began").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
                 NavigationLink("View recipe used for this cook") { RecipeSnapshotView(cook: cook) }
             }
@@ -97,7 +97,7 @@ struct RecipeSummaryRow: View {
         VStack(alignment: .leading, spacing: SGTheme.Space.small) {
             SGEyebrow(text: ticket ? "Ticket · Want to cook" : "Recipe")
             Text(recipe.content.title).font(SGTheme.TypeRole.title).foregroundStyle(SGTheme.ColorToken.primaryText).fixedSize(horizontal: false, vertical: true)
-            if let source = recipe.content.source { Text(source).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
+            if let source = FoodSource(recipe.content, isMine: recipe.isOwner) { Text(source.sentence).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
             Text("\(recipe.content.ingredients.count) ingredient\(recipe.content.ingredients.count == 1 ? "" : "s") · \(recipe.content.steps.count) step\(recipe.content.steps.count == 1 ? "" : "s")").font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
         }.padding(.vertical, SGTheme.Space.medium).contentShape(Rectangle())
     }

@@ -101,7 +101,8 @@ Retired in Stage B: `SGSelectionSheet` (→ `SGOptionSheet` / `SGFilterGroupPage
 | `HandsButton`; `.blockPerson`; `.personSheet` | `Social/SocialSharedControls.swift` | Posts, comments, profiles |
 | `.deletePostConfirmation`; `DishDeletion`; `DeletionCopy` (connected deletes) | `Cooking/DishDeletion.swift` | Dish page, The Pass, post page |
 | `SGPhotoControls` | `DesignSystem/SGSharedControls.swift` | Cook, Recipe and profile photos: Choose Photo / Replace Photo / Remove, stacked when large text needs it |
-| `SGDetailRow` / `SGDetailLabel` + `DishSourceEditor` | same file; `RecipeSource` stores the choice | Details of a cook and of a Recipe |
+| `SGDetailRow` / `SGDetailLabel` + `DishSourceEditor` | same file; `Views/Cooking/DishSourceFields.swift`; `RecipeSource` stores the choice | Details of a cook and of a Recipe. The Source window: Cancel / Done, wrapping icon chips (`SGFlow`), Books you've used, the kind's fields, "I changed the Recipe" (Recipe only), Remove Source |
+| `SourceSummary` (one line: "From **Zahav**", author and page under it) | `StayGrubbyComponents.swift`, value `FoodSource` | Under a Recipe's name; on the Dish page, Dish Details and tag pages. Opens the book's page (`SourceBookView`), the web page or the Sous Chef's Kitchen |
 | `SGWrapStack`, `sgLineLimit(_:)` | same file | Large text (owner request, December 28, 2026): side-by-side parts stack and text wraps whole words instead of breaking or being cut off; anything taller than its box scrolls. Use these, not a fixed `HStack` or `lineLimit(1)`, wherever words share a row |
 | `SGActionMenuItems` | same file | Every ⋯ menu: edit → share → organize → remove, report or block |
 | `SGLoadFailure`, `SGLoadMore` | same file | A part of a page that couldn't load, and the next page of any list. A whole page still uses `SGContentState` |

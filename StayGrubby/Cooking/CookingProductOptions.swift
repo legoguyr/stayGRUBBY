@@ -15,12 +15,14 @@ nonisolated enum CookingProductOptions {
     }
     static let allergens = Allergen.allCases
     static let allergenSafetyText = "Based on the allergens you’ve marked. Not marked contains does not mean allergen-free. Always verify ingredients for allergy safety."
-    static let sources = SourceChoice.allCases
+    static let sources = SourceChoice.allCases.filter { $0 != .sousChef }
+    /// A Recipe can also come from a Sous Chef.
+    static let recipeSources = SourceChoice.allCases
 }
 
-/// Six presentation choices over seven compatible persisted Source codes.
+/// The Source choices, in the order they are offered, over seven compatible persisted Source codes.
 nonisolated enum SourceChoice: String, CaseIterable, Identifiable {
-    case myOwn, online, cookbook, restaurant, friendFamily, other
+    case myOwn, cookbook, online, restaurant, friendFamily, sousChef, other
     var id: String { rawValue }
     var label: String {
         switch self {
@@ -29,7 +31,19 @@ nonisolated enum SourceChoice: String, CaseIterable, Identifiable {
         case .cookbook: "Cookbook"
         case .restaurant: "Restaurant"
         case .friendFamily: "Friend / Family"
+        case .sousChef: "Sous Chef"
         case .other: "Other"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .myOwn: "person"
+        case .online: "globe"
+        case .cookbook: "text.book.closed"
+        case .restaurant: "fork.knife"
+        case .friendFamily: "house"
+        case .sousChef: "person.2"
+        case .other: "text.bubble"
         }
     }
     var storedType: DishSourceType {
@@ -39,7 +53,7 @@ nonisolated enum SourceChoice: String, CaseIterable, Identifiable {
         case .cookbook: .cookbook
         case .restaurant: .restaurant
         case .friendFamily: .friendFamily
-        case .other: .other
+        case .sousChef, .other: .other
         }
     }
     init(type: DishSourceType) {

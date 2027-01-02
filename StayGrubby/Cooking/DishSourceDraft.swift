@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Value-only form state; a new version reads the Dish's source without saving a copy.
-@MainActor struct DishSourceDraft {
+@MainActor struct DishSourceDraft: Equatable {
     var type: DishSourceType = .original
     var cookbookTitle = ""
     var cookbookAuthors = ""
@@ -22,8 +22,20 @@ import SwiftData
     var friendNote = ""
     var otherName = ""
     var otherDetails = ""
+    // A Recipe's Source only; a Dish has nowhere to keep these.
+    /// Someone on StayGrubby. `person` is nil when they can't be shown to this viewer.
+    private(set) var isSousChef = false
+    private(set) var person: SocialPerson? = nil
+    private(set) var personID: UUID? = nil
+    /// "Adapted from" instead of "From".
+    var changed = false
 
     init(type: DishSourceType = .original) { self.type = type }
+    init(sousChef person: SocialPerson?, id: UUID?) { type = .other; isSousChef = true; self.person = person; personID = person?.id ?? id }
+    init(choice: SourceChoice) {
+        if choice == .sousChef { self.init(sousChef: nil, id: nil) } else { self.init(type: choice.storedType) }
+    }
+    var choice: SourceChoice { isSousChef ? .sousChef : SourceChoice(type: type) }
     init(source: DishSource) {
         type = source.type
         cookbookTitle = source.cookbookTitle ?? ""

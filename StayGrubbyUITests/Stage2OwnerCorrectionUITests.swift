@@ -56,7 +56,7 @@ final class Stage2OwnerCorrectionUITests: StayGrubbyUITestCase {
         let search = app.textFields["cuisine-search"]; XCTAssertTrue(search.waitForExistence(timeout: 5)); search.tap(); search.typeText("Italian")
         XCTAssertTrue(app.buttons["cuisine-option-italian"].waitForExistence(timeout: 5)); app.buttons["cuisine-option-italian"].press(forDuration: 0.2)
         app.buttons["dish-source-type"].press(forDuration: 0.2)
-        XCTAssertTrue(app.buttons["source-choice-myOwn"].waitForExistence(timeout: 5)); app.buttons["source-choice-myOwn"].press(forDuration: 0.2)
+        XCTAssertTrue(app.buttons["source-choice-myOwn"].waitForExistence(timeout: 5)); app.buttons["source-choice-myOwn"].press(forDuration: 0.2); app.buttons["source-done"].press(forDuration: 0.2)
         app.buttons["cook-dietary"].press(forDuration: 0.2)
         XCTAssertTrue(app.buttons["filter-dietary-vegetarian"].waitForExistence(timeout: 5)); XCTAssertTrue(app.buttons["filter-dietary-halal"].exists)
         app.buttons["filter-dietary-vegetarian"].press(forDuration: 0.2); app.buttons["dietary-done"].press(forDuration: 0.2)

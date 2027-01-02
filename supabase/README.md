@@ -176,6 +176,10 @@ Owner-authorized November 21, 2026 ("Yes, deploy chain"). The connector applied 
 
 To turn it on: deploy both, have the owner save a free YouTube Data API key (no billing) as the Edge Function secret `STAYGRUBBY_YOUTUBE_API_KEY`, then add the flag row: `insert into staygrubby.feature_flags(key,enabled,audience,description) values('recipe_videos',true,'everyone','Cooking videos on Recipes');`. Rollback: set the flag to false; saved videos stay with their Recipes.
 
+### Recipe sources (January 2, 2027)
+
+**Not deployed yet.** Migration `20270102010000_recipe_sources` (local name; deploy after `recipe_videos`). Additive: `recipe_content` also accepts `sourceDetails`, triggers keep it when an older app saves and drop it when that app changes the source line, and every read for someone else goes through `recipe_content_for` (no Friend / Family name; a Sous Chef only when the viewer may see them). `library_index` returns the details for your own Recipes. No new tables, backfill or RLS change. Rollback: append a migration restoring the previous function bodies; saved details are then ignored.
+
 ## Recipe Components and Made with — January 1, 2027
 
 **Deployed January 1, 2027** (23:18 UTC; owner-approved by Guy, "Yeah I like that"; additive; owner: Claude): connector applied `20270101231800_recipe_components` (local `20270101220000`, renamed byte-identically; stored statement MD5 `734f196a48afb8a8ca3f0e9ee9971c46` equals the file). `recipe_content` accepts the optional keys `kind` and `madeWith`; a save without them keeps the stored values, so older apps change nothing. `library_index` and `profile_index` return both keys, and `api.recipes` gains the read actions `components` and `component_version`. No table, column, index, policy or grant removal, and no row changed: 22 Recipes and 45 revisions with the same fingerprint before and after. Health ok (20 MB, writable, no retry codes); the security advisor shows only the existing notes. Tests: `recipe-components.test.mjs` (35 assertions), schema and hosted-order rehearsal.

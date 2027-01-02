@@ -99,6 +99,8 @@ nonisolated struct CookbookEntry: Codable, Identifiable, Sendable {
     var cooked: Bool? = nil
     /// Diet as written (`DietaryTag` raw values), from the Recipe content.
     var dietary: [String]? = nil
+    /// Your own Recipes only: where each came from, for "Books you’ve used".
+    var sourceDetails: RecipeSourceDetails? = nil
     /// Components (January 1, 2027): the mark and the Made with list; `mine` through `keyIngredients` come only
     /// from `recipes.components`.
     var kind: String? = nil
@@ -170,7 +172,7 @@ nonisolated enum CookbookSearch {
             try Task.checkCancellation()
             var payload = SocialPayload(); payload.beforeID = cursor; payload.peerID = personID
             let page = try JSONDecoder().decode(CookbookPage.self, from: await request("recipes", action, payload))
-            let fresh = page.entries.filter { seen.insert($0.id).inserted }
+            let fresh = page.entries.filter { seen.insert($0.id).inserted }.map { entry in var entry = entry; entry.source = RecipeSource.line(entry.source); return entry }
             entries += fresh
             if page.entries.count < pageSize || fresh.isEmpty { break }
             cursor = page.entries.last?.id

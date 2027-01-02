@@ -94,29 +94,36 @@ struct TagChip: View {
     }
 }
 
-/// The one Source block, on your Dish, a shared post and a Recipe.
+/// The one Source line, on your Dish, a shared post and a Recipe. It opens what it names: the book's Recipes, the
+/// web page or the Sous Chef's Kitchen.
 struct SourceSummary: View {
     let source: FoodSource
-    /// Set by a host that needs the block to read as one element.
-    var identifier: String? = nil
-    init(source: FoodSource, identifier: String? = nil) { self.source = source; self.identifier = identifier }
+    var identifier = "food-source"
+    @State private var shownPerson: SocialPerson?
+    init(source: FoodSource, identifier: String = "food-source") { self.source = source; self.identifier = identifier }
     init(source: DishSource) { self.init(source: FoodSource(source)) }
+    private var label: String { [source.sentence, source.detail].compactMap { $0 }.joined(separator: ", ") }
     var body: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            if let identifier { facts.accessibilityElement(children: .combine).accessibilityIdentifier(identifier) } else { facts }
-            if let link = source.link {
-                Link("Open the original", destination: link).font(SGTheme.TypeRole.body)
-                    .frame(minHeight: SGTheme.Size.minimumTap).accessibilityIdentifier("source-link")
+        Group {
+            switch source.target {
+            case .book(let book): NavigationLink { SourceBookView(book: book) } label: { line }.accessibilityHint("Opens your Recipes from this book")
+            case .web(let link): Link(destination: link) { line }.accessibilityHint("Opens the original")
+            case .person(let person): Button { shownPerson = person } label: { line }.accessibilityHint("Opens their Kitchen")
+            case nil: line.accessibilityElement(children: .ignore)
             }
-        }
+        }.buttonStyle(.plain).accessibilityLabel(label).accessibilityIdentifier(identifier).personSheet($shownPerson)
     }
-    private var facts: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-            Label(source.headline, systemImage: "text.book.closed").font(SGTheme.TypeRole.headline)
-            ForEach(source.rows, id: \.label) { row in
-                LabeledContent(row.label, value: row.value).font(SGTheme.TypeRole.body)
-            }
-        }
+    private var line: some View {
+        HStack(spacing: SGTheme.Space.stack) {
+            Image(systemName: source.choice.symbol).font(.system(size: 20)).foregroundStyle(SGTheme.ColorToken.accent)
+                .frame(width: 24).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: SGTheme.Space.hairline) {
+                (Text(source.lead.map { $0 + " " } ?? "") + Text(source.name).fontWeight(.semibold)).font(SGTheme.TypeRole.reading)
+                    .foregroundStyle(SGTheme.ColorToken.primaryText)
+                if let detail = source.detail { Text(detail).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
+            }.multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+            if source.target != nil { Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true) }
+        }.frame(minHeight: SGTheme.Size.minimumTap).contentShape(Rectangle())
     }
 }
 

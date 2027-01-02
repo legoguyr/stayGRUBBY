@@ -51,7 +51,7 @@ final class Stage2ProductUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.buttons["cuisine-option-italian"].waitForExistence(timeout: 5)); app.buttons["cuisine-option-italian"].press(forDuration: 0.2)
         let source = app.buttons["dish-source-type"]; reach(source, app)
         XCTAssertTrue(source.waitForExistence(timeout: 5)); source.press(forDuration: 0.2)
-        XCTAssertTrue(app.buttons["source-choice-myOwn"].waitForExistence(timeout: 5)); app.buttons["source-choice-myOwn"].press(forDuration: 0.2)
+        XCTAssertTrue(app.buttons["source-choice-myOwn"].waitForExistence(timeout: 5)); app.buttons["source-choice-myOwn"].press(forDuration: 0.2); app.buttons["source-done"].press(forDuration: 0.2)
         app.closeCookingDetails()
         let tag = app.buttons["cooked-with-open"]; reach(tag, app); tag.tap()
         XCTAssertTrue(app.navigationBars["Tag a Sous Chef"].waitForExistence(timeout: 8))

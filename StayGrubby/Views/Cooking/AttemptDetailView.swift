@@ -103,8 +103,13 @@ struct EditCookingView: View {
         do {
             if !savedDraft {
                 // The description saves on this cook only; The Pass reads it from the cook after ordinary sync.
+                let previous = attempt.dish?.source.map { DishSourceDraft(source: $0) }
                 try CookingStore.edit(attempt, draft: draft, context: context, mediaDirectory: mediaRoot)
                 savedDraft = true
+                if let request, let dishID = attempt.dish?.id, draft.source != previous {
+                    let source = draft.source
+                    Task { await SourceSharing.fillRecipe(of: dishID, source: source, request: request) }
+                }
             }
             if let request, let selection, participants != selection.selectedIDs {
                 var payload = SocialPayload(attemptID: attempt.id, confirmed: true)
