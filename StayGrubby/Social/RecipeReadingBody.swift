@@ -3,9 +3,10 @@ import SwiftUI
 /// Readable content shared by every Recipe surface: the Recipe reader, a shared post's Recipe, Recipe
 /// History and Cook snapshots. Serving scaling (`RecipeScaling`) and list-marker cleanup
 /// (`RecipeTextNormalizer`) are value-only projections; the saved Recipe is never changed here.
-/// Order (December 9, 2026): facts (times, yield and servings) → the host's actions → Ingredients → Method.
+/// Order: facts (times, yield and servings) → the host's actions → Videos (January 1, 2027) → Ingredients → Method.
 struct RecipeReadingBody<Actions: View>: View {
     let content: RecipeContent
+    var videoEditing: RecipeVideoEditing? = nil
     @ViewBuilder var actions: Actions
     @State private var servings: Int?
     @State private var assumedBase: Int?
@@ -23,6 +24,7 @@ struct RecipeReadingBody<Actions: View>: View {
                 RecipeFactsPanel(content: content, yield: yield, assumedBase: $assumedBase, servings: $servings)
                 actions
             }
+            RecipeVideosSection(videos: content.videos ?? [], editing: videoEditing)
             if RecipeUnits.showsControl { unitControl }
             VStack(alignment: .leading, spacing: SGTheme.Space.compact) {
                 SGSectionHeader(title: "Ingredients") { countLabel(ingredientCount, "ingredient") }

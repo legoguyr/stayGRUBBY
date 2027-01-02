@@ -80,7 +80,7 @@ class SiteTests(unittest.TestCase):
         expected = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", canonical)
         expected = expected.replace("**", "").replace("#", "")
         self.assertEqual(" ".join("".join(doc.article_text).split()), " ".join(expected.split()))
-        self.assertIn("December 30, 2026", " ".join(doc.article_text))
+        self.assertIn("January 1, 2027", " ".join(doc.article_text))
 
     def test_build_refuses_unexpected_files_in_publish_directory(self):
         (self.output / "internal-notes.md").write_text("Synthetic internal fixture")
@@ -111,7 +111,7 @@ class SiteTests(unittest.TestCase):
                         if url.netloc != "staygrubby.com":
                             self.assertEqual(name, "privacy.html")
                             self.assertEqual(key, "href")
-                            self.assertIn(value, ["https://ai.google.dev/gemini-api/terms", "https://policies.google.com/privacy"])
+                            self.assertIn(value, ["https://ai.google.dev/gemini-api/terms", "https://policies.google.com/privacy", "https://www.youtube.com/t/terms", "https://www.tiktok.com/legal/privacy-policy", "https://privacycenter.instagram.com/policy"])
                         else:
                             self.assertEqual(url.netloc, "staygrubby.com")
                     elif value == "/beta":

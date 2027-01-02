@@ -437,3 +437,9 @@ entrypoint = "./functions/recipe-import/index.ts"
 enabled = false
 verify_jwt = true
 entrypoint = "./functions/development-test-session/index.ts"
+
+# YouTube search and the required Made for Kids check. Secret: STAYGRUBBY_YOUTUBE_API_KEY (free, no billing).
+[functions.recipe-videos]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/recipe-videos/index.ts"

@@ -214,6 +214,15 @@ TestFlight feedback, December 8, 2026. These are reader projections of the Recip
   - **Pan sizes are batches.** A yield whose leading numbers are dimensions with a length unit or vessel word ("9 × 9-inch tray", "23cm tin", "one 9x13 pan") is one batch of that size, never nine servings; scaling counts batches ("2 batches (9 × 9-inch tray)"). Counts stay counts ("Makes 12 2-inch squares", "4 x 250 g burgers"), and a bracketed note after servings ("Serves 4 (9-inch pan)") keeps counting servings.
 - **Pasted list formatting.** `RecipeTextNormalizer` is the only cleanup for leading bullets (• ◦ ▪ ▢ ☐ ✓ and `-` `*` `–` `·` followed by a space), numbered prefixes (`1.` `2)` `(3)`, `Step 4:` on method lines) and checkboxes. It runs on Paste Ingredients, inline multi-line paste, the Paste Recipe AI review (before the negative-quantity check, so "- 2 tbsp" is no longer rejected as −2), Continue Manually, and `preparedForSave()`. Hyphens without a following space, ranges, fractions, decimals, `7 spice`, `00 flour` and `2%` are never stripped. Recipes saved earlier are shown without markers by the reader; their stored text changes only when the owner explicitly saves.
 
+### 5.2 Cooking videos
+
+Owner decision, January 1, 2027. A Recipe can carry up to three videos from YouTube, TikTok or Instagram, added to new or existing Recipes.
+
+- **Links only.** `RecipeContent.videos` holds the service, video ID, optional name and creator (about 150 bytes each). Never a video, picture or URL, so a value can only mean one video.
+- **One video, never a feed.** `RecipeVideoPolicy` is the single rule for what the in-app player may load: this video's own embed address. Tapped links never open inside, and another video in the player is turned back. YouTube forbids turning off its player's links, so its suggestion on pause opens YouTube outside the app (owner decision, January 2, 2027: keep YouTube this way).
+- **Part of the Recipe.** Adding or removing one is a normal new revision, so copies, posts and Recipe History carry the videos they had.
+- **Older app versions don't know the field.** `staygrubby.kept_recipe_fields()` lists optional fields a save keeps when they are absent; an explicit `[]` removes them. Restoring a revision without videos therefore keeps the current ones. Add any later optional Recipe field to that list.
+
 ## 6. Two lenses over one library
 
 **One tab (owner decision, December 16, 2026).** The Food Bible tab is gone: both lenses live in Grub Rank's one selector, **Dishes · All Cooks · Recipes** (Grub Folders joins as a fourth once its gate is on). "Recipes" below is the former Food Bible lens, unchanged in what it lists, filters and opens; it shares Grub Rank's header and search text (+ is app-wide in the tab bar since December 28, 2026). Saved Recipes (other Sous Chefs' Recipes you bookmarked) is a **Saved** switch at the start of its filter rail instead of a second selector. The tab bar is The Pass · Grub Rank · My Kitchen, with + on its own to the right. Internal names (`FoodBibleView`, `bible-*` identifiers) stay stable.
