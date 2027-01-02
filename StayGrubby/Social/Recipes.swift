@@ -23,12 +23,18 @@ nonisolated struct RecipeContent: Codable, Equatable, Sendable {
     /// Diet as written (`DietaryTag` raw values: dairyFree, glutenFree, vegan, vegetarian).
     /// Author-selected only; never Certification. Kept so editing never drops it.
     var dietary: [String]? = nil
+    /// "component" marks a Component (never a Dish, never ranked); nil is an ordinary Recipe.
+    var kind: String? = nil
+    /// The Components this Recipe was built from. Nil leaves the stored list alone on Save; empty clears it.
+    var madeWith: [RecipeMadeWith]? = nil
     /// Up to three videos. Nil leaves the saved ones alone (older versions never send this); an empty list removes them.
     var videos: [RecipeVideo]? = nil
     /// Where it came from, beside `source` and `externalURL`. Nil leaves the saved details alone; empty removes them.
     var sourceDetails: RecipeSourceDetails? = nil
 }
 extension RecipeContent {
+    nonisolated static let componentKind = "component"
+    nonisolated var isComponent: Bool { kind == Self.componentKind }
     /// Diet as written (never Certification); unknown codes are ignored.
     var dietTags: Set<DietaryTag> {
         get { Set((dietary ?? []).compactMap(DietaryTag.init(rawValue:))).intersection(CookingProductOptions.diets) }

@@ -5,7 +5,7 @@ final class RecipeSourceUITests: StayGrubbyUITestCase {
     @MainActor private func shot(_ name: String, _ app: XCUIApplication) {
         let a = XCTAttachment(screenshot: app.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
     }
-    @MainActor func testCookbookSourceShowsUnderTheNameFillsTheDishAndOpensItsBook() throws {
+    @MainActor func testCookbookSourceShowsUnderTheNameAndOpensItsBook() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchArguments = ["--ui-test-store", UUID().uuidString, "--social-review", "--social-review-ready", "--discovery-fixture", "--bible-review", "--stage4-review", "--recipe-photo-review", "--test-reduce-motion", "--test-dark"]

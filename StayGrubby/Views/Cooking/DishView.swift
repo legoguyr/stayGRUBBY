@@ -28,6 +28,7 @@ struct DishView: View {
     @Environment(\.scenePhase) private var phase
     @Environment(\.returnToRankings) private var returnToRankings
     @Environment(\.accountContentCache) private var cache
+    @Environment(\.socialMedia) private var media
     @Environment(\.featureFlags) private var flags
     @State private var recipe = RecipeReaderModel()
     @State private var separating = false
@@ -42,6 +43,11 @@ struct DishView: View {
     @State private var versionFinalized = false
     @State private var addingRecipe = false
     @State private var deleting = false
+    @State private var deletingDish = false
+    @State private var dishDeletionFailed = false
+    @State private var working = false
+    /// The cook or Dish is gone and this page is closing: nothing here may read it again.
+    @State private var removed = false
     @State private var error: String?
 
     init(dish: Dish?, cook: CookingAttempt? = nil, tab: DishTab = .ranking) {
@@ -90,6 +96,7 @@ struct DishView: View {
             .foodPageColumn()
         }
         .background(SGTheme.ColorToken.background)
+        .disabled(working)
         .navigationTitle(tab.navigationTitle).navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar {
@@ -104,7 +111,8 @@ struct DishView: View {
                                 separateCooks: (dish?.attempts.count ?? 0) > 1 ? { separating = true } : nil,
                                 combine: dish.map { kept in { combining = CombineDishesRequest(preselected: [kept.id], keep: kept.id) } },
                                 editCollections: flags.isOn(.dishCollections) && dish != nil ? { editingCollections = true } : nil,
-                                delete: { deleting = true },
+                                delete: (dish?.attempts.count ?? 0) > 1 ? { deleting = true } : nil,
+                                deleteDish: dish == nil ? nil : { deletingDish = true },
                                 editRecipe: recipe.recipe.flatMap { owned in owned.isOwner ? { recipe.management = .edit(owned) } : nil },
                                 addRecipe: recipe.loaded && recipe.recipe == nil && dish != nil ? { addingRecipe = true } : nil)
                 }.sgIndependentToolbarBackground()
@@ -145,13 +153,17 @@ struct DishView: View {
             }
         }
         .alert("Delete this Cook?", isPresented: $deleting) {
-            Button("Delete Cook", role: .destructive) {
-                guard let shownCook else { return }
-                do { try CookingStore.delete(shownCook, keepsEmptyDish: recipe.recipe != nil, context: context, mediaDirectory: mediaRoot); dismiss() }
-                catch { self.error = error.localizedDescription }
-            }
+            Button("Delete Cook", role: .destructive) { deleteCook() }
             Button("Cancel", role: .cancel) { }
-        } message: { Text("This removes this cook and can’t be undone.\(request == nil ? "" : " If you posted it, its post on The Pass is removed too, with its comments and Hands.") Other cooks stay saved. \(recipe.recipe != nil ? "Its Recipe stays in Recipes." : "If this is the Dish’s last cook, the Dish is also removed.")") }
+        } message: { Text(DeletionCopy.cook(signedIn: request != nil)) }
+        .alert("Delete “\(dishName)”?", isPresented: $deletingDish) {
+            Button("Delete Dish", role: .destructive) { Task { await deleteDish() } }
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text(DeletionCopy.dish(cooks: dish?.attempts.count ?? 1, hasRecipe: recipe.loaded && !recipe.failed ? recipe.recipe != nil : nil,
+                                   recoverable: flags.isOn(.recipeRecovery), signedIn: request != nil))
+        }
+        .alert("Couldn’t delete the Dish", isPresented: $dishDeletionFailed) { Button("OK") { } } message: { Text(DeletionCopy.recipeFailure) }
         .alert("Couldn't save", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button("OK") { error = nil }
         } message: { Text(error ?? "") }
@@ -252,8 +264,28 @@ struct DishView: View {
             }
         }.accessibilityIdentifier("dish-recipe-choices")
     }
+    private func deleteCook() {
+        guard let shownCook else { return }
+        let id = shownCook.id
+        do { try CookingStore.delete(shownCook, context: context, mediaDirectory: mediaRoot) }
+        catch { self.error = error.localizedDescription; return }
+        closeAfterDeleting([id])
+    }
+    /// The Dish, its cooks, their posts and its Recipe.
+    private func deleteDish() async {
+        guard let dish, !working else { return }
+        working = true
+        do {
+            let cooks = try await DishDeletion.deleteDish(dish.id, context: context, mediaRoot: mediaRoot, request: request, intake: intake)
+            closeAfterDeleting(cooks)
+        } catch { working = false; dishDeletionFailed = true }
+    }
+    private func closeAfterDeleting(_ cooks: [UUID]) {
+        removed = true; recipe.cancelPending(); dismiss()
+        Task { await DishDeletion.retirePosts(of: cooks, cache: cache, request: request, media: media) }
+    }
     private func loadRecipe(onlyIfStale: Bool = false) async {
-        guard let dish else { return }
+        guard !removed, let dish else { return }
         let cached = cache?.dishRecipe(dish.id)
         if !recipe.loaded, let cached, cached.hasValue { recipe.recipe = cached.value ?? nil; recipe.loaded = true }
         if onlyIfStale, cached?.isFresh() == true { return }

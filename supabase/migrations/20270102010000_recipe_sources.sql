@@ -238,19 +238,21 @@ begin
 end $function$;
 
 -- Library rows: your own Recipes carry their source details (Books you've used, a book's page); someone else's
--- never carry a family name, in the source or in the search text.
-create or replace function staygrubby.recipe_api(action text,payload jsonb default '{}'::jsonb) returns jsonb
-language plpgsql security definer set search_path='' as $$
-declare actor uuid; result jsonb;
+-- never carry a family name, in the source or in the search text. A Component's older version is read the same way.
+alter function staygrubby.recipe_api(text,jsonb) rename to recipe_api_before_sources;
+revoke all on function staygrubby.recipe_api_before_sources(text,jsonb) from public,anon,authenticated;
+create function staygrubby.recipe_api(action text,payload jsonb default '{}'::jsonb) returns jsonb
+language plpgsql volatile security definer set search_path='' as $$
+declare actor uuid; result jsonb:=staygrubby.recipe_api_before_sources(action,payload);
 begin
- -- A Recipe tag's Ticket reuses its own reservation: a deleted cook gives it back.
- if action='begin' then perform staygrubby.release_deleted_recipe_cook(staygrubby.recipe_operation_actor(action),(payload->>'originID')::uuid); end if;
- result:=staygrubby.recipe_api_before_diet_index(action,payload);
- if jsonb_typeof(result->'entries') is distinct from 'array' then return result; end if;
+ if action='component_version' then
+  return result||jsonb_build_object('content',staygrubby.recipe_content_for(staygrubby.media_owner(),
+   (select r.owner_id from staygrubby.recipes r where r.id=(payload->>'recipeID')::uuid),result->'content'));
+ end if;
+ if action='components' or jsonb_typeof(result->'entries') is distinct from 'array' then return result; end if;
  actor:=staygrubby.recipe_operation_actor(action);
  select jsonb_set(result,'{entries}',coalesce(jsonb_agg(
    t.e
-   ||case when action='library_index' and jsonb_typeof(r.content->'dietary')='array' then jsonb_build_object('dietary',r.content->'dietary') else '{}'::jsonb end
    ||case when action='library_index' and r.owner_id=actor and jsonb_typeof(r.content->'sourceDetails')='object' then jsonb_build_object('sourceDetails',r.content->'sourceDetails')
      -- A cookbook chosen in an older app has only its line.
      when action='library_index' and r.owner_id=actor and r.content->>'source' like 'Cookbook · _%' then jsonb_build_object('sourceDetails',jsonb_build_object('kind','cookbook','name',substr(r.content->>'source',length('Cookbook · ')+1)))
@@ -265,6 +267,8 @@ begin
  left join lateral (select staygrubby.recipe_content_for(actor,r.owner_id,r.content,false)->>'source' line) seen on r.id is not null;
  return result;
 end $$;
+revoke all on function staygrubby.recipe_api(text,jsonb) from public,anon;
+grant execute on function staygrubby.recipe_api(text,jsonb) to authenticated;
 
 notify pgrst,'reload schema';
 commit;

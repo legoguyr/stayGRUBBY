@@ -9,8 +9,8 @@ import Testing
         #expect(DebugReviewConfiguration(arguments: ["--ui-test-store", UUID().uuidString, "--start-grub-rank"]).startsOnGrubRank)
     }
     @Test func plusOffersOnlyWhatTheKitchenCanDo() {
-        #expect(CreateStep.offered(rankedDishCount: 0).map(\.title) == ["New Dish", "New Recipe"])
-        #expect(CreateStep.offered(rankedDishCount: 1).map(\.title) == ["New Dish", "New Cook", "New Recipe"])
-        #expect(CreateStep.offered(rankedDishCount: 2).map(\.title) == ["New Dish", "New Cook", "New Recipe", "Combine Dishes"])
+        #expect(CreateStep.offered(rankedDishCount: 0).map(\.title) == ["New Dish", "New Recipe", "Build a Dish"])
+        #expect(CreateStep.offered(rankedDishCount: 1).map(\.title) == ["New Dish", "New Cook", "New Recipe", "Build a Dish"])
+        #expect(CreateStep.offered(rankedDishCount: 2).map(\.title) == ["New Dish", "New Cook", "New Recipe", "Build a Dish", "Combine Dishes"])
     }
 }

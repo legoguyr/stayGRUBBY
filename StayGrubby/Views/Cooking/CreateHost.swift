@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// The app-wide + (owner decision, December 28, 2026). It sits in the tab bar, so New Dish, New Cook, New Recipe
-/// and Combine Dishes are offered on every tab and on every page pushed inside one. Applied once, at the root.
+/// The app-wide + (owner decision, December 28, 2026). It sits in the tab bar, so New Dish, New Cook, New Recipe,
+/// Build a Dish and Combine Dishes are offered on every tab and on every page pushed inside one. Applied once, at the root.
 /// + opens a small sheet of choices over whatever is on screen; finishing or cancelling returns there.
 struct CreateHost: ViewModifier {
     @Binding var isChoosing: Bool
@@ -16,6 +16,7 @@ struct CreateHost: ViewModifier {
     @State private var choosingDish = false
     @State private var cookingAgain: Dish?
     @State private var newRecipe = false
+    @State private var building: BuildDishStart?
     @State private var combining: CombineDishesRequest?
     @State private var error: String?
 
@@ -41,6 +42,7 @@ struct CreateHost: ViewModifier {
             }
             .sheet(item: $cookingAgain) { dish in if let list { CookAgainFlow(list: list, dish: dish) } }
             .sheet(isPresented: $newRecipe) { AddRecipeFlow(context: .library, entries: cache?.cookbook.value ?? []) }
+            .sheet(item: $building) { BuildDishFlow(start: $0) }
             .combineDishes($combining, bottomInset: SGTheme.Size.tabBarClearance)
             .alert("Couldn't open your kitchen", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
                 Button("OK") { error = nil }
@@ -67,6 +69,7 @@ struct CreateHost: ViewModifier {
             case .cook: choosingDish = true
             case .cookAgain(let dish): cookingAgain = dish
             case .recipe: newRecipe = true
+            case .build: building = .choose
             case .combine: combining = CombineDishesRequest()
             }
         } catch { self.error = error.localizedDescription }
@@ -81,17 +84,18 @@ struct CreateHost: ViewModifier {
 
 /// Everything + can start.
 enum CreateStep {
-    case dish, cook, cookAgain(Dish), recipe, combine
+    case dish, cook, cookAgain(Dish), recipe, build, combine
 
     /// New Cook needs a ranked Dish to cook again; Combine Dishes needs two.
     static func offered(rankedDishCount count: Int) -> [CreateStep] {
-        [.dish] + (count > 0 ? [.cook] : []) + [.recipe] + (count > 1 ? [.combine] : [])
+        [.dish] + (count > 0 ? [.cook] : []) + [.recipe, .build] + (count > 1 ? [.combine] : [])
     }
     var title: String {
         switch self {
         case .dish: "New Dish"
         case .cook, .cookAgain: "New Cook"
         case .recipe: "New Recipe"
+        case .build: "Build a Dish"
         case .combine: "Combine Dishes"
         }
     }
@@ -100,6 +104,7 @@ enum CreateStep {
         case .dish: "Rank something you cooked"
         case .cook, .cookAgain: "Cook one of your Dishes again"
         case .recipe: "Save a Recipe, cooked or not"
+        case .build: "Put sauces, proteins and sides together"
         case .combine: "Join Dishes that are really the same"
         }
     }
@@ -108,6 +113,7 @@ enum CreateStep {
         case .dish: "fork.knife"
         case .cook, .cookAgain: "arrow.triangle.2.circlepath"
         case .recipe: "book"
+        case .build: RecipeBoxSection.componentSymbol
         case .combine: "arrow.triangle.merge"
         }
     }
@@ -116,6 +122,7 @@ enum CreateStep {
         case .dish: "new-dish"
         case .cook, .cookAgain: "new-cook"
         case .recipe: "new-recipe"
+        case .build: "build-dish"
         case .combine: "combine-dishes"
         }
     }

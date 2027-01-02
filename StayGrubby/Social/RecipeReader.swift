@@ -105,7 +105,7 @@ import Supabase
         do {
             let next = try await RecipeLibraryService.unlink(recipe, request: request); try Task.checkCancellation()
             self.recipe = shownForDish == nil ? (next ?? recipe) : nil
-            notice = "“\(recipe.content.title)” is still in Recipes."
+            notice = "“\(recipe.content.title)” is still in your Recipe Box."
             NotificationCenter.default.post(name: .socialContentChanged, object: nil)
         } catch is CancellationError {} catch { notice = "Couldn’t unlink. Try again." }
     }
@@ -123,8 +123,8 @@ import Supabase
 }
 
 enum RecipeManagementSheet: Identifiable {
-    case edit(Recipe), history(Recipe), link(Recipe), duplicate(Recipe)
-    var id: String { switch self { case .edit: "edit"; case .history: "history"; case .link: "link"; case .duplicate: "duplicate" } }
+    case edit(Recipe), history(Recipe), link(Recipe), duplicate(Recipe), build(Recipe)
+    var id: String { switch self { case .build: "build"; case .edit: "edit"; case .history: "history"; case .link: "link"; case .duplicate: "duplicate" } }
 }
 
 extension Notification.Name { static let recipeSavesChanged = Notification.Name("StayGrubby.recipeSavesChanged") }
@@ -143,11 +143,15 @@ struct RecipeReaderContent: View {
 
     /// Rank My Version, and Save for another creator's Recipe, side by side when they fit.
     @ViewBuilder private var actions: some View {
-        let make = Button { Task { await model.begin(context: context, request: request) } } label: { Label("Rank My Version", systemImage: "fork.knife").frame(maxWidth: .infinity) }
-            .buttonStyle(SGButtonStyle(prominent: true)).disabled(model.busy).accessibilityIdentifier("recipe-make")
+        let component = recipe.content.isComponent
+        // A Component is never ranked: it goes into a Dish instead.
+        let make = Button {
+            if component { model.management = .build(recipe) } else { Task { await model.begin(context: context, request: request) } }
+        } label: { Label(component ? "Build a Dish" : "Rank My Version", systemImage: component ? RecipeBoxSection.componentSymbol : "fork.knife").frame(maxWidth: .infinity) }
+            .buttonStyle(SGButtonStyle(prominent: true)).disabled(model.busy).accessibilityIdentifier(component ? "component-build-with" : "recipe-make")
         if recipe.isOwner { make } else {
             let save = Button { Task { await model.toggleSaved(request: request) } } label: {
-                Label(recipe.saved ? "Saved" : "Save Recipe", systemImage: recipe.saved ? "bookmark.fill" : "bookmark").frame(maxWidth: .infinity)
+                Label(recipe.saved ? "Saved" : component ? "Save" : "Save Recipe", systemImage: recipe.saved ? "bookmark.fill" : "bookmark").frame(maxWidth: .infinity)
             }.buttonStyle(SGButtonStyle()).disabled(model.busy)
                 .accessibilityLabel(recipe.saved ? "Saved Recipe" : "Save Recipe")
                 .accessibilityHint(recipe.saved ? "Removes it from Saved Recipes" : "Keeps a reference in Saved Recipes; the creator keeps ownership")
@@ -162,7 +166,7 @@ struct RecipeReaderContent: View {
     var body: some View {
         RecipePage(content: recipe.content,
                    hero: showsHeader ? .recipe(RecipePhoto(id: recipe.content.photoID, dish: relatedDish, name: recipe.content.title, cook: linkedCook, exactCookLink: recipe.linkedAttemptID != nil)) : nil,
-                   eyebrow: cooks == 0 && recipe.isOwner ? "Not cooked yet" : nil,
+                   eyebrow: recipe.content.isComponent ? "Component" : cooks == 0 && recipe.isOwner ? "Not cooked yet" : nil,
                    showsTitle: showsHeader || recipe.content.title != relatedDish?.name,
                    titleFont: showsHeader ? SGTheme.TypeRole.hero : SGTheme.TypeRole.title,
                    credit: RecipeSharingPolicy.creatorCredit(recipe),
@@ -172,8 +176,10 @@ struct RecipeReaderContent: View {
         } stats: {
             // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line
             // as the Dish page, scoped to this Recipe only (December 10, 2026).
-            RecipeStatsRow(recipe: recipe)
+            if !recipe.content.isComponent { RecipeStatsRow(recipe: recipe) }
         } actions: { actions } more: {
+            MadeWithSection(model: model, recipe: recipe)
+            if recipe.content.isComponent, recipe.isOwner { ComponentUsedIn(id: recipe.id) }
             // The cooks themselves, with their scores; the reader shows no separate count or Recipe score.
             if showsHeader, let dish = relatedDish, cooks > 0 {
                 Divider()
@@ -181,7 +187,7 @@ struct RecipeReaderContent: View {
             }
         } footer: {
             if recipe.isOwner { RecipeForkAttribution(recipeID: recipe.id) }
-            let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : "Private Recipe")"
+            let status = "Revision \(recipe.revision) · \(recipe.visibility == "friends" ? "Shared with current Sous Chefs" : recipe.content.isComponent ? "Private Component" : "Private Recipe")"
             if recipe.isOwner {
                 // Recipe History one tap from the Recipe itself, not only from the ⋯ menu (December 9, 2026).
                 Button { model.management = .history(recipe) } label: {
@@ -208,13 +214,13 @@ struct RecipeReaderToolbar: ToolbarContent {
         if let recipe = model.recipe {
             RecipeToolbarActions(url: recipe.visibility == "friends" ? AppRoute.recipeURL(recipe.id) : nil, sendContent: recipe.visibility == "friends" ? .recipe(recipe.id) : nil, disabled: model.busy) {
                 DishEditMenuItems(editDish: editDish, editRecipe: recipe.isOwner ? { model.management = .edit(recipe) } : nil,
-                                  recipeSymbol: editDish == nil ? "pencil" : "book", dishIdentifier: "recipe-edit-dish", recipeIdentifier: "recipe-edit")
+                                  recipeTitle: recipe.content.isComponent ? "Edit Component" : "Edit Recipe", recipeSymbol: editDish == nil ? "pencil" : "book", dishIdentifier: "recipe-edit-dish", recipeIdentifier: "recipe-edit")
             } organize: {
                 if recipe.isOwner {
                     Button("Recipe History", systemImage: "clock") { model.management = .history(recipe) }.accessibilityIdentifier("recipe-history")
-                    Button("Save as New Recipe", systemImage: "document.on.document") { model.management = .duplicate(recipe) }.accessibilityIdentifier("recipe-save-new")
+                    Button(recipe.content.isComponent ? "Save as New Component" : "Save as New Recipe", systemImage: "document.on.document") { model.management = .duplicate(recipe) }.accessibilityIdentifier("recipe-save-new")
                     // Unlink is never a destructive action and is listed apart from Delete.
-                    if flags.isOn(.recipeRecovery) {
+                    if flags.isOn(.recipeRecovery), !recipe.content.isComponent {
                         if recipe.dishID != nil {
                             Button("Unlink from Dish", systemImage: "link") { model.unlinking = true }.accessibilityIdentifier("recipe-unlink")
                         } else {
@@ -225,7 +231,7 @@ struct RecipeReaderToolbar: ToolbarContent {
                 }
             } remove: {
                 if recipe.isOwner {
-                    Button("Delete Recipe", systemImage: "trash", role: .destructive) { model.deleting = true }.accessibilityIdentifier("recipe-delete")
+                    Button(recipe.content.isComponent ? "Delete Component" : "Delete Recipe", systemImage: "trash", role: .destructive) { model.deleting = true }.accessibilityIdentifier("recipe-delete")
                 } else {
                     Button("Report Recipe", systemImage: "flag") {
                         model.reportTarget = .init(id: recipe.id, revision: recipe.revision)
@@ -246,11 +252,15 @@ private struct RecipeReaderPresentation: ViewModifier {
     @Environment(\.featureFlags) private var flags
     private var dishName: String { relatedDish?.name ?? "its Dish" }
     /// Delete always names the Recipe and what happens; Unlink is offered as the alternative when the Recipe has a Dish.
+    private var isComponent: Bool { model.recipe?.content.isComponent == true }
     private var deleteMessage: String {
         let recovery = flags.isOn(.recipeRecovery)
+        if isComponent {
+            return (recovery ? "It moves to Recently Deleted in your Recipe Box for 30 days, then is deleted permanently." : "This permanently deletes the Component. It can’t be undone.") + " Dishes made with it keep their full Recipe."
+        }
         let alternative = recovery && model.recipe?.dishID != nil ? " To keep the Recipe and only remove it from \(dishName), choose Unlink from Dish instead." : ""
         return recovery
-            ? "It moves to Recently Deleted in Recipes for 30 days, then is deleted permanently. Your Dishes, cooks and rankings stay.\(alternative)"
+            ? "It moves to Recently Deleted in your Recipe Box for 30 days, then is deleted permanently. Your Dishes, cooks and rankings stay.\(alternative)"
             : "This permanently deletes the Recipe and its Recipe History. It can’t be undone. Your Dishes, cooks and rankings stay."
     }
     func body(content: Content) -> some View {
@@ -262,6 +272,7 @@ private struct RecipeReaderPresentation: ViewModifier {
                 case .history(let r): RecipeHistoryView(recipe: r) { model.recipe = $0 }
                 case .link(let r): RecipeDishChooser(recipe: r) { model.recipe = $0 }
                 case .duplicate(let r): RecipeEditor(draft: r.content, initiallyShared: false) { _ in }
+                case .build(let r): BuildDishFlow(start: .with(r))
                 }
             }
             .sheet(item: $model.claim, onDismiss: { model.reservation = UUID() }) { claim in
@@ -273,9 +284,9 @@ private struct RecipeReaderPresentation: ViewModifier {
             }
             .confirmationDialog("Unlink “\(model.recipe?.content.title ?? "Recipe")” from \(dishName)?", isPresented: $model.unlinking, titleVisibility: .visible) {
                 Button("Unlink Recipe") { Task { await model.unlink(request: request) } }.accessibilityIdentifier("recipe-unlink-confirm")
-            } message: { Text("The Recipe stays in Recipes with its photos and Recipe History. \(dishName) keeps its cooks and rankings.") }
+            } message: { Text("The Recipe stays in your Recipe Box with its photos and Recipe History. \(dishName) keeps its cooks and rankings.") }
             .confirmationDialog("Delete “\(model.recipe?.content.title ?? "Recipe")”?", isPresented: $model.deleting, titleVisibility: .visible) {
-                Button("Delete Recipe", role: .destructive) { Task { await model.delete(context: context, relatedDish: relatedDish, request: request) } }
+                Button(isComponent ? "Delete Component" : "Delete Recipe", role: .destructive) { Task { await model.delete(context: context, relatedDish: relatedDish, request: request) } }
                     .accessibilityIdentifier("recipe-delete-confirm")
             } message: { Text(deleteMessage) }
             .alert("Recipe", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) { Button("OK") { model.notice = nil } } message: { Text(model.notice ?? "") }

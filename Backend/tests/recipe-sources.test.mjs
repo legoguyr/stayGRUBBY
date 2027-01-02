@@ -63,5 +63,15 @@ try {
  await actor(1);
  const blocked=(await rpc('recipes','get',{recipeID:id})).content;
  check(!text(blocked).includes('chef_sample')&&!('personID' in blocked.sourceDetails),'Someone they blocked sees no name or account');
+ await db.exec('reset role');
+ // Components: the library still marks them, and another cook's read of one version follows the same rule.
+ await actor(0);
+ const sauce=randomUUID();
+ const made=await rpc('recipes','save',{recipeID:sauce,visibility:'friends',recipe:{title:'Sauce',ingredients:['tomato'],steps:['Stir'],kind:'component',source:'Friend / Family · Rose',sourceDetails:{kind:'family',name:'Rose'}}});
+ const row=(await rpc('recipes','library_index',{})).entries.find(e=>e.recipeID===sauce);
+ check(row.kind==='component'&&row.sourceDetails.name==='Rose','Your Component keeps its mark and its source');
+ await actor(1);
+ const version=await rpc('recipes','component_version',{recipeID:sauce,expectedRevision:made.revision});
+ check(version.content.title==='Sauce'&&!text(version).includes('Rose'),'A Component version hides the family name from others');
  await rejects(()=>db.query("select staygrubby.recipe_content_for($1,$1,'{}'::jsonb)",[users[1].id]));
 } finally { await finish(); }

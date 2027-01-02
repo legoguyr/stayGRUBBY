@@ -120,7 +120,7 @@ final class ConnectedDishUITests: StayGrubbyUITestCase {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
         }
         app.openRecipes()
-        let library = app.switches["bible-library"]; XCTAssertTrue(library.waitForExistence(timeout: 8), app.debugDescription)
+        let library = app.segmentedControls["recipe-box-sections"].buttons["Saved"]; XCTAssertTrue(library.waitForExistence(timeout: 8), app.debugDescription)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'bible-entry-' AND label CONTAINS 'Sous Chef Lemon Cake'")).firstMatch.exists,
                        "A save never becomes one of My Recipes")
         library.tap()

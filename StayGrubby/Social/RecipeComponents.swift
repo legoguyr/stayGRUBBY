@@ -101,6 +101,16 @@ nonisolated struct CookbookEntry: Codable, Identifiable, Sendable {
     var dietary: [String]? = nil
     /// Your own Recipes only: where each came from, for "Books you’ve used".
     var sourceDetails: RecipeSourceDetails? = nil
+    /// Components (January 1, 2027): the mark and the Made with list; `mine` through `keyIngredients` come only
+    /// from `recipes.components`.
+    var kind: String? = nil
+    var madeWith: [RecipeMadeWith]? = nil
+    var mine: Bool? = nil
+    var saved: Bool? = nil
+    var uses: Int? = nil
+    var creator: SocialPerson? = nil
+    var keyIngredients: [String]? = nil
+    var isComponent: Bool { kind == RecipeContent.componentKind }
     var id: UUID { recipeID }
     var searchableText: String { CookbookSearch.normalized([dishTitle, recipeTitle, cuisine, source, searchText].compactMap { $0 }.joined(separator: " ")) }
     var duration: Int? { if let elapsedMinutes { return elapsedMinutes }; if creatorMetadata == true { return nil }; return prepMinutes == nil && cookMinutes == nil ? nil : (prepMinutes ?? 0) + (cookMinutes ?? 0) }
