@@ -108,6 +108,7 @@ private struct RecipeVideoWeb: UIViewRepresentable {
 /// The full window for watching one video.
 struct RecipeVideoWatchView: View {
     let video: RecipeVideo
+    @State private var start = 0
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     private var service: String { video.known?.name ?? "the service" }
@@ -115,8 +116,13 @@ struct RecipeVideoWatchView: View {
         NavigationStack {
             VStack(spacing: SGTheme.Space.stack) {
                 Spacer(minLength: 0)
-                RecipeVideoPlayer(video: video).layoutPriority(1)
+                RecipeVideoPlayer(video: video).id(start).layoutPriority(1)
                 Spacer(minLength: 0)
+                // Instagram doesn't say when a Reel ends, and its own replay needs Instagram.
+                if video.known == .instagram {
+                    Button { start += 1 } label: { Label("Start Over", systemImage: "arrow.counterclockwise").frame(maxWidth: .infinity) }
+                        .buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-video-start-over")
+                }
                 if let link = video.link {
                     Button { openURL(link) } label: { Label("Open in \(service)", systemImage: "arrow.up.right.square").frame(maxWidth: .infinity) }
                         .buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-video-open")

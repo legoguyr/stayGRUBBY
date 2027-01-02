@@ -137,9 +137,14 @@ nonisolated enum RecipeVideoPolicy {
             """
         case .tiktok:
             player = """
-            <iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" src="https://www.tiktok.com/player/v1/\(video.id)?autoplay=1&rel=0&description=0&music_info=0&loop=0"></iframe><script>
+            <iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen scrolling="no" src="https://www.tiktok.com/player/v1/\(video.id)?autoplay=1&rel=0&description=0&music_info=0&loop=0"></iframe><button id="paused" hidden>Keep Watching</button><script>
+            // On pause TikTok fills its player with the creator's other videos. This shows a plain pause screen instead.
+            const frame=document.querySelector("iframe"),paused=document.getElementById("paused");let wait;
+            function pause(on){clearTimeout(wait);if(!on){paused.hidden=true;frame.style.visibility="visible";return;}
+             wait=setTimeout(()=>{paused.hidden=false;frame.style.visibility="hidden";},150);}
+            paused.onclick=()=>{pause(false);frame.contentWindow.postMessage({type:"play","x-tiktok-player":true},"https://www.tiktok.com");};
             addEventListener("message",e=>{if(e.origin!=="https://www.tiktok.com"||!e.data||!e.data["x-tiktok-player"])return;
-             if(e.data.type==="onStateChange"){if(e.data.value===0)tell("ended");if(e.data.value===1)tell("playing");}
+             if(e.data.type==="onStateChange"){pause(e.data.value===2);if(e.data.value===0)tell("ended");if(e.data.value===1)tell("playing");}
              // 3002 only means it waits for a tap on its own play button. `onError` is retired.
              const code=(e.data.value||{}).errorCode;if(e.data.type==="onPlayerError"&&code!==3002)tell("failed:"+code);});
             </script>
@@ -152,7 +157,7 @@ nonisolated enum RecipeVideoPolicy {
         return """
         <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
         <meta name="referrer" content="strict-origin-when-cross-origin">
-        <style>html,body{margin:0;height:100%;overflow:hidden;background:\(service == .instagram ? "#fff" : "#000")}iframe,#player{display:block;width:100%;height:100%;border:0}</style>
+        <style>html,body{margin:0;height:100%;overflow:hidden;background:\(service == .instagram ? "#fff" : "#000")}iframe,#player{display:block;width:100%;height:100%;border:0}#paused{position:fixed;inset:0;width:100%;border:0;background:#000;color:#fff;font:600 17px -apple-system}#paused[hidden]{display:none}</style>
         <script>function tell(x){webkit.messageHandlers.video.postMessage(x)}</script></head><body>\(player)</body></html>
         """
     }
