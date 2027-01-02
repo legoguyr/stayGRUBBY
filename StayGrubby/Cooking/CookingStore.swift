@@ -167,29 +167,44 @@ enum CookingStore {
         }
     }
 
-    /// `keepsEmptyDish` keeps the Dish identity when its Recipe outlives its last cook.
-    static func delete(_ attempt: CookingAttempt, keepsEmptyDish: Bool = false, context: ModelContext, mediaDirectory: URL? = nil) throws {
-        guard let item = attempt.rankedItem else { throw StoreError.missingItem }
-        let list = item.list
-        let retiredFiles = attempt.media.map { ($0.displayFilename, $0.thumbnailFilename) }
+    /// Deletes one cook; its Dish goes with its last cook.
+    static func delete(_ attempt: CookingAttempt, context: ModelContext, mediaDirectory: URL? = nil) throws {
+        guard attempt.rankedItem != nil else { throw StoreError.missingItem }
+        let dish = attempt.dish
+        try remove([attempt], kind: "deleteCook", context: context, mediaDirectory: mediaDirectory) {
+            if let dish, dish.attempts.isEmpty { context.delete(dish) } else if let dish { refreshNameCaches(of: dish) }
+        }
+    }
+
+    /// Deletes a Dish with every cook and all their ranking evidence, as one synced edit (January 2, 2027).
+    /// Its Recipes are server-side: `DishDeletion` deletes those first.
+    static func deleteDish(_ dish: Dish, context: ModelContext, mediaDirectory: URL? = nil) throws {
+        try remove(dish.attempts, kind: "deleteDish", context: context, mediaDirectory: mediaDirectory) { context.delete(dish) }
+    }
+
+    private static func remove(_ attempts: [CookingAttempt], kind: String, context: ModelContext, mediaDirectory: URL?, finish: () -> Void) throws {
+        let items = attempts.compactMap(\.rankedItem), itemIDs = Set(items.map(\.id))
+        let lists = items.compactMap(\.list).reduce(into: [RankingList]()) { found, list in if !found.contains(where: { $0.id == list.id }) { found.append(list) } }
+        let retiredFiles = attempts.flatMap { $0.media.map { ($0.displayFilename, $0.thumbnailFilename) } }
         let baseline = try SyncJournal.begin(context)
         do {
             // IDs in evidence are scalar values; explicitly remove every incident edge,
-            // including repeated/tie/refinement observations before deleting the item.
-            let observations = try context.fetch(FetchDescriptor<Comparison>()).filter { $0.firstItemID == item.id || $0.secondItemID == item.id }
+            // including repeated/tie/refinement observations before deleting the items.
+            let observations = try context.fetch(FetchDescriptor<Comparison>()).filter { itemIDs.contains($0.firstItemID) || itemIDs.contains($0.secondItemID) }
             for observation in observations {
                 observation.list?.comparisons.removeAll { $0.id == observation.id }
                 context.delete(observation)
             }
-            list?.items.removeAll { $0.id == item.id }
-            let dish = attempt.dish
-            dish?.attempts.removeAll { $0.id == attempt.id }
-            attempt.tags = []
-            context.delete(attempt)
-            context.delete(item)
-            if let dish, dish.attempts.isEmpty, !keepsEmptyDish { context.delete(dish) } else if let dish { refreshNameCaches(of: dish) }
-            try list?.recompute()
-            try SyncJournal.stage(baseline, kind: "deleteCook", context: context)
+            for list in lists { list.items.removeAll { itemIDs.contains($0.id) } }
+            for attempt in attempts {
+                attempt.dish?.attempts.removeAll { $0.id == attempt.id }
+                attempt.tags = []
+                context.delete(attempt)
+            }
+            for item in items { context.delete(item) }
+            finish()
+            for list in lists { try list.recompute() }
+            try SyncJournal.stage(baseline, kind: kind, context: context)
             try context.save()
             SyncJournal.didCommit(context)
             for files in retiredFiles {

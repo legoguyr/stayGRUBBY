@@ -228,6 +228,16 @@ nonisolated enum AccountDeletionProgress: Equatable {
         return data
     }
 
+    func performComponentAI(_ ask: ComponentAsk) async throws -> Data {
+        try Task.checkCancellation()
+        guard case .resolved(let account) = state, let service = backend as? any ComponentAIBackend else { throw RecipeImportFailure.unavailable }
+        let current = generation
+        let data = try await service.askComponentAI(ask)
+        try Task.checkCancellation()
+        guard generation == current, case .resolved(let latest) = state, latest.accountID == account.accountID, latest.authUserID == account.authUserID else { throw AccountFoundationError.identityChanged }
+        return data
+    }
+
     func performCuisineClassification(_ names: [String]) async throws -> [[String]] {
         try Task.checkCancellation()
         guard case .resolved(let account) = state, let service = backend as? any CuisineClassifyBackend else { throw RecipeImportFailure.unavailable }

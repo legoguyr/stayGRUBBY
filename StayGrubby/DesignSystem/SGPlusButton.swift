@@ -27,7 +27,7 @@ struct SGPlusButton: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardShown = false }
     }
 
-    /// Before iOS 26 the bar is a flat strip and + covers the last of its four equal places. From iOS 26 the pages
+    /// Before iOS 26 the bar is a flat strip and + covers the last of its five equal places. From iOS 26 the pages
     /// float in their own capsule and + covers the separate round place beside it.
     static var floats: Bool { if #available(iOS 26.0, *) { true } else { false } }
     static var diameter: CGFloat { floats ? 62 : 52 }
@@ -53,7 +53,7 @@ extension View {
                 // `proxy` ignores the safe area, so its size is the whole screen.
                 let x = SGPlusButton.floats
                     ? proxy.size.width - SGPlusButton.floatingInset - size / 2
-                    : proxy.size.width * 7 / 8
+                    : proxy.size.width * 9 / 10
                 let y = SGPlusButton.floats
                     ? proxy.size.height - SGPlusButton.floatingInset - size / 2
                     : proxy.size.height - proxy.safeAreaInsets.bottom - size / 2

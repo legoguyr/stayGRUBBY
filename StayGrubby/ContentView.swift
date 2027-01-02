@@ -39,6 +39,7 @@ struct ContentView: View {
             TabView(selection: tab) {
                 Tab(value: StayGrubbyTab.feed) { pass } label: { label(.feed) }
                 Tab(value: StayGrubbyTab.rankings) { grubRank } label: { label(.rankings) }
+                Tab(value: StayGrubbyTab.recipeBox) { recipeBox } label: { label(.recipeBox) }
                 Tab(value: StayGrubbyTab.profile) { kitchen } label: { label(.profile) }.badge(activity.unread)
                 Tab(value: StayGrubbyTab.create, role: Self.createRole) { createPlace } label: { label(.create) }
             }
@@ -46,6 +47,7 @@ struct ContentView: View {
             TabView(selection: tab) {
                 pass.tabItem { label(.feed) }.tag(StayGrubbyTab.feed)
                 grubRank.tabItem { label(.rankings) }.tag(StayGrubbyTab.rankings)
+                recipeBox.tabItem { label(.recipeBox) }.tag(StayGrubbyTab.recipeBox)
                 kitchen.tabItem { label(.profile) }.badge(activity.unread).tag(StayGrubbyTab.profile)
                 createPlace.tabItem { label(.create) }.tag(StayGrubbyTab.create)
             }
@@ -59,6 +61,7 @@ struct ContentView: View {
         NavigationStack { SocialFeedView(isSelected: selection == .feed).modifier(SGPrimaryTabChrome()) }
     }
     private var grubRank: some View { HomeView().modifier(SGPrimaryTabChrome()) }
+    private var recipeBox: some View { NavigationStack { RecipeBoxView().modifier(SGPrimaryTabChrome()) } }
     private var kitchen: some View { NavigationStack { AccountView().modifier(SGPrimaryTabChrome()) } }
     private var createPlace: some View {
         SGTheme.ColorToken.background.ignoresSafeArea().modifier(SGPrimaryTabChrome())
@@ -73,10 +76,10 @@ struct ContentView: View {
     }
 }
 
-/// Three pages (owner decision, December 16, 2026: Food Bible folded into Grub Rank as its Recipes view) and the
-/// app-wide + on its own to their right (owner decision, December 29, 2026): The Pass · Grub Rank · My Kitchen, then +.
+/// The Pass · Grub Rank · Recipe Box · My Kitchen (owner decision, January 1, 2027: Recipes and Components have their
+/// own page again, because nothing in it is ranked), then the app-wide + on its own (December 29, 2026).
 enum StayGrubbyTab: Hashable {
-    case feed, rankings, profile, create
+    case feed, rankings, recipeBox, profile, create
 
     static var launch: StayGrubbyTab {
         #if DEBUG
@@ -94,7 +97,7 @@ extension EnvironmentValues {
     var selectTab: (StayGrubbyTab) -> Void {
         get { self[SelectTabKey.self] } set { self[SelectTabKey.self] = newValue }
     }
-    /// Opens Grub Rank in a view: Dishes, All Cooks or Recipes.
+    /// Opens Grub Rank in a view: Dishes or All Cooks.
     var openGrubRank: (GrubRankSection) -> Void {
         get { self[OpenGrubRankKey.self] } set { self[OpenGrubRankKey.self] = newValue }
     }

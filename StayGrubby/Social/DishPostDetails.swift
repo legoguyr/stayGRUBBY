@@ -27,6 +27,9 @@ struct SocialPostDetailView: View {
     @State private var showingComments = false
     @State private var person: SocialPerson?
     @State private var deleting = false
+    @State private var deletionIncomplete = false
+    @Environment(\.cookingMediaRoot) private var mediaRoot
+    @Environment(\.recipeIntake) private var intake
     @State private var route: SocialPostRoute?
     @State private var generation = UUID()
     @State private var openedComments = false
@@ -79,7 +82,8 @@ struct SocialPostDetailView: View {
         .onDisappear { generation = UUID() }
         .sheet(isPresented: $showingComments, onDismiss: { Task { await load() } }) { SocialCommentsView(postID: postID) }
         .personSheet($person) { Task { await load() } }
-        .deletePostConfirmation(isPresented: $deleting) { Task { await remove() } }
+        .deletePostConfirmation(isPresented: $deleting, post: post) { scope in Task { await remove(scope) } }
+        .incompleteDeletionAlert(isPresented: $deletionIncomplete) { dismiss() }
     }
     private func remake(_ post: SocialPost) {
         Task { await ranking.rank(.remake(postID: post.id), creator: post.author, context: modelContext, request: request, media: media, sharedCooking: sharedCooking) }
@@ -106,13 +110,16 @@ struct SocialPostDetailView: View {
             declined = true; NotificationCenter.default.post(name: .socialContentChanged, object: nil)
         } catch { ranking.message = "Couldn’t decline. Check your connection and try again." }
     }
-    private func remove() async {
-        guard let request else { return }
-        do {
-            _ = try await request("social_content", "delete", .init(postID: postID))
-            // The post is gone: return to where it was opened rather than showing an unavailable page.
-            NotificationCenter.default.post(name: .socialContentChanged, object: nil); dismiss()
-        } catch { post = nil; failed = true }
+    private func remove(_ scope: PostDeletionScope) async {
+        guard let request, let post else { return }
+        do { _ = try await request("social_content", "delete", .init(postID: postID)) }
+        catch { self.post = nil; failed = true; return }
+        var cooks: [UUID] = []
+        do { cooks = try await DishDeletion.finish(scope, post: post, context: modelContext, mediaRoot: mediaRoot, request: request, intake: intake) }
+        catch { deletionIncomplete = true }
+        // The post is gone: return to where it was opened rather than showing an unavailable page.
+        if !deletionIncomplete { dismiss() }
+        await DishDeletion.retirePosts(of: cooks, cache: cache, request: request, media: media)
     }
 }
 

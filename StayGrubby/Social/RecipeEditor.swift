@@ -55,9 +55,10 @@ struct RecipeEditor: View {
     @FocusState private var focus: RecipeField?
     init(recipe: Recipe? = nil, dishID: UUID? = nil, attemptID: UUID? = nil, title: String = "", course: String? = nil, cuisine: String? = nil, draft: RecipeDraft? = nil, importReview: RecipeImportReview? = nil, initiallyShared: Bool? = nil, onSave: @escaping (Recipe) -> Void) {
         self.importReview = importReview; self.recipe = recipe; self.dishID = dishID; self.attemptID = attemptID; self.onSave = onSave
-        newDishIdentity = recipe == nil && attemptID == nil ? (dishID ?? UUID()) : nil
-        createsDish = recipe == nil && attemptID == nil && dishID == nil
         var value = draft ?? recipe?.content ?? RecipeContent(title: title, course: course, cuisine: cuisine)
+        // A Component is a Recipe only: it never starts or joins a Dish.
+        newDishIdentity = recipe == nil && attemptID == nil && !value.isComponent ? (dishID ?? UUID()) : nil
+        createsDish = recipe == nil && attemptID == nil && dishID == nil && !value.isComponent
         value.components = value.orderedComponents
         original = value; originallyShared = initiallyShared ?? RecipeSharingPolicy.initiallyShared(recipe)
         _content = State(initialValue: value); _shared = State(initialValue: originallyShared)
@@ -93,6 +94,7 @@ struct RecipeEditor: View {
                         ForEach(parts) { part in methodSection(part) }
                     }
                     Divider()
+                    madeWith
                     attribution
                     allergenDetails
                     if let importReview {
@@ -110,7 +112,7 @@ struct RecipeEditor: View {
                     if let saveMessage { Label(saveMessage, systemImage: "exclamationmark.circle").font(SGTheme.TypeRole.body).accessibilityIdentifier("recipe-save-error") }
                 }.padding(SGTheme.Space.readingMargin).frame(maxWidth: SGTheme.Size.contentMaximum).frame(maxWidth: .infinity)
             }.background(SGTheme.ColorToken.background).scrollDismissesKeyboard(.interactively).accessibilityIdentifier("recipe-editor-scroll")
-                .navigationTitle(recipe == nil ? "Add Recipe" : "Edit Recipe").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle(content.isComponent ? (recipe == nil ? "New Component" : "Edit Component") : recipe == nil ? "Add Recipe" : "Edit Recipe").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancel") {
                         let changed = dirty
@@ -160,7 +162,7 @@ struct RecipeEditor: View {
             PasteIngredientsView(capacity: max(0, 100 - parts.reduce(0) { $0 + $1.ingredients.count })) { raw in ingredientEntry.appendBulk(raw, to: target.id, in: &content) }
         }.interactiveDismissDisabled(dirty || saving)
             .task { await loadCreatorLock(); await loadTags() }
-            .alert(recipe == nil ? "Discard this Recipe?" : "Discard your recipe changes?", isPresented: $discard) {
+            .alert(recipe == nil ? "Discard this \(content.isComponent ? "Component" : "Recipe")?" : "Discard your recipe changes?", isPresented: $discard) {
                 Button("Discard Changes", role: .destructive) { dismiss() }
                 Button("Keep Editing", role: .cancel) {}
             } message: { Text(recipe == nil ? "Your progress won’t be saved." : "Your saved recipe stays unchanged.") }
@@ -171,7 +173,7 @@ struct RecipeEditor: View {
     private var identity: some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
             RecipePhotoEditor(id: content.photoID, dish: dish, cook: cook, exactCookLink: (attemptID ?? recipe?.linkedAttemptID) != nil, name: content.title, bytes: $photoBytes, removed: $photoRemoved, assetID: $photoAssetID, loading: $photoLoading)
-            TextField("Recipe title", text: $content.title, axis: .vertical).font(SGTheme.TypeRole.hero).focused($focus, equals: .title).accessibilityIdentifier("recipe-edit-title")
+            TextField(content.isComponent ? "Component name" : "Recipe title", text: $content.title, axis: .vertical).font(SGTheme.TypeRole.hero).focused($focus, equals: .title).accessibilityIdentifier("recipe-edit-title")
             TextField("Describe the recipe in 1–3 useful sentences…", text: optional(\.description), axis: .vertical).font(SGTheme.TypeRole.reading).foregroundStyle(.secondary).accessibilityLabel("Recipe introduction, optional")
         }
     }
@@ -288,6 +290,25 @@ struct RecipeEditor: View {
                 }
             }
             Button("Step", systemImage: "plus") { let row = RecipeStep(); update(part.id) { $0.steps.append(row) }; focus = .step(row.id) }.buttonStyle(RecipeInlineAction()).accessibilityIdentifier("recipe-add-step")
+        }
+    }
+    /// The Components this Recipe was built from. Removing a line never changes the ingredients or steps.
+    @ViewBuilder private var madeWith: some View {
+        if let items = content.madeWith, !items.isEmpty {
+            VStack(alignment: .leading, spacing: SGTheme.Space.xSmall) {
+                SGEyebrow(text: "Made with")
+                ForEach(items) { item in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title).font(SGTheme.TypeRole.body)
+                            if let detail = item.detail { Text(detail).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
+                        }
+                        Spacer(minLength: 0)
+                        SGIconButton(title: "Remove \(item.title) from Made with", symbol: "xmark") { content.madeWith?.removeAll { $0.id == item.id } }
+                    }.frame(minHeight: SGTheme.Size.minimumTap)
+                }
+            }.accessibilityElement(children: .contain).accessibilityIdentifier("recipe-edit-made-with")
+            Divider()
         }
     }
     private var attribution: some View {

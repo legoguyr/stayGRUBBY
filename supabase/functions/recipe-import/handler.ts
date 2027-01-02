@@ -1,4 +1,5 @@
 import { construct, cuisines, allergens } from "./creator.ts";
+import { NAME_INSTRUCTIONS, COMBINE_INSTRUCTIONS, IDEAS_INSTRUCTIONS, ideasSchema, candidateList, ideas } from "./components.ts";
 import { MODEL, FALLBACK_MODEL, INSTRUCTIONS, schema, creatorSchema, geminiSchema, validationReport } from "./contract.ts";
 export type Dependencies = {
   authenticate: (token:string)=>Promise<{user:string;session:string}|null>;
@@ -75,7 +76,13 @@ export function handler(d:Dependencies) {
    if(!req.headers.get("content-type")?.startsWith("application/json"))return fail(400,"invalid_request");
    let body;
    try {body=JSON.parse(await boundedText(req,40_000));}catch{return fail(413,"invalid_or_oversized_input");}
-   if(!body || typeof body!=="object" || Array.isArray(body) || Object.keys(body).some(k=>!["text","cloudConsent","contractVersion","diagnosticReview"].includes(k)) || typeof body.text!=="string" || body.cloudConsent!==true || (body.contractVersion!==undefined&&![2,3,4].includes(body.contractVersion)) || (body.diagnosticReview!==undefined&&typeof body.diagnosticReview!=="boolean") || !body.text.trim())return fail(400,"invalid_request");
+   if(!body || typeof body!=="object" || Array.isArray(body) || Object.keys(body).some(k=>!["text","cloudConsent","contractVersion","diagnosticReview","mode","candidates"].includes(k)) || typeof body.text!=="string" || body.cloudConsent!==true || (body.contractVersion!==undefined&&![2,3,4].includes(body.contractVersion)) || (body.diagnosticReview!==undefined&&typeof body.diagnosticReview!=="boolean") || !body.text.trim())return fail(400,"invalid_request");
+   // Added modes (RECIPE_COMPONENTS_PLAN.md §5). Without a mode this is the accepted Paste Recipe path, unchanged.
+   const mode:string|undefined=body.mode;
+   if(mode!==undefined&&(!["name","combine","ideas"].includes(mode)||body.contractVersion!==4))return fail(400,"invalid_request");
+   const candidates=mode==="ideas"?candidateList(body.candidates):undefined;
+   if((mode==="ideas")!==(body.candidates!==undefined)||candidates===null)return fail(400,"invalid_request");
+   if((mode==="name"||mode==="ideas")&&[...body.text].length>500)return fail(413,"input_too_long");
    diagnosticReview=body.diagnosticReview===true;
    if([...body.text].length>12_000 || new TextEncoder().encode(body.text).length>32_000)return fail(413,"input_too_long");
    const version=body.contractVersion??1, creator=version>=2;
@@ -88,8 +95,9 @@ export function handler(d:Dependencies) {
    if(req.signal.aborted)controller.abort();
    try {
     stage="provider";
-    const config={temperature:0,maxOutputTokens:8000,responseFormat:{text:{mimeType:"APPLICATION_JSON",schema:version>=4?geminiSchema:creator?creatorSchema:schema}}};
-    const content={systemInstruction:{parts:[{text:INSTRUCTIONS+"\nCanonical cuisines: "+cuisines.join(", ")+". Allergen codes: "+allergens.join(", ")}]},contents:[{role:"user",parts:[{text:body.text}]}]};
+    const config={temperature:0,maxOutputTokens:8000,responseFormat:{text:{mimeType:"APPLICATION_JSON",schema:mode==="ideas"?ideasSchema:version>=4?geminiSchema:creator?creatorSchema:schema}}};
+    const content=mode==="ideas"?{systemInstruction:{parts:[{text:IDEAS_INSTRUCTIONS}]},contents:[{role:"user",parts:[{text:JSON.stringify({request:body.text,components:candidates})}]}]}
+     :{systemInstruction:{parts:[{text:INSTRUCTIONS+(mode==="name"?NAME_INSTRUCTIONS:mode==="combine"?COMBINE_INSTRUCTIONS:"")+"\nCanonical cuisines: "+cuisines.join(", ")+". Allergen codes: "+allergens.join(", ")}]},contents:[{role:"user",parts:[{text:body.text}]}]};
     // Gemini Flash-Lite often answers 503 UNAVAILABLE (overloaded) for a minute at a time
     // (logs, December 17-18, 2026). Keep trying inside this one request, bounded: a short
     // backoff, alternating to a second Flash model, never past the deadline, never on quota
@@ -130,6 +138,12 @@ export function handler(d:Dependencies) {
     if(new TextEncoder().encode(json).length>96_000)return fail(422,"invalid_recipe");
     stage="validation";let extraction;
     try{extraction=JSON.parse(json);}catch{return fail(422,"invalid_recipe",200,"structured_json");}
+    if(mode==="ideas"){
+     const result=ideas(extraction,candidates!.length);
+     if(!result)return fail(422,"invalid_recipe",200,"object_fields");
+     stage="complete";report({mode,directions:result.directions.length,candidates:candidates!.length,result:"success",httpStatus:200,providerStatus:upstream.status});
+     return Response.json(result,{headers:headers()});
+    }
     if(diagnosticReview)reviewCandidate=structuredClone(extraction);
     const metadataState=(v:any)=>Object.fromEntries(['yield','prepMinutes','cookMinutes','totalMinutes','cuisine'].map(k=>{const p=v?.metadata?.[k];return[k,{present:p?.value!=null,origin:['provided','derived','estimated','unknown'].includes(p?.origin)?p.origin:'absent'}];}));
     const metadataBefore=creator?metadataState(extraction):undefined;
@@ -139,7 +153,7 @@ export function handler(d:Dependencies) {
     if(version<4)delete extraction.description;
     extraction.editorialVersion=version;
     if(new TextEncoder().encode(JSON.stringify(extraction)).length>96_000)return fail(422,"invalid_recipe",200,"output_size");
-    stage="complete";report({contractVersion:version,...(creator?{metadataBefore,metadataAfter:metadataState(extraction),componentCount:extraction.components.length}:{}),result:"success",httpStatus:200,providerStatus:upstream.status});
+    stage="complete";report({contractVersion:version,...(mode?{mode}:{}),...(creator?{metadataBefore,metadataAfter:metadataState(extraction),componentCount:extraction.components.length}:{}),result:"success",httpStatus:200,providerStatus:upstream.status});
     // Explicit development tooling can inspect the original successful
     // candidate too: HTTP 200 alone does not establish construction quality.
     const capture=diagnosticReview&&req.headers.get('x-staygrubby-development-review')==='candidate';
