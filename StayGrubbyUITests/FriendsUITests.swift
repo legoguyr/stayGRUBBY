@@ -9,10 +9,11 @@ final class FriendsUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15)); app.tabBars.buttons["My Kitchen"].tap()
         let friends = app.buttons["friends-open"]
         XCTAssertTrue(friends.waitForExistence(timeout: 10))
-        // Your total sits beside your Sous Chefs, under your name.
+        // Your total sits beside your Sous Chefs, under your name; the largest text stacks the two.
         let remakes = app.descendants(matching: .any).matching(identifier: "sous-remakes").firstMatch
         XCTAssertTrue(remakes.waitForExistence(timeout: 5)); XCTAssertEqual(remakes.label, "28 Sous Remakes")
-        XCTAssertEqual(remakes.frame.midY, friends.frame.midY, accuracy: 2)
+        if extra.contains("--test-large-type") { XCTAssertGreaterThanOrEqual(remakes.frame.minY, friends.frame.maxY - 2) }
+        else { XCTAssertEqual(remakes.frame.midY, friends.frame.midY, accuracy: 2) }
         friends.tap()
         XCTAssertTrue(app.navigationBars["Sous Chefs"].waitForExistence(timeout: 5))
         return app
