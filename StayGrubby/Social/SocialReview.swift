@@ -772,7 +772,7 @@ import Supabase
                 .compactMap { $0.max { (SharedCookOrder.score($0) ?? 0) < (SharedCookOrder.score($1) ?? 0) } }
                 .sorted { (SharedCookOrder.score($0) ?? 0) > (SharedCookOrder.score($1) ?? 0) }
             return try JSONEncoder().encode(SharedKitchen(sousChefCount: chefs.count, dishCount: Set(shared.map { $0.dishKey ?? $0.id.uuidString }).count,
-                cookCount: shared.count, signature: Array(best.prefix(3)), recent: Array(shared.prefix(3))))
+                cookCount: shared.count, signature: Array(best.prefix(3)), recent: Array(shared.prefix(3)), sousRemakeCount: 3))
         }
         guard endpoint == "social_people" else { throw URLError(.unsupportedURL) }
         if let id = payload.peerID, let index = people.firstIndex(where: { $0.id == id }) {

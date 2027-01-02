@@ -21,6 +21,14 @@ import Testing
         #expect(kitchen.sousChefCount == 11 && kitchen.dishCount == 1 && kitchen.cookCount == 2 && kitchen.recent.count == 1)
     }
 
+    @Test func theSousRemakesTotalIsOptional() throws {
+        func count(_ extra: String) throws -> Int? {
+            try JSONDecoder().decode(SharedKitchen.self, from: Data(#"{"sousChefCount":1,"dishCount":0,"cookCount":0,"signature":[],"recent":[]\#(extra)}"#.utf8)).sousRemakeCount
+        }
+        #expect(try count(#","sousRemakeCount":28"#) == 28)
+        #expect(try count("") == nil)
+    }
+
     @Test func aSousChefsPageMarksYourOwnRow() throws {
         let me = UUID(uuidString: "10000000-0000-0000-0000-000000000099")!
         let json = #"{"people":[{"id":"10000000-0000-0000-0000-000000000099","displayName":"Guy","username":"guy","avatarPath":null,"relationship":"none"}],"selfID":"10000000-0000-0000-0000-000000000099","nextCursor":null}"#

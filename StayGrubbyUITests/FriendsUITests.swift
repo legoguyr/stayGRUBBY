@@ -8,7 +8,13 @@ final class FriendsUITests: StayGrubbyUITestCase {
         app.launchWithReviewOptions()
         XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15)); app.tabBars.buttons["My Kitchen"].tap()
         let friends = app.buttons["friends-open"]
-        XCTAssertTrue(friends.waitForExistence(timeout: 10)); friends.tap()
+        XCTAssertTrue(friends.waitForExistence(timeout: 10))
+        // Your total sits beside your Sous Chefs, under your name; the largest text stacks the two.
+        let remakes = app.descendants(matching: .any).matching(identifier: "sous-remakes").firstMatch
+        XCTAssertTrue(remakes.waitForExistence(timeout: 5)); XCTAssertEqual(remakes.label, "28 Sous Remakes")
+        if extra.contains("--test-large-type") { XCTAssertGreaterThanOrEqual(remakes.frame.minY, friends.frame.maxY - 2) }
+        else { XCTAssertEqual(remakes.frame.midY, friends.frame.midY, accuracy: 2) }
+        friends.tap()
         XCTAssertTrue(app.navigationBars["Sous Chefs"].waitForExistence(timeout: 5))
         return app
     }
@@ -75,6 +81,7 @@ final class FriendsUITests: StayGrubbyUITestCase {
         func element(_ id: String) -> XCUIElement { app.descendants(matching: .any).matching(identifier: id).firstMatch }
         XCTAssertTrue(element("profile-top-food-1").waitForExistence(timeout: 8), app.debugDescription)
         XCTAssertEqual(element("profile-top-food-1").label, "Rank 1, Harissa Chicken with Roasted Peppers, Grilled with lemon, score 8.6")
+        XCTAssertEqual(element("sous-remakes").label, "3 Sous Remakes")
         XCTAssertEqual(element("profile-dish-count").label, "1 dish posted")
         XCTAssertEqual(element("profile-entry-count").label, "1 cook posted")
         XCTAssertTrue(app.staticTexts["Recent Cooks"].exists)

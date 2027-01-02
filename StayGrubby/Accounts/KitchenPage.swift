@@ -33,6 +33,32 @@ struct KitchenSousChefsLabel: View {
     }
 }
 
+/// "11 Sous Chefs ›   28 Sous Remakes" under the name, on every Kitchen (owner request, January 1, 2027): the
+/// people, then how often other people made their own version of this person's Dishes and Recipes.
+/// Larger text stacks the two.
+struct KitchenCounts<SousChefs: View>: View {
+    /// nil while unknown: nothing is shown, never an estimate.
+    let remakes: Int?
+    @ViewBuilder let sousChefs: SousChefs
+    @Environment(\.dynamicTypeSize) private var textSize
+    var body: some View {
+        let layout = textSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: SGTheme.Space.large))
+        layout {
+            sousChefs
+            if let remakes {
+                HStack(spacing: SGTheme.Space.xSmall) {
+                    Text(remakes, format: .number).fontWeight(.semibold).monospacedDigit()
+                    Text(remakes == 1 ? "Sous Remake" : "Sous Remakes")
+                }
+                .font(SGTheme.TypeRole.body).frame(minHeight: SGTheme.Size.minimumTap)
+                .accessibilityElement(children: .ignore).accessibilityLabel(SousRemakesLabel.text(remakes))
+                .accessibilityHint("Times other people made their own version of these Dishes and Recipes")
+                .accessibilityIdentifier("sous-remakes")
+            }
+        }
+    }
+}
+
 /// One Dish or cook as a Kitchen shows it: from the local library (yours) or from a shared post (theirs).
 struct KitchenFood: Identifiable {
     let id: UUID
