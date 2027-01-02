@@ -62,7 +62,7 @@ final class FoodBibleUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.waitForRecipeReader(timeout: 8));XCTAssertTrue(app.staticTexts["stock"].exists)
         // A Recipe made in Food Bible is its own Dish immediately: not cooked yet, nothing to link.
         XCTAssertTrue(app.descendants(matching:.any)["recipe-not-cooked"].waitForExistence(timeout:8))
-        app.navigationBars.buttons["Grub Rank"].tap();XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout:8));XCTAssertEqual(entries(app).count,1)
+        app.navigationBars.buttons["Recipe Box"].tap();XCTAssertTrue(app.textFields["bible-search"].waitForExistence(timeout:8));XCTAssertEqual(entries(app).count,1)
         app.tabBars.buttons["Grub Rank"].tap();XCTAssertTrue(app.staticTexts["Matzo Ball Soup"].waitForExistence(timeout:8))
     }
     @MainActor func testDraftBackgroundDiscardConfirmationAndOfflineOwnedReader() {

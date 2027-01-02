@@ -16,7 +16,6 @@ struct RecipeImportView: View {
     @State private var operation: Task<Void,Never>?
     @State private var generation = UUID()
     @State private var discard = false
-    @State private var privacy = false
     @State private var failureAlert = false
     var body: some View {
         NavigationStack {
@@ -60,7 +59,6 @@ struct RecipeImportView: View {
                 .sheet(item: $result) { item in
                     RecipeEditor(dishID: dish?.id, draft: item.value.draft, importReview: .init(raw: raw, warnings: item.value.warnings)) { recipe in onSaved?(recipe); done() }
                 }
-                .sheet(isPresented: $privacy) { PrivacyPolicyView() }
                 .onAppear {
                     cloudConsent = RecipeImportConsent.acknowledged(scope: scope)
                     #if DEBUG
@@ -76,14 +74,7 @@ struct RecipeImportView: View {
         }
     }
     private var disclosure: some View {
-        VStack(alignment: .leading, spacing: SGTheme.Space.group) {
-            Text("Turn your words into a recipe").font(SGTheme.TypeRole.headline)
-            Text("Paste Recipe sends the text you submit through Supabase to Google Gemini, an external AI service, to create an editable recipe. Google’s unpaid service may use text and responses to improve its products, and human reviewers may review them. Avoid confidential or personal information.")
-            Text("You’ll review everything before saving. Add Manually works without this AI service.").foregroundStyle(.secondary)
-            Button("Continue") { RecipeImportConsent.acknowledge(scope: scope); cloudConsent = true }.buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("recipe-disclosure-continue")
-            Button("Add Manually") { review(RecipeImportValidation.manual(raw, dishTitle: dish?.name ?? "Recipe")) }.buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-disclosure-manual")
-            Button("Privacy Policy") { privacy = true }.frame(minHeight: 44)
-        }
+        RecipeAIDisclosure(acknowledged: $cloudConsent, manual: { review(RecipeImportValidation.manual(raw, dishTitle: dish?.name ?? "Recipe")) })
     }
     private func review(_ value: RecipeImportResult) { result = ImportReview(value: value) }
     private func cancel() { generation = UUID(); operation?.cancel(); operation = nil; formatting = false }
@@ -103,6 +94,28 @@ struct RecipeImportView: View {
                 formatting = false; failure = (error as? RecipeImportFailure) ?? .network; failureAlert = true
             }
         }
+    }
+}
+
+/// The one-time notice before any text goes to the external AI, shared by Paste Recipe, New Component and Build a Dish.
+struct RecipeAIDisclosure: View {
+    @Binding var acknowledged: Bool
+    /// What is sent besides the text, when a flow sends more.
+    var note: String? = nil
+    var manualTitle = "Add Manually"
+    var manual: () -> Void
+    @Environment(\.scoreMilestoneScope) private var scope
+    @State private var privacy = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: SGTheme.Space.group) {
+            Text("Turn your words into a recipe").font(SGTheme.TypeRole.headline)
+            Text("Paste Recipe sends the text you submit through Supabase to Google Gemini, an external AI service, to create an editable recipe. Google’s unpaid service may use text and responses to improve its products, and human reviewers may review them. Avoid confidential or personal information.")
+            if let note { Text(note) }
+            Text("You’ll review everything before saving. \(manualTitle) works without this AI service.").foregroundStyle(.secondary)
+            Button("Continue") { RecipeImportConsent.acknowledge(scope: scope); acknowledged = true }.buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("recipe-disclosure-continue")
+            Button(manualTitle, action: manual).buttonStyle(SGButtonStyle()).accessibilityIdentifier("recipe-disclosure-manual")
+            Button("Privacy Policy") { privacy = true }.frame(minHeight: 44)
+        }.sheet(isPresented: $privacy) { PrivacyPolicyView() }
     }
 }
 private struct ImportReview: Identifiable { let id = UUID(); var value: RecipeImportResult }

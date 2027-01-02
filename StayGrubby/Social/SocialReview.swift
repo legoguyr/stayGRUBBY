@@ -339,9 +339,19 @@ import Supabase
             }
             if action == "library_index" {
                 let entries = recipes.values.filter { r in r.isOwner || (r.visibility == "friends" && (dishRecipes.values.contains(r.id) || cookRecipeLinks[r.id] != nil) && people.contains { $0.id == r.creator?.id && $0.relationship == .friends }) }.compactMap { r in linkedRecipe(r.id) }.map { r in CookbookEntry(dishID: r.dishID ?? r.linkedDishID, recipeID: r.id, dishTitle: r.content.title, recipeTitle: r.content.title, course: r.content.course, cuisine: r.content.cuisine, revision: r.revision, searchText: ([r.content.title,r.content.description ?? "",r.content.source ?? ""] + r.content.ingredients).joined(separator: " "), updatedAt: r.updatedAt, yield: r.content.yield, prepMinutes: r.content.prepMinutes, cookMinutes: r.content.cookMinutes, source: r.content.source, elapsedMinutes: r.content.elapsedMinutes, creatorMetadata: r.content.metadataOrigins != nil, photoID: r.content.photoID, linkedAttemptID: r.linkedAttemptID, createdAt: r.createdAt, allergens: r.content.allergens) }.sorted { $0.id.uuidString < $1.id.uuidString }
-                let withDiet = entries.map { entry -> CookbookEntry in var value = entry; value.dietary = recipes[entry.recipeID]?.content.dietary; return value }
+                let withDiet = entries.map { entry -> CookbookEntry in var value = entry; let content = recipes[entry.recipeID]?.content; value.dietary = content?.dietary; value.kind = content?.kind; value.madeWith = content?.madeWith; return value }
                 return try JSONEncoder().encode(CookbookPage(entries: withDiet))
             }
+            // Components (January 1, 2027): yours and other cooks' public ones; `match` filters by title only here.
+            if action == "components" {
+                let words = (payload.query ?? "").lowercased().split(separator: " ")
+                let entries = recipes.values.filter { r in r.content.isComponent && (r.isOwner || r.visibility == "friends") && (payload.match != true || words.allSatisfy { r.content.title.lowercased().contains($0) }) }
+                    .sorted { $0.isOwner != $1.isOwner ? $0.isOwner : $0.content.title < $1.content.title }
+                    .map { r in CookbookEntry(recipeID: r.id, dishTitle: r.content.title, recipeTitle: r.content.title, cuisine: r.content.cuisine, revision: r.revision, kind: r.content.kind, mine: r.isOwner, saved: r.saved,
+                                              uses: recipes.values.filter { $0.content.madeWith?.contains { $0.recipeID == r.id } == true }.count, creator: r.isOwner ? nil : r.creator, keyIngredients: Array(r.content.ingredients.prefix(8))) }
+                return try JSONEncoder().encode(CookbookPage(entries: entries))
+            }
+            if action == "component_version", let id = payload.recipeID, let r = (recipeVersions[id] ?? recipes[id].map { [$0] } ?? []).first(where: { $0.revision == payload.expectedRevision }) { return try JSONEncoder().encode(RecipeRevisionContent(content: r.content, revision: r.revision)) }
             if action == "history", let id = payload.recipeID, let current = recipes[id] {
                 let values = recipeVersions[id] ?? [current]
                 return try JSONEncoder().encode(RecipeHistoryPage(versions: values.sorted { $0.revision > $1.revision }.map { .init(revision: $0.revision, createdAt: $0.updatedAt, title: $0.content.title) }))
@@ -392,7 +402,8 @@ import Supabase
                 return Data("{}".utf8)
             }
             guard let id = payload.recipeID else { throw URLError(.badURL) }
-            if action == "save", let content = payload.recipe {
+            if action == "save", var content = payload.recipe {
+                if content.madeWith == nil { content.madeWith = recipes[id]?.content.madeWith } else if content.madeWith?.isEmpty == true { content.madeWith = nil }
                 if let chosen = payload.attemptID, cookRecipeLinks.contains(where: { $0.key != id && $0.value == chosen }) { throw URLError(.cannotParseResponse) }
                 let value = Recipe(id: id, isOwner: true, content: content, visibility: payload.visibility ?? recipes[id]?.visibility ?? "friends", revision: (recipes[id]?.revision ?? 0) + 1, createdAt: recipes[id]?.createdAt ?? 100, updatedAt: 200, saved: ticketDates[id] != nil)
                 if value.visibility == "friends", recipes[id]?.visibility != "friends", recipeActivityTimes[id] == nil { recipeActivityTimes[id] = (UUID(),Date().timeIntervalSince1970) }
@@ -840,6 +851,9 @@ struct SocialReviewModifier: ViewModifier {
                     return data
                 }
                 return try JSONEncoder().encode(RecipeExtraction(title: "Soup", components: [.init(title: nil, ingredients: ["2 carrots", "stock"], steps: ["cook chicken until done"])]))
+            }).environment(\.componentAIRequest, { ask in
+                guard ProcessInfo.processInfo.arguments.contains("--recipe-import-review") else { throw RecipeImportFailure.unavailable }
+                return try ComponentAIFixture.answer(ask)
             }).environment(\.recipeVideoFinder, SocialReview.videoFinder).environment(\.socialRequest, { endpoint, action, payload in
                 if configuration.developmentPersona { try review.loadPersona(context: context) }
                 return try await review.request(endpoint, action, payload)
@@ -851,6 +865,25 @@ struct SocialReviewModifier: ViewModifier {
                     if let index = arguments.firstIndex(of: "--review-profile-url"), arguments.indices.contains(index + 1), let url = URL(string: arguments[index + 1]) { links.receive(url) }
                 }
         } else { content }
+    }
+}
+/// Canned answers in the server's shapes, so Build a Dish can be checked without a live model.
+@MainActor enum ComponentAIFixture {
+    static func answer(_ ask: ComponentAsk) throws -> Data {
+        switch ask {
+        case .name(let name):
+            return try JSONEncoder().encode(RecipeExtraction(title: name, components: [.init(title: nil, ingredients: ["2 tbsp olive oil", "1 tsp salt"], steps: ["Cook the \(name.lowercased()) until done."])]))
+        case .combine(let prompt):
+            // Every ingredient line under "Ingredients:", as one section.
+            var lines: [String] = [], reading = false
+            for line in prompt.components(separatedBy: "\n") {
+                if line == "Ingredients:" { reading = true } else if line == "Steps:" || line.hasPrefix("===") { reading = false } else if reading, !line.isEmpty { lines.append(line) }
+            }
+            return try JSONEncoder().encode(RecipeExtraction(title: "Combined", components: [.init(title: nil, ingredients: lines, steps: ["Cook everything together and serve."])]))
+        case .ideas(_, let candidates):
+            let options: [[String: Any]] = (candidates.isEmpty ? [] : [["component": 0]]) + [["name": "Chimichurri"]]
+            return try JSONSerialization.data(withJSONObject: ["directions": [["title": "Steakhouse Plate", "note": "Classic and simple.", "parts": [["label": "Sauce", "options": options]]]]])
+        }
     }
 }
 #endif

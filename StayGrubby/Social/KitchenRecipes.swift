@@ -58,7 +58,7 @@ private struct KitchenRecipeCollection: View {
                 if !loading && !failed && !entries.isEmpty && visible.isEmpty {
                     ContentUnavailableView.search(text: query).accessibilityIdentifier("kitchen-recipes-no-results")
                 }
-                // Same Grub Rank-style rows as Grub Rank → Recipes (December 17, 2026).
+                // Same rows as the Recipe Box (December 17, 2026).
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(visible) { entry in
                         NavigationLink { RecipeDetailView(id: entry.recipeID) } label: {

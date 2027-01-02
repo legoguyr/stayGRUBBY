@@ -185,12 +185,13 @@ struct DishEditMenuItems: View {
     var editDish: (() -> Void)?
     var editRecipe: (() -> Void)? = nil
     var addRecipe: (() -> Void)? = nil
+    var recipeTitle = "Edit Recipe"
     var recipeSymbol = "book"
     var dishIdentifier = "detail-edit-cook"
     var recipeIdentifier = "dish-edit-recipe"
     var body: some View {
         if let editDish { Button("Edit Dish", systemImage: "pencil", action: editDish).accessibilityIdentifier(dishIdentifier) }
-        if let editRecipe { Button("Edit Recipe", systemImage: recipeSymbol, action: editRecipe).accessibilityIdentifier(recipeIdentifier) }
+        if let editRecipe { Button(recipeTitle, systemImage: recipeSymbol, action: editRecipe).accessibilityIdentifier(recipeIdentifier) }
         else if let addRecipe { Button("Add Recipe", systemImage: "plus", action: addRecipe).accessibilityIdentifier("dish-add-recipe") }
     }
 }
