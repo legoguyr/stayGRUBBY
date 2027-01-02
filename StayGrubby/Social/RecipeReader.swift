@@ -166,7 +166,8 @@ struct RecipeReaderContent: View {
                    showsTitle: showsHeader || recipe.content.title != relatedDish?.name,
                    titleFont: showsHeader ? SGTheme.TypeRole.hero : SGTheme.TypeRole.title,
                    credit: RecipeSharingPolicy.creatorCredit(recipe),
-                   videoEditing: recipe.isOwner ? RecipeVideoEditing(recipeTitle: recipe.content.title, sourceLink: recipe.content.externalURL) { await model.saveVideos($0, request: request) } : nil) {
+                   videoEditing: recipe.isOwner ? RecipeVideoEditing(recipeTitle: recipe.content.title, sourceLink: recipe.content.externalURL) { await model.saveVideos($0, request: request) } : nil,
+                   isMine: recipe.isOwner) {
             RecipeTaggedLine(recipe: recipe)
         } stats: {
             // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line

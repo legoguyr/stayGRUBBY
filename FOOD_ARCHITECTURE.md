@@ -174,7 +174,7 @@ Recipe fields describe the Recipe **as written**. Cooking Attempt fields describ
 | Name / title | Dish name | Recipe title | Cook Name (§4) | Displayed independently; never auto-synced |
 | Course | default | Recipe Course | snapshot | Unchanged |
 | Cuisine | ✅ | ✅ | — | Unchanged |
-| Source / inspiration | manual Source | source / original creator | — | Different meanings, kept apart |
+| Source / inspiration | manual Source | Source / original creator | — | Outside source and in-app credit are kept apart; a Source set on a Dish or its Recipe fills the other only when that one is empty |
 | Description / notes | Legacy Dish description preserved; Dish Private Notes | Recipe description, tips | Canonical public Cook description + private cook notes | Private notes never public; no sibling caption fanout |
 | **Contains** | — | Contains / Possible (reviewed assessment) | Contains | Shown per side with labels; never merged into one claim |
 | **Dietary — Diet** (Dairy-Free, Gluten-Free, Vegan, Vegetarian) | — | **Implemented (Stage F)** `dietary` in `RecipeContent`: author-selected only | ✅ existing | The Recipe value says the Recipe *as written* fits that diet; the cook value says what was actually made |

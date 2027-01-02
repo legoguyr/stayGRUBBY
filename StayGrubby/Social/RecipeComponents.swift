@@ -99,6 +99,8 @@ nonisolated struct CookbookEntry: Codable, Identifiable, Sendable {
     var cooked: Bool? = nil
     /// Diet as written (`DietaryTag` raw values), from the Recipe content.
     var dietary: [String]? = nil
+    /// Your own Recipes only: where each came from, for "Books you’ve used".
+    var sourceDetails: RecipeSourceDetails? = nil
     var id: UUID { recipeID }
     var searchableText: String { CookbookSearch.normalized([dishTitle, recipeTitle, cuisine, source, searchText].compactMap { $0 }.joined(separator: " ")) }
     var duration: Int? { if let elapsedMinutes { return elapsedMinutes }; if creatorMetadata == true { return nil }; return prepMinutes == nil && cookMinutes == nil ? nil : (prepMinutes ?? 0) + (cookMinutes ?? 0) }
@@ -160,7 +162,7 @@ nonisolated enum CookbookSearch {
             try Task.checkCancellation()
             var payload = SocialPayload(); payload.beforeID = cursor; payload.peerID = personID
             let page = try JSONDecoder().decode(CookbookPage.self, from: await request("recipes", action, payload))
-            let fresh = page.entries.filter { seen.insert($0.id).inserted }
+            let fresh = page.entries.filter { seen.insert($0.id).inserted }.map { entry in var entry = entry; entry.source = RecipeSource.line(entry.source); return entry }
             entries += fresh
             if page.entries.count < pageSize || fresh.isEmpty { break }
             cursor = page.entries.last?.id

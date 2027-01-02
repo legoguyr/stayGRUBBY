@@ -276,6 +276,8 @@ struct CookbookPhoto: View {
 struct CookbookRow: View {
     let entry: CookbookEntry
     var dish: Dish?
+    /// On a book's page: one line, "Page 112 · Cooked 3 times", instead of cuisine and time. Blank without a page.
+    var page: String? = nil
     private var title: String { dish?.name ?? entry.recipeTitle }
     private var status: String? {
         guard let dish else { return entry.cooked == false ? "Not cooked yet" : nil }
@@ -292,13 +294,16 @@ struct CookbookRow: View {
         } identity: {
             CookbookRowTitle(text: title)
             if title != entry.recipeTitle { Text(entry.recipeTitle).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
-            if !metadata.isEmpty { Text(metadata).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
+            if let page {
+                let line = [page.isEmpty ? nil : "Page \(page)", status].compactMap { $0 }.joined(separator: " · ")
+                if !line.isEmpty { Text(line).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
+            } else if !metadata.isEmpty { Text(metadata).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).sgLineLimit(1) }
             // The Dish's verified local cook count (same wording as the Dish page header).
-            if let status { Text(status).font(.caption.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("bible-cook-status-\(entry.recipeID)") }
+            if page == nil, let status { Text(status).font(.caption.weight(.semibold)).foregroundStyle(SGTheme.ColorToken.accent).accessibilityIdentifier("bible-cook-status-\(entry.recipeID)") }
         } trailing: {
             // Same score badge as Grub Rank (locked until scores unlock); display only, never re-ranked.
             if let item = dish?.cookbookBestRankedItem { ScoreBadge(score: item.score) }
-        }.accessibilityElement(children: .ignore).accessibilityLabel([title, title == entry.recipeTitle ? nil : entry.recipeTitle, entry.cuisine, entry.duration.map { "\($0) minutes" }, status].compactMap { $0 }.joined(separator: ", ")).accessibilityHint("Opens the recipe")
+        }.accessibilityElement(children: .ignore).accessibilityLabel([title, title == entry.recipeTitle ? nil : entry.recipeTitle, entry.cuisine, entry.duration.map { "\($0) minutes" }, page.flatMap { $0.isEmpty ? nil : "page \($0)" }, status].compactMap { $0 }.joined(separator: ", ")).accessibilityHint("Opens the recipe")
     }
 }
 // Presentation-only selection, reusing existing media without copying files or relationships.

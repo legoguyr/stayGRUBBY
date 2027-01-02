@@ -252,7 +252,8 @@ struct SourceCompatibilityTests {
     }
 
     @Test func simplifiedSourceOptionsAndOriginalURLsPersistWithoutRankingChanges() throws {
-        #expect(CookingProductOptions.sources.map(\.label) == ["My Own", "Online", "Cookbook", "Restaurant", "Friend / Family", "Other"])
+        #expect(CookingProductOptions.sources.map(\.label) == ["My Own", "Cookbook", "Online", "Restaurant", "Friend / Family", "Other"])
+        #expect(CookingProductOptions.recipeSources.map(\.label) == ["My Own", "Cookbook", "Online", "Restaurant", "Friend / Family", "Sous Chef", "Other"])
         #expect(CookingProductOptions.courses == DishCategory.allCases)
         #expect(Set(CookingProductOptions.dietary) == Set(DietaryTag.allCases))
         #expect(CookingProductOptions.allergens == Allergen.allCases)

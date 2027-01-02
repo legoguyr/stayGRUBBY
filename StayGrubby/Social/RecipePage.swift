@@ -22,6 +22,8 @@ struct RecipePage<Byline: View, Stats: View, Actions: View, More: View, Footer: 
     var note: String? = nil
     /// Set only for the Recipe's owner on its current revision.
     var videoEditing: RecipeVideoEditing? = nil
+    /// The viewer's own Recipe (not a copy of someone's).
+    var isMine = false
     @ViewBuilder var byline: Byline
     @ViewBuilder var stats: Stats
     @ViewBuilder var actions: Actions
@@ -40,6 +42,7 @@ struct RecipePage<Byline: View, Stats: View, Actions: View, More: View, Footer: 
                         .accessibilityAddTraits(.isHeader).accessibilityIdentifier(identifiers.title)
                 }
                 if !facts.isEmpty { Text(facts).font(SGTheme.TypeRole.body).foregroundStyle(.secondary) }
+                if let source = FoodSource(content, isMine: isMine) { SourceSummary(source: source) }
                 if let credit { Text("Created by \(credit)").font(SGTheme.TypeRole.body).accessibilityIdentifier(identifiers.credit) }
                 if let note {
                     Text(note).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -57,7 +60,6 @@ struct RecipePage<Byline: View, Stats: View, Actions: View, More: View, Footer: 
             more
             Divider()
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
-                if let source = FoodSource(content) { SourceSummary(source: source) }
                 footer
             }.font(SGTheme.TypeRole.body)
         }

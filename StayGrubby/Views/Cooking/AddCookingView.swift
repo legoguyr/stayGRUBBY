@@ -208,7 +208,7 @@ struct AddCookingView: View {
                 try publication?.cancelUnsavedCreation(session.itemID)
             }
             savedAttempt = try CookingStore.create(draft: draft, existingDish: dish, newDishID: newDishID ?? (dish == nil ? plannedDishID : nil), session: session, context: context, mediaDirectory: mediaRoot)
-            if let intakeID, let saved = savedAttempt?.dish { intake?.cookSaved(intakeID, dishID: saved.id, dishName: saved.name) }
+            if let intakeID, let saved = savedAttempt?.dish { intake?.cookSaved(intakeID, dishID: saved.id, dishName: saved.name, source: draft.source) }
             completionSnapshot = before
             if let savedAttempt { publication?.privateSaveFinished(savedAttempt) }
             publication?.retry()

@@ -85,34 +85,67 @@ struct FoodStory: View {
     }
 }
 
-/// Where a Dish, a shared post or a Recipe came from, as one value for `SourceSummary`.
+/// Where a Dish, a shared post or a Recipe came from, as one line for `SourceSummary`: "From **Zahav**", with
+/// "Author · page 112" under it. An outside source is never the remake credit and never counts as one.
 struct FoodSource {
-    let headline: String
-    var rows: [(label: String, value: String)] = []
-    var link: URL? = nil
+    enum Target { case web(URL), book(SourceBook), person(SocialPerson) }
+    let choice: SourceChoice
+    /// "From", "Adapted from", "Inspired by", or nothing.
+    var lead: String? = nil
+    var name: String
+    var detail: String? = nil
+    var target: Target? = nil
+    var sentence: String { [lead, name].compactMap { $0 }.joined(separator: " ") }
 
-    init(_ source: DishSource) {
-        headline = source.summary
-        // The headline already names the source ("Cookbook · Zahav"); don't repeat that value as a row.
-        rows = source.detailRows.filter { !source.summary.hasSuffix(" · \($0.value)") }
-    }
+    init(_ source: DishSource) { self.init(DishSourceDraft(source: source), subject: "Dish") }
     /// A post carries only the attribution its creator shared.
     init?(_ source: SharedCookingMetadata.Attribution?) {
-        guard let source else { return nil }
-        func clean(_ value: String?) -> String? {
-            value.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 }
+        guard let source, [source.name, source.author, source.recipe, source.page].contains(where: { CookingDraft.optional($0 ?? "") != nil }) else { return nil }
+        var draft = DishSourceDraft(type: DishSourceType(rawValue: source.type) ?? .other)
+        let name = source.name ?? "", recipe = source.recipe ?? ""
+        switch draft.type {
+        case .original: return nil
+        case .cookbook: draft.cookbookTitle = name; draft.cookbookAuthors = source.author ?? ""; draft.cookbookPage = source.page ?? ""; draft.cookbookRecipeName = recipe
+        case .restaurant: draft.restaurantName = name; draft.restaurantDishName = recipe
+        case .onlineRecipe: draft.onlineWebsite = name; draft.onlineRecipeName = recipe
+        case .socialMedia: draft.socialCreator = name; draft.socialDishName = recipe
+        case .friendFamily: break // Someone's family name is theirs.
+        case .other: draft.otherName = name
         }
-        let name = clean(source.name)
-        let details = [("Authors", clean(source.author)), ("Recipe", clean(source.recipe)), ("Page", clean(source.page))]
-            .compactMap { label, value in value.map { (label: label, value: $0) } }
-        guard name != nil || !details.isEmpty else { return nil }
-        headline = [DishSourceType(rawValue: source.type)?.label, name].compactMap { $0 }.joined(separator: " · ")
-        rows = details
+        self.init(draft, subject: "Dish")
     }
-    init?(_ content: RecipeContent) {
-        guard let source = RecipeSource.draft(content) else { return nil }
-        headline = RecipeSource.summary(source)
-        link = content.externalURL.flatMap(URL.init(string:))
+    /// "My own Recipe" is only said to the person it belongs to.
+    init?(_ content: RecipeContent, isMine: Bool) {
+        guard let source = RecipeSource.draft(content), isMine || source.type != .original else { return nil }
+        self.init(source, subject: "Recipe")
+    }
+    private init(_ source: DishSourceDraft, subject: String) {
+        func text(_ value: String) -> String? { CookingDraft.optional(value) }
+        func joined(_ values: String?...) -> String? { let values = values.compactMap { $0 }; return values.isEmpty ? nil : values.joined(separator: " · ") }
+        choice = source.choice; lead = source.changed ? "Adapted from" : "From"
+        switch source.choice {
+        case .myOwn: lead = nil; name = "My own \(subject)"
+        case .cookbook:
+            name = text(source.cookbookTitle) ?? "a cookbook"
+            detail = joined(text(source.cookbookAuthors), text(source.cookbookPage).map { "page \($0)" }, text(source.cookbookRecipeName))
+            target = SourceBook(title: source.cookbookTitle, author: source.cookbookAuthors).map(Target.book)
+        case .online:
+            let social = source.type == .socialMedia, link = social ? source.socialURL : source.onlineURL
+            name = text(social ? source.socialCreator : source.onlineWebsite) ?? RecipeSource.host(link) ?? "an online Recipe"
+            detail = joined(text(social ? source.socialDishName : source.onlineRecipeName), social ? text(source.socialPlatform) : nil)
+            target = RecipeSource.secureLink(link).flatMap(URL.init(string:)).map(Target.web)
+        case .restaurant:
+            lead = "Inspired by"; name = text(source.restaurantName) ?? "a restaurant"
+            detail = joined(text(source.restaurantDishName), text(source.restaurantLocation))
+        case .friendFamily:
+            if let person = text(source.friendName) { name = person } else { lead = nil; name = "A family Recipe" }
+            detail = text(source.friendNote)
+        case .sousChef:
+            name = source.person?.handle ?? "a Sous Chef"; target = source.person.map(Target.person)
+        case .other:
+            if let other = text(source.otherName) { name = other } else { lead = nil; name = "Another source" }
+            detail = text(source.otherDetails)
+        }
     }
 }
 

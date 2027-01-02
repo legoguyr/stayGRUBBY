@@ -21,7 +21,7 @@ struct CookingDetailsSheet: View {
                 Section {
                     if inherited {
                         LabeledContent("Cuisine", value: draft.cuisine?.label ?? "None").accessibilityIdentifier("inherited-dish-cuisine")
-                        LabeledContent("Source", value: draft.source?.summary ?? "None")
+                        LabeledContent("Source", value: draft.source.map { RecipeSource.summary($0) } ?? "None")
                     } else {
                         SGDetailRow(title: "Cuisine", value: draft.cuisine?.label ?? "None") { cuisine = true }.accessibilityIdentifier("dish-cuisine")
                         if draft.cuisine == nil {
@@ -34,7 +34,7 @@ struct CookingDetailsSheet: View {
                                 }.accessibilityIdentifier("dish-cuisine-suggestion-\(suggested.id)")
                             }
                         }
-                        SGDetailRow(title: "Source", value: draft.source?.summary ?? "None") { source = true }.accessibilityIdentifier("dish-source-type")
+                        SGDetailRow(title: "Source", value: draft.source.map { RecipeSource.summary($0) } ?? "None") { source = true }.accessibilityIdentifier("dish-source-type")
                     }
                 } header: { Text("This Dish") } footer: { Text(inherited ? "Shared by every cook of this Dish. Edit them from Edit Cook." : "Shared by every cook of this Dish.") }
                 Section {

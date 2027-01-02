@@ -55,6 +55,8 @@ nonisolated struct RecipeIntake: Codable, Identifiable, Equatable, Sendable {
     var isCopy: Bool? = nil
     /// The Recipe being copied, so the server records where the copy came from.
     var sourceRecipeID: UUID? = nil
+    /// The cook's Source, for a Recipe whose text names none.
+    var dishSource: SourceSharing.Carried? = nil
 
     var title: String { draft?.title.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? dishName }
     var servings: String? { draft?.yield?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty }
@@ -194,9 +196,10 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         return item.id
     }
     /// The cook (and so the Dish) is saved: the Recipe can join it.
-    func cookSaved(_ id: UUID, dishID: UUID, dishName: String) {
+    func cookSaved(_ id: UUID, dishID: UUID, dishName: String, source: DishSourceDraft? = nil) {
         update(id) { item in
             item.dishID = dishID; item.dishName = dishName
+            if item.isCopy != true { item.dishSource = SourceSharing.carried(source) }
             guard item.stage == .ranking else { return }
             item.stage = item.formatFailed || !item.formatsWithAI ? .needsFix : item.draft == nil ? .waiting : .formatted
         }
@@ -315,7 +318,8 @@ nonisolated struct RecipeIntakeJournal: Codable, Sendable {
         guard let item = item(id), let draft = item.draft, let request, !working.contains(id) else { return true }
         working.insert(id); defer { working.remove(id) }
         var payload = SocialPayload(); payload.recipeID = item.recipeID; payload.recipeDishID = item.dishID
-        payload.recipe = IngredientEntryDraft().prepared(draft)
+        var content = IngredientEntryDraft().prepared(draft)
+        item.dishSource?.fill(&content); payload.recipe = content
         payload.visibility = item.isCopy != true && RecipeSharingPolicy.initiallyShared(nil) ? "friends" : "private"
         do {
             let recipe: Recipe
