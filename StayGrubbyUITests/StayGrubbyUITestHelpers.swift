@@ -114,7 +114,13 @@ extension XCUIApplication {
         let sections = segmentedControls["recipe-box-sections"]
         for _ in 0..<3 { tabBars.buttons["Recipe Box"].tap(); if sections.waitForExistence(timeout: 3) { break } }
         XCTAssertTrue(sections.waitForExistence(timeout: 8), debugDescription)
-        if !sections.buttons[section].isSelected { sections.buttons[section].tap() }
+        // A tap while the page is still loading can be swallowed; retry the gesture, then require the view.
+        let choice = sections.buttons[section]
+        for _ in 0..<3 where !choice.isSelected {
+            choice.tap()
+            _ = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: choice)], timeout: 3)
+        }
+        XCTAssertTrue(choice.isSelected, debugDescription)
         XCTAssertTrue(textFields["bible-search"].waitForExistence(timeout: 8), debugDescription)
     }
     /// + → New Recipe.

@@ -106,10 +106,10 @@ struct RecipeBoxView: View {
     /// New Component, and a Dish built from them, side by side.
     private var componentActions: some View {
         SGSideBySide {
-            Button { addingComponent = true } label: { Label("New Component", systemImage: "plus").sgLineLimit(1).frame(maxWidth: .infinity) }
-                .buttonStyle(SGButtonStyle()).accessibilityIdentifier("component-new")
-            Button { building = .choose } label: { Label("Build a Dish", systemImage: RecipeBoxSection.componentSymbol).sgLineLimit(1).frame(maxWidth: .infinity) }
-                .buttonStyle(SGButtonStyle(prominent: true)).accessibilityIdentifier("component-build")
+            Button { addingComponent = true } label: { Label("New Component", systemImage: "plus").sgLineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
+                .buttonStyle(SGButtonStyle(compact: true)).accessibilityIdentifier("component-new")
+            Button { building = .choose } label: { Label("Build a Dish", systemImage: RecipeBoxSection.componentSymbol).sgLineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }
+                .buttonStyle(SGButtonStyle(prominent: true, compact: true)).accessibilityIdentifier("component-build")
         }
     }
     /// The same header as Grub Rank (brand title, search, views), then the shared filter rail.

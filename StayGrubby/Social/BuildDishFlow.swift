@@ -420,7 +420,8 @@ private struct BuildArrangeView: View {
         return HStack(spacing: SGTheme.Space.small) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(value.title).font(SGTheme.TypeRole.headline)
-                Text([value.content.yield, value.creatorName.map { "by \($0)" }].compactMap { $0 }.joined(separator: " · ")).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary)
+                let detail = [value.content.yield, value.creatorName.map { "by \($0)" }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+                if !detail.isEmpty { Text(detail).font(SGTheme.TypeRole.secondary).foregroundStyle(.secondary) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             Menu {
                 Picker("Amount", selection: part.batch) { ForEach(ComponentBatch.choices, id: \.self) { Text($0.label).tag($0) } }
