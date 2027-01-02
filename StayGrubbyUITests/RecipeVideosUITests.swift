@@ -58,7 +58,8 @@ final class RecipeVideosUITests: StayGrubbyUITestCase {
             sleep(8); shot("\(id) 1 opened")
             player.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap(); sleep(4); shot("\(id) 2 tapped middle")
             player.swipeUp(); player.swipeLeft(); sleep(1)
-            for (x, y) in [(0.1, 0.06), (0.9, 0.06), (0.1, 0.93), (0.5, 0.93), (0.9, 0.93), (0.92, 0.6)] { player.coordinate(withNormalizedOffset: .init(dx: x, dy: y)).tap(); sleep(1) }
+            // Not the lower right on YouTube: that is its fullscreen button, which hides Done.
+            for (x, y) in [(0.1, 0.06), (0.9, 0.06), (0.1, 0.93), (0.5, 0.93)] + (id == "M7lc1UVf-VE" ? [] : [(0.9, 0.93), (0.92, 0.6)]) { player.coordinate(withNormalizedOffset: .init(dx: x, dy: y)).tap(); sleep(1) }
             sleep(2); shot("\(id) 3 after swipes and edge taps")
             // YouTube doesn't allow its own links to be turned off, so only its player may leave, and only outward.
             if id != "M7lc1UVf-VE" { XCTAssertEqual(app.state, .runningForeground, id) }
