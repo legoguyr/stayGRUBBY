@@ -128,11 +128,6 @@ extension View {
     func blockPerson(_ person: SocialPerson, isPresented: Binding<Bool>, confirms: Bool = true, blocked: @escaping () -> Void = {}) -> some View {
         modifier(BlockPersonModifier(isPresented: isPresented, person: person, blocked: blocked, confirms: confirms))
     }
-    func deletePostConfirmation(isPresented: Binding<Bool>, delete: @escaping () -> Void) -> some View {
-        confirmationDialog("Delete this Post?", isPresented: isPresented, titleVisibility: .visible) {
-            Button("Delete Post", role: .destructive, action: delete)
-        } message: { Text("This removes the shared post and can’t be undone. Your private cook, photo and ranking stay intact.") }
-    }
     /// Someone's post in a sheet, opened from a credit on your own cook.
     func postSheet(_ post: Binding<ShownPost?>) -> some View {
         sheet(item: post) { shown in

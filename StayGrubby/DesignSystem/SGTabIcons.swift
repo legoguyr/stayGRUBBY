@@ -17,6 +17,7 @@ struct SGTabLabel: View {
         switch tab {
         case .feed: "The Pass"
         case .rankings: "Grub Rank"
+        case .recipeBox: "Recipe Box"
         case .create: "Create"
         case .profile: "My Kitchen"
         }
@@ -25,6 +26,7 @@ struct SGTabLabel: View {
         switch tab {
         case .feed: Image("TabPassFill").renderingMode(.template)
         case .rankings: Image("TabRankFill").renderingMode(.template)
+        case .recipeBox: Image(systemName: "books.vertical.fill")
         case .create: Image(systemName: "plus")
         case .profile: Image("TabKitchenFill").renderingMode(.template)
         }

@@ -13,8 +13,8 @@ struct CookingRankingView: View {
     @Query(sort: \Dish.name) private var dishes: [Dish]
     @Environment(\.rankNewDish) private var rankNewDish
     @Environment(\.featureFlags) private var flags
-    /// Dishes | All Cooks | Recipes | Grub Folders (owner, December 11 and 16, 2026). Dishes is the default;
-    /// Recipes replaces the Food Bible tab; Folders appears only while the `dish_collections` gate is on.
+    /// Dishes | All Cooks | Grub Folders (owner, December 11, 2026). Dishes is the default; Folders appears only
+    /// while the `dish_collections` gate is on. Recipes live in the Recipe Box (January 1, 2027).
     @State private var section = GrubRankSection.dishes
     @State private var searchText = ""
     @State private var sort = CookingBrowseSort.grubRank
@@ -39,12 +39,7 @@ struct CookingRankingView: View {
     }
 
     var body: some View {
-        Group {
-            // Recipes (December 16, 2026): Food Bible's library under Grub Rank's own header, search and selector.
-            if variation == nil && section == .recipes {
-                FoodBibleView(query: $searchText) { header }
-            } else { rankingList }
-        }
+        rankingList
         .sheet(item: $filterGroup) { CookingFilterGroupSheet(filters: $filters, group: $0) }
         // My Kitchen statistics (Dishes Ranked, Cooks Ranked) open Grub Rank as it is: every ranked cook, with
         // search, filters and sort reset (November 28, 2026). Applied once per request.
@@ -137,15 +132,12 @@ struct CookingRankingView: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// Grub Rank's header, shared by every view (Dishes · All Cooks · Recipes): brand title, search,
-    /// then the view selector. The selector shows as soon as there is a ranked cook or a Recipe could exist,
-    /// so Recipes stays reachable before the first cook.
+    /// Grub Rank's header, shared by both views (Dishes · All Cooks): brand title, search, then the view selector.
     @ViewBuilder private var header: some View {
         SGLibraryHeader(page: "Grub Rank", identifier: "staygrubby-header-rankings")
-        if !list.items.isEmpty || section == .recipes {
-            SGSearchField(placeholder: section == .recipes ? "Dish, ingredient, cuisine…" : "Search dishes and cooks", text: $searchText,
-                          identifier: section == .recipes ? "bible-search" : "ranking-search-field",
-                          clearIdentifier: section == .recipes ? "bible-search-clear" : "header-clear-search")
+        if !list.items.isEmpty {
+            SGSearchField(placeholder: "Search dishes and cooks", text: $searchText,
+                          identifier: "ranking-search-field", clearIdentifier: "header-clear-search")
         }
         Picker("Grub Rank view", selection: $section) {
             ForEach(GrubRankSection.allCases.filter { $0 != .folders || flags.isOn(.dishCollections) }) { Text($0.title).tag($0) }

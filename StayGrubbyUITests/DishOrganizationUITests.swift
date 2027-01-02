@@ -203,13 +203,13 @@ final class DishOrganizationUITests: StayGrubbyUITestCase {
         XCTAssertTrue(app.segmentedControls["dish-tabs"].waitForExistence(timeout: 10))
         app.segmentedControls["dish-tabs"].buttons["Recipe"].tap()
 
-        // Unlink is its own, non-destructive action; the Recipe stays in Food Bible.
+        // Unlink is its own, non-destructive action; the Recipe stays in the Recipe Box.
         let menu = app.buttons["recipe-actions"]; XCTAssertTrue(menu.waitForExistence(timeout: 10)); menu.tap()
         XCTAssertTrue(app.buttons["recipe-unlink"].waitForExistence(timeout: 5), "Unlink is offered next to Delete")
         XCTAssertTrue(app.buttons["recipe-delete"].exists)
         let menuShot = XCTAttachment(screenshot: app.screenshot()); menuShot.name = "Recipe menu with Unlink"; menuShot.lifetime = .keepAlways; add(menuShot)
         app.buttons["recipe-unlink"].tap()
-        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'stays in Food Bible'")).firstMatch.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS 'stays in your Recipe Box'")).firstMatch.waitForExistence(timeout: 5))
         app.buttons["recipe-unlink-confirm"].firstMatch.tap()
         let ok = app.alerts.buttons["OK"]; if ok.waitForExistence(timeout: 5) { ok.tap() }
         XCTAssertTrue(app.buttons["dish-link-recipe"].waitForExistence(timeout: 10), "The Dish no longer has a Recipe")

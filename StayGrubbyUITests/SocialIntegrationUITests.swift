@@ -2,13 +2,28 @@ import XCTest
 
 final class SocialIntegrationUITests: StayGrubbyUITestCase {
     @MainActor func testExplicitPostDeletionPreservesPrivateCookAcrossRelaunch() throws {
+        let (app, row) = deletePost(named: "Integrated Private Soup", choosing: "Delete Post Only")
+        XCTAssertTrue(row.waitForExistence(timeout: 5)); XCTAssertTrue(row.label.contains("score locked"))
+        app.terminate(); app.launchWithReviewOptions()
+        XCTAssertTrue(row.waitForExistence(timeout: 15)); XCTAssertTrue(row.label.contains("score locked"))
+    }
+    /// Connected deletes (January 2, 2027): the same dialog also takes the Dish out of Grub Rank.
+    @MainActor func testDeletingPostAndDishRemovesItFromGrubRankAcrossRelaunch() throws {
+        let (app, row) = deletePost(named: "Connected Soup", choosing: "Delete Post and Dish")
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.alerts["Couldn’t delete everything"].exists)
+        app.terminate(); app.launchWithReviewOptions()
+        XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15)); XCTAssertFalse(row.exists)
+    }
+    /// Ranks and posts a Dish, deletes the post from its page, and returns to Grub Rank.
+    @MainActor private func deletePost(named dish: String, choosing choice: String) -> (XCUIApplication, XCUIElement) {
         continueAfterFailure = false
         let app = XCUIApplication(), store = UUID().uuidString
         app.launchArguments = ["--ui-test-store", store, "--social-review", "--social-review-ready", "--test-light"]
         app.launchWithReviewOptions(); XCTAssertTrue(app.rankingHeader.waitForExistence(timeout: 15))
         app.revealCreation(); app.buttons["new-dish"].tap()
         let name = app.textFields["dish-name"]
-        XCTAssertTrue(name.waitForExistence(timeout: 5)); name.tap(); name.typeText("Integrated Private Soup")
+        XCTAssertTrue(name.waitForExistence(timeout: 5)); name.tap(); name.typeText(dish)
         app.buttons["Continue"].tap(); app.buttons["Liked it"].tap()
         XCTAssertTrue(app.cookAction("share-with-friends").waitForExistence(timeout: 15)); app.cookAction("share-with-friends").tap()
         XCTAssertTrue(app.staticTexts["social-share-score-locked"].waitForExistence(timeout: 5))
@@ -29,15 +44,16 @@ final class SocialIntegrationUITests: StayGrubbyUITestCase {
         let deletion = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'feed-delete-'")).firstMatch
         for _ in 0..<3 { if deletion.isHittable { break }; app.swipeUp() }
         XCTAssertTrue(deletion.waitForExistence(timeout: 5)); deletion.tap()
-        app.sheets["Delete this Post?"].buttons["Delete Post"].tap()
+        let confirm = app.buttons[choice]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5), app.debugDescription)
+        let shot = XCTAttachment(screenshot: app.screenshot()); shot.name = "Delete post choices"; shot.lifetime = .keepAlways; add(shot)
+        confirm.tap()
         // Delete returns to My Kitchen (no dead "Post unavailable" page), where the post is gone.
         XCTAssertTrue(app.staticTexts["profile-posts-empty"].waitForExistence(timeout: 8), app.debugDescription)
         XCTAssertFalse(app.navigationBars["Dish Details"].exists)
         app.tabBars.buttons["Grub Rank"].tap()
-        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS 'Integrated Private Soup'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5)); XCTAssertTrue(row.label.contains("score locked"))
-        app.terminate(); app.launchWithReviewOptions()
-        XCTAssertTrue(row.waitForExistence(timeout: 15)); XCTAssertTrue(row.label.contains("score locked"))
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cook-row-' AND label CONTAINS %@", dish)).firstMatch
+        return (app, row)
     }
     @MainActor func testCommentReportingAtLightAccessibilitySize() throws {
         continueAfterFailure = false
