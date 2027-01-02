@@ -23,6 +23,8 @@ nonisolated struct RecipeContent: Codable, Equatable, Sendable {
     /// Diet as written (`DietaryTag` raw values: dairyFree, glutenFree, vegan, vegetarian).
     /// Author-selected only; never Certification. Kept so editing never drops it.
     var dietary: [String]? = nil
+    /// Up to three videos. Nil leaves the saved ones alone (older versions never send this); an empty list removes them.
+    var videos: [RecipeVideo]? = nil
 }
 extension RecipeContent {
     /// Diet as written (never Certification); unknown codes are ignored.
