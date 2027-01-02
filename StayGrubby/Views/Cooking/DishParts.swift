@@ -206,7 +206,10 @@ struct DishActions: View {
     /// Combine Dishes with this Dish kept (December 10, 2026).
     var combine: (() -> Void)? = nil
     var editCollections: (() -> Void)? = nil
-    var delete: () -> Void
+    /// One cook of several. Nil when it is the Dish's only cook: Delete Dish is then the one delete.
+    var delete: (() -> Void)? = nil
+    /// The Dish with every cook, its posts and its Recipe (January 2, 2027).
+    var deleteDish: (() -> Void)? = nil
     /// The Dish's Recipe, when the owner can edit it: Edit Dish and Edit Recipe are offered together on either
     /// Dish page tab (owner steer, December 10, 2026).
     var editRecipe: (() -> Void)? = nil
@@ -226,7 +229,8 @@ struct DishActions: View {
                 if let combine { Button("Combine with Other Dishes", systemImage: "arrow.triangle.merge", action: combine).accessibilityIdentifier("dish-combine") }
                 if let separateCooks { Button("Separate Cooks", systemImage: "square.split.2x1", action: separateCooks).accessibilityIdentifier("cook-separate") }
             } remove: {
-                Button("Delete Cook", systemImage: "trash", role: .destructive, action: delete)
+                if let delete { Button("Delete Cook", systemImage: "trash", role: .destructive, action: delete).accessibilityIdentifier("cook-delete") }
+                if let deleteDish { Button("Delete Dish", systemImage: "trash", role: .destructive, action: deleteDish).accessibilityIdentifier("dish-delete") }
             }
         } label: { SGToolbarIcon(symbol: "ellipsis") }
             .sgUtilityTint()

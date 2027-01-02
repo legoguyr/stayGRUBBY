@@ -59,6 +59,7 @@ Everything under **POST-V1**, **LONG TERM** and **DISTANT / DORMANT** below, unc
 
 ## Recent cycles
 
+- **Connected deletes (Jan 2, 2027, Claude; owner request; no server change; automated acceptance passed (92 unit, 4 UI tests), owner physical acceptance pending; reaches users with the next build).** Deleting a Dish also removes its cooks, its posts on The Pass and its Recipe (recoverable for 30 days). Deleting a post asks whether to delete it from Grub Rank too. [FOOD_ARCHITECTURE.md](FOOD_ARCHITECTURE.md) §3.7.
 - **Cooking videos on Recipes (Jan 1, 2027, Claude; owner request and approved mockup; next App Store release; implemented but hidden, owner physical acceptance pending).** Up to three YouTube, TikTok or Instagram videos on a new or existing Recipe, pasted as a link or found with a YouTube search. Only the one video plays, never a feed, and only the link is stored. Turn on only with the update that carries the new privacy answers.
 
 - **Separate test app on iPhone (Jan 1, 2027, Claude; owner request; owner physical acceptance pending).** Running from Xcode installs "Grubby Test" beside the App Store app instead of replacing it. No product change; same account and data ([README](README.md#test-app-on-an-iphone)).
