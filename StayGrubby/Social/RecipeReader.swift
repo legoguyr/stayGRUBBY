@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import Supabase
 
 /// One Recipe reader, shared by the standalone `RecipeDetailView` and the Dish page's Recipe tab
 /// (Connected UI Phase 1, November 15, 2026). The model owns loading, Rank My Version, Save and the
@@ -79,6 +80,24 @@ import SwiftData
             NotificationCenter.default.post(name: .recipeSavesChanged, object: nil)
         } catch is CancellationError {} catch { failed = true }
     }
+    /// Videos are saved on their own, from the Recipe page, as a normal new revision. Returns what went wrong, if anything.
+    func saveVideos(_ videos: [RecipeVideo], request: SocialRequest?) async -> String? {
+        let failure = "Couldn’t save the video. Check your connection and try again."
+        guard let request, let current = recipe, current.isOwner else { return failure }; busy = true; defer { busy = false }
+        do {
+            var payload = SocialPayload(); payload.recipeID = current.id; payload.expectedRevision = current.revision; payload.visibility = current.visibility
+            payload.recipe = current.content; payload.recipe?.videos = videos
+            let next = try JSONDecoder().decode(Recipe.self, from: await request("recipes", "save", payload))
+            try Task.checkCancellation(); recipe = next
+            if let index = dishRecipes.firstIndex(where: { $0.id == next.id }) { dishRecipes[index] = next }
+            PostRecipeRecovery.recipeChanged()
+            NotificationCenter.default.post(name: .socialContentChanged, object: nil)
+            return nil
+        } catch is CancellationError { return nil }
+        catch let error as PostgrestError where error.code == "PT422" { return "That name contains text that can’t be shared. Change it and try again." }
+        catch let error as PostgrestError where error.code == "PT409" { return "This Recipe changed somewhere else. Close it, open it again, then add the video." }
+        catch { return failure }
+    }
     /// Unlink Recipe: the Dish and the Recipe both stay; only their association goes. On the Dish page the
     /// Recipe tab then shows that the Dish has no Recipe; elsewhere the reader keeps showing the Recipe.
     func unlink(request: SocialRequest?) async {
@@ -150,7 +169,8 @@ struct RecipeReaderContent: View {
                    eyebrow: recipe.content.isComponent ? "Component" : cooks == 0 && recipe.isOwner ? "Not cooked yet" : nil,
                    showsTitle: showsHeader || recipe.content.title != relatedDish?.name,
                    titleFont: showsHeader ? SGTheme.TypeRole.hero : SGTheme.TypeRole.title,
-                   credit: RecipeSharingPolicy.creatorCredit(recipe)) {
+                   credit: RecipeSharingPolicy.creatorCredit(recipe),
+                   videoEditing: recipe.isOwner ? RecipeVideoEditing(recipeTitle: recipe.content.title, sourceLink: recipe.content.externalURL) { await model.saveVideos($0, request: request) } : nil) {
             RecipeTaggedLine(recipe: recipe)
         } stats: {
             // Your cooks from this Recipe, their average score and (owner) its Sous Remakes — the same line

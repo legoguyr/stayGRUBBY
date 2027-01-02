@@ -11,6 +11,7 @@ Canonical release checklist — reconciled November 22, 2026 against accepted ma
 
 - [x] **Submitted for App Review** by Guy on December 30, 2026 (owner: "submit approved"). Release was set to **manual**.
 - App Store Connect state at submission: build 15; listing text, review notes (public demo post for Report/Block, no recording), review contact; sign-in not required; 18+ (questionnaire computes 13+); App Privacy published; Free in 174 regions (all except China mainland); China compliance answered No; EU DSA: non-trader; eight 1206×2622 screenshots in the medium Dynamic Island iPhone slot.
+- Next update, if it turns on cooking videos: update App Privacy and the review note ([draft](APP_STORE_SUBMISSION.md#3-videos-next-update-with-cooking-videos-proposed-january-1-2027-not-submitted)), re-read the YouTube, TikTok and Meta embed terms, add the YouTube Terms of Service line to the Terms of Use, and play one video of each kind on an iPhone.
 - Next update: the under-18 Declared Age Range check (draft PR 78), see Roadmap A Post-launch Priority.
 
 ## TestFlight 1.0 (15) — prepared December 29–30, 2026 (replaces the unuploaded 1.0 (12), (13) and (14) archives)

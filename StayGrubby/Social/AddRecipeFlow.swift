@@ -132,7 +132,7 @@ struct AddRecipeFlow: View {
     /// New Dish + Recipe: offer to rank it now. A Recipe for an existing Dish is finished.
     private func rankPrompt(_ recipe: Recipe) -> some View {
         VStack(alignment: .leading, spacing: SGTheme.Space.medium) {
-            SGEyebrow(text: "Saved to Recipes")
+            SGEyebrow(text: "Saved to Recipe Box")
             Text(localDish(recipe)?.name ?? recipe.content.title).font(SGTheme.TypeRole.title).fixedSize(horizontal: false, vertical: true)
             // Collections belong to the Dish; the Recipe's Dish exists once it's saved (never created just for this).
             if flags.isOn(.dishCollections), localDish(recipe) != nil { DishCollectionsField(labels: $collections) }

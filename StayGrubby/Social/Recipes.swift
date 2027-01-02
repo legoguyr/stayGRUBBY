@@ -27,6 +27,8 @@ nonisolated struct RecipeContent: Codable, Equatable, Sendable {
     var kind: String? = nil
     /// The Components this Recipe was built from. Nil leaves the stored list alone on Save; empty clears it.
     var madeWith: [RecipeMadeWith]? = nil
+    /// Up to three videos. Nil leaves the saved ones alone (older versions never send this); an empty list removes them.
+    var videos: [RecipeVideo]? = nil
 }
 extension RecipeContent {
     nonisolated static let componentKind = "component"

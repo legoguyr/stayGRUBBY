@@ -111,7 +111,7 @@ class SiteTests(unittest.TestCase):
                         if url.netloc != "staygrubby.com":
                             self.assertEqual(name, "privacy.html")
                             self.assertEqual(key, "href")
-                            self.assertIn(value, ["https://ai.google.dev/gemini-api/terms", "https://policies.google.com/privacy"])
+                            self.assertIn(value, ["https://ai.google.dev/gemini-api/terms", "https://policies.google.com/privacy", "https://www.youtube.com/t/terms", "https://www.tiktok.com/legal/privacy-policy", "https://privacycenter.instagram.com/policy"])
                         else:
                             self.assertEqual(url.netloc, "staygrubby.com")
                     elif value == "/beta":

@@ -56,6 +56,7 @@ struct AccountApplicationRoot: View {
                 .environment(\.recipeImportRequest, { raw in try await session.performRecipeImport(raw) })
                 .environment(\.componentAIRequest, { ask in try await session.performComponentAI(ask) })
                 .environment(\.cuisineClassifyRequest, { names in try await session.performCuisineClassification(names) })
+                .environment(\.recipeVideoFinder, RecipeVideoFinder { request in try await session.performYouTube(request) })
                 // Post photo and avatar downloads (immutable per path) go through the account's bounded cache.
                 // Recipe photos are cached by asset ID in `RecipePhoto`; their upload verification always
                 // reads Storage directly.

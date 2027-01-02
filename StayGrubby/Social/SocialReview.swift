@@ -798,6 +798,26 @@ import Supabase
         return try JSONEncoder().encode(SocialPeoplePage(people: matches))
     }
 }
+extension SocialReview {
+    /// Sample videos with no network. `--recipe-videos-live` reads real links, for checking the players.
+    static var videoFinder: RecipeVideoFinder {
+        let samples = [YouTubeVideo(id: "M7lc1UVf-VE", title: "How to fry eggplant without the grease", creator: "Sample Kitchen", seconds: 275, playable: true),
+                       YouTubeVideo(id: "aaaaaaaaaaa", title: "Made for kids", creator: "Sample Kitchen", seconds: 60, playable: false)]
+        let live = ProcessInfo.processInfo.arguments.contains("--recipe-videos-live")
+        var finder = RecipeVideoFinder { request in
+            switch request {
+            case .search(let query): if query == "limit" { throw RecipeVideoError.searchLimit }; return samples
+            case .check(let id): return samples.filter { $0.id == id } + (live && !samples.contains { $0.id == id } ? [.init(id: id, title: "Live video", creator: "Live", playable: true)] : [])
+            }
+        }
+        if !live {
+            finder.details = { video in var value = video; value.creator = video.creator ?? "@samplecook"; return value }
+            finder.follow = { _ in throw RecipeVideoError.connection }
+        }
+        return finder
+    }
+}
+
 struct SocialReviewModifier: ViewModifier {
     @State private var review = SocialReview()
     @State private var cache = AccountContentCache(mediaDirectory: nil)
@@ -834,7 +854,7 @@ struct SocialReviewModifier: ViewModifier {
             }).environment(\.componentAIRequest, { ask in
                 guard ProcessInfo.processInfo.arguments.contains("--recipe-import-review") else { throw RecipeImportFailure.unavailable }
                 return try ComponentAIFixture.answer(ask)
-            }).environment(\.socialRequest, { endpoint, action, payload in
+            }).environment(\.recipeVideoFinder, SocialReview.videoFinder).environment(\.socialRequest, { endpoint, action, payload in
                 if configuration.developmentPersona { try review.loadPersona(context: context) }
                 return try await review.request(endpoint, action, payload)
             })

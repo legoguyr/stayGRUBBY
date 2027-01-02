@@ -20,6 +20,8 @@ struct RecipePage<Byline: View, Stats: View, Actions: View, More: View, Footer: 
     var credit: String? = nil
     /// What makes this copy different ("Revision 2. The current Recipe may have changed.").
     var note: String? = nil
+    /// Set only for the Recipe's owner on its current revision.
+    var videoEditing: RecipeVideoEditing? = nil
     @ViewBuilder var byline: Byline
     @ViewBuilder var stats: Stats
     @ViewBuilder var actions: Actions
@@ -50,8 +52,8 @@ struct RecipePage<Byline: View, Stats: View, Actions: View, More: View, Footer: 
                 }
                 stats
             }
-            // Facts, then the actions, then Ingredients and Method (compact reader, December 9, 2026).
-            RecipeReadingBody(content: content) { actions }
+            // Facts, then the actions, Videos, Ingredients and Method (compact reader, December 9, 2026).
+            RecipeReadingBody(content: content, videoEditing: videoEditing) { actions }
             more
             Divider()
             VStack(alignment: .leading, spacing: SGTheme.Space.small) {
