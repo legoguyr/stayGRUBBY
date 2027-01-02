@@ -50,11 +50,13 @@ final class RecipeVideosUITests: StayGrubbyUITestCase {
     @MainActor func testLivePlayersStayOnOneVideo() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["STAYGRUBBY_LIVE_VIDEOS"] == "1", "Needs the network")
         let app = recipe(["--recipe-videos-live"])
-        for (link, id) in [("https://www.youtube.com/watch?v=M7lc1UVf-VE", "M7lc1UVf-VE"), ("https://www.tiktok.com/@scout2015/video/6718335390845095173", "6718335390845095173"), ("https://www.instagram.com/reel/DhqgQC-OoLS/", "DhqgQC-OoLS")] {
+        for (link, id) in [("https://www.youtube.com/watch?v=M7lc1UVf-VE", "M7lc1UVf-VE"), ("https://www.tiktok.com/@slaterchef/video/7604913393245490454", "7604913393245490454"), ("https://www.instagram.com/reel/DhqgQC-OoLS/", "DhqgQC-OoLS")] {
             paste(link, app)
             XCTAssertTrue(app.buttons["recipe-video-save"].waitForExistence(timeout: 20), app.debugDescription); app.buttons["recipe-video-save"].tap()
             let row = app.buttons["recipe-video-\(id)"]; XCTAssertTrue(row.waitForExistence(timeout: 8)); row.tap()
             let player = app.otherElements["recipe-video-player"]; XCTAssertTrue(player.waitForExistence(timeout: 8))
+            // YouTube and TikTok start by themselves, but can take a while to load. Instagram waits for a tap.
+            if id != "DhqgQC-OoLS" { _ = XCTWaiter().wait(for: [expectation(for: NSPredicate(format: "value == %@", "playing"), evaluatedWith: player)], timeout: 60) }
             sleep(8); shot("\(id) 1 opened")
             player.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap(); sleep(4); shot("\(id) 2 tapped middle")
             player.swipeUp(); player.swipeLeft(); sleep(1)
@@ -65,7 +67,7 @@ final class RecipeVideosUITests: StayGrubbyUITestCase {
             if id != "M7lc1UVf-VE" { XCTAssertEqual(app.state, .runningForeground, id) }
             if app.state != .runningForeground { shot("\(id) left the app"); app.activate() }
             let value = player.value as? String ?? "none"
-            if id == "6718335390845095173" || id == "M7lc1UVf-VE" { XCTAssertEqual(value, "playing", id) }
+            if id == "7604913393245490454" || id == "M7lc1UVf-VE" { XCTAssertEqual(value, "playing", id) }
             print("LIVE \(id) state=\(player.value ?? "none") foreground=\(app.state == .runningForeground)")
             XCTAssertTrue(app.buttons["recipe-video-done"].waitForExistence(timeout: 5)); app.buttons["recipe-video-done"].tap()
         }
