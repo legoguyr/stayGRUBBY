@@ -219,7 +219,7 @@ TestFlight feedback, December 8, 2026. These are reader projections of the Recip
 Owner decision, January 1, 2027. A Recipe can carry up to three videos from YouTube, TikTok or Instagram, added to new or existing Recipes.
 
 - **Links only.** `RecipeContent.videos` holds the service, video ID, optional name and creator (about 150 bytes each). Never a video, picture or URL, so a value can only mean one video.
-- **One video, never a feed.** `RecipeVideoPolicy` is the single rule for what the in-app player may load: this video's own embed address. Tapped links never open inside, and another video in the player is turned back. YouTube forbids turning off its player's links, so its suggestion on pause opens YouTube outside the app (owner decision, January 2, 2027: keep YouTube this way).
+- **One video, never a feed.** `RecipeVideoPolicy` is the single rule for what the in-app player may load: this video's own embed address. Tapped links never open inside, and another video in the player is turned back. YouTube forbids turning off its player's links, so its suggestion on pause opens YouTube outside the app (owner decision, January 2, 2027: keep YouTube this way). When TikTok is paused, its row of the creator's other videos is replaced by Keep Watching.
 - **Part of the Recipe.** Adding or removing one is a normal new revision, so copies, posts and Recipe History carry the videos they had.
 - **Older app versions don't know the field.** `staygrubby.kept_recipe_fields()` lists optional fields a save keeps when they are absent; an explicit `[]` removes them. Restoring a revision without videos therefore keeps the current ones. Add any later optional Recipe field to that list.
 
