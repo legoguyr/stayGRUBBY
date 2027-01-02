@@ -42,7 +42,7 @@ struct DishSourceEditor: View {
                                     Text("I changed the Recipe").font(SGTheme.TypeRole.headline)
                                     Text("Says “Adapted from” instead of “From”").font(SGTheme.TypeRole.body).foregroundStyle(.secondary)
                                 }
-                            }.tint(SGTheme.ColorToken.buttonAccent).accessibilityIdentifier("source-changed")
+                            }.tint(SGTheme.ColorToken.buttonAccent).padding(.trailing, 2).accessibilityIdentifier("source-changed") // The switch draws 2 points past its frame.
                         }
                         Button("Remove Source", role: .destructive) { source = nil; dismiss() }
                             .font(SGTheme.TypeRole.body).buttonStyle(.borderless).frame(minHeight: SGTheme.Size.minimumTap)
